@@ -52,24 +52,10 @@ export function DeanReportsPage() {
     ? reports.uploadVolume.reduce((acc, curr) => acc + curr.count, 0)
     : null;
 
-  let avgMinutesInReview: number | null = null;
-  if (Array.isArray(reports?.timeInStatus)) {
-    if (reports.timeInStatus.length === 0) {
-      avgMinutesInReview = 0;
-    } else {
-      const reviewItem = reports.timeInStatus.find(
-        (item) => item.label.includes("review") || item.label.includes("under_review")
-      );
-      if (reviewItem) {
-        avgMinutesInReview = Math.round(reviewItem.average_minutes);
-      } else {
-        const avg =
-          reports.timeInStatus.reduce((acc, curr) => acc + curr.average_minutes, 0) /
-          reports.timeInStatus.length;
-        avgMinutesInReview = Math.round(avg);
-      }
-    }
-  }
+  const reviewMinutes = reports?.timeInStatus?.find(
+    (item) => item.label === "under_review"
+  )?.average_minutes;
+  const avgMinutesInReview = reviewMinutes == null ? null : Math.round(reviewMinutes);
 
   return (
     <AdminLayout activePath={routes.adminDeanReports}>
