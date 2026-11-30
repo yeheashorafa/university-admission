@@ -4,8 +4,8 @@ import { ENDPOINTS } from "@/lib/api/endpoints";
 export type ReportLabelCount = { label: string; count: number };
 export type ReportTimeInStatus = {
   label: string;
-  average_seconds: number;
-  average_minutes: number;
+  average_seconds: number | null;
+  average_minutes: number | null;
 };
 export type ReportDateCount = { date: string; count: number };
 export type ReportAcceptanceRate = {
