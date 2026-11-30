@@ -45,10 +45,12 @@ export async function getEmployeeApplicationById(
 }
 
 export async function acceptEmployeeApplication(
-  id: string | number
+  id: string | number,
+  reason: string
 ): Promise<EmployeeApplication> {
   const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.accept(id)
+    ENDPOINTS.admissionEmployee.accept(id),
+    { decision_reason: reason }
   );
   return extractResource<EmployeeApplication>(response.data);
 }
@@ -65,10 +67,12 @@ export async function forwardApplicationToDepartment(
 }
 
 export async function requestApplicationRevision(
-  id: string | number
+  id: string | number,
+  reason: string
 ): Promise<EmployeeApplication> {
   const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.requestRevision(id)
+    ENDPOINTS.admissionEmployee.requestRevision(id),
+    { decision_reason: reason }
   );
   return extractResource<EmployeeApplication>(response.data);
 }

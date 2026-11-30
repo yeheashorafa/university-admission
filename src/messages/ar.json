@@ -1655,6 +1655,7 @@
       "resetFilters": "إلغاء التصفيات"
     },
     "applicationWorkflow": {
+      "decisionReasonRequired": "اكتب سبب القرار قبل المتابعة.",
       "timelineTitle": "مسار تدقيق الطلب",
       "timelineDescription": "يوضح هذا المسار جميع مراحل الطلب منذ تقديمه وحتى القبول النهائي.",
       "currentStatus": "الحالة الحالية",

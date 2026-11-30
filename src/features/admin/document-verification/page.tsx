@@ -83,6 +83,13 @@ export function AdminDocumentVerificationPage({
     const result = await Swal.fire({
       title: t("documentVerification.confirmActionTitle"),
       text: confirmText,
+      ...(status === "reupload_requested" && {
+        input: "textarea" as const,
+        inputPlaceholder: t("documentVerification.notePlaceholder"),
+        inputAttributes: { maxlength: "1000" },
+        inputValidator: (value: string) =>
+          value.trim() ? undefined : t("applicationWorkflow.decisionReasonRequired"),
+      }),
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: t("documentVerification.confirm"),
@@ -113,7 +120,7 @@ export function AdminDocumentVerificationPage({
         });
       } else {
         // Endpoint: POST /api/v1/admission_employee/applications/{id}/request-revision
-        await requestRevisionMutation.mutateAsync({ id: appId });
+        await requestRevisionMutation.mutateAsync({ id: appId, reason: String(result.value).trim() });
       }
 
       const successText =
@@ -144,6 +151,9 @@ export function AdminDocumentVerificationPage({
     const result = await Swal.fire({
       title: t("documentVerification.sendNoteToStudent"),
       input: "textarea",
+      inputAttributes: { maxlength: "1000" },
+      inputValidator: (value: string) =>
+        value.trim() ? undefined : t("applicationWorkflow.decisionReasonRequired"),
       inputPlaceholder: t("documentVerification.notePlaceholder"),
       showCancelButton: true,
       confirmButtonText: t("documentVerification.send"),
@@ -162,7 +172,7 @@ export function AdminDocumentVerificationPage({
         });
         return;
       }
-      await requestRevisionMutation.mutateAsync({ id: appId });
+      await requestRevisionMutation.mutateAsync({ id: appId, reason: String(result.value).trim() });
 
       await Swal.fire({
         title: t("documentVerification.successTitle"),
