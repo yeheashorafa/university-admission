@@ -1655,6 +1655,7 @@
       "resetFilters": "Reset Filters"
     },
     "applicationWorkflow": {
+      "decisionReasonRequired": "Enter a reason for the decision before continuing.",
       "timelineTitle": "Application Review Workflow",
       "timelineDescription": "This timeline shows all application stages from submission to final admission.",
       "currentStatus": "Current Status",

@@ -60,6 +60,12 @@ export function ApplicationWorkflowActions({
     isDepartmentHead && status === "forwarded_to_department_head";
 
   async function handleEmployeeAccept() {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ text: t("decisionReasonRequired"), icon: "warning" });
+      return;
+    }
+
     const res = await Swal.fire({
       title: "تأكيد القبول",
       text: "هل أنت متأكد من قبول هذا الطلب؟",
@@ -72,7 +78,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await employeeAcceptMutation.mutateAsync({ id: applicationId });
+      await employeeAcceptMutation.mutateAsync({ id: applicationId, reason });
       await Swal.fire({
         title: t("successTitle"),
         text: "تم قبول الطلب بنجاح",
@@ -139,6 +145,12 @@ export function ApplicationWorkflowActions({
   }
 
   async function handleEmployeeRequestRevision() {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ text: t("decisionReasonRequired"), icon: "warning" });
+      return;
+    }
+
     const res = await Swal.fire({
       title: t("confirmTitle"),
       text: t("confirmDescription"),
@@ -151,7 +163,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await requestRevisionMutation.mutateAsync({ id: applicationId });
+      await requestRevisionMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
       await Swal.fire({ title: t("successTitle"), text: "تم طلب التعديل من الطالب بنجاح", icon: "success" });
       onSuccessAction?.();
@@ -279,7 +291,8 @@ export function ApplicationWorkflowActions({
       <textarea
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder={showEmployeeActions ? "سبب التحويل / ملاحظة للعميد أو رئيس الكلية" : t("notePlaceholder")}
+        placeholder={t("notePlaceholder")}
+        maxLength={1000}
         disabled={isSubmitting}
         className="mt-5 min-h-[120px] w-full rounded-[18px] border border-input bg-background p-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
       />

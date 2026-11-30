@@ -154,14 +154,14 @@ export function useEmployeeWorkflowMutations() {
   });
 
   const acceptMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      acceptEmployeeApplication(id),
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      acceptEmployeeApplication(id, reason),
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
   const requestRevisionMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      requestApplicationRevision(id),
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      requestApplicationRevision(id, reason),
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
