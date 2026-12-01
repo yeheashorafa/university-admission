@@ -1242,3 +1242,47 @@ test("editing an active provider warns about deactivation and never prefills or 
   assert.equal(takeAiProviderKey(input), undefined);
   assert.doesNotMatch(renderAiProviderComponent(form), new RegExp(providerKeyFixture));
 });
+
+test("authentication retries a protected 401 once and keeps the session on 403", async (context) => {
+  const previousAdapter = apiClient.defaults.adapter;
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map([["access_token", "initial-test-token"]]);
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { dispatchEvent: () => true, location: { pathname: "/en/dashboard", href: "" } },
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key: string) => storage.get(key) ?? null, setItem: storage.set.bind(storage), removeItem: storage.delete.bind(storage) },
+  });
+  context.after(() => {
+    apiClient.defaults.adapter = previousAdapter;
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  let refreshes = 0;
+  const profileTokens: unknown[] = [];
+  apiClient.defaults.adapter = async (config) => {
+    const reply = (status: number, data: unknown) => ({ config, status, statusText: "", data, headers: {} });
+    const denied = (status: number) => new AxiosError("Denied", undefined, config, undefined, reply(status, { message: "Denied" }));
+    if (config.url === ENDPOINTS.auth.refresh) {
+      refreshes++;
+      return reply(200, { data: { access_token: "rotated-test-token" } });
+    }
+    if (config.url === "/forbidden") throw denied(403);
+    profileTokens.push(config.headers.Authorization);
+    if (config.headers.Authorization === "Bearer initial-test-token") throw denied(401);
+    return reply(200, { data: "ok" });
+  };
+
+  await Promise.all([apiClient.get("/profile"), apiClient.get("/profile")]);
+  assert.equal(refreshes, 1);
+  assert.equal(profileTokens.filter((token) => token === "Bearer rotated-test-token").length, 2);
+  await assert.rejects(apiClient.post("/forbidden"), { status: 403 });
+  assert.equal(storage.get("access_token"), "rotated-test-token");
+  assert.equal(refreshes, 1);
+});

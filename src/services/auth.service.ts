@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, refreshAuthToken } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import type { UserRole } from "@/constants/roles";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
@@ -175,9 +175,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
 }
 
 export async function refreshToken(): Promise<string> {
-  const response = await apiClient.post(ENDPOINTS.auth.refresh);
-  const dataPayload = response.data?.data ?? response.data;
-  return dataPayload?.access_token || dataPayload?.token || "";
+  return refreshAuthToken();
 }
 
 export async function logout(): Promise<void> {
