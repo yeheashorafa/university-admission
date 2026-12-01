@@ -1242,3 +1242,84 @@ test("editing an active provider warns about deactivation and never prefills or 
   assert.equal(takeAiProviderKey(input), undefined);
   assert.doesNotMatch(renderAiProviderComponent(form), new RegExp(providerKeyFixture));
 });
+
+test("authentication retries a protected 401 once and keeps the session on 403", async (context) => {
+  const previousAdapter = apiClient.defaults.adapter;
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map([["access_token", "initial-test-token"]]);
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { dispatchEvent: () => true, location: { pathname: "/en/dashboard", href: "" } },
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key: string) => storage.get(key) ?? null, setItem: storage.set.bind(storage), removeItem: storage.delete.bind(storage) },
+  });
+  context.after(() => {
+    apiClient.defaults.adapter = previousAdapter;
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  let refreshes = 0;
+  const profileTokens: unknown[] = [];
+  apiClient.defaults.adapter = async (config) => {
+    const reply = (status: number, data: unknown) => ({ config, status, statusText: "", data, headers: {} });
+    const denied = (status: number) => new AxiosError("Denied", undefined, config, undefined, reply(status, { message: "Denied" }));
+    if (config.url === ENDPOINTS.auth.refresh) {
+      refreshes++;
+      return reply(200, { data: { access_token: "rotated-test-token" } });
+    }
+    if (config.url === "/forbidden") throw denied(403);
+    profileTokens.push(config.headers.Authorization);
+    if (config.headers.Authorization === "Bearer initial-test-token") throw denied(401);
+    return reply(200, { data: "ok" });
+  };
+
+  await Promise.all([apiClient.get("/profile"), apiClient.get("/profile")]);
+  assert.equal(refreshes, 1);
+  assert.equal(profileTokens.filter((token) => token === "Bearer rotated-test-token").length, 2);
+  await assert.rejects(apiClient.post("/forbidden"), { status: 403 });
+  assert.equal(storage.get("access_token"), "rotated-test-token");
+  assert.equal(refreshes, 1);
+});
+
+test("terminal refresh failure clears the session and redirects to login without retrying", async (context) => {
+  const adapter = apiClient.defaults.adapter;
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map([["access_token", "expired-test-token"], ["user", "{}"], ["auth-storage", "{}"]]);
+  const location = { pathname: "/ar/admin", href: "" };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { dispatchEvent: () => true, location },
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key: string) => storage.get(key) ?? null, removeItem: storage.delete.bind(storage) },
+  });
+  context.after(() => {
+    apiClient.defaults.adapter = adapter;
+    if (windowDescriptor) Object.defineProperty(globalThis, "window", windowDescriptor);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (storageDescriptor) Object.defineProperty(globalThis, "localStorage", storageDescriptor);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  const requests: string[] = [];
+  apiClient.defaults.adapter = async (config) => {
+    requests.push(config.url ?? "");
+    throw new AxiosError("Unauthorized", undefined, config, undefined, {
+      config, status: 401, statusText: "Unauthorized", headers: {},
+      data: { success: false, message: "Unauthorized.", data: null, errors: null },
+    });
+  };
+
+  await assert.rejects(apiClient.get("/admin/dashboard"), { status: 401 });
+  assert.deepEqual(requests, ["/admin/dashboard", ENDPOINTS.auth.refresh]);
+  assert.equal(storage.size, 0);
+  assert.equal(location.href, "/ar/login?reason=session");
+});

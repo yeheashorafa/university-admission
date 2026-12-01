@@ -224,10 +224,13 @@ export const useAuthStore = create<AuthState>()(
             return newToken;
           }
           throw new Error("No token returned");
-        } catch {
-          get().clearAuth();
-          if (typeof window !== "undefined") {
-            window.location.href = "/login";
+        } catch (error) {
+          const { status } = extractApiError(error);
+          if (status === 401 || status === 403) {
+            get().clearAuth();
+            if (typeof window !== "undefined") {
+              window.location.href = "/login";
+            }
           }
           return null;
         }

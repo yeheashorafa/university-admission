@@ -13,6 +13,7 @@ import { getLogoutInProgress } from "../auth/logout-state";
 const NO_REFRESH_ENDPOINTS = /^\/auth\/(login|register|refresh|send-otp|verify-otp)(\/|$)/;
 
 let isRefreshing = false;
+let lastRotation: { previous: string | null; current: string } | null = null;
 let pendingQueue: Array<{
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
@@ -26,7 +27,7 @@ function flushQueue(token: string | null, error?: unknown): void {
   pendingQueue = [];
 }
 
-async function refreshAuthToken(): Promise<string> {
+export async function refreshAuthToken(): Promise<string> {
   if (isRefreshing) {
     return new Promise<string>((resolve, reject) => {
       pendingQueue.push({ resolve, reject });
@@ -35,10 +36,15 @@ async function refreshAuthToken(): Promise<string> {
 
   isRefreshing = true;
   try {
+    const previousToken = getAccessToken();
     const response = await apiClient.post(ENDPOINTS.auth.refresh);
+    if (getLogoutInProgress() || getAccessToken() !== previousToken) {
+      throw new ApiError("The session changed during refresh.");
+    }
     const dataPayload = response.data?.data ?? response.data;
     const token = dataPayload?.access_token || dataPayload?.token || "";
     if (!token) throw new ApiError("Refresh response did not include a token.");
+    lastRotation = { previous: previousToken, current: token };
     setAccessToken(token);
     flushQueue(token);
     return token;
@@ -156,21 +162,35 @@ apiClient.interceptors.response.use(
     const status = error.response?.status;
     const requestUrl = originalRequest?.url || "";
 
+    const currentToken = getAccessToken();
     if (
       status === 401 &&
+      currentToken &&
+      !getLogoutInProgress() &&
+      requestUrl !== ENDPOINTS.auth.logout &&
       originalRequest &&
       !originalRequest._retry &&
       !NO_REFRESH_ENDPOINTS.test(requestUrl)
     ) {
       originalRequest._retry = true;
       try {
-        const newToken = await refreshAuthToken();
+        const sentToken = originalRequest.headers.Authorization;
+        if (sentToken !== `Bearer ${currentToken}` &&
+            (sentToken !== `Bearer ${lastRotation?.previous}` || currentToken !== lastRotation?.current)) {
+          return Promise.reject(extractApiError(error));
+        }
+        const newToken = sentToken === `Bearer ${currentToken}`
+          ? await refreshAuthToken()
+          : currentToken;
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
         }
         return apiClient(originalRequest);
-      } catch {
-        // Refresh failed — fall through to the auth-clearing logic below.
+      } catch (refreshError) {
+        const failure = extractApiError(refreshError);
+        if (failure.status !== 401 && failure.status !== 403) {
+          return Promise.reject(failure);
+        }
       }
     }
 
@@ -210,6 +230,7 @@ apiClient.interceptors.response.use(
         redirectTo("/login?reason=session");
       } else if (
         status === 403 &&
+        !isAuthOrOtp &&
         isProtectedRoute(currentPath) &&
         !alreadyOnAuthPage
       ) {
