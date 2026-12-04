@@ -1,10 +1,13 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useRef } from "react";
 import { Upload, Check, AlertCircle, FileText, Loader2 } from "lucide-react";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
-import { uploadDocument, attachDocumentToApplication } from "@/services/documents.service";
+import {
+  uploadDocument,
+  attachDocumentToApplication,
+} from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 import { AiConsentCard, canUploadWithAiConsent } from "../ai-consent-card";
@@ -16,20 +19,30 @@ type DocumentsStepProps = {
   applicationId?: string | number | null;
 };
 
-export function DocumentsStep({ documents, onChange, applicationId }: DocumentsStepProps) {
+export function DocumentsStep({
+  documents,
+  onChange,
+  applicationId,
+}: DocumentsStepProps) {
   const locale = useLocale();
+  const t = useTranslations("application");
+  const commonT = useTranslations("common");
+  const documentsT = useTranslations("documents");
   const consent = useStudentAiConsent();
   const canUpload = canUploadWithAiConsent(consent);
-  const [loadingDocId, setLoadingDocId] = useState<string | number | null>(null);
+  const [loadingDocId, setLoadingDocId] = useState<string | number | null>(
+    null,
+  );
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const { data: documentTypes, isLoading: isLoadingTypes } = useDocumentTypesQuery();
+  const { data: documentTypes, isLoading: isLoadingTypes } =
+    useDocumentTypesQuery();
 
   const activeDocTypes = Array.isArray(documentTypes) ? documentTypes : [];
 
   const handleFileSelect = async (
     docTypeId: string | number,
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     if (!canUpload) return;
 
@@ -43,7 +56,8 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
         document_type_id: docTypeId,
       });
 
-      const uploadedDocId = uploadedDoc.id ?? (uploadedDoc as { id?: string | number }).id;
+      const uploadedDocId =
+        uploadedDoc.id ?? (uploadedDoc as { id?: string | number }).id;
 
       if (applicationId) {
         // Strict: Do not swallow attach error
@@ -52,7 +66,9 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
 
       const docTypeIdStr = String(docTypeId);
       const nextDocs = [...documents];
-      const existingIdx = nextDocs.findIndex((d) => String(d.documentTypeId) === docTypeIdStr);
+      const existingIdx = nextDocs.findIndex(
+        (d) => String(d.documentTypeId) === docTypeIdStr,
+      );
 
       const updatedItem: ApplicationDocument = {
         documentTypeId: docTypeIdStr,
@@ -69,9 +85,9 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
       }
 
       onChange(nextDocs);
-      toast.success(locale === "ar" ? "تم رفع المستند وتأكيده بنجاح" : "Document uploaded and attached successfully");
+      toast.success(t("steps.documents.uploadSuccess"));
     } catch {
-      toast.error(locale === "ar" ? "تعذّر رفع المستند أو إرفاقه" : "Failed to upload or attach the document");
+      toast.error(t("steps.documents.uploadError"));
     } finally {
       setLoadingDocId(null);
     }
@@ -80,7 +96,9 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
   const handlePledgeToggle = (docTypeId: string | number) => {
     const docTypeIdStr = String(docTypeId);
     const nextDocs = [...documents];
-    const existingIdx = nextDocs.findIndex((d) => String(d.documentTypeId) === docTypeIdStr);
+    const existingIdx = nextDocs.findIndex(
+      (d) => String(d.documentTypeId) === docTypeIdStr,
+    );
 
     if (existingIdx >= 0) {
       const curr = nextDocs[existingIdx];
@@ -104,7 +122,9 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
 
   const handlePledgeAll = () => {
     const nextDocs = activeDocTypes.map((dt) => {
-      const existing = documents.find((d) => String(d.documentTypeId) === String(dt.id));
+      const existing = documents.find(
+        (d) => String(d.documentTypeId) === String(dt.id),
+      );
       if (existing?.uploaded) return existing;
       return {
         documentTypeId: String(dt.id),
@@ -120,12 +140,10 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-foreground">
-            {locale === "ar" ? "8. المستندات والأوراق الثبوتية" : "8. Application Documents"}
+            {t("steps.documents.heading", { number: 8 })}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {locale === "ar"
-              ? "يرجى رفع المستندات المطلوبة، أو اختيار التعهد بالرفع اللاحق لتأجيلها."
-              : "Please upload the required files, or select the pledge option to submit later."}
+            {t("steps.documents.description")}
           </p>
         </div>
 
@@ -134,7 +152,7 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
           onClick={handlePledgeAll}
           className="inline-flex h-10 items-center justify-center rounded-xl border border-primary px-4 text-xs font-bold text-primary hover:bg-primary/5 transition shrink-0"
         >
-          {locale === "ar" ? "تعهد بالرفع اللاحق للجميع" : "Pledge All Unuploaded"}
+          {t("steps.documents.pledgeAll")}
         </button>
       </div>
 
@@ -148,9 +166,7 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
         <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center space-y-2">
           <AlertCircle className="size-8 text-muted-foreground mx-auto" />
           <p className="font-bold text-foreground text-sm">
-            {locale === "ar"
-              ? "لا تتوفر قائمة أنواع المستندات المطلوبة حالياً من الخادم."
-              : "No document types available from the server currently."}
+            {t("steps.documents.noTypesAvailable")}
           </p>
         </div>
       ) : (
@@ -160,23 +176,25 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
               <thead>
                 <tr className="border-b border-border bg-muted/30">
                   <th className="p-4 text-start font-bold text-muted-foreground w-1/2">
-                    {locale === "ar" ? "اسم المستند" : "Document Name"}
+                    {t("steps.documents.documentName")}
                   </th>
                   <th className="p-4 text-start font-bold text-muted-foreground">
-                    {locale === "ar" ? "الحالة" : "Status"}
+                    {commonT("status")}
                   </th>
                   <th className="p-4 text-center font-bold text-muted-foreground">
-                    {locale === "ar" ? "خيارات التعهد" : "Pledge Option"}
+                    {t("steps.documents.pledgeOption")}
                   </th>
                   <th className="p-4 text-end font-bold text-muted-foreground">
-                    {locale === "ar" ? "الإجراء" : "Action"}
+                    {t("steps.documents.action")}
                   </th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-border">
                 {activeDocTypes.map((dt) => {
-                  const docState = documents.find((d) => String(d.documentTypeId) === String(dt.id));
+                  const docState = documents.find(
+                    (d) => String(d.documentTypeId) === String(dt.id),
+                  );
                   const isUploaded = !!docState?.uploaded;
                   const isPledged = !!docState?.pledge;
                   const isUploading = loadingDocId === dt.id;
@@ -187,7 +205,10 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
                       : dt.display_name_en || dt.name;
 
                   return (
-                    <tr key={dt.id} className="hover:bg-muted/10 transition">
+                    <tr
+                      key={dt.id}
+                      className="hover:bg-muted/10 transition"
+                    >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <FileText className="size-5 text-primary shrink-0" />
@@ -208,22 +229,18 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
                         {isUploaded ? (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
                             <Check className="size-3.5" />
-                            {locale === "ar" ? "مرفوع" : "Uploaded"}
+                            {t("steps.documents.uploaded")}
                           </div>
                         ) : isPledged ? (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-2.5 py-1 text-xs font-bold text-yellow-700 border border-yellow-200">
                             <AlertCircle className="size-3.5" />
-                            {locale === "ar" ? "تعهد بالرفع" : "Pledge to upload"}
+                            {t("steps.documents.pledgeToUpload")}
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">
                             {dt.is_required
-                              ? locale === "ar"
-                                ? "مطلوب"
-                                : "Required"
-                              : locale === "ar"
-                              ? "اختياري"
-                              : "Optional"}
+                              ? documentsT("required")
+                              : t("steps.documents.optional")}
                           </div>
                         )}
                       </td>
@@ -237,7 +254,7 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
                             className="size-4 rounded text-primary border-border focus:ring-primary"
                           />
                           <span className="text-xs font-medium text-muted-foreground">
-                            {locale === "ar" ? "تعهد بالرفع لاحقاً" : "Upload Later"}
+                            {t("steps.documents.uploadLater")}
                           </span>
                         </label>
                       </td>
@@ -257,7 +274,9 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
                         <button
                           type="button"
                           disabled={!canUpload || loadingDocId !== null}
-                          onClick={() => fileInputRefs.current[String(dt.id)]?.click()}
+                          onClick={() =>
+                            fileInputRefs.current[String(dt.id)]?.click()
+                          }
                           className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-bold transition disabled:opacity-50 ${
                             isUploaded
                               ? "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -267,18 +286,14 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
                           {isUploading ? (
                             <>
                               <span className="size-3.5 rounded-full border border-primary-foreground border-t-transparent animate-spin" />
-                              {locale === "ar" ? "رفع..." : "Uploading..."}
+                              {t("steps.documents.uploading")}
                             </>
                           ) : (
                             <>
                               <Upload className="size-3.5" />
                               {isUploaded
-                                ? locale === "ar"
-                                  ? "تعديل الملف"
-                                  : "Replace File"
-                                : locale === "ar"
-                                ? "رفع المستند"
-                                : "Upload Document"}
+                                ? t("steps.documents.replaceFile")
+                                : t("steps.documents.uploadDocument")}
                             </>
                           )}
                         </button>
@@ -297,12 +312,10 @@ export function DocumentsStep({ documents, onChange, applicationId }: DocumentsS
         <AlertCircle className="size-5 text-yellow-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h4 className="text-xs font-bold text-yellow-800">
-            {locale === "ar" ? "تعهد الالتزام برفع الأوراق والوثائق المطلوبة" : "Pledge of Commitment to Upload Required Documents"}
+            {t("steps.documents.pledgeTitle")}
           </h4>
           <p className="text-xs text-yellow-700 leading-relaxed">
-            {locale === "ar"
-              ? "في حال عدم توفر بعض المستندات الثبوتية حالياً، يمكنك تفعيل خيار (تعهد بالرفع لاحقاً) لتخطي مرحلة الرفع مؤقتاً واستكمال تعبئة الطلب، على أن تلتزم برفعها في حسابك خلال مدة أقصاها أسبوعين من تاريخ تقديم الطلب."
-              : "If some required certificates are not currently in your possession, check 'Upload Later' to bypass upload restrictions temporarily. You must commit to uploading them in your portal within 14 days."}
+            {t("steps.documents.pledgeDescription")}
           </p>
         </div>
       </div>

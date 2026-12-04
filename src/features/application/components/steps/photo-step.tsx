@@ -1,11 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useRef } from "react";
 import { Camera, Upload, Check, AlertCircle } from "lucide-react";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
-import { uploadDocument, attachDocumentToApplication } from "@/services/documents.service";
+import {
+  uploadDocument,
+  attachDocumentToApplication,
+} from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 import { AiConsentCard, canUploadWithAiConsent } from "../ai-consent-card";
@@ -16,8 +19,12 @@ type PhotoStepProps = {
   applicationId?: string | number | null;
 };
 
-export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps) {
-  const locale = useLocale();
+export function PhotoStep({
+  photoUrl,
+  onChange,
+  applicationId,
+}: PhotoStepProps) {
+  const t = useTranslations("application");
   const consent = useStudentAiConsent();
   const canUpload = canUploadWithAiConsent(consent);
   const [isUploading, setIsUploading] = useState(false);
@@ -30,7 +37,7 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
       dt.name.toLowerCase().includes("photo") ||
       dt.name.toLowerCase().includes("personal") ||
       dt.name.includes("صورة") ||
-      dt.name.includes("شخصية")
+      dt.name.includes("شخصية"),
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,11 +47,7 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
     if (!file) return;
 
     if (!photoDocType) {
-      toast.error(
-        locale === "ar"
-          ? "نوع مستند الصورة الشخصية غير متوفر من الباكند حاليًا"
-          : "Personal photo document type is currently not available from the backend"
-      );
+      toast.error(t("steps.photo.documentTypeUnavailable"));
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -63,11 +66,9 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
       }
 
       onChange(doc.fileUrl || URL.createObjectURL(file));
-      toast.success(
-        locale === "ar" ? "تم رفع الصورة الشخصية وتأكيدها بنجاح" : "Personal photo uploaded and attached successfully"
-      );
+      toast.success(t("steps.photo.uploadSuccess"));
     } catch {
-      toast.error(locale === "ar" ? "تعذّر رفع الصورة" : "Photo upload failed");
+      toast.error(t("steps.photo.uploadError"));
     } finally {
       setIsUploading(false);
     }
@@ -82,23 +83,17 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
     <div className="space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar" ? "7. تحميل الصورة الشخصية للطالب" : "7. Student Personal Photo"}
+          {t("steps.photo.heading", { number: 7 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "يرجى تحميل صورة شخصية حديثة للبطاقة الجامعية وسجلات القبول الرسمية."
-            : "Please upload a recent personal photo for the university ID card and official logs."}
+          {t("steps.photo.description")}
         </p>
       </div>
 
       {!photoDocType && (
         <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-xs font-bold shadow-sm">
           <AlertCircle className="size-5 shrink-0 text-red-600" />
-          <span>
-            {locale === "ar"
-              ? "نوع مستند الصورة الشخصية غير متوفر من الباكند حاليًا"
-              : "Personal photo document type is currently not available from the backend"}
-          </span>
+          <span>{t("steps.photo.documentTypeUnavailable")}</span>
         </div>
       )}
 
@@ -109,30 +104,14 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
         <div className="space-y-4 md:col-span-7 bg-muted/40 p-6 rounded-2xl border border-border">
           <h4 className="font-bold text-foreground flex items-center gap-2">
             <AlertCircle className="size-5 text-primary shrink-0" />
-            {locale === "ar" ? "تعليمات وشروط الصورة الشخصية" : "Photo Guidelines & Requirements"}
+            {t("steps.photo.guidelinesTitle")}
           </h4>
 
           <ul className="space-y-2.5 text-sm text-muted-foreground list-disc ps-5 leading-relaxed">
-            <li>
-              {locale === "ar"
-                ? "يجب أن تكون الصورة الشخصية واضحة وحديثة."
-                : "The photo must be clear and recently taken."}
-            </li>
-            <li>
-              {locale === "ar"
-                ? "يفضل أن تكون خلفية الصورة بيضاء بالكامل."
-                : "A solid white background is preferred."}
-            </li>
-            <li>
-              {locale === "ar"
-                ? "يجب أن يكون الوجه مقابلاً ومكشوفاً بالكامل ومرئياً بوضوح."
-                : "The face must be centered, fully visible, and facing the camera."}
-            </li>
-            <li>
-              {locale === "ar"
-                ? "الحد الأقصى لحجم الملف هو 5 ميجابايت (صيغة JPG أو PNG)."
-                : "Maximum file size is 5MB in JPG or PNG format."}
-            </li>
+            <li>{t("steps.photo.guidelines.clear")}</li>
+            <li>{t("steps.photo.guidelines.background")}</li>
+            <li>{t("steps.photo.guidelines.face")}</li>
+            <li>{t("steps.photo.guidelines.fileSize")}</li>
           </ul>
         </div>
 
@@ -170,12 +149,12 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
                 {isUploading ? (
                   <>
                     <span className="size-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
-                    {locale === "ar" ? "جاري الرفع..." : "Uploading..."}
+                    {t("steps.photo.uploading")}
                   </>
                 ) : (
                   <>
                     <Upload className="size-4" />
-                    {locale === "ar" ? "اختر صورة شخصية" : "Select Personal Photo"}
+                    {t("steps.photo.selectPhoto")}
                   </>
                 )}
               </button>
@@ -183,7 +162,7 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
               <div className="space-y-2 w-full">
                 <div className="h-11 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center justify-center gap-2 text-sm font-bold">
                   <Check className="size-5" />
-                  {locale === "ar" ? "تم تحديد الصورة" : "Photo selected"}
+                  {t("steps.photo.photoSelected")}
                 </div>
 
                 <button
@@ -191,7 +170,7 @@ export function PhotoStep({ photoUrl, onChange, applicationId }: PhotoStepProps)
                   onClick={handleClear}
                   className="w-full h-10 text-xs font-bold text-red-500 hover:underline"
                 >
-                  {locale === "ar" ? "حذف الصورة / تغيير" : "Delete Photo / Change"}
+                  {t("steps.photo.deleteOrChange")}
                 </button>
               </div>
             )}

@@ -14,7 +14,6 @@ import {
   DESIRED_STUDY_LEVELS,
 } from "../../constants/qualification.constants";
 
-
 type ReviewStepProps = {
   state: ApplicationWizardState;
   onGoToStep: (stepId: number) => void;
@@ -23,6 +22,8 @@ type ReviewStepProps = {
 export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
+  const commonT = useTranslations("common");
+  const documentsT = useTranslations("documents");
 
   const ids = state.preferences.preferences;
   const programs = useQueries({
@@ -34,38 +35,57 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
 
   const getProgramName = (id: string | number) => {
     const strId = String(id);
-    const program = programs[ids.findIndex((item) => String(item) === strId)]?.data;
-    return (locale === "ar" ? program?.name_ar || program?.name_en : program?.name_en || program?.name_ar) ?? strId;
+    const program =
+      programs[ids.findIndex((item) => String(item) === strId)]?.data;
+    return (
+      (locale === "ar"
+        ? program?.name_ar || program?.name_en
+        : program?.name_en || program?.name_ar) ?? strId
+    );
   };
 
   const getRelationName = (rel: string) => {
-    if (rel === "father") return locale === "ar" ? "الأب" : "Father";
-    if (rel === "mother") return locale === "ar" ? "الأم" : "Mother";
-    if (rel === "brother") return locale === "ar" ? "الأخ" : "Brother";
-    if (rel === "uncle") return locale === "ar" ? "العم / الخال" : "Uncle";
-    return locale === "ar" ? "آخر" : "Other";
+    const key =
+      rel === "father" ||
+      rel === "mother" ||
+      rel === "brother" ||
+      rel === "uncle"
+        ? rel
+        : "other";
+    return t(`steps.review.relationships.${key}`);
   };
 
-  const qualTypeLabel =
-    QUALIFICATION_TYPES.find((q) => q.id === state.qualificationData?.qualification_type)?.[
-      locale === "ar" ? "labelAr" : "labelEn"
-    ] || state.qualificationData?.qualification_type || "-";
+  const qualificationType = QUALIFICATION_TYPES.find(
+    (item) => item.id === state.qualificationData?.qualification_type,
+  );
+  const qualTypeLabel = qualificationType
+    ? t(`steps.qualificationData.qualificationTypes.${qualificationType.id}`)
+    : state.qualificationData?.qualification_type || "-";
 
-  const desiredLevelLabel =
-    DESIRED_STUDY_LEVELS.find((d) => d.id === state.qualificationData?.desired_study_level)?.[
-      locale === "ar" ? "labelAr" : "labelEn"
-    ] || state.qualificationData?.desired_study_level || "-";
+  const desiredLevel = DESIRED_STUDY_LEVELS.find(
+    (item) => item.id === state.qualificationData?.desired_study_level,
+  );
+  const desiredLevelLabel = desiredLevel
+    ? t(`steps.qualificationData.studyLevels.${desiredLevel.id}`)
+    : state.qualificationData?.desired_study_level || "-";
+  const studyProgram = [
+    "scientific",
+    "literary",
+    "industrial",
+    "commercial",
+    "sharia",
+  ].includes(state.tawjihi.studyProgram)
+    ? t(`steps.tawjihiData.branches.${state.tawjihi.studyProgram}`)
+    : state.tawjihi.studyProgram;
 
   return (
     <div className="space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar" ? "10. مراجعة الطلب الكامل" : "10. Full Application Review"}
+          {t("steps.review.heading", { number: 10 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "يرجى مراجعة كافة البيانات المدخلة بعناية والتأكد من مطابقتها قبل الانتقال للاعتماد النهائي."
-            : "Please review all entered information carefully to ensure correctness before submitting."}
+          {t("steps.review.description")}
         </p>
       </div>
 
@@ -74,7 +94,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "1. بيانات التوجيهي والمؤهل" : "1. Qualification & Admission Data"}
+              {t("steps.qualificationData.heading", { number: 1 })}
             </h4>
             <button
               type="button"
@@ -82,13 +102,13 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "نوع القبول (الشهادة)" : "Qualification Type"}
+                {t("steps.review.qualificationType")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {qualTypeLabel}
@@ -96,7 +116,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "درجة الدراسة المطلوبة" : "Desired Study Level"}
+                {t("steps.review.desiredStudyLevel")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {desiredLevelLabel}
@@ -104,7 +124,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "سنة الدراسة/التوجيهي" : "Qualification Year"}
+                {t("steps.review.qualificationYear")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.qualificationData?.qualification_year || "-"}
@@ -113,8 +133,8 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             <div>
               <span className="text-muted-foreground block text-xs">
                 {state.qualificationData?.verification_method === "seat_number"
-                  ? locale === "ar" ? "رقم الجلوس" : "Seat Number"
-                  : locale === "ar" ? "رقم الهوية" : "National ID"}
+                  ? t("steps.qualificationData.seatNumberLabel")
+                  : t("steps.qualificationData.nationalIdLabel")}
               </span>
               <span className="font-bold text-foreground mt-1 block font-mono">
                 {state.qualificationData?.verification_method === "seat_number"
@@ -125,8 +145,8 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             <div>
               <span className="text-muted-foreground block text-xs">
                 {state.qualificationData?.result_check_method === "percentage"
-                  ? locale === "ar" ? "نسبة توجيهي" : "Tawjihi Percentage"
-                  : locale === "ar" ? "مجموع درجات توجيهي" : "Tawjihi Total Score"}
+                  ? t("steps.qualificationData.percentageMethod")
+                  : t("steps.qualificationData.totalScoreMethod")}
               </span>
               <span className="font-bold text-foreground mt-1 block text-primary font-mono">
                 {state.qualificationData?.result_check_method === "percentage"
@@ -138,7 +158,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "حالة التحقق من الوزارة" : "Ministry Verification Status"}
+                {t("steps.review.ministryVerificationStatus")}
               </span>
               <span className="font-bold text-amber-600 dark:text-amber-400 mt-1 block text-xs">
                 {t(
@@ -157,7 +177,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "2. نوع الالتحاق والدرجة" : "2. Admission & Degree Type"}
+              {t("steps.review.admissionTypeHeading", { number: 2 })}
             </h4>
             <button
               type="button"
@@ -165,30 +185,30 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "درجة الدراسة" : "Study Degree"}
+                {t("steps.review.studyDegree")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.admissionType.admissionType === "bachelor"
-                  ? locale === "ar" ? "درجة البكالوريوس" : "Bachelor Degree"
+                  ? t("steps.admissionType.degrees.bachelor.title")
                   : state.admissionType.admissionType === "diploma"
-                  ? locale === "ar" ? "درجة الدبلوم المتوسط" : "Associate Diploma"
-                  : locale === "ar" ? "برنامج التجسير" : "Bridging Program"}
+                    ? t("steps.admissionType.degrees.diploma.title")
+                    : t("steps.admissionType.degrees.bridging.title")}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "نوع الطالب والشهادة" : "Student Type"}
+                {t("steps.review.studentType")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.admissionType.studentType === "local"
-                  ? locale === "ar" ? "طالب فلسطيني (توجيهي محلي)" : "Local Palestinian"
-                  : locale === "ar" ? "طالب وافد (شهادة خارجية)" : "International Student"}
+                  ? t("steps.review.studentTypes.local")
+                  : t("steps.review.studentTypes.international")}
               </span>
             </div>
           </div>
@@ -198,7 +218,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "3. بيانات الثانوية العامة التفصيلية" : "3. Detailed High School Data"}
+              {t("steps.review.tawjihiHeading", { number: 3 })}
             </h4>
             <button
               type="button"
@@ -206,31 +226,21 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "فرع الدراسة" : "Branch"}
+                {t("steps.review.branch")}
               </span>
               <span className="font-bold text-foreground mt-1 block capitalize">
-                {state.tawjihi.studyProgram === "scientific"
-                  ? locale === "ar" ? "علمي" : "Scientific"
-                  : state.tawjihi.studyProgram === "literary"
-                  ? locale === "ar" ? "أدبي" : "Literary"
-                  : state.tawjihi.studyProgram === "industrial"
-                  ? locale === "ar" ? "صناعي" : "Industrial"
-                  : state.tawjihi.studyProgram === "commercial"
-                  ? locale === "ar" ? "ريادة وأعمال" : "Commercial"
-                  : state.tawjihi.studyProgram === "sharia"
-                  ? locale === "ar" ? "شرعي" : "Sharia"
-                  : state.tawjihi.studyProgram}
+                {studyProgram}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "سنة الحصول عليها" : "Year"}
+                {t("steps.review.graduationYear")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.tawjihi.studyYear}
@@ -238,7 +248,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "رقم الجلوس" : "Seat Number"}
+                {t("steps.qualificationData.seatNumberLabel")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.tawjihi.seatNumber}
@@ -246,7 +256,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "مجموع العلامات" : "Total Marks"}
+                {t("steps.tawjihiData.totalMarksLabel")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.tawjihi.totalMarks}
@@ -254,7 +264,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "النسبة المئوية" : "Percentage"}
+                {t("steps.review.percentage")}
               </span>
               <span className="font-bold text-foreground mt-1 block text-primary">
                 {state.tawjihi.percentage}%
@@ -262,7 +272,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "رقم الهوية الوطنية" : "National ID"}
+                {t("steps.review.nationalId")}
               </span>
               <span className="font-bold text-foreground mt-1 block font-mono">
                 {state.tawjihi.nationalId}
@@ -275,7 +285,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "4. بيانات الطالب الأساسية" : "4. Basic Personal Details"}
+              {t("steps.review.basicDataHeading", { number: 4 })}
             </h4>
             <button
               type="button"
@@ -283,24 +293,26 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "مكان وتاريخ الميلاد" : "Birth Place & Date"}
+                {t("steps.review.birthPlaceAndDate")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.basicData.birthPlace} ({state.basicData.birthCountry}) - {state.basicData.birthDate}
+                {state.basicData.birthPlace} ({state.basicData.birthCountry}) -{" "}
+                {state.basicData.birthDate}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "الاسم الكامل (بالإنجليزي)" : "Full Name (in English)"}
+                {t("steps.review.fullNameEnglish")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.basicData.firstNameEn} {state.basicData.fatherNameEn} {state.basicData.grandfatherNameEn} {state.basicData.lastNameEn}
+                {state.basicData.firstNameEn} {state.basicData.fatherNameEn}{" "}
+                {state.basicData.grandfatherNameEn} {state.basicData.lastNameEn}
               </span>
             </div>
           </div>
@@ -310,7 +322,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "5. بيانات ولي الأمر" : "5. Guardian Details"}
+              {t("steps.review.guardianHeading", { number: 5 })}
             </h4>
             <button
               type="button"
@@ -318,21 +330,22 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "اسم ولي الأمر وصلة القرابة" : "Guardian & Relation"}
+                {t("steps.review.guardianAndRelation")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.guardian.guardianName} ({getRelationName(state.guardian.guardianRelationship)})
+                {state.guardian.guardianName} (
+                {getRelationName(state.guardian.guardianRelationship)})
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "رقم هوية ولي الأمر" : "Guardian ID"}
+                {t("steps.guardianData.nationalIdLabel")}
               </span>
               <span className="font-bold text-foreground mt-1 block font-mono">
                 {state.guardian.guardianNationalId}
@@ -340,7 +353,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "جوال ولي الأمر" : "Guardian Mobile"}
+                {t("steps.review.guardianMobile")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.guardian.guardianPhone}
@@ -348,27 +361,35 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "مهنة ولي الأمر ومكان العمل" : "Occupation & Workplace"}
+                {t("steps.review.occupationAndWorkplace")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.guardian.guardianJob} - {state.guardian.guardianWorkplace}
+                {state.guardian.guardianJob} -{" "}
+                {state.guardian.guardianWorkplace}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "حالة الأب والعمل" : "Father Status & Work"}
+                {t("steps.review.fatherStatusAndWork")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.guardian.fatherStatus === "alive" ? (locale === "ar" ? "حي" : "Alive") : (locale === "ar" ? "متوفى" : "Deceased")}{" "}
-                / {state.guardian.fatherWorks === "yes" ? (locale === "ar" ? "يعمل" : "Works") : (locale === "ar" ? "لا يعمل" : "Does not work")}
+                {state.guardian.fatherStatus === "alive"
+                  ? t("steps.review.alive")
+                  : t("steps.review.deceased")}{" "}
+                /{" "}
+                {state.guardian.fatherWorks === "yes"
+                  ? t("steps.review.works")
+                  : t("steps.review.doesNotWork")}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "عمل الأم" : "Mother's Work"}
+                {t("steps.review.motherWork")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.guardian.motherWorks === "yes" ? (locale === "ar" ? "تعمل" : "Works") : (locale === "ar" ? "لا تعمل" : "Does not work")}
+                {state.guardian.motherWorks === "yes"
+                  ? t("steps.review.works")
+                  : t("steps.review.doesNotWork")}
               </span>
             </div>
           </div>
@@ -378,7 +399,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "6. العنوان وبيانات الاتصال" : "6. Address & Contacts"}
+              {t("steps.review.contactHeading", { number: 6 })}
             </h4>
             <button
               type="button"
@@ -386,22 +407,23 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 text-sm">
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "العنوان بالتفصيل" : "Detailed Address"}
+                {t("steps.review.detailedAddress")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {getGovernorateName(state.contact.governorate, locale)} / {state.contact.city} / {state.contact.neighborhood}{" "}
+                {getGovernorateName(state.contact.governorate, locale)} /{" "}
+                {state.contact.city} / {state.contact.neighborhood}{" "}
                 {state.contact.street && `- ${state.contact.street}`}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {locale === "ar" ? "البريد وجوال الاتصال" : "Email & Mobile"}
+                {t("steps.review.emailAndMobile")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.contact.email} / {state.contact.mobile}
@@ -414,7 +436,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-bold text-primary text-base">
-              {locale === "ar" ? "7. رغبات الطالب المختارة" : "7. Program Preferences"}
+              {t("steps.review.preferencesHeading", { number: 7 })}
             </h4>
             <button
               type="button"
@@ -422,21 +444,26 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
             >
               <Edit2 className="size-3" />
-              {locale === "ar" ? "تعديل" : "Edit"}
+              {commonT("edit")}
             </button>
           </div>
           {state.preferences.preferences.length === 0 ? (
             <p className="text-sm text-red-500 font-bold">
-              {locale === "ar" ? "تنبيه: لم تحدد أي رغبة حتى الآن!" : "Warning: No program preference selected!"}
+              {t("steps.review.noPreferenceSelected")}
             </p>
           ) : (
             <div className="space-y-2 text-sm">
               {state.preferences.preferences.map((pId, idx) => (
-                <div key={pId} className="flex items-center gap-3">
+                <div
+                  key={pId}
+                  className="flex items-center gap-3"
+                >
                   <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs">
                     {idx + 1}
                   </span>
-                  <span className="font-bold text-foreground">{getProgramName(String(pId))}</span>
+                  <span className="font-bold text-foreground">
+                    {getProgramName(String(pId))}
+                  </span>
                 </div>
               ))}
             </div>
@@ -449,7 +476,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div className="flex items-center justify-between border-b pb-2">
               <h4 className="font-bold text-primary text-base">
-                {locale === "ar" ? "8. الصورة الشخصية" : "8. Personal Photo"}
+                {t("steps.review.photoHeading", { number: 8 })}
               </h4>
               <button
                 type="button"
@@ -457,7 +484,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
               >
                 <Edit2 className="size-3" />
-                {locale === "ar" ? "تعديل" : "Edit"}
+                {commonT("edit")}
               </button>
             </div>
             <div className="flex items-center gap-4">
@@ -469,13 +496,13 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                     className="size-16 rounded-full object-cover border"
                   />
                   <span className="text-sm text-green-700 font-bold">
-                    {locale === "ar" ? "تم تحميل الصورة بنجاح" : "Uploaded successfully"}
+                    {t("steps.review.photoUploaded")}
                   </span>
                 </>
               ) : (
                 <span className="text-sm text-red-500 font-bold flex items-center gap-1">
                   <AlertTriangle className="size-4 shrink-0" />
-                  {locale === "ar" ? "لم يتم رفع صورة شخصية!" : "No photo uploaded!"}
+                  {t("steps.review.noPhotoUploaded")}
                 </span>
               )}
             </div>
@@ -485,7 +512,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div className="flex items-center justify-between border-b pb-2">
               <h4 className="font-bold text-primary text-base">
-                {locale === "ar" ? "9. مستندات وثبوتيات الطلب" : "9. Documents Upload"}
+                {t("steps.review.documentsHeading", { number: 9 })}
               </h4>
               <button
                 type="button"
@@ -493,26 +520,32 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
               >
                 <Edit2 className="size-3" />
-                {locale === "ar" ? "تعديل" : "Edit"}
+                {commonT("edit")}
               </button>
             </div>
             <div className="space-y-2 text-xs">
               {state.documents.documents.map((doc) => (
-                <div key={doc.documentTypeId} className="flex items-center justify-between">
+                <div
+                  key={doc.documentTypeId}
+                  className="flex items-center justify-between"
+                >
                   <span className="font-bold text-muted-foreground">
-                    {doc.fileName || (locale === "ar" ? `مستند (${doc.documentTypeId})` : `Document (${doc.documentTypeId})`)}
+                    {doc.fileName ||
+                      t("steps.review.documentFallback", {
+                        id: doc.documentTypeId,
+                      })}
                   </span>
                   {doc.uploaded ? (
                     <span className="text-green-700 font-bold">
-                      {locale === "ar" ? "مرفوع" : "Uploaded"}
+                      {t("steps.documents.uploaded")}
                     </span>
                   ) : doc.pledge ? (
                     <span className="text-yellow-700 font-bold">
-                      {locale === "ar" ? "تم التعهد" : "Pledged"}
+                      {t("steps.review.pledged")}
                     </span>
                   ) : (
                     <span className="text-red-500 font-bold">
-                      {locale === "ar" ? "مطلوب" : "Required"}
+                      {documentsT("required")}
                     </span>
                   )}
                 </div>

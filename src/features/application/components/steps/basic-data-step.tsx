@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { BasicPersonalData } from "../../types/application-form.types";
 
 type BasicDataStepProps = {
@@ -9,9 +9,12 @@ type BasicDataStepProps = {
 };
 
 export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
-  const locale = useLocale();
+  const t = useTranslations("application");
 
-  const handleEnglishInputOnly = (field: keyof BasicPersonalData, val: string) => {
+  const handleEnglishInputOnly = (
+    field: keyof BasicPersonalData,
+    val: string,
+  ) => {
     // Keep only English alphabetic characters and spaces
     const sanitized = val.replace(/[^a-zA-Z\s]/g, "");
     onChange({ [field]: sanitized });
@@ -21,52 +24,64 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
     <div className="space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar" ? "3. البيانات الأساسية للطالب" : "3. Basic Personal Data"}
+          {t("steps.basicData.heading", { number: 3 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "يرجى إدخال بياناتك الشخصية والاسم باللغة الإنجليزية كما هو في جواز السفر."
-            : "Please fill in your basic personal information and your name in English as in passport."}
+          {t("steps.basicData.description")}
         </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "مكان الميلاد *" : "Place of Birth *"}
+            {t("steps.basicData.birthPlaceLabel")}
           </label>
           <select
             value={data.birthPlace}
             onChange={(e) => onChange({ birthPlace: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="">{locale === "ar" ? "اختر مكان الميلاد" : "Select Place of Birth"}</option>
-            <option value="inside_palestine">{locale === "ar" ? "داخل فلسطين" : "Inside Palestine"}</option>
-            <option value="outside_palestine">{locale === "ar" ? "خارج فلسطين" : "Outside Palestine"}</option>
+            <option value="">{t("steps.basicData.selectBirthPlace")}</option>
+            <option value="inside_palestine">
+              {t("steps.basicData.insidePalestine")}
+            </option>
+            <option value="outside_palestine">
+              {t("steps.basicData.outsidePalestine")}
+            </option>
           </select>
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "دولة الميلاد *" : "Country of Birth *"}
+            {t("steps.basicData.birthCountryLabel")}
           </label>
           <select
             value={data.birthCountry}
             onChange={(e) => onChange({ birthCountry: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="Palestine">{locale === "ar" ? "فلسطين" : "Palestine"}</option>
-            <option value="Egypt">{locale === "ar" ? "مصر" : "Egypt"}</option>
-            <option value="Jordan">{locale === "ar" ? "الأردن" : "Jordan"}</option>
-            <option value="Saudi Arabia">{locale === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia"}</option>
-            <option value="UAE">{locale === "ar" ? "الإمارات العربية المتحدة" : "UAE"}</option>
-            <option value="Other">{locale === "ar" ? "أخرى" : "Other"}</option>
+            <option value="Palestine">
+              {t("steps.basicData.countries.palestine")}
+            </option>
+            <option value="Egypt">
+              {t("steps.basicData.countries.egypt")}
+            </option>
+            <option value="Jordan">
+              {t("steps.basicData.countries.jordan")}
+            </option>
+            <option value="Saudi Arabia">
+              {t("steps.basicData.countries.saudiArabia")}
+            </option>
+            <option value="UAE">{t("steps.basicData.countries.uae")}</option>
+            <option value="Other">
+              {t("steps.basicData.countries.other")}
+            </option>
           </select>
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "تاريخ الميلاد *" : "Date of Birth *"}
+            {t("steps.basicData.birthDateLabel")}
           </label>
           <input
             type="date"
@@ -80,12 +95,14 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "الاسم الأول (بالإنجليزي) *" : "First Name (in English) *"}
+            {t("steps.basicData.firstNameLabel")}
           </label>
           <input
             type="text"
             value={data.firstNameEn}
-            onChange={(e) => handleEnglishInputOnly("firstNameEn", e.target.value)}
+            onChange={(e) =>
+              handleEnglishInputOnly("firstNameEn", e.target.value)
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="Ahmed"
           />
@@ -93,12 +110,14 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "اسم الأب (بالإنجليزي) *" : "Father's Name (in English) *"}
+            {t("steps.basicData.fatherNameLabel")}
           </label>
           <input
             type="text"
             value={data.fatherNameEn}
-            onChange={(e) => handleEnglishInputOnly("fatherNameEn", e.target.value)}
+            onChange={(e) =>
+              handleEnglishInputOnly("fatherNameEn", e.target.value)
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="Mohammad"
           />
@@ -106,12 +125,14 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "اسم الجد (بالإنجليزي) *" : "Grandfather's Name (in English) *"}
+            {t("steps.basicData.grandfatherNameLabel")}
           </label>
           <input
             type="text"
             value={data.grandfatherNameEn}
-            onChange={(e) => handleEnglishInputOnly("grandfatherNameEn", e.target.value)}
+            onChange={(e) =>
+              handleEnglishInputOnly("grandfatherNameEn", e.target.value)
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="Hassan"
           />
@@ -119,12 +140,14 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "اسم العائلة / اللقب (بالإنجليزي) *" : "Family Name (in English) *"}
+            {t("steps.basicData.familyNameLabel")}
           </label>
           <input
             type="text"
             value={data.lastNameEn}
-            onChange={(e) => handleEnglishInputOnly("lastNameEn", e.target.value)}
+            onChange={(e) =>
+              handleEnglishInputOnly("lastNameEn", e.target.value)
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="Masri"
           />
