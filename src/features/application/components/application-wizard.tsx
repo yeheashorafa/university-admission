@@ -51,6 +51,7 @@ import {
 import { isAdmissionCycleOpen } from "@/services/public-catalog.service";
 import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
+import { resetQualificationData } from "../utils/qualification-identity";
 import { applicationSteps } from "../data/application.data";
 import { QualificationDataStep } from "./steps/qualification-data-step";
 import { AdmissionTypeStep } from "./steps/admission-type-step";
@@ -313,7 +314,7 @@ export function ApplicationWizard() {
   const handleResetQualification = () => {
     setState((curr) => ({
       ...curr,
-      qualificationData: DEFAULT_QUALIFICATION_DATA,
+      qualificationData: resetQualificationData(curr.qualificationData),
     }));
     toast.success(
       locale === "ar"

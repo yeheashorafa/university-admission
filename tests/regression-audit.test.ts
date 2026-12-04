@@ -43,6 +43,11 @@ import {
   mapProgramToViewModel,
 } from "../src/features/programs/types";
 import { getDegreeTranslationKey } from "../src/features/programs/utils/degree";
+import {
+  applyVerificationMethod,
+  resetQualificationData,
+} from "../src/features/application/utils/qualification-identity";
+import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -836,6 +841,31 @@ test("12. National ID versus School ID isolation (App ID 6 case)", () => {
     "—",
     "National ID value must strictly be '—' and NOT '31100027'"
   );
+});
+
+test("qualification identifier switching preserves profile-prefilled national ID and seat number", () => {
+  const prefilled = {
+    ...DEFAULT_QUALIFICATION_DATA,
+    national_id: "123456789",
+    seat_number: "987654",
+    isNationalIdReadOnly: true,
+  };
+
+  const nationalIdMethod = applyVerificationMethod(prefilled, "national_id");
+  assert.equal(nationalIdMethod.verification_method, "national_id");
+  assert.equal(nationalIdMethod.national_id, "123456789");
+  assert.equal(nationalIdMethod.seat_number, "987654");
+
+  const seatMethod = applyVerificationMethod(nationalIdMethod, "seat_number");
+  assert.equal(seatMethod.verification_method, "seat_number");
+  assert.equal(seatMethod.national_id, "123456789");
+  assert.equal(seatMethod.seat_number, "987654");
+
+  const reset = resetQualificationData(seatMethod);
+  assert.equal(reset.national_id, "123456789");
+  assert.equal(reset.isNationalIdReadOnly, true);
+  assert.equal(reset.seat_number, "");
+  assert.equal(reset.verification_method, "seat_number");
 });
 
 test("online payment routes are absent and admission stays available", () => {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Info, RotateCcw, CheckCircle2 } from "lucide-react";
 import type { QualificationData } from "../../types/application-form.types";
+import { applyVerificationMethod } from "../../utils/qualification-identity";
 import {
   QUALIFICATION_TYPES,
   DESIRED_STUDY_LEVELS,
@@ -24,6 +25,7 @@ export function QualificationDataStep({
   onReset,
 }: QualificationDataStepProps) {
   const locale = useLocale();
+  const t = useTranslations("application");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isLocked = Boolean(data.lockedQualificationFields);
@@ -71,17 +73,7 @@ export function QualificationDataStep({
       return copy;
     });
 
-    if (method === "national_id") {
-      onChange({
-        verification_method: method,
-        seat_number: "",
-      });
-    } else {
-      onChange({
-        verification_method: method,
-        national_id: "",
-      });
-    }
+    onChange(applyVerificationMethod(data, method));
   };
 
   const handleResultCheckMethodChange = (
@@ -441,6 +433,11 @@ export function QualificationDataStep({
             {errors.identifier && (
               <p className="text-xs text-red-500 font-medium mt-1">
                 {errors.identifier}
+              </p>
+            )}
+            {data.verification_method === "national_id" && data.isNationalIdReadOnly && data.national_id && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("nationalIdFromProfile")}
               </p>
             )}
           </div>

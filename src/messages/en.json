@@ -149,6 +149,7 @@
     "applicationHeader": "Bachelor Admission",
     "applicationTitle": "Admission Application",
     "description": "Complete your personal, academic, and program selection information.",
+    "nationalIdFromProfile": "National ID is prefilled from your profile and cannot be changed here.",
     "personalInfo": "Personal Information",
     "contactInfo": "Contact Information",
     "academicInfo": "Academic Information",
