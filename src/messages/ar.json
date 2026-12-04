@@ -150,6 +150,11 @@
     "applicationHeader": "القبول في برنامج البكالوريوس",
     "applicationTitle": "طلب الالتحاق",
     "description": "أكمل بياناتك الشخصية والأكاديمية واختر البرامج المناسبة.",
+    "verificationStatus": {
+      "verified": "تم التحقق",
+      "manual": "إدخال يدوي",
+      "notAvailable": "غير متاح"
+    },
     "nationalIdFromProfile": "رقم الهوية معبأ مسبقًا من ملفك الشخصي ولا يمكن تعديله هنا.",
     "personalInfo": "البيانات الشخصية",
     "contactInfo": "بيانات التواصل",
@@ -2984,7 +2989,8 @@
       "submittedAt": "تاريخ الإرسال",
       "program": "البرنامج",
       "faculty": "الكلية",
-      "currentStatus": "الحالة الحالية"
+      "currentStatus": "الحالة الحالية",
+      "notAvailable": "غير متاح"
     },
     "status": {
       "underReview": "قيد المراجعة"
@@ -3015,6 +3021,8 @@
       "downloadReceipt": "تحميل الإيصال"
     },
     "receipt": {
+      "unavailableTitle": "الإيصال غير متاح",
+      "unavailableDescription": "إيصال الطلب غير متاح بعد. يمكنك متابعة حالة طلبك من صفحة الحالة.",
       "title": "إيصال إرسال طلب القبول",
       "studentName": "اسم الطالب"
     }

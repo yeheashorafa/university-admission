@@ -1,7 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import {
@@ -31,8 +30,6 @@ export function LandingPortalHero() {
   const locale = useLocale();
   const isAr = locale === "ar";
   const { user, isAuthenticated, role } = useCurrentAuth();
-  const router = useRouter();
-
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -42,27 +39,6 @@ export function LandingPortalHero() {
   const { data: apiApps } = useStudentApplicationsQuery();
   const studentApps = Array.isArray(apiApps) ? apiApps : [];
   const latestApp = studentApps[0];
-
-  const [trackQuery, setTrackQuery] = useState("");
-
-  function handleSearchTrack(e: React.FormEvent) {
-    e.preventDefault();
-    const query = trackQuery.trim();
-    if (!query) return;
-
-    if (!isAuthenticated) {
-      router.push(withLocale(locale, routes.login));
-      return;
-    }
-
-    import("sweetalert2").then((Swal) => {
-      Swal.default.fire({
-        title: "عملية معلقة (PENDING_BACKEND_API)",
-        text: "Endpoint documented but not enabled in current backend deployment.",
-        icon: "info",
-      });
-    });
-  }
 
   const newAppHref = !isAuthenticated
     ? routes.register
@@ -157,36 +133,6 @@ export function LandingPortalHero() {
                     : "My Applications"}
               </span>
             </Link>
-          </div>
-
-          {/* Quick Application Tracker Input (Mock Search Frontend Only) */}
-          <div className="pt-4">
-            <form
-              onSubmit={handleSearchTrack}
-              className="relative max-w-xl rounded-2xl bg-white/70 dark:bg-white/10 p-2 backdrop-blur-md border border-[#0d2b08]/15 dark:border-white/20 shadow-lg flex items-center gap-2"
-            >
-              <Search className="size-5 text-[#256b12] dark:text-[#76BC21] ms-2 shrink-0" />
-              <input
-                id="applicationTracker"
-                name="applicationTracker"
-                type="text"
-                value={trackQuery}
-                onChange={(e) => setTrackQuery(e.target.value)}
-                placeholder={
-                  isAr
-                    ? "أدخل رقم الطلب بعد تسجيل الدخول"
-                    : "Enter application number after login"
-                }
-                className="w-full bg-transparent px-2 py-1.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-300 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="shrink-0 inline-flex h-10 items-center justify-center rounded-xl bg-[#76BC21] px-4 text-xs font-black text-[#0d2b08] hover:bg-[#86cd29] transition"
-              >
-                {isAr ? "تتبع الطلب" : "Track"}
-              </button>
-            </form>
-
           </div>
 
           {/* Institutional Key Metrics */}

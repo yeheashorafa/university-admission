@@ -4,7 +4,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import { getProgramById } from "@/services/programs.service";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
 import { getGovernorateName } from "../../data/palestine-addresses.data";
@@ -22,6 +22,7 @@ type ReviewStepProps = {
 
 export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
   const locale = useLocale();
+  const t = useTranslations("application");
 
   const ids = state.preferences.preferences;
   const programs = useQueries({
@@ -140,11 +141,13 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {locale === "ar" ? "حالة التحقق من الوزارة" : "Ministry Verification Status"}
               </span>
               <span className="font-bold text-amber-600 dark:text-amber-400 mt-1 block text-xs">
-                {state.qualificationData?.verificationSource === "pending_backend_api"
-                  ? locale === "ar" ? "قيد الربط عند التوفر (PENDING_BACKEND_API)" : "Pending Integration (PENDING_BACKEND_API)"
-                  : state.qualificationData?.isQualificationVerified
-                  ? locale === "ar" ? "تم التحقق" : "Verified"
-                  : locale === "ar" ? "إدخال يدوي" : "Manual"}
+                {t(
+                  state.qualificationData?.isQualificationVerified
+                    ? "verificationStatus.verified"
+                    : state.qualificationData?.verificationSource === "manual"
+                      ? "verificationStatus.manual"
+                      : "verificationStatus.notAvailable",
+                )}
               </span>
             </div>
           </div>

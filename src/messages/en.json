@@ -150,6 +150,11 @@
     "applicationHeader": "Bachelor Admission",
     "applicationTitle": "Admission Application",
     "description": "Complete your personal, academic, and program selection information.",
+    "verificationStatus": {
+      "verified": "Verified",
+      "manual": "Manual entry",
+      "notAvailable": "Not available"
+    },
     "nationalIdFromProfile": "National ID is prefilled from your profile and cannot be changed here.",
     "personalInfo": "Personal Information",
     "contactInfo": "Contact Information",
@@ -2984,7 +2989,8 @@
       "submittedAt": "Submitted At",
       "program": "Program",
       "faculty": "Faculty",
-      "currentStatus": "Current Status"
+      "currentStatus": "Current Status",
+      "notAvailable": "Not available"
     },
     "status": {
       "underReview": "Under Review"
@@ -3015,6 +3021,8 @@
       "downloadReceipt": "Download Receipt"
     },
     "receipt": {
+      "unavailableTitle": "Receipt unavailable",
+      "unavailableDescription": "The application receipt is not available yet. You can track your application status from the status page.",
       "title": "Application Submission Receipt",
       "studentName": "Student Name"
     }
