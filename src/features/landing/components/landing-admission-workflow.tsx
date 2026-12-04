@@ -6,7 +6,6 @@ import {
   Sparkles,
   UserCheck,
   IdCard,
-  ClipboardList,
   CheckCircle2,
   GitCommit,
 } from "lucide-react";
@@ -47,7 +46,7 @@ export function LandingAdmissionWorkflow() {
       color: "bg-[#0396E9]/10 text-[#0396E9] border-[#0396E9]/30",
     },
     {
-      num: "05",
+      num: "04",
       title: isAr ? "إصدار الرقم الجامعي" : "University Student ID Issued",
       desc: isAr
         ? "توليد الرقم الجامعي الرسمي وفق تعليمات الجامعة بعد اعتماد القبول."
@@ -57,17 +56,7 @@ export function LandingAdmissionWorkflow() {
       color: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
     {
-      num: "06",
-      title: isAr ? "نموذج البحث الاجتماعي" : "Social Research Form",
-      desc: isAr
-        ? "تعبئة بيانات الحالة الاجتماعية والاقتصادية للأسرة للاستفادة من منح الجامعة."
-        : "Complete household economic survey for scholarship eligibility evaluation.",
-      icon: ClipboardList,
-      tag: isAr ? "دعم المنح" : "Scholarship",
-      color: "bg-[#0396E9]/10 text-[#0396E9] border-[#0396E9]/30",
-    },
-    {
-      num: "07",
+      num: "05",
       title: isAr ? "القبول النهائي والاعتماد" : "Final Admission Completed",
       desc: isAr
         ? "مبارك! أصبح ملف قبولك الجامعي مكتظاً ومعتمداً بالكامل في الجامعة الإسلامية."

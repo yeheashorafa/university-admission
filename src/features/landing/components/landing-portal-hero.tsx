@@ -120,8 +120,8 @@ export function LandingPortalHero() {
           {/* Subtitle */}
           <p className="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-200/90 sm:text-base">
             {isAr
-              ? "بوابة خدمات طلابية متكاملة تتيح لك اختيار الكلية أولاً ثم البرامج، تقديم طلبات متعددة، متابعة التدقيق الآلي للوثائق بالذكاء الاصطناعي، واستكمال نموذج البحث الاجتماعي للمنح."
-              : "An integrated university portal allowing students to select faculties, submit multiple applications, monitor AI document verification, and submit social research forms."}
+              ? "بوابة خدمات طلابية متكاملة تتيح لك اختيار الكلية أولاً ثم البرامج، تقديم طلبات متعددة، ومتابعة التدقيق الآلي للوثائق بالذكاء الاصطناعي وقرارات القبول."
+              : "An integrated university portal allowing students to select faculties, submit multiple applications, and monitor AI document verification and admission decisions."}
           </p>
 
           {/* Primary Action Buttons */}
@@ -465,14 +465,14 @@ export function LandingPortalHero() {
                     <ClipboardList className="size-4 text-[#256b12] dark:text-[#76BC21]" />
                     <span>
                       {isAr
-                        ? "3. إكمال الإجراءات والمنح"
-                        : "3. Complete Post-Approval Actions"}
+                        ? "3. متابعة قرارات القبول"
+                        : "3. Follow Admission Decisions"}
                     </span>
                   </div>
                   <p className="text-2xs text-slate-600 dark:text-slate-300 leading-relaxed ps-6">
                     {isAr
-                      ? "استكمال نموذج البحث الاجتماعي للمنح."
-                      : "Complete the social research form to apply for scholarships."}
+                      ? "تابع قرارات القبول والخطوات التالية من داخل البوابة."
+                      : "Review admission decisions and next steps in your portal."}
                   </p>
                 </div>
               </div>

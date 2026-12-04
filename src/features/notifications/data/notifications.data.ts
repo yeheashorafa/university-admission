@@ -52,17 +52,6 @@ export const studentNotificationsMock: StudentNotification[] = [
     actionHref: "/documents",
   },
   {
-    id: "5",
-    title: "Social Research Form Required",
-    message:
-      "Your university number has been issued. Please fill out the social research form.",
-    type: "admission",
-    status: "read",
-    time: "Yesterday, 04:10 PM",
-    actionLabel: "Fill Research Form",
-    actionHref: "/social-research",
-  },
-  {
     id: "6",
     title: "Admission Application Completed",
     message:

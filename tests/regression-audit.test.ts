@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
@@ -33,6 +33,7 @@ import { ApplicationSummaryCard } from "../src/features/admin/application-detail
 import { RoleGuard } from "../src/components/auth/role-guard";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
 import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
+import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
@@ -981,6 +982,50 @@ test("missing English program name shows the translated placeholder without Arab
 
   assert.match(markup, /Name unavailable/);
   assert.doesNotMatch(markup, /اسم عربي/);
+});
+
+const guestAuth: CurrentAuthState = {
+  isHydrated: true,
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  role: null,
+};
+
+function renderEnglishPage(element: React.ReactElement) {
+  return renderToStaticMarkup(
+    React.createElement(
+      AppRouterContext.Provider,
+      { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
+      React.createElement(AuthProvider, { value: guestAuth },
+        React.createElement(QueryClientProvider, { client: new QueryClient() },
+          React.createElement(NextIntlClientProvider, { locale: "en", messages: enMessages }, element),
+        ),
+      ),
+    ),
+  );
+}
+
+test("landing has no social research entry point", () => {
+  const files = [
+    "src/features/landing/page.tsx",
+    "src/features/landing/components/quick-services.tsx",
+    "src/features/landing/components/landing-admission-workflow.tsx",
+    "src/features/landing/components/landing-portal-hero.tsx",
+    "src/features/landing/components/landing-applications-preview.tsx",
+    "src/features/notifications/data/notifications.data.ts",
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /social\s*research|social-research|البحث الاجتماعي/i, file);
+  }
+});
+
+test("direct social research route shows only the unavailable state", () => {
+  const markup = renderEnglishPage(React.createElement(SocialResearchUnavailableState));
+  assert.match(markup, /Social research is currently unavailable/);
+  assert.match(markup, /Back to Application Status/);
+  assert.doesNotMatch(markup, /<form|<button|PENDING_BACKEND_API|Fill Social Research Form/i);
 });
 
 test("preferences show only eligible programs and explain a missing secondary-school average", () => {

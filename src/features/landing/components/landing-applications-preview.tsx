@@ -50,10 +50,10 @@ export function LandingApplicationsPreview() {
       statusBg: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
       progress: 100,
       nextAction: isAr
-        ? "ملف القبول مكتمل ورسمي، يمكنك تعبئة نموذج البحث الاجتماعي للمنح"
-        : "Admission active and verified. Proceed to social research for scholarships",
+        ? "ملف القبول مكتمل ورسمي، يمكنك متابعة بياناتك من الملف الشخصي"
+        : "Admission active and verified. Review your details in your profile",
       actionText: isAr ? "عرض بطاقة الملف" : "View Final File",
-      actionHref: routes.socialResearch,
+      actionHref: routes.profile,
       btnClass: "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700",
       icon: CheckCircle2,
     },
@@ -76,7 +76,7 @@ export function LandingApplicationsPreview() {
           <p className="max-w-2xl text-xs md:text-sm text-muted-foreground leading-relaxed">
             {isAr
               ? "تسمح البوابة للطالب بتقديم رغبات متعددة في كليات مختلفة (مثل الحاسوب والهندسة والآداب). يمكنك تتبع كل طلب على حدة، ومتابعة نسبة التدقيق بالذكاء الاصطناعي بشكل مستقل."
-              : "Our university gateway lets you file distinct applications across different faculties and track status, AI document verification, and social research for each file separately."}
+              : "Our university gateway lets you file distinct applications across different faculties and track status and AI document verification for each file separately."}
           </p>
         </div>
 

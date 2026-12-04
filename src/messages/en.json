@@ -3008,7 +3008,9 @@
       "married": "Married",
       "orphan": "Orphan",
       "special_case": "Special case"
-    }
+    },
+    "unavailableTitle": "Social research is currently unavailable",
+    "unavailableDescription": "This service is not available at the moment. You can return to your application status to continue."
   },
   "errors": {
     "unauthorizedTitle": "You do not have permission to access this page",
