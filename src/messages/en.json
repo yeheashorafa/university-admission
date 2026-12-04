@@ -647,7 +647,10 @@
         "title": "Business Administration",
         "description": "A program that prepares students in management, planning, marketing, and entrepreneurship."
       }
-    }
+    },
+    "nameUnavailable": "Name unavailable",
+    "loadError": "Unable to load the programs right now. Please try again later.",
+    "retry": "Retry"
   },
   "programsDetails": {
     "whyStudy": "Why study this program?",

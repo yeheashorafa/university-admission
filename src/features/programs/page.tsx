@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { CardsGridSkeleton } from "@/components/common/loading/cards-grid-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,6 +26,7 @@ import {
 
 export function ProgramsPage() {
   const locale = useLocale();
+  const t = useTranslations("programsPage");
   const searchParams = useSearchParams();
 
   const [facultySearch, setFacultySearch] = useState("");
@@ -146,9 +147,7 @@ export function ProgramsPage() {
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />
             <h3 className="text-base font-bold text-red-800">
-              {locale === "ar"
-                ? "تعذر تحميل الكليات حاليًا. يرجى المحاولة لاحقًا."
-                : "Unable to load faculties right now. Please try again later."}
+              {t("loadError")}
             </h3>
             <button
               type="button"
@@ -158,7 +157,7 @@ export function ProgramsPage() {
               }}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
             >
-              {locale === "ar" ? "إعادة المحاولة" : "Retry Connection"}
+              {t("retry")}
             </button>
           </div>
         ) : (

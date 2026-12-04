@@ -35,6 +35,12 @@ import { ProgramContentSections } from "../src/features/programs/details/compone
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
+import { extractLastPage } from "../src/lib/api/response";
+import {
+  mapFacultyToViewModel,
+  mapProgramToViewModel,
+} from "../src/features/programs/types";
+import { getDegreeTranslationKey } from "../src/features/programs/utils/degree";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -838,6 +844,62 @@ test("online payment routes are absent and admission stays available", () => {
     assert.equal(existsSync(path), false, path);
   }
   assert.equal(canAccessRoute(userRoles.student, "/en/applications/new"), true);
+});
+
+test("catalog pagination reads nested and flat last_page values safely", () => {
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: 4 } } }), 4);
+  assert.equal(extractLastPage({ data: [], meta: { last_page: 3 } }), 3);
+  assert.equal(extractLastPage({ meta: { last_page: "2" } }), 2);
+  assert.equal(extractLastPage({ data: { last_page: 5 } }), 5);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: 0 } } }), 1);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: -2 } } }), 1);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: null } } }), 1);
+  assert.equal(extractLastPage(null), 1);
+  assert.equal(extractLastPage("unexpected"), 1);
+});
+
+test("catalog mappers are strictly locale-based and preserve only valid minimums", () => {
+  const faculty = {
+    id: 5,
+    name_ar: "كلية العلوم",
+    name_en: "",
+    description_ar: "وصف",
+    description_en: null,
+  };
+  assert.equal(mapFacultyToViewModel(faculty, "en").name, "");
+  assert.equal(mapFacultyToViewModel(faculty, "en").description, "");
+  assert.equal(mapFacultyToViewModel(faculty, "ar").name, "كلية العلوم");
+
+  const program = {
+    id: 9,
+    name_ar: "برنامج",
+    name_en: "",
+    description_ar: "وصف",
+    description_en: "",
+    minimum_average: 0,
+    degree: "Bachelor",
+    branches: [{ id: 1, name_ar: "علمي", name_en: "" }],
+    faculty: { id: 5, name_ar: "كلية العلوم", name_en: "" },
+  };
+  const english = mapProgramToViewModel(program, "en");
+  assert.equal(english.name, "");
+  assert.equal(english.description, "");
+  assert.equal(english.minimumAverage, 0);
+  assert.deepEqual(english.branches, []);
+  assert.equal(english.facultyName, "");
+
+  const arabic = mapProgramToViewModel({
+    ...program,
+    minimum_average: 82.5,
+    branches: [{ id: 1, name_ar: "علمي", name_en: "Scientific" }],
+  }, "ar");
+  assert.equal(arabic.minimumAverage, 82.5);
+  assert.deepEqual(arabic.branches, ["علمي"]);
+
+  assert.equal(mapProgramToViewModel({ ...program, minimum_average: Number.NaN }, "en").minimumAverage, 0);
+  assert.equal(getDegreeTranslationKey("Bachelor"), "degrees.bachelor");
+  assert.equal(getDegreeTranslationKey("دبلوم"), "degrees.diploma");
+  assert.equal(getDegreeTranslationKey("Master"), null);
 });
 
 test("catalog details render informative fees and branch-specific admission thresholds", () => {
