@@ -84,10 +84,19 @@ export function normalizeStudentProfile(raw: unknown): StudentProfile {
   };
 }
 
+export function matchesLocaleScript(value: string | null | undefined, locale: string): boolean {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return false;
+
+  const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
+  const hasLatin = /[A-Za-z]/.test(trimmed);
+
+  return locale === "ar" ? hasArabic : hasLatin && !hasArabic;
+}
+
 /**
- * Derives student display name following locale-based priority:
- * For 'en': EN parts -> AR parts -> profile/user names -> Fallback
- * For 'ar': AR parts -> EN parts -> profile/user names -> Fallback
+ * Derives the student display name without cross-language fallback.
+ * Only name parts and profile/user names matching the current locale script are used.
  */
 export function getStudentDisplayName(
   profile: StudentProfile | null | undefined,
@@ -126,37 +135,25 @@ export function getStudentDisplayName(
     }
   }
 
-  // 1 & 2. Try Locale-preferred name parts first
-  if (isAr) {
-    if (arName) return arName;
-    if (enName) return enName;
-  } else {
-    if (enName) return enName;
-    if (arName) return arName;
+  const localeName = isAr ? arName : enName;
+  if (localeName && matchesLocaleScript(localeName, locale)) {
+    return localeName;
   }
 
-  // 3. profile.name
-  if (profile?.name && profile.name.trim().length > 0) {
-    return profile.name.trim();
-  }
-
-  // 4. profile.full_name
   const fullNameSnake = (profile as Record<string, unknown> | undefined)?.full_name;
-  if (typeof fullNameSnake === "string" && fullNameSnake.trim().length > 0) {
-    return fullNameSnake.trim();
+  const candidates = [
+    profile?.name,
+    typeof fullNameSnake === "string" ? fullNameSnake : undefined,
+    profile?.fullName,
+    user?.name,
+  ];
+
+  for (const candidate of candidates) {
+    if (matchesLocaleScript(candidate, locale)) {
+      return candidate!.trim();
+    }
   }
 
-  // 5. profile.fullName
-  if (profile?.fullName && profile.fullName.trim().length > 0) {
-    return profile.fullName.trim();
-  }
-
-  // 6. user.name
-  if (user?.name && user.name.trim().length > 0) {
-    return user.name.trim();
-  }
-
-  // 7. localized fallback only if all missing
   return unavailableText;
 }
 

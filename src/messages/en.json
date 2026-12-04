@@ -143,7 +143,8 @@
     "admissionPortalBrand": "Admission Portal",
     "accessibility": {
       "closeSidebar": "Close sidebar"
-    }
+    },
+    "nameUnavailable": "Name unavailable"
   },
   "application": {
     "applicationHeader": "Bachelor Admission",
@@ -1358,7 +1359,24 @@
     "familyNameEn": "Family name (English)",
     "placeOfBirth": "Place of birth",
     "officialAddress": "Official address",
-    "missingBaseFieldsError": "Please fill in all basic personal details before saving."
+    "missingBaseFieldsError": "Please fill in all basic personal details before saving.",
+    "unavailable": "Unavailable",
+    "activeStudent": "Active Student",
+    "profileLoadError": "Unable to load profile data.",
+    "loadingSession": "Loading session...",
+    "accountNotVerified": "Account Not Verified",
+    "verifyAccountBeforeProfile": "Please verify your account before viewing your profile.",
+    "verifyAccount": "Verify Account",
+    "unableToLoadProfile": "Unable to load profile data",
+    "backendVerificationBypass": "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass.",
+    "retry": "Retry",
+    "loadingError": "Loading Error",
+    "socialInfoLoadError": "Unable to load additional social/contact information.",
+    "readOnly": "Read-only",
+    "selectGovernorate": "Select Governorate",
+    "contactNoChanges": "No changes to save",
+    "contactSaveSuccess": "Contact details saved successfully",
+    "contactSaveFailed": "Failed to save contact details"
   },
   "notifications": {
     "subtitle": "Student Center",

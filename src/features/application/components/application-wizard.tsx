@@ -54,6 +54,7 @@ import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants
 import { resetQualificationData } from "../utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { applicationSteps } from "../data/application.data";
+import { getGovernorateId } from "../data/palestine-addresses.data";
 import { QualificationDataStep } from "./steps/qualification-data-step";
 import { AdmissionTypeStep } from "./steps/admission-type-step";
 import { TawjihiDataStep } from "./steps/tawjihi-data-step";
@@ -254,7 +255,7 @@ export function ApplicationWizard() {
                     ...curr.contact,
                     email: curr.contact.email || p.email || user?.email || "",
                     mobile: curr.contact.mobile || p.phone || user?.phone || "",
-                    governorate: curr.contact.governorate || embeddedSocial.governorate || "",
+                    governorate: getGovernorateId(curr.contact.governorate || embeddedSocial.governorate),
                     city: curr.contact.city || embeddedSocial.city || "",
                     neighborhood: curr.contact.neighborhood || embeddedSocial.neighborhood || "",
                     street: curr.contact.street || embeddedSocial.street || "",
@@ -292,7 +293,7 @@ export function ApplicationWizard() {
             },
             contact: {
               ...curr.contact,
-              governorate: (s.governorate as string) || curr.contact.governorate,
+              governorate: getGovernorateId((s.governorate as string) || curr.contact.governorate),
               city: (s.city as string) || curr.contact.city,
               neighborhood: (s.neighborhood as string) || curr.contact.neighborhood,
               street: (s.street as string) || curr.contact.street,

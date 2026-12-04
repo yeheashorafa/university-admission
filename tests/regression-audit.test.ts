@@ -45,6 +45,14 @@ import {
 } from "../src/features/programs/types";
 import { getDegreeTranslationKey } from "../src/features/programs/utils/degree";
 import {
+  getStudentDisplayName,
+  matchesLocaleScript,
+} from "../src/lib/adapters/student-profile-adapter";
+import {
+  getGovernorateId,
+  getGovernorateName,
+} from "../src/features/application/data/palestine-addresses.data";
+import {
   applyVerificationMethod,
   resetQualificationData,
 } from "../src/features/application/utils/qualification-identity";
@@ -1125,6 +1133,47 @@ test("preferences show the threshold note only for hidden programs in the curren
 
   assert.match(html, /Some programs are hidden because your average is below their minimum requirement/);
   assert.doesNotMatch(html, /Hidden program/);
+});
+
+test("profile display names never cross the active language script", () => {
+  const profile = {
+    personal_information: {
+      first_name_ar: "أحمد",
+      family_name_ar: "محمد",
+      first_name_en: "Ahmed",
+      family_name_en: "Mohammed",
+    },
+    name: "أحمد محمد",
+  };
+
+  assert.equal(getStudentDisplayName(profile, null, "en"), "Ahmed Mohammed");
+  assert.equal(getStudentDisplayName(profile, null, "ar"), "أحمد محمد");
+
+  const arabicOnly = {
+    personal_information: {
+      first_name_ar: "أحمد",
+      family_name_ar: "محمد",
+    },
+    name: "أحمد محمد",
+  };
+  assert.equal(getStudentDisplayName(arabicOnly, null, "en"), "Unavailable");
+  assert.equal(getStudentDisplayName(arabicOnly, null, "ar"), "أحمد محمد");
+
+  assert.equal(matchesLocaleScript("Ahmed", "en"), true);
+  assert.equal(matchesLocaleScript("أحمد", "en"), false);
+  assert.equal(matchesLocaleScript("أحمد", "ar"), true);
+  assert.equal(matchesLocaleScript("Ahmed", "ar"), false);
+  assert.equal(matchesLocaleScript("", "en"), false);
+});
+
+test("governorates resolve canonical IDs and localized display labels", () => {
+  assert.equal(getGovernorateId("Gaza"), "gaza");
+  assert.equal(getGovernorateId("غزة"), "gaza");
+  assert.equal(getGovernorateId("north_gaza"), "north_gaza");
+  assert.equal(getGovernorateName("gaza", "en"), "Gaza");
+  assert.equal(getGovernorateName("gaza", "ar"), "غزة");
+  assert.equal(getGovernorateName("North Gaza", "ar"), "شمال غزة");
+  assert.equal(getGovernorateId("unknown"), "unknown");
 });
 
 test("status selection excludes draft and cancelled applications", () => {

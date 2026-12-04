@@ -8,12 +8,16 @@ import { FormSkeleton } from "@/components/common/loading/form-skeleton";
 import { useMyProfileQuery, useUpdateMyProfileMutation } from "@/hooks/queries/use-profile-queries";
 import { useSocialInformationQuery, useUpdateSocialInformationMutation } from "@/hooks/queries/use-social-information-queries";
 import { useAuthStore } from "@/stores/auth.store";
+import {
+  getGovernorateId,
+  getGovernorateName,
+  governorates,
+} from "@/features/application/data/palestine-addresses.data";
 
 
 export function ContactInformationForm() {
   const t = useTranslations("profile");
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const user = useAuthStore((state) => state.user);
   const { data: profile, isLoading: loadingProfile } = useMyProfileQuery();
@@ -39,7 +43,7 @@ export function ContactInformationForm() {
   const initialCity = effectiveSocial?.city || profile?.city || "";
   const initialAddress =
     [
-      effectiveSocial?.governorate,
+      getGovernorateName(effectiveSocial?.governorate, locale),
       effectiveSocial?.city,
       effectiveSocial?.neighborhood,
       effectiveSocial?.street,
@@ -51,7 +55,7 @@ export function ContactInformationForm() {
 
   const firstAddress = (profile?.addresses?.[0] ?? null) as Record<string, string> | null;
   const firstEmergency = (profile?.emergency_contacts?.[0] ?? null) as Record<string, string> | null;
-  const initialGovernorate = firstAddress?.governorate ?? "";
+  const initialGovernorate = getGovernorateId(firstAddress?.governorate || effectiveSocial?.governorate);
   const initialAddressLine = firstAddress?.address_line ?? "";
   const initialEmergencyName = firstEmergency?.name ?? "";
   const initialEmergencyRelationship = firstEmergency?.relationship ?? "";
@@ -150,15 +154,14 @@ export function ContactInformationForm() {
       }
 
       if (!hasChanges) {
-        toast.info(isAr ? "لم يتم إجراء أي تغييرات" : "No changes to save");
+        toast.info(t("contactNoChanges"));
         return;
       }
 
       setUserEdits({});
-      toast.success(isAr ? "تم حفظ معلومات الاتصال بنجاح" : "Contact details saved successfully");
-    } catch (err) {
-      const msg = (err as Error)?.message || (isAr ? "فشل حفظ معلومات الاتصال" : "Failed to save contact details");
-      toast.error(msg);
+      toast.success(t("contactSaveSuccess"));
+    } catch {
+      toast.error(t("contactSaveFailed"));
     }
   }
 
@@ -183,18 +186,14 @@ export function ContactInformationForm() {
         <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[18px] border border-destructive/30 bg-destructive/10 p-4">
           <div className="flex items-center gap-3 text-sm font-semibold text-destructive">
             <Lock className="size-5 shrink-0" />
-            <span>
-              {isAr
-                ? "تعذر تحميل بيانات التواصل الإضافية (مثل الهاتف البديل والمدينة)."
-                : "Unable to load additional social/contact information."}
-            </span>
+            <span>{t("socialInfoLoadError")}</span>
           </div>
           <button
             type="button"
             onClick={() => refetchSocial()}
             className="inline-flex h-9 items-center justify-center rounded-lg bg-destructive px-4 text-xs font-bold text-destructive-foreground transition hover:bg-destructive/90"
           >
-            {isAr ? "إعادة المحاولة" : "Retry"}
+            {t("retry")}
           </button>
         </div>
       )}
@@ -211,7 +210,7 @@ export function ContactInformationForm() {
             </label>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
               <Lock className="size-3" />
-              {isAr ? "غير قابل للتعديل" : "Read-only"}
+              {t("readOnly")}
             </span>
           </div>
 
@@ -265,12 +264,27 @@ export function ContactInformationForm() {
         <div className="md:col-span-2 mt-2 rounded-xl border border-dashed border-border bg-muted/30 p-5">
           <h3 className="mb-4 text-sm font-bold text-foreground">{t("currentAddress")}</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <ProfileInput
-              id="governorate"
-              label={t("governorate")}
-              value={formValues.governorate}
-              onChange={(value) => updateField("governorate", value)}
-            />
+            <div>
+              <label
+                htmlFor="governorate"
+                className="mb-2 block text-sm font-medium text-muted-foreground"
+              >
+                {t("governorate")}
+              </label>
+              <select
+                id="governorate"
+                value={formValues.governorate}
+                onChange={(event) => updateField("governorate", event.target.value)}
+                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              >
+                <option value="">{t("selectGovernorate")}</option>
+                {governorates.map((governorate) => (
+                  <option key={governorate.id} value={governorate.id}>
+                    {locale === "ar" ? governorate.nameAr : governorate.nameEn}
+                  </option>
+                ))}
+              </select>
+            </div>
             <ProfileInput
               id="address-line"
               label={t("addressLine")}

@@ -7,7 +7,7 @@ import { getProgramById } from "@/services/programs.service";
 import { useLocale } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
-import { governorates } from "../../data/palestine-addresses.data";
+import { getGovernorateName } from "../../data/palestine-addresses.data";
 
 import {
   QUALIFICATION_TYPES,
@@ -30,12 +30,6 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
       queryFn: () => getProgramById(id),
     })),
   });
-
-  const getGovernorateName = (id: string) => {
-    const gov = governorates.find((g) => g.id === id);
-    if (!gov) return id;
-    return locale === "ar" ? gov.nameAr : gov.nameEn;
-  };
 
   const getProgramName = (id: string | number) => {
     const strId = String(id);
@@ -398,7 +392,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {locale === "ar" ? "العنوان بالتفصيل" : "Detailed Address"}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {getGovernorateName(state.contact.governorate)} / {state.contact.city} / {state.contact.neighborhood}{" "}
+                {getGovernorateName(state.contact.governorate, locale)} / {state.contact.city} / {state.contact.neighborhood}{" "}
                 {state.contact.street && `- ${state.contact.street}`}
               </span>
             </div>

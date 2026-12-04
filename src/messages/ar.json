@@ -143,7 +143,8 @@
     "admissionPortalBrand": "بوابة القبول",
     "accessibility": {
       "closeSidebar": "إغلاق القائمة الجانبية"
-    }
+    },
+    "nameUnavailable": "الاسم غير متوفر"
   },
   "application": {
     "applicationHeader": "القبول في برنامج البكالوريوس",
@@ -1358,7 +1359,24 @@
     "familyNameEn": "اسم العائلة بالإنجليزية",
     "placeOfBirth": "مكان الميلاد",
     "officialAddress": "العنوان الرسمي",
-    "missingBaseFieldsError": "يرجى تعبئة جميع بياناتك الشخصية الأساسية قبل الحفظ."
+    "missingBaseFieldsError": "يرجى تعبئة جميع بياناتك الشخصية الأساسية قبل الحفظ.",
+    "unavailable": "غير متوفر",
+    "activeStudent": "طالب مفعل",
+    "profileLoadError": "تعذر تحميل بيانات الملف الشخصي.",
+    "loadingSession": "جاري تحميل الجلسة...",
+    "accountNotVerified": "حساب غير مفعل",
+    "verifyAccountBeforeProfile": "يرجى تفعيل حسابك قبل عرض بيانات الملف الشخصي.",
+    "verifyAccount": "تفعيل الحساب",
+    "unableToLoadProfile": "تعذر تحميل بيانات الملف الشخصي",
+    "backendVerificationBypass": "الباك ما زال يطلب تفعيل الحساب. يرجى تفعيل التجاوز المؤقت من جهة الباك.",
+    "retry": "إعادة المحاولة",
+    "loadingError": "خطأ في التحميل",
+    "socialInfoLoadError": "تعذر تحميل بيانات التواصل الإضافية (مثل الهاتف البديل والمدينة).",
+    "readOnly": "غير قابل للتعديل",
+    "selectGovernorate": "اختر المحافظة",
+    "contactNoChanges": "لم يتم إجراء أي تغييرات",
+    "contactSaveSuccess": "تم حفظ معلومات الاتصال بنجاح",
+    "contactSaveFailed": "فشل حفظ معلومات الاتصال"
   },
   "notifications": {
     "subtitle": "مركز الطالب",
