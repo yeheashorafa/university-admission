@@ -13,19 +13,14 @@ export function SubmittedApplicationSummary() {
         {t("summary.title")}
       </h2>
 
-      {/* PENDING_BACKEND_API: application summary data not yet available */}
-      <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-mono text-amber-700 dark:text-amber-300">
-        PENDING_BACKEND_API — بيانات الطلب المؤكدة غير متاحة بعد من الخادم
-      </div>
-
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SummaryBox label={t("summary.applicationNo")} value="—" highlight />
-        <SummaryBox label={t("summary.submittedAt")} value="—" />
-        <SummaryBox label={t("summary.program")} value="—" />
-        <SummaryBox label={t("summary.faculty")} value="—" />
+        <SummaryBox label={t("summary.applicationNo")} value={t("summary.notAvailable")} highlight />
+        <SummaryBox label={t("summary.submittedAt")} value={t("summary.notAvailable")} />
+        <SummaryBox label={t("summary.program")} value={t("summary.notAvailable")} />
+        <SummaryBox label={t("summary.faculty")} value={t("summary.notAvailable")} />
         <SummaryBox
           label={t("summary.currentStatus")}
-          value={t("status.underReview")}
+          value={t("summary.notAvailable")}
           highlight
         />
       </div>

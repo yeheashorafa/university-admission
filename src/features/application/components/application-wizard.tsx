@@ -570,7 +570,7 @@ export function ApplicationWizard() {
 
     try {
       if (currentStep === 1) {
-        // PENDING_BACKEND_API: map qualificationData to backend once admission qualification endpoint or fields are provided.
+        // Qualification data stays in the frontend draft until the backend supports these admission fields.
         // Currently qualificationData remains in frontend draft state only.
       } else if (currentStep === 3) {
         // Do not call PUT /student/profile here. Secondary school fields are stored in local state only.

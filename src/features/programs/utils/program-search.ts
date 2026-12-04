@@ -1,4 +1,4 @@
-import type { FacultyId } from "../data/programs.data";
+import type { FacultyId } from "../types";
 
 export const facultySearchKeywords: Record<FacultyId, string> = {
   informationTechnology:

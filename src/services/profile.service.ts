@@ -53,7 +53,6 @@ export type StudentProfile = {
   emergency_contacts?: Record<string, unknown>;
   secondary_school_record?: Record<string, unknown> | null;
   secondary_school_records?: Record<string, unknown>[];
-  // PENDING_BACKEND_API: University number issue endpoint pending
   universityNumber?: string;
 };
 

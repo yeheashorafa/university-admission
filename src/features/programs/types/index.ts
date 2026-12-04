@@ -3,6 +3,16 @@ import type {
   PublicProgram,
 } from "@/services/public-catalog.service";
 
+export type FacultyId =
+  | "informationTechnology"
+  | "engineering"
+  | "medicine"
+  | "healthSciences"
+  | "science"
+  | "education"
+  | "shariaLaw"
+  | "business";
+
 export type FacultyViewModel = {
   id: string;
   name: string;

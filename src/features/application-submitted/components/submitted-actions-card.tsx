@@ -12,8 +12,8 @@ export function SubmittedActionsCard() {
 
   async function handleDownloadReceipt() {
     await Swal.fire({
-      title: "عملية معلقة (PENDING_BACKEND_API)",
-      text: "تحميل إيصال الطلب غير متاح حالياً. سيكون متاحاً بعد ربط بيانات الطلب من الخادم.",
+      title: t("receipt.unavailableTitle"),
+      text: t("receipt.unavailableDescription"),
       icon: "info",
     });
   }
@@ -23,13 +23,6 @@ export function SubmittedActionsCard() {
       <h2 className="mb-5 text-xl font-bold text-primary">
         {t("actions.title")}
       </h2>
-
-      <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-        <p className="text-xs font-mono text-amber-700 dark:text-amber-300">
-          PENDING_BACKEND_API — رقم الطلب غير متاح
-        </p>
-        <p className="mt-1 text-xl font-bold text-muted-foreground">—</p>
-      </div>
 
       <div className="flex flex-col gap-3">
         <Link
