@@ -49,6 +49,10 @@ import {
   resetQualificationData,
 } from "../src/features/application/utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
+import {
+  isStatusApplicationVisible,
+  selectVisibleStatusApplication,
+} from "../src/features/status/utils/student-status-workflow";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
@@ -1121,6 +1125,24 @@ test("preferences show the threshold note only for hidden programs in the curren
 
   assert.match(html, /Some programs are hidden because your average is below their minimum requirement/);
   assert.doesNotMatch(html, /Hidden program/);
+});
+
+test("status selection excludes draft and cancelled applications", () => {
+  assert.equal(isStatusApplicationVisible("draft"), false);
+  assert.equal(isStatusApplicationVisible("cancelled"), false);
+  assert.equal(isStatusApplicationVisible("canceled"), false);
+  assert.equal(isStatusApplicationVisible("submitted"), true);
+  assert.equal(isStatusApplicationVisible("accepted"), true);
+
+  const applications = [
+    { id: 1, status: "draft" },
+    { id: 2, status: "cancelled" },
+    { id: 3, status: "submitted" },
+    { id: 4, status: "accepted" },
+  ];
+  assert.equal(selectVisibleStatusApplication(applications)?.id, 3);
+  assert.equal(selectVisibleStatusApplication([{ id: 5, status: "draft" }]), null);
+  assert.equal(selectVisibleStatusApplication(null), null);
 });
 
 test("preference eligibility errors are detected only for relevant 422 validation failures", () => {

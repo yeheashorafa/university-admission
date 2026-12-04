@@ -1190,7 +1190,7 @@
   "studentStatusWorkflow": {
     "badge": "Admission Application Tracking",
     "title": "Your Application Status",
-    "description": "Follow the stages of your admission application from submission to university number issuance and social research completion.",
+    "description": "Follow the stages of your admission application from submission to the final decision.",
     "currentStatus": "Current Status",
     "program": "Program",
     "faculty": "Faculty",
@@ -1271,7 +1271,18 @@
         "title": "Admission Completed",
         "description": "All application stages have been completed successfully."
       }
-    }
+    },
+    "notAvailable": "Not available",
+    "loadErrorTitle": "Failed to load application status",
+    "loadErrorDescription": "Could not connect to the server. Please try again.",
+    "retry": "Retry",
+    "noApplications": "No submitted applications found.",
+    "returnedTitle": "Application Returned for Revision",
+    "returnedDescription": "Your application was returned by the admission office. Please review feedback and update details or attachments.",
+    "editApplication": "Edit Application Details",
+    "acceptedTitle": "Congratulations! Application Accepted",
+    "acceptedDescription": "Your admission application has been officially accepted. Please complete your profile and documents.",
+    "manageDocuments": "Manage Documents & Profile"
   },
   "profile": {
     "title": "Profile",
