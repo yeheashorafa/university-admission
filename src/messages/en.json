@@ -1031,7 +1031,13 @@
           }
         ]
       }
-    }
+    },
+    "nameUnavailable": "Name unavailable",
+    "applicationGuidance": "Application Guidance",
+    "applicationGuidanceDescription": "To apply, please log in to your student account and navigate to My Applications > New Application.",
+    "loadError": "Unable to load this program",
+    "loadErrorDescription": "The program details are unavailable right now. Please try again later.",
+    "retry": "Retry"
   },
   "dashboard": {
     "title": "Student Dashboard",

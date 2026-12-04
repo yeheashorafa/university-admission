@@ -32,6 +32,7 @@ import { mapBackendApplicationToWorkflowApplication } from "../src/features/admi
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
+import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
@@ -948,9 +949,8 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   );
 
   assert.match(markup, /Some content is only available in Arabic/);
-  assert.match(markup, /lang="ar" dir="rtl">وصف البرنامج/);
-  assert.match(markup, /lang="ar" dir="rtl">سبب الدراسة/);
-  assert.match(markup, /lang="ar" dir="rtl">البحث الطبي/);
+  assert.doesNotMatch(markup, /وصف البرنامج|سبب الدراسة|البحث الطبي/);
+  assert.doesNotMatch(markup, /lang="ar"/);
   assert.match(markup, /lang="en" dir="ltr">Clinical medicine/);
   assert.doesNotMatch(markup, /Objectives|Learning Outcomes|Courses/);
 
@@ -963,6 +963,24 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   assert.match(arabic, /وصف البرنامج/);
   assert.match(arabic, /الطب السريري/);
   assert.doesNotMatch(arabic, /بعض المحتوى متوفر بالعربية فقط|Clinical medicine/);
+});
+
+test("missing English program name shows the translated placeholder without Arabic", () => {
+  const program = mapProgramToViewModel({
+    id: 3,
+    name_ar: "اسم عربي",
+    name_en: "",
+  }, "en");
+
+  const markup = renderToStaticMarkup(
+    React.createElement(NextIntlClientProvider, {
+      locale: "en",
+      messages: enMessages,
+    }, React.createElement(ProgramDetailsHero, { program })),
+  );
+
+  assert.match(markup, /Name unavailable/);
+  assert.doesNotMatch(markup, /اسم عربي/);
 });
 
 test("preferences show only eligible programs and explain a missing secondary-school average", () => {

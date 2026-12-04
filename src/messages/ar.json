@@ -1031,7 +1031,13 @@
           }
         ]
       }
-    }
+    },
+    "nameUnavailable": "الاسم غير متوفر",
+    "applicationGuidance": "معلومات التقديم",
+    "applicationGuidanceDescription": "للتقديم، يرجى الدخول إلى حساب الطالب ثم الذهاب إلى طلباتي > طلب جديد.",
+    "loadError": "تعذر تحميل هذا البرنامج",
+    "loadErrorDescription": "بيانات البرنامج غير متوفرة حاليًا. يرجى المحاولة لاحقًا.",
+    "retry": "إعادة المحاولة"
   },
   "dashboard": {
     "title": "لوحة الطالب",
