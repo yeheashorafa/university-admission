@@ -737,7 +737,13 @@
     "nationalId": "رقم الهوية",
     "nationalIdRequired": "رقم الهوية مطلوب",
     "nationalIdMaxLength": "رقم الهوية يجب ألا يتجاوز 20 خانة",
-    "nationalIdAlreadyTaken": "رقم الهوية مستخدم من قبل."
+    "nationalIdAlreadyTaken": "رقم الهوية مستخدم من قبل.",
+    "invalidEmailFormat": "صيغة البريد الإلكتروني غير صحيحة",
+    "phoneNumberRequired": "رقم الهاتف مطلوب",
+    "resetPasswordEmailAndCodeRequired": "أدخل البريد والرمز المكوّن من ستة أرقام",
+    "resetPasswordTooManyAttempts": "محاولات كثيرة. حاول مجدداً بعد انتهاء صلاحية الرمز.",
+    "resetPasswordCodeInvalid": "الرمز غير صالح أو منتهي الصلاحية.",
+    "resetPasswordCodeLabel": "رمز إعادة التعيين"
   },
   "landing": {
     "nav": {

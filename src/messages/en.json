@@ -737,7 +737,13 @@
     "nationalId": "National ID",
     "nationalIdRequired": "National ID is required",
     "nationalIdMaxLength": "National ID cannot exceed 20 characters",
-    "nationalIdAlreadyTaken": "National ID has already been taken."
+    "nationalIdAlreadyTaken": "National ID has already been taken.",
+    "invalidEmailFormat": "Invalid email format",
+    "phoneNumberRequired": "Phone number is required",
+    "resetPasswordEmailAndCodeRequired": "Enter your email and six-digit code",
+    "resetPasswordTooManyAttempts": "Too many incorrect attempts. Try again after the code expires.",
+    "resetPasswordCodeInvalid": "Invalid or expired code.",
+    "resetPasswordCodeLabel": "Password reset code"
   },
   "landing": {
     "nav": {

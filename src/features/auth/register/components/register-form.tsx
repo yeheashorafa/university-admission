@@ -76,20 +76,17 @@ export function RegisterForm() {
       newFieldErrors.email = t("emailRequired");
     } else if (!email.includes("@") || !email.includes(".")) {
       newFieldErrors.email =
-        locale === "ar"
-          ? "صيغة البريد الإلكتروني غير صحيحة"
-          : "Invalid email format";
+        t("invalidEmailFormat");
     }
 
     if (!phone.trim()) {
-      newFieldErrors.phone = locale === "ar" ? "رقم الهاتف مطلوب" : "Phone number is required";
+      newFieldErrors.phone = t("phoneNumberRequired");
     }
 
     if (!nationalId.trim()) {
-      newFieldErrors.nationalId = locale === "ar" ? "رقم الهوية مطلوب" : "National ID is required";
+      newFieldErrors.nationalId = t("nationalIdRequired");
     } else if (nationalId.trim().length > 20) {
-      newFieldErrors.nationalId =
-        locale === "ar" ? "رقم الهوية يجب ألا يتجاوز 20 خانة" : "National ID cannot exceed 20 characters";
+      newFieldErrors.nationalId = t("nationalIdMaxLength");
     }
 
     if (!password) {
@@ -155,7 +152,7 @@ export function RegisterForm() {
           const msg = backendErrors.national_id[0];
           const isDuplicate = msg.toLowerCase().includes("taken") || msg.includes("مستخدم") || msg.includes("موجود");
           mappedFieldErrors.nationalId = isDuplicate
-            ? (locale === "ar" ? "رقم الهوية مستخدم من قبل." : "National ID has already been taken.")
+            ? t("nationalIdAlreadyTaken")
             : msg;
         }
         if (backendErrors.password?.[0]) {
