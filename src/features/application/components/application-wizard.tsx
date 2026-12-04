@@ -100,13 +100,9 @@ export function ApplicationWizard() {
   const applicationTypesQuery = usePublicApplicationTypesQuery();
   const activeAppTypeId = applicationTypesQuery.data?.find((type) => type.code === "new_admission")?.id;
   const applicationTypeError = applicationTypesQuery.isError
-    ? locale === "ar"
-      ? "تعذر تحميل أنواع الطلبات. تحقق من اتصالك وحاول مرة أخرى."
-      : "Could not load application types. Check your connection and try again."
+    ? t("wizard.applicationTypesLoadError")
     : !applicationTypesQuery.isPending && !activeAppTypeId
-      ? locale === "ar"
-        ? "نوع طلب القبول الجديد غير متاح حاليًا."
-        : "The new admission application type is currently unavailable."
+      ? t("wizard.applicationTypeUnavailable")
       : null;
 
   const applicationId = searchParams.get("id");
@@ -326,11 +322,7 @@ export function ApplicationWizard() {
       ...curr,
       qualificationData: resetQualificationData(curr.qualificationData),
     }));
-    toast.success(
-      locale === "ar"
-        ? "تم إعادة تعيين بيانات التوجيهي إلى القيم الافتراضية"
-        : "Qualification details reset to default values"
-    );
+    toast.success(t("wizard.qualificationReset"));
   };
 
   const validateStep = (step: number): boolean => {
@@ -355,26 +347,18 @@ export function ApplicationWizard() {
         !verification_method ||
         !result_check_method
       ) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى تعبئة جميع حقول بيانات التوجيهي المطلوبة *"
-            : "Please fill in all required qualification fields *"
-        );
+        toast.error(t("wizard.requiredQualificationFields"));
         return false;
       }
 
       if (verification_method === "seat_number") {
         if (!seat_number || !seat_number.trim()) {
-          toast.error(
-            locale === "ar" ? "رقم الجلوس مطلوب *" : "Seat number is required *"
-          );
+          toast.error(t("wizard.seatNumberRequired"));
           return false;
         }
       } else if (verification_method === "national_id") {
         if (!national_id || !national_id.trim()) {
-          toast.error(
-            locale === "ar" ? "رقم الهوية مطلوب *" : "National ID is required *"
-          );
+          toast.error(t("wizard.nationalIdRequired"));
           return false;
         }
       }
@@ -384,17 +368,11 @@ export function ApplicationWizard() {
           tawjihi_percentage === undefined ||
           isNaN(tawjihi_percentage)
         ) {
-          toast.error(
-            locale === "ar" ? "نسبة توجيهي مطلوبة *" : "Percentage is required *"
-          );
+          toast.error(t("wizard.percentageRequired"));
           return false;
         }
         if (tawjihi_percentage < 0 || tawjihi_percentage > 100) {
-          toast.error(
-            locale === "ar"
-              ? "نسبة التوجيهي يجب أن تكون بين 0 و 100"
-              : "Percentage must be between 0 and 100"
-          );
+          toast.error(t("wizard.percentageRange", { min: 0, max: 100 }));
           return false;
         }
       } else if (result_check_method === "total_score") {
@@ -402,19 +380,11 @@ export function ApplicationWizard() {
           tawjihi_total_score === undefined ||
           isNaN(tawjihi_total_score)
         ) {
-          toast.error(
-            locale === "ar"
-              ? "مجموع علامات التوجيهي مطلوب *"
-              : "Total score is required *"
-          );
+          toast.error(t("wizard.totalScoreRequired"));
           return false;
         }
         if (tawjihi_total_score <= 0) {
-          toast.error(
-            locale === "ar"
-              ? "مجموع درجات التوجيهي يجب أن يكون أكثر من 0"
-              : "Total score must be greater than 0"
-          );
+          toast.error(t("wizard.totalScorePositive"));
           return false;
         }
       }
@@ -423,11 +393,7 @@ export function ApplicationWizard() {
     // Step 2: Admission Type
     if (step === 2) {
       if (!state.admissionType.admissionType || !state.admissionType.studentType) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى اختيار درجة الدراسة ونوع الشهادة"
-            : "Please select study degree and student type"
-        );
+        toast.error(t("wizard.admissionTypeRequired"));
         return false;
       }
     }
@@ -437,12 +403,12 @@ export function ApplicationWizard() {
       const { studyProgram, studyYear, seatNumber, totalMarks, percentage } =
         state.tawjihi;
       if (!studyProgram || !studyYear || !seatNumber || !totalMarks || !percentage) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
       if (parseFloat(percentage) > 100) {
         toast.error(
-          locale === "ar" ? "النسبة المئوية لا يمكن أن تتجاوز 100%" : "Percentage cannot exceed 100%"
+          t("wizard.percentageMax", { max: 100 })
         );
         return false;
       }
@@ -453,7 +419,7 @@ export function ApplicationWizard() {
       const { birthPlace, birthDate, firstNameEn, fatherNameEn, grandfatherNameEn, lastNameEn } =
         state.basicData;
       if (!birthPlace || !birthDate || !firstNameEn || !fatherNameEn || !grandfatherNameEn || !lastNameEn) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
     }
@@ -476,14 +442,12 @@ export function ApplicationWizard() {
         !guardianWorkplace ||
         !guardianPhone
       ) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
       if (guardianNationalId.trim().length > 20) {
         toast.error(
-          locale === "ar"
-            ? "يجب ألا يتجاوز رقم هوية ولي الأمر 20 رقماً"
-            : "Guardian ID must not exceed 20 digits"
+          t("wizard.guardianIdMaxLength", { max: 20 })
         );
         return false;
       }
@@ -493,7 +457,7 @@ export function ApplicationWizard() {
     if (step === 6) {
       const { governorate, city, neighborhood, email, mobile } = state.contact;
       if (!governorate || !city || !neighborhood || !email || !mobile) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
     }
@@ -501,7 +465,7 @@ export function ApplicationWizard() {
     // Step 7: Preferences
     if (step === 7) {
       if (state.preferences.preferences.length === 0) {
-        toast.error(locale === "ar" ? "يجب إضافة رغبة واحدة على الأقل" : "Please select at least 1 preference");
+        toast.error(t("wizard.preferenceRequired", { count: 1 }));
         return false;
       }
     }
@@ -517,7 +481,7 @@ export function ApplicationWizard() {
             dt.name.includes("شخصية")
         );
         if (hasPhotoDocType) {
-          toast.error(locale === "ar" ? "يرجى تحميل الصورة الشخصية للطالب" : "Please upload a personal photo");
+          toast.error(t("wizard.photoRequired"));
           return false;
         }
       }
@@ -527,11 +491,7 @@ export function ApplicationWizard() {
     if (step === 9) {
       const uncomplete = state.documents.documents.some((doc) => !doc.uploaded && !doc.pledge);
       if (uncomplete) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى رفع المستندات المطلوبة أو تفعيل خيار التعهد بالرفع اللاحق"
-            : "Please upload required documents or toggle the pledge to submit later"
-        );
+        toast.error(t("wizard.documentsRequired"));
         return false;
       }
     }
@@ -539,19 +499,11 @@ export function ApplicationWizard() {
     // Step 11: Final Confirmation
     if (step === 11) {
       if (!hasTawjihiRecord) {
-        toast.error(
-          locale === "ar"
-            ? "لا يوجد سجل توجيهي مرتبط برقم الهوية الخاص بك. يرجى التأكد من رقم الهوية أو مراجعة القبول والتسجيل."
-            : "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions."
-        );
+        toast.error(t("noTawjihiRecordMessage"));
         return false;
       }
       if (!state.confirmation.confirmData || !state.confirmation.agreeTerms) {
-        toast.error(
-          locale === "ar"
-            ? "يجب تأكيد صحة البيانات والموافقة على شروط الالتحاق"
-            : "You must confirm data accuracy and agree to admission terms"
-        );
+        toast.error(t("wizard.confirmationRequired"));
         return false;
       }
     }
@@ -807,15 +759,11 @@ export function ApplicationWizard() {
 
         if (!listContainsId && refreshedList.length > 0) {
           toast.warning(
-            locale === "ar"
-              ? "تم إرسال الطلب، لكن لم يتم تحديث قائمة طلباتي بعد. يرجى تحديث الصفحة أو التواصل مع الدعم."
-              : "Application submitted, but My Applications list has not updated yet. Please refresh or contact support."
+            t("wizard.submittedListNotUpdated")
           );
         } else {
           toast.success(
-            locale === "ar"
-              ? "تم تقديم طلب الالتحاق بنجاح!"
-              : "Admission application submitted successfully!"
+            t("wizard.submissionSuccess")
           );
         }
 
@@ -831,9 +779,7 @@ export function ApplicationWizard() {
         const err = error as { message?: string; status?: number; data?: { errors?: Record<string, string[]> } };
         let errorMessage =
           err?.message ||
-          (locale === "ar"
-            ? "فشل في تقديم الطلب. يرجى التاكد من رفع كافة المستندات والبيانات المطلوبة."
-            : "Failed to submit application. Please make sure all required documents and details are attached.");
+          t("wizard.submissionError");
 
         if (err?.data?.errors) {
           const formatted = Object.values(err.data.errors).flat().join(" - ");
@@ -846,10 +792,7 @@ export function ApplicationWizard() {
           lowerMsg.includes("tawjihi") ||
           lowerMsg.includes("سجل توجيهي")
         ) {
-          errorMessage =
-            locale === "ar"
-              ? "لا يوجد سجل توجيهي مرتبط برقم الهوية الخاص بك. يرجى التأكد من رقم الهوية أو مراجعة القبول والتسجيل."
-              : "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions.";
+          errorMessage = t("noTawjihiRecordMessage");
         }
 
         toast.error(errorMessage);
@@ -877,19 +820,17 @@ export function ApplicationWizard() {
             <AlertCircle className="size-8 text-amber-600 dark:text-amber-400" />
           </div>
           <h2 className="text-xl font-bold text-amber-900 dark:text-amber-200">
-            {locale === "ar" ? "تأكيد الحساب مطلوب" : "Account Verification Required"}
+            {t("wizard.accountVerificationRequired")}
           </h2>
           <p className="mt-2 text-base text-amber-800 dark:text-amber-300">
-            {locale === "ar"
-              ? "يرجى تفعيل حسابك قبل تعبئة طلب الالتحاق."
-              : "Please verify your account before filling out the admission application."}
+            {t("wizard.verifyAccountBeforeApplication")}
           </p>
           <div className="mt-6 flex justify-center">
             <Link
               href={withLocale(locale, routes.verifyOtp)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
             >
-              {locale === "ar" ? "الانتقال لتفعيل الحساب" : "Go to Account Verification"}
+              {t("wizard.goToAccountVerification")}
             </Link>
           </div>
         </div>
@@ -903,9 +844,7 @@ export function ApplicationWizard() {
         <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm font-bold shadow-sm">
           <AlertCircle className="size-5 shrink-0 text-red-600" />
           <span>
-            {locale === "ar"
-              ? "تنبيه: لا توجد دورة قبول مفتوحة حاليًا في الجامعة."
-              : "Notice: There is currently no open admission cycle available."}
+            {t("wizard.noOpenCycle")}
           </span>
         </div>
       )}
@@ -921,14 +860,14 @@ export function ApplicationWizard() {
               onClick={() => void applicationTypesQuery.refetch()}
               className="shrink-0 underline disabled:opacity-50"
             >
-              {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+              {t("wizard.retry")}
             </button>
           )}
         </div>
       )}
       {requiresApplicationType && applicationTypesQuery.isPending && (
         <p role="status" className="text-sm text-muted-foreground">
-          {locale === "ar" ? "جارٍ تحميل أنواع الطلبات…" : "Loading application types…"}
+          {t("wizard.loadingApplicationTypes")}
         </p>
       )}
 
@@ -937,9 +876,7 @@ export function ApplicationWizard() {
         {/* Mobile Info */}
         <div className="flex items-center justify-between md:hidden">
           <span className="text-xs font-bold text-muted-foreground">
-            {locale === "ar"
-              ? `الخطوة ${currentStep} من ${totalSteps}`
-              : `Step ${currentStep} of ${totalSteps}`}
+            {t("wizard.stepProgress", { current: currentStep, total: totalSteps })}
           </span>
           <span className="text-sm font-extrabold text-primary">
             {t(`steps.${currentStep}`)}
@@ -1092,7 +1029,7 @@ export function ApplicationWizard() {
           className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-bold text-foreground hover:bg-muted transition active:scale-95 w-full sm:w-auto"
         >
           <ArrowLeft className="size-4 rtl:rotate-180" />
-          {locale === "ar" ? "السابق" : "Previous"}
+          {t("wizard.previous")}
         </button>
 
         <button
@@ -1106,11 +1043,11 @@ export function ApplicationWizard() {
           ) : currentStep === totalSteps ? (
             <>
               <Save className="size-4" />
-              {locale === "ar" ? "اعتماد وإرسال الطلب" : "Submit Admission Application"}
+              {t("wizard.submitApplication")}
             </>
           ) : (
             <>
-              {locale === "ar" ? "التالي" : "Next"}
+              {t("wizard.next")}
               <ArrowRight className="size-4 rtl:rotate-180" />
             </>
           )}
