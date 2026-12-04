@@ -120,12 +120,12 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
       icon: LayoutDashboard,
     },
     {
-      label: locale === "ar" ? "طلباتي" : "My Applications",
+      label: tNav("myApplications"),
       href: routes.applications,
       icon: FileText,
     },
     {
-      label: locale === "ar" ? "تقديم طلب جديد" : "Submit New Application",
+      label: tNav("submitNewApplication"),
       href: routes.newApplication,
       icon: UserPlus,
     },
@@ -135,12 +135,12 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
       icon: FileCheck2,
     },
     {
-      label: locale === "ar" ? "الإشعارات" : "Notifications",
+      label: tCommon("notifications"),
       href: routes.notifications,
       icon: Bell,
     },
     {
-      label: locale === "ar" ? "تتبع الطلب" : "Application Status",
+      label: tNav("applicationStatus"),
       href: routes.status,
       icon: CheckCircle2,
     },
@@ -329,9 +329,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                       {tCommon("notifications")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {locale === "ar"
-                        ? "آخر التحديثات على طلبك"
-                        : "Latest updates about your application"}
+                      {tNav("latestUpdates")}
                     </p>
                   </div>
 
@@ -369,9 +367,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                       ))
                     ) : (
                       <div className="px-4 py-6 text-center text-xs text-muted-foreground">
-                        {locale === "ar"
-                          ? "لا توجد إشعارات حالياً."
-                          : "No notifications available."}
+                        {tNav("noNotifications")}
                       </div>
                     )}
                   </div>
@@ -381,9 +377,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                     onClick={() => setNotificationsOpen(false)}
                     className="flex h-11 items-center justify-center border-t border-border text-sm font-bold text-primary transition hover:bg-muted"
                   >
-                    {locale === "ar"
-                      ? "عرض كل الإشعارات"
-                      : "View all notifications"}
+                    {tNav("viewAllNotifications")}
                   </Link>
                 </div>
               )}
