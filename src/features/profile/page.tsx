@@ -12,7 +12,7 @@ import { SecondarySchoolRecordForm } from "./components/secondary-school-record-
 import { PortalFooter } from "../../components/layouts/portal-footer";
 import { isUserVerified } from "@/services/auth.service";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 
@@ -27,8 +27,7 @@ import { Loader2 } from "lucide-react";
 export function StudentProfilePage() {
   const { user, isHydrated } = useCurrentAuth();
   const locale = useLocale();
-
-  
+  const t = useTranslations("profile");
   const {
     data: profile,
     isLoading,
@@ -56,7 +55,7 @@ export function StudentProfilePage() {
       <div className="flex min-h-[400px] flex-col items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
         <p className="text-muted-foreground font-medium">
-          {locale === "ar" ? "جاري تحميل الجلسة..." : "Loading session..."}
+          {t("loadingSession")}
         </p>
       </div>
     );
@@ -65,18 +64,16 @@ export function StudentProfilePage() {
       <div className="flex flex-col items-center justify-center rounded-xl border bg-card p-12 text-center shadow-sm">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <h2 className="mb-2 text-2xl font-semibold">
-          {locale === "ar" ? "حساب غير مفعل" : "Account Not Verified"}
+          {t("accountNotVerified")}
         </h2>
         <p className="mb-6 max-w-md text-muted-foreground">
-          {locale === "ar"
-            ? "يرجى تفعيل حسابك قبل عرض بيانات الملف الشخصي."
-            : "Please verify your account before viewing your profile."}
+          {t("verifyAccountBeforeProfile")}
         </p>
         <Link
           href={`/${locale}/verify-otp?reason=verification`}
           className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
         >
-          {locale === "ar" ? "تفعيل الحساب" : "Verify Account"}
+          {t("verifyAccount")}
         </Link>
       </div>
     );
@@ -96,18 +93,16 @@ export function StudentProfilePage() {
         <div className="flex flex-col items-center justify-center rounded-xl border bg-card p-12 text-center shadow-sm">
           <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
           <h2 className="mb-2 text-2xl font-semibold">
-            {locale === "ar" ? "حساب غير مفعل" : "Account Not Verified"}
+            {t("accountNotVerified")}
           </h2>
           <p className="mb-6 max-w-md text-muted-foreground">
-            {locale === "ar"
-              ? "يرجى تفعيل حسابك قبل عرض بيانات الملف الشخصي."
-              : "Please verify your account before viewing your profile."}
+            {t("verifyAccountBeforeProfile")}
           </p>
           <Link
             href={`/${locale}/verify-otp?reason=verification`}
             className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
-            {locale === "ar" ? "تفعيل الحساب" : "Verify Account"}
+            {t("verifyAccount")}
           </Link>
         </div>
       );
@@ -116,18 +111,16 @@ export function StudentProfilePage() {
         <div className="flex flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-50 p-12 text-center shadow-sm dark:border-amber-900/30 dark:bg-amber-950/20">
           <AlertCircle className="mb-4 h-12 w-12 text-amber-500" />
           <h2 className="mb-2 text-2xl font-semibold text-amber-900 dark:text-amber-200">
-            {locale === "ar" ? "تعذر تحميل بيانات الملف الشخصي" : "Unable to load profile data"}
+            {t("unableToLoadProfile")}
           </h2>
           <p className="mb-6 max-w-md text-amber-800 dark:text-amber-300 font-medium">
-            {locale === "ar"
-              ? "الباك ما زال يطلب تفعيل الحساب. يرجى تفعيل التجاوز المؤقت من جهة الباك."
-              : "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass."}
+            {t("backendVerificationBypass")}
           </p>
           <button
             onClick={() => refetch()}
             className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
-            {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+            {t("retry")}
           </button>
         </div>
       );
@@ -139,16 +132,16 @@ export function StudentProfilePage() {
         <div className="flex flex-col items-center justify-center rounded-xl border border-destructive/30 bg-destructive/5 p-12 text-center shadow-sm">
           <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
           <h2 className="mb-2 text-2xl font-semibold">
-            {locale === "ar" ? "خطأ في التحميل" : "Loading Error"}
+            {t("loadingError")}
           </h2>
           <p className="mb-6 max-w-md text-muted-foreground">
-            {locale === "ar" ? "تعذر تحميل بيانات الملف الشخصي." : "Unable to load profile data."}
+            {t("profileLoadError")}
           </p>
           <button
             onClick={() => refetch()}
             className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
-            {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+            {t("retry")}
           </button>
         </div>
       );

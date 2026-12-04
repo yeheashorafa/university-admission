@@ -6,6 +6,7 @@ import { BookOpenCheck, Eye } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import type { ProgramViewModel } from "../types";
+import { getDegreeTranslationKey } from "../utils/degree";
 
 type ProgramCardProps = {
   program: ProgramViewModel;
@@ -16,6 +17,8 @@ export function ProgramCard({ program, locale }: ProgramCardProps) {
   const t = useTranslations("programsPage");
   const detailsUrl = withLocale(locale, `${routes.programs}/${program.id}`);
   const safeBranches = Array.isArray(program?.branches) ? program.branches : [];
+  const degreeKey = getDegreeTranslationKey(program.degree);
+  const degreeLabel = degreeKey ? t(degreeKey) : program.degree;
 
   return (
     <article className="flex h-full flex-col rounded-[24px] border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)]">
@@ -32,12 +35,12 @@ export function ProgramCard({ program, locale }: ProgramCardProps) {
               : "bg-destructive/10 text-destructive"
           )}
         >
-          {program.isActive ? (locale === "ar" ? "متاح" : "Active") : (locale === "ar" ? "مغلق" : "Closed")}
+          {program.isActive ? t("availability.open") : t("availability.closed")}
         </span>
       </div>
 
       <h3 className="text-xl font-bold leading-8 text-primary">
-        {program.name}
+        {program.name || t("nameUnavailable")}
       </h3>
 
       {program.description && (
@@ -47,8 +50,8 @@ export function ProgramCard({ program, locale }: ProgramCardProps) {
       )}
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        {program.degree && (
-          <InfoBox label={t("degree")} value={program.degree} />
+        {degreeLabel && (
+          <InfoBox label={t("degree")} value={degreeLabel} />
         )}
 
         {program.durationYears && (
@@ -75,7 +78,7 @@ export function ProgramCard({ program, locale }: ProgramCardProps) {
         )}
       >
         <Eye className="size-4" />
-        {locale === "ar" ? "تفاصيل" : "View Details"}
+        {t("viewDetails")}
       </Link>
     </article>
   );

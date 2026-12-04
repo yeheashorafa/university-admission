@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { useStudentEligibilityQuery } from "@/hooks/queries/use-application-queries";
 import { ArrowUp, ArrowDown, Trash2, Plus, School, Loader2 } from "lucide-react";
@@ -31,6 +31,7 @@ export function PreferencesStep({
   admissionCycleId,
 }: PreferencesStepProps) {
   const locale = useLocale();
+  const t = useTranslations("application");
   const [selectedFacultyId, setSelectedFacultyId] = useState<string>("");
 
   const { data: publicFaculties, isLoading: isLoadingFaculties } = usePublicFacultiesQuery();
@@ -83,34 +84,36 @@ export function PreferencesStep({
   };
 
   const safeFacultiesList = Array.isArray(facultiesList) ? facultiesList : [];
-  const eligibleIds = new Set(eligibility?.eligible_program_ids.map(String));
+  const eligibleIds = new Set((eligibility?.eligible_program_ids ?? []).map(String));
   const safeAvailablePrograms = availablePrograms.filter((program) => eligibleIds.has(program.id));
   const missingAverage = eligibility?.excluded_programs.some((program) => program.reason === "missing_average");
+  const facultyProgramIds = new Set(availablePrograms.map((program) => program.id));
+  const hiddenByThreshold = (eligibility?.excluded_programs ?? []).filter(
+    (program) => program.reason === "below_minimum" && facultyProgramIds.has(String(program.program_id))
+  ).length;
 
   const desiredLevelLabel = useMemo(() => {
     if (!desiredStudyLevel) return null;
     const match = DESIRED_STUDY_LEVELS.find((l) => l.id === desiredStudyLevel);
-    return match ? (locale === "ar" ? match.labelAr : match.labelEn) : desiredStudyLevel;
-  }, [desiredStudyLevel, locale]);
+    return match ? t(`preferences.degrees.${match.id}`) : desiredStudyLevel;
+  }, [desiredStudyLevel, t]);
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-foreground">
-            {locale === "ar" ? "7. رغبات القبول والتخصصات" : "7. Admission Preferences"}
+            {t("preferences.title")}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {locale === "ar"
-              ? "اختر الكلية أولاً لرؤية البرامج المتاحة، ثم أضف حتى 3 رغبات مرتبة حسب الأولوية."
-              : "Select a faculty first to browse programs, then add up to 3 preferences sorted by priority."}
+            {t("preferences.description")}
           </p>
         </div>
 
         {desiredLevelLabel && (
           <div className="inline-flex items-center gap-2 rounded-xl bg-primary/10 border border-primary/20 px-3.5 py-2 text-xs font-extrabold text-primary shrink-0 self-start md:self-auto">
             <span className="text-muted-foreground">
-              {locale === "ar" ? "درجة الدراسة المطلوبة:" : "Desired Degree:"}
+              {t("preferences.desiredDegree")}
             </span>
             <span>{desiredLevelLabel}</span>
           </div>
@@ -122,7 +125,7 @@ export function PreferencesStep({
         <div className="space-y-6 lg:col-span-8">
           <div className="space-y-2">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar" ? "اختر الكلية *" : "Select Faculty *"}
+              {t("preferences.selectFaculty")}
             </label>
 
             {isLoadingFaculties ? (
@@ -147,7 +150,7 @@ export function PreferencesStep({
                     >
                       <School className="size-5 text-primary shrink-0" />
                       <span className="text-sm font-bold text-foreground">
-                        {fac.name}
+                        {fac.name || t("preferences.nameUnavailable")}
                       </span>
                     </button>
                   );
@@ -159,20 +162,24 @@ export function PreferencesStep({
           {activeFacultyId && (
             <div className="space-y-3">
               <label className="text-sm font-bold text-foreground block border-b pb-2">
-                {locale === "ar" ? "البرامج الأكاديمية المتاحة" : "Available Academic Programs"}
+                {t("preferences.availablePrograms")}
               </label>
 
               {missingAverage && (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {locale === "ar"
-                    ? "أضف إلى سجلك المعتمد معدل الثانوية حتى تظهر البرامج التي تشترط حدًا أدنى."
-                    : "A secondary-school average in your official record is required to show programs with a minimum."}
+                  {t("preferences.missingAverageNotice")}
+                </p>
+              )}
+
+              {hiddenByThreshold > 0 && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t("preferences.hiddenByThreshold")}
                 </p>
               )}
 
               {eligibilityError || !admissionCycleId ? (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {locale === "ar" ? "تعذّر التحقق من أهلية البرامج لدورة القبول." : "Program eligibility could not be checked for this cycle."}
+                  {t("preferences.eligibilityError")}
                 </p>
               ) : isLoadingPrograms || !eligibility ? (
                 <div className="flex items-center justify-center p-6 space-y-2">
@@ -180,9 +187,7 @@ export function PreferencesStep({
                 </div>
               ) : safeAvailablePrograms.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
-                  {locale === "ar"
-                    ? "لا توجد برامج متاحة في هذه الكلية حالياً"
-                    : "No available programs in this faculty"}
+                  {t("preferences.noAvailablePrograms")}
                 </div>
               ) : (
                 <div className="grid gap-3">
@@ -202,7 +207,7 @@ export function PreferencesStep({
                           </div>
                           <div>
                             <h4 className="font-bold text-sm text-foreground">
-                              {program.name}
+                              {program.name || t("preferences.nameUnavailable")}
                             </h4>
                             {program.facultyName && (
                               <span className="text-xs text-muted-foreground block mt-0.5">
@@ -226,16 +231,10 @@ export function PreferencesStep({
                             }`}
                           >
                             {isSelected
-                              ? locale === "ar"
-                                ? "مضاف"
-                                : "Added"
+                              ? t("preferences.added")
                               : !program.isActive
-                              ? locale === "ar"
-                                ? "غير متاح"
-                                : "Not Available"
-                              : locale === "ar"
-                              ? "إضافة للرغبات"
-                              : "Add to Preference"}
+                              ? t("preferences.notAvailable")
+                              : t("preferences.addToPreference")}
                           </button>
                         </div>
                       </div>
@@ -252,18 +251,16 @@ export function PreferencesStep({
           <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div>
               <h4 className="font-bold text-foreground">
-                {locale === "ar" ? "رغباتي المختارة" : "My Selected Preferences"}
+                {t("selectedPreferences")}
               </h4>
               <p className="text-xs text-muted-foreground mt-1">
-                {locale === "ar"
-                  ? "يمكنك ترتيب الرغبات (بحد أقصى 3) باستخدام الأسهم."
-                  : "Arrange preferences (max 3) using arrow buttons."}
+                {t("selectedPreferencesDescription")}
               </p>
             </div>
 
             {safeSelectedIds.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                {locale === "ar" ? "لم تقم بإضافة رغبات بعد." : "No preferences added yet."}
+                {t("preferences.emptySelection")}
               </div>
             ) : (
               <div className="space-y-3">
@@ -278,11 +275,11 @@ export function PreferencesStep({
                       </div>
                       <div className="min-w-0">
                         <h5 className="font-bold text-xs text-foreground truncate">
-                          {availablePrograms.find((p) => String(p.id) === String(id))?.name || `${locale === "ar" ? "برنامج رقم" : "Program ID"} #${id}`}
+                          {availablePrograms.find((p) => String(p.id) === String(id))?.name || t("preferences.programFallback", { id })}
                         </h5>
                         {eligibility?.excluded_programs.some((program) => String(program.program_id) === String(id)) && (
                           <p className="text-xs text-destructive">
-                            {locale === "ar" ? "أزل هذا البرنامج لأنك لا تستوفي شرط المعدل." : "Remove this program because you do not meet its average requirement."}
+                            {t("preferences.removeIneligible")}
                           </p>
                         )}
                       </div>
@@ -294,7 +291,7 @@ export function PreferencesStep({
                         disabled={idx === 0}
                         onClick={() => handleMove(idx, "up")}
                         className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-30"
-                        title={locale === "ar" ? "نقل لأعلى" : "Move Up"}
+                        title={t("moveUp")}
                       >
                         <ArrowUp className="size-3.5" />
                       </button>
@@ -303,7 +300,7 @@ export function PreferencesStep({
                         disabled={idx === safeSelectedIds.length - 1}
                         onClick={() => handleMove(idx, "down")}
                         className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-30"
-                        title={locale === "ar" ? "نقل لأسفل" : "Move Down"}
+                        title={t("moveDown")}
                       >
                         <ArrowDown className="size-3.5" />
                       </button>
@@ -311,7 +308,7 @@ export function PreferencesStep({
                         type="button"
                         onClick={() => handleRemove(id)}
                         className="p-1 rounded hover:bg-red-50 text-red-500 transition"
-                        title={locale === "ar" ? "إزالة" : "Remove"}
+                        title={t("preferences.remove")}
                       >
                         <Trash2 className="size-3.5" />
                       </button>

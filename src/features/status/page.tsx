@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle } from "lucide-react";
@@ -13,8 +13,8 @@ import { PortalNavbar } from "@/components/layouts/portal-navbar";
 import { routes } from "@/constants/routes";
 import { PortalFooter } from "@/components/layouts/portal-footer";
 import { useStudentApplicationsQuery, useStudentApplicationDetailsQuery } from "@/hooks/queries/use-application-queries";
-import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import type { WorkflowApplication } from "@/features/admin/applications/data/applications-workflow.data";
+import { isStatusApplicationVisible, selectVisibleStatusApplication } from "./utils/student-status-workflow";
 
 type StatusPageProps = {
   applicationId?: string;
@@ -22,16 +22,22 @@ type StatusPageProps = {
 
 export function StatusPage({ applicationId }: StatusPageProps) {
   const locale = useLocale();
+  const t = useTranslations("studentStatusWorkflow");
+  const workflowT = useTranslations("admin.applicationWorkflow");
   const searchParams = useSearchParams();
   const targetId = applicationId ?? searchParams?.get("id") ?? undefined;
 
   const { data: detailApp, isLoading: loadingDetail } = useStudentApplicationDetailsQuery(targetId);
-  const { data: appsList, isLoading: loadingList, isError, error, refetch } = useStudentApplicationsQuery();
+  const { data: appsList, isLoading: loadingList, isError, refetch } = useStudentApplicationsQuery();
 
-  const liveApp = detailApp || appsList?.[0] || null;
+  const liveApp = targetId
+    ? detailApp && isStatusApplicationVisible(detailApp.status)
+      ? detailApp
+      : null
+    : selectVisibleStatusApplication(appsList);
   const isLoading = loadingDetail || loadingList;
 
-  const notAvailable = locale === "ar" ? "غير متوفر" : "N/A";
+  const notAvailable = t("notAvailable");
 
   const formattedApp: WorkflowApplication | null = liveApp
     ? ({
@@ -41,7 +47,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
         nationalId: liveApp.applicantNationalId || notAvailable,
         selectedProgram: liveApp.programName || notAvailable,
         faculty: liveApp.facultyName || notAvailable,
-        average: notAvailable,
+        average: liveApp.academicInfo?.average != null ? String(liveApp.academicInfo.average) : notAvailable,
         currentStatus: liveApp.status || "submitted",
         aiConfidence: 0,
         createdAt: liveApp.createdAt || liveApp.submittedAt || new Date().toISOString().split("T")[0],
@@ -52,8 +58,8 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             status: liveApp.status || "submitted",
             actor: "student",
             decision: "submitted",
-            actorName: locale === "ar" ? "الطالب" : "Student",
-            note: `${locale === "ar" ? "حالة الطلب الحالية" : "Current status"}: ${getStatusConfig(liveApp.status).labelEn}`,
+            actorName: workflowT("actors.student"),
+            note: `${t("currentStatus")}: ${workflowT(`statuses.${liveApp.status || "submitted"}`)}`,
             createdAt: liveApp.createdAt || new Date().toLocaleString(),
           },
         ],
@@ -86,22 +92,22 @@ export function StatusPage({ applicationId }: StatusPageProps) {
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />
             <h3 className="text-base font-bold text-red-800">
-              {locale === "ar" ? "فشل التعرف على طلبات القبول" : "Failed to load application status"}
+              {t("loadErrorTitle")}
             </h3>
             <p className="text-xs text-red-600">
-              {(error as Error)?.message || (locale === "ar" ? "تعذر الاتصال بالخادم" : "Server connection error")}
+              {t("loadErrorDescription")}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
             >
-              {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+              {t("retry")}
             </button>
           </div>
         ) : !formattedApp ? (
           <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm text-muted-foreground">
-            {locale === "ar" ? "لم يتم العثور على طلبات قبول مسجلة." : "No submitted applications found."}
+            {t("noApplications")}
           </div>
         ) : (
           <>

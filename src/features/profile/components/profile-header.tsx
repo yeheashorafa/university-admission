@@ -1,6 +1,6 @@
 "use client";
  
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { UserCircle2, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { getStudentDisplayName } from "@/lib/adapters/student-profile-adapter";
@@ -15,7 +15,7 @@ type ProfileHeaderProps = {
 
 export function ProfileHeader({ profile, nationalId: passedNationalId, isLoading, isError }: ProfileHeaderProps) {
   const locale = useLocale();
-  const isAr = locale === "ar";
+  const t = useTranslations("profile");
   const user = useAuthStore((state) => state.user);
 
   if (isError) {
@@ -27,7 +27,7 @@ export function ProfileHeader({ profile, nationalId: passedNationalId, isLoading
            </div>
            <div>
              <h1 className="text-2xl font-bold text-destructive md:text-3xl">
-               {isAr ? "تعذر تحميل بيانات الملف الشخصي." : "Unable to load profile data."}
+               {t("profileLoadError")}
              </h1>
            </div>
         </div>
@@ -36,7 +36,7 @@ export function ProfileHeader({ profile, nationalId: passedNationalId, isLoading
   }
 
   const fullName = getStudentDisplayName(profile, user, locale);
-  const nationalId = passedNationalId || (isAr ? "غير متوفر" : "Unavailable");
+  const nationalId = passedNationalId || t("unavailable");
 
   return (
     <section className="relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)] md:p-8">
@@ -50,7 +50,7 @@ export function ProfileHeader({ profile, nationalId: passedNationalId, isLoading
 
           <div>
             <p className="mb-1 text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              {isAr ? "الملف الشخصي للطالب" : "Student Profile"}
+              {t("studentProfile")}
             </p>
 
             <h1 className="text-2xl font-bold text-primary md:text-3xl">
@@ -58,13 +58,13 @@ export function ProfileHeader({ profile, nationalId: passedNationalId, isLoading
             </h1>
 
             <p className="mt-1 text-xs text-muted-foreground font-mono">
-              {isAr ? "رقم الهوية" : "National ID"}: {nationalId}
+              {t("nationalId")}: {nationalId}
             </p>
           </div>
         </div>
 
         <span className="w-max rounded-full bg-primary/10 px-4 py-2 text-xs font-bold text-primary">
-          {profile?.email || user?.email || (isAr ? "مستخدم مفعل" : "Active Student")}
+          {profile?.email || user?.email || t("activeStudent")}
         </span>
       </div>
     </section>

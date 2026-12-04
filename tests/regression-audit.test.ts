@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
@@ -32,9 +32,36 @@ import { mapBackendApplicationToWorkflowApplication } from "../src/features/admi
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
+import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
+import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
+import { extractLastPage } from "../src/lib/api/response";
+import { ApiError } from "../src/lib/api/api-error";
+import {
+  mapFacultyToViewModel,
+  mapProgramToViewModel,
+} from "../src/features/programs/types";
+import { getDegreeTranslationKey } from "../src/features/programs/utils/degree";
+import {
+  getStudentDisplayName,
+  matchesLocaleScript,
+} from "../src/lib/adapters/student-profile-adapter";
+import {
+  getGovernorateId,
+  getGovernorateName,
+} from "../src/features/application/data/palestine-addresses.data";
+import {
+  applyVerificationMethod,
+  resetQualificationData,
+} from "../src/features/application/utils/qualification-identity";
+import { isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
+import {
+  isStatusApplicationVisible,
+  selectVisibleStatusApplication,
+} from "../src/features/status/utils/student-status-workflow";
+import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -64,7 +91,7 @@ function renderWithProviders(
       { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
       React.createElement(
         NextIntlClientProvider,
-        { locale, messages: arMessages },
+        { locale, messages: locale === "ar" ? arMessages : enMessages },
         content
       )
     )
@@ -830,6 +857,31 @@ test("12. National ID versus School ID isolation (App ID 6 case)", () => {
   );
 });
 
+test("qualification identifier switching preserves profile-prefilled national ID and seat number", () => {
+  const prefilled = {
+    ...DEFAULT_QUALIFICATION_DATA,
+    national_id: "123456789",
+    seat_number: "987654",
+    isNationalIdReadOnly: true,
+  };
+
+  const nationalIdMethod = applyVerificationMethod(prefilled, "national_id");
+  assert.equal(nationalIdMethod.verification_method, "national_id");
+  assert.equal(nationalIdMethod.national_id, "123456789");
+  assert.equal(nationalIdMethod.seat_number, "987654");
+
+  const seatMethod = applyVerificationMethod(nationalIdMethod, "seat_number");
+  assert.equal(seatMethod.verification_method, "seat_number");
+  assert.equal(seatMethod.national_id, "123456789");
+  assert.equal(seatMethod.seat_number, "987654");
+
+  const reset = resetQualificationData(seatMethod);
+  assert.equal(reset.national_id, "123456789");
+  assert.equal(reset.isNationalIdReadOnly, true);
+  assert.equal(reset.seat_number, "");
+  assert.equal(reset.verification_method, "seat_number");
+});
+
 test("online payment routes are absent and admission stays available", () => {
   for (const path of [
     "src/app/[locale]/payment",
@@ -838,6 +890,62 @@ test("online payment routes are absent and admission stays available", () => {
     assert.equal(existsSync(path), false, path);
   }
   assert.equal(canAccessRoute(userRoles.student, "/en/applications/new"), true);
+});
+
+test("catalog pagination reads nested and flat last_page values safely", () => {
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: 4 } } }), 4);
+  assert.equal(extractLastPage({ data: [], meta: { last_page: 3 } }), 3);
+  assert.equal(extractLastPage({ meta: { last_page: "2" } }), 2);
+  assert.equal(extractLastPage({ data: { last_page: 5 } }), 5);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: 0 } } }), 1);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: -2 } } }), 1);
+  assert.equal(extractLastPage({ data: { data: [], meta: { last_page: null } } }), 1);
+  assert.equal(extractLastPage(null), 1);
+  assert.equal(extractLastPage("unexpected"), 1);
+});
+
+test("catalog mappers are strictly locale-based and preserve only valid minimums", () => {
+  const faculty = {
+    id: 5,
+    name_ar: "كلية العلوم",
+    name_en: "",
+    description_ar: "وصف",
+    description_en: null,
+  };
+  assert.equal(mapFacultyToViewModel(faculty, "en").name, "");
+  assert.equal(mapFacultyToViewModel(faculty, "en").description, "");
+  assert.equal(mapFacultyToViewModel(faculty, "ar").name, "كلية العلوم");
+
+  const program = {
+    id: 9,
+    name_ar: "برنامج",
+    name_en: "",
+    description_ar: "وصف",
+    description_en: "",
+    minimum_average: 0,
+    degree: "Bachelor",
+    branches: [{ id: 1, name_ar: "علمي", name_en: "" }],
+    faculty: { id: 5, name_ar: "كلية العلوم", name_en: "" },
+  };
+  const english = mapProgramToViewModel(program, "en");
+  assert.equal(english.name, "");
+  assert.equal(english.description, "");
+  assert.equal(english.minimumAverage, 0);
+  assert.deepEqual(english.branches, []);
+  assert.equal(english.facultyName, "");
+
+  const arabic = mapProgramToViewModel({
+    ...program,
+    minimum_average: 82.5,
+    branches: [{ id: 1, name_ar: "علمي", name_en: "Scientific" }],
+  }, "ar");
+  assert.equal(arabic.minimumAverage, 82.5);
+  assert.deepEqual(arabic.branches, ["علمي"]);
+
+  assert.equal(mapProgramToViewModel({ ...program, minimum_average: Number.NaN }, "en").minimumAverage, 0);
+  assert.equal(getDegreeTranslationKey("Bachelor"), "degrees.bachelor");
+  assert.equal(getDegreeTranslationKey("دبلوم"), "degrees.diploma");
+  assert.equal(getDegreeTranslationKey("Master"), null);
 });
 
 test("catalog details render informative fees and branch-specific admission thresholds", () => {
@@ -886,9 +994,8 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   );
 
   assert.match(markup, /Some content is only available in Arabic/);
-  assert.match(markup, /lang="ar" dir="rtl">وصف البرنامج/);
-  assert.match(markup, /lang="ar" dir="rtl">سبب الدراسة/);
-  assert.match(markup, /lang="ar" dir="rtl">البحث الطبي/);
+  assert.doesNotMatch(markup, /وصف البرنامج|سبب الدراسة|البحث الطبي/);
+  assert.doesNotMatch(markup, /lang="ar"/);
   assert.match(markup, /lang="en" dir="ltr">Clinical medicine/);
   assert.doesNotMatch(markup, /Objectives|Learning Outcomes|Courses/);
 
@@ -901,6 +1008,68 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   assert.match(arabic, /وصف البرنامج/);
   assert.match(arabic, /الطب السريري/);
   assert.doesNotMatch(arabic, /بعض المحتوى متوفر بالعربية فقط|Clinical medicine/);
+});
+
+test("missing English program name shows the translated placeholder without Arabic", () => {
+  const program = mapProgramToViewModel({
+    id: 3,
+    name_ar: "اسم عربي",
+    name_en: "",
+  }, "en");
+
+  const markup = renderToStaticMarkup(
+    React.createElement(NextIntlClientProvider, {
+      locale: "en",
+      messages: enMessages,
+    }, React.createElement(ProgramDetailsHero, { program })),
+  );
+
+  assert.match(markup, /Name unavailable/);
+  assert.doesNotMatch(markup, /اسم عربي/);
+});
+
+const guestAuth: CurrentAuthState = {
+  isHydrated: true,
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  role: null,
+};
+
+function renderEnglishPage(element: React.ReactElement) {
+  return renderToStaticMarkup(
+    React.createElement(
+      AppRouterContext.Provider,
+      { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
+      React.createElement(AuthProvider, { value: guestAuth },
+        React.createElement(QueryClientProvider, { client: new QueryClient() },
+          React.createElement(NextIntlClientProvider, { locale: "en", messages: enMessages }, element),
+        ),
+      ),
+    ),
+  );
+}
+
+test("landing has no social research entry point", () => {
+  const files = [
+    "src/features/landing/page.tsx",
+    "src/features/landing/components/quick-services.tsx",
+    "src/features/landing/components/landing-admission-workflow.tsx",
+    "src/features/landing/components/landing-portal-hero.tsx",
+    "src/features/landing/components/landing-applications-preview.tsx",
+    "src/features/notifications/data/notifications.data.ts",
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /social\s*research|social-research|البحث الاجتماعي/i, file);
+  }
+});
+
+test("direct social research route shows only the unavailable state", () => {
+  const markup = renderEnglishPage(React.createElement(SocialResearchUnavailableState));
+  assert.match(markup, /Social research is currently unavailable/);
+  assert.match(markup, /Back to Application Status/);
+  assert.doesNotMatch(markup, /<form|<button|PENDING_BACKEND_API|Fill Social Research Form/i);
 });
 
 test("preferences show only eligible programs and explain a missing secondary-school average", () => {
@@ -931,6 +1100,120 @@ test("preferences show only eligible programs and explain a missing secondary-sc
   assert.match(html, /Eligible program/);
   assert.doesNotMatch(html, /Hidden program/);
   assert.match(html, /secondary-school average/);
+  assert.doesNotMatch(html, /Some programs are hidden because your average is below/);
+});
+
+test("preferences show the threshold note only for hidden programs in the current faculty", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
+  queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+    { id: 1, name_en: "Eligible program" },
+    { id: 2, name_en: "Hidden program" },
+  ]);
+  queryClient.setQueryData(queryKeys.student.eligibility(7), {
+    eligible_program_ids: [1],
+    excluded_programs: [
+      { program_id: 2, reason: "below_minimum", minimum_average: 80 },
+      { program_id: 99, reason: "below_minimum", minimum_average: 70 },
+    ],
+  });
+
+  const html = renderWithProviders(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(PreferencesStep, {
+        admissionCycleId: 7,
+        selectedIds: [],
+        onChange: () => {},
+      }),
+    ),
+    { locale: "en" },
+  );
+
+  assert.match(html, /Some programs are hidden because your average is below their minimum requirement/);
+  assert.doesNotMatch(html, /Hidden program/);
+});
+
+test("profile display names never cross the active language script", () => {
+  const profile = {
+    personal_information: {
+      first_name_ar: "أحمد",
+      family_name_ar: "محمد",
+      first_name_en: "Ahmed",
+      family_name_en: "Mohammed",
+    },
+    name: "أحمد محمد",
+  };
+
+  assert.equal(getStudentDisplayName(profile, null, "en"), "Ahmed Mohammed");
+  assert.equal(getStudentDisplayName(profile, null, "ar"), "أحمد محمد");
+
+  const arabicOnly = {
+    personal_information: {
+      first_name_ar: "أحمد",
+      family_name_ar: "محمد",
+    },
+    name: "أحمد محمد",
+  };
+  assert.equal(getStudentDisplayName(arabicOnly, null, "en"), "Unavailable");
+  assert.equal(getStudentDisplayName(arabicOnly, null, "ar"), "أحمد محمد");
+
+  assert.equal(matchesLocaleScript("Ahmed", "en"), true);
+  assert.equal(matchesLocaleScript("أحمد", "en"), false);
+  assert.equal(matchesLocaleScript("أحمد", "ar"), true);
+  assert.equal(matchesLocaleScript("Ahmed", "ar"), false);
+  assert.equal(matchesLocaleScript("", "en"), false);
+});
+
+test("governorates resolve canonical IDs and localized display labels", () => {
+  assert.equal(getGovernorateId("Gaza"), "gaza");
+  assert.equal(getGovernorateId("غزة"), "gaza");
+  assert.equal(getGovernorateId("north_gaza"), "north_gaza");
+  assert.equal(getGovernorateName("gaza", "en"), "Gaza");
+  assert.equal(getGovernorateName("gaza", "ar"), "غزة");
+  assert.equal(getGovernorateName("North Gaza", "ar"), "شمال غزة");
+  assert.equal(getGovernorateId("unknown"), "unknown");
+});
+
+test("status selection excludes draft and cancelled applications", () => {
+  assert.equal(isStatusApplicationVisible("draft"), false);
+  assert.equal(isStatusApplicationVisible("cancelled"), false);
+  assert.equal(isStatusApplicationVisible("canceled"), false);
+  assert.equal(isStatusApplicationVisible("submitted"), true);
+  assert.equal(isStatusApplicationVisible("accepted"), true);
+
+  const applications = [
+    { id: 1, status: "draft" },
+    { id: 2, status: "cancelled" },
+    { id: 3, status: "submitted" },
+    { id: 4, status: "accepted" },
+  ];
+  assert.equal(selectVisibleStatusApplication(applications)?.id, 3);
+  assert.equal(selectVisibleStatusApplication([{ id: 5, status: "draft" }]), null);
+  assert.equal(selectVisibleStatusApplication(null), null);
+});
+
+test("preference eligibility errors are detected only for relevant 422 validation failures", () => {
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Average is below minimum", { status: 422 })),
+    true,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Validation failed", {
+      status: 422,
+      errors: { program_id: ["The selected program is not eligible."] },
+    })),
+    true,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Validation failed", { status: 422 })),
+    false,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Average is below minimum", { status: 500 })),
+    false,
+  );
 });
 
 const consentQueryKey = queryKeys.student.aiConsent(42);

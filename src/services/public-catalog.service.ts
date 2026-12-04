@@ -1,4 +1,5 @@
 import { apiClient, extractArray } from "@/lib/api/client";
+import { extractLastPage } from "@/lib/api/response";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 
 export interface PublicAdmissionCycle {
@@ -140,7 +141,7 @@ export async function getFacultyPrograms(facultyId: string | number): Promise<Pu
   do {
     const { data } = await apiClient.get(ENDPOINTS.public.facultyPrograms(facultyId), { params: { page, per_page: 50 } });
     programs.push(...extractArray<PublicProgram>(data));
-    lastPage = data?.meta?.last_page ?? 1;
+    lastPage = extractLastPage(data);
     page++;
   } while (page <= lastPage);
 
@@ -160,7 +161,7 @@ export async function getPublicApplicationTypes(): Promise<PublicApplicationType
   do {
     const { data } = await apiClient.get(ENDPOINTS.public.applicationTypes, { params: { page } });
     types.push(...extractArray<PublicApplicationType>(data));
-    lastPage = data?.data?.meta?.last_page ?? data?.meta?.last_page ?? 1;
+    lastPage = extractLastPage(data);
     page++;
   } while (page <= lastPage);
 

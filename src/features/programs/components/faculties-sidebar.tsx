@@ -74,7 +74,7 @@ export function FacultiesSidebar({
                       isActive ? "text-primary" : "text-foreground"
                     )}
                   >
-                    {faculty.name}
+                    {faculty.name || t("nameUnavailable")}
                   </p>
 
                   {faculty.description && (

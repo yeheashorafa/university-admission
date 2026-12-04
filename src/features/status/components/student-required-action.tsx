@@ -27,7 +27,6 @@ export function StudentRequiredAction({
 }: StudentRequiredActionProps) {
   const t = useTranslations("studentStatusWorkflow");
   const currentStatus = application.status || application.currentStatus || "submitted";
-  const isAr = locale === "ar";
 
   if (isRejectedStatus(currentStatus)) {
     return (
@@ -48,20 +47,18 @@ export function StudentRequiredAction({
         </div>
 
         <h2 className="text-xl font-bold text-amber-900">
-          {isAr ? "إعادة الطلب للمراجعة وتعديل البيانات" : "Application Returned for Revision"}
+          {t("returnedTitle")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-amber-800">
-          {isAr
-            ? "تمت إعادة الطلب من قسم القبول. يرجى مراجعة الملاحظات وتعديل البيانات أو إرفاق المستندات المطلوبة."
-            : "Your application was returned by the admission office. Please review feedback and update details or attachments."}
+          {t("returnedDescription")}
         </p>
 
         <Link
           href={withLocale(locale, routes.newApplication)}
           className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[16px] bg-amber-600 text-sm font-bold text-white transition hover:bg-amber-700"
         >
-          {isAr ? "تعديل بيانات الطلب" : "Edit Application Details"}
+          {t("editApplication")}
         </Link>
       </section>
     );
@@ -75,20 +72,18 @@ export function StudentRequiredAction({
         </div>
 
         <h2 className="text-xl font-bold text-emerald-900">
-          {isAr ? "تهانينا! تم قبول طلبك بنجاح" : "Congratulations! Application Accepted"}
+          {t("acceptedTitle")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-emerald-800">
-          {isAr
-            ? "تمت الموافقة النهائية على طلب الالتحاق بالجامعة. يرجى متابعة التعليمات لاستكمال المستندات واستلام الرقم الجامعي."
-            : "Your admission application has been officially accepted. Please complete profile and documents."}
+          {t("acceptedDescription")}
         </p>
 
         <Link
           href={withLocale(locale, routes.documents)}
           className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[16px] bg-emerald-600 text-sm font-bold text-white transition hover:bg-emerald-700"
         >
-          {isAr ? "متابعة المستندات والملف" : "Manage Documents & Profile"}
+          {t("manageDocuments")}
         </Link>
       </section>
     );

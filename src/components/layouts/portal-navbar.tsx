@@ -25,6 +25,7 @@ import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { useLogout } from "@/hooks/use-logout";
 import { getAccessToken, getStoredUser } from "@/lib/api/auth-token";
 import type { AuthUser } from "@/services/auth.service";
+import { matchesLocaleScript } from "@/lib/adapters/student-profile-adapter";
 import { cn } from "@/lib/utils";
 import { IugLogo } from "@/components/shared/iug-logo";
 import { isAdminRole, isStudentRole, normalizeRole } from "@/constants/roles";
@@ -66,6 +67,9 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
   const isGuest = !isAuthenticated;
   const isAdmin = isAuthenticated && isAdminRole(role);
   const isStudent = isAuthenticated && isStudentRole(role);
+  const displayName = user?.name && matchesLocaleScript(user.name, locale)
+    ? user.name
+    : tCommon("nameUnavailable");
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [studentMenuOpen, setStudentMenuOpen] = useState(false);
@@ -409,7 +413,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                 <div className="absolute end-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-border bg-card shadow-[0px_12px_40px_rgba(0,0,0,0.12)]">
                   <div className="border-b border-border bg-muted/30 px-4 py-3">
                     <p className="truncate text-sm font-bold text-primary">
-                      {user.name}
+                      {displayName}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {user.email}
@@ -467,7 +471,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                   <UserCircle2 className="size-6 text-primary" />
 
                   <div>
-                    <p className="font-bold text-primary">{user.name}</p>
+                    <p className="font-bold text-primary">{displayName}</p>
                     <p className="text-sm capitalize text-muted-foreground">
                       {user.email}
                     </p>

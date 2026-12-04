@@ -51,7 +51,10 @@ import {
 import { isAdmissionCycleOpen } from "@/services/public-catalog.service";
 import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
+import { resetQualificationData } from "../utils/qualification-identity";
+import { isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { applicationSteps } from "../data/application.data";
+import { getGovernorateId } from "../data/palestine-addresses.data";
 import { QualificationDataStep } from "./steps/qualification-data-step";
 import { AdmissionTypeStep } from "./steps/admission-type-step";
 import { TawjihiDataStep } from "./steps/tawjihi-data-step";
@@ -85,6 +88,14 @@ export function ApplicationWizard() {
   const activeCycle = activeCycles[0];
   const activeCycleId = activeCycle?.id;
   const noOpenCycle = !isLoadingCycles && activeCycles.length === 0;
+
+  const refreshEligibility = async () => {
+    if (!activeCycleId) return;
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.student.eligibility(activeCycleId),
+      refetchType: "all",
+    });
+  };
 
   const applicationTypesQuery = usePublicApplicationTypesQuery();
   const activeAppTypeId = applicationTypesQuery.data?.find((type) => type.code === "new_admission")?.id;
@@ -244,7 +255,7 @@ export function ApplicationWizard() {
                     ...curr.contact,
                     email: curr.contact.email || p.email || user?.email || "",
                     mobile: curr.contact.mobile || p.phone || user?.phone || "",
-                    governorate: curr.contact.governorate || embeddedSocial.governorate || "",
+                    governorate: getGovernorateId(curr.contact.governorate || embeddedSocial.governorate),
                     city: curr.contact.city || embeddedSocial.city || "",
                     neighborhood: curr.contact.neighborhood || embeddedSocial.neighborhood || "",
                     street: curr.contact.street || embeddedSocial.street || "",
@@ -282,7 +293,7 @@ export function ApplicationWizard() {
             },
             contact: {
               ...curr.contact,
-              governorate: (s.governorate as string) || curr.contact.governorate,
+              governorate: getGovernorateId((s.governorate as string) || curr.contact.governorate),
               city: (s.city as string) || curr.contact.city,
               neighborhood: (s.neighborhood as string) || curr.contact.neighborhood,
               street: (s.street as string) || curr.contact.street,
@@ -313,7 +324,7 @@ export function ApplicationWizard() {
   const handleResetQualification = () => {
     setState((curr) => ({
       ...curr,
-      qualificationData: DEFAULT_QUALIFICATION_DATA,
+      qualificationData: resetQualificationData(curr.qualificationData),
     }));
     toast.success(
       locale === "ar"
@@ -638,6 +649,11 @@ export function ApplicationWizard() {
       }
     } catch (error) {
       const apiError = extractApiError(error);
+      if (isPreferencesEligibilityError(error)) {
+        await refreshEligibility();
+        toast.error(t("preferences.eligibilityRejected"));
+        return;
+      }
       if (apiError.status === 422) {
         toast.error(
           locale === "ar"
@@ -805,6 +821,13 @@ export function ApplicationWizard() {
 
         router.push(withLocale(locale, routes.applications));
       } catch (error: unknown) {
+        if (isPreferencesEligibilityError(error)) {
+          await refreshEligibility();
+          toast.error(t("preferences.eligibilityRejected"));
+          setIsSubmitting(false);
+          return;
+        }
+
         const err = error as { message?: string; status?: number; data?: { errors?: Record<string, string[]> } };
         let errorMessage =
           err?.message ||

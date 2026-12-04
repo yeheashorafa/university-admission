@@ -5,7 +5,6 @@ import { useLocale } from "next-intl";
 import {
   FileText,
   Search,
-  ClipboardList,
   ArrowUpRight,
   FolderKanban,
   FileCheck2,
@@ -34,12 +33,6 @@ export function QuickServices() {
     ? routes.login
     : role === "student"
     ? routes.documents
-    : routes.admin;
-
-  const socialResearchHref = !isAuthenticated
-    ? routes.login
-    : role === "student"
-    ? routes.socialResearch
     : routes.admin;
 
   const statusHref = !isAuthenticated
@@ -92,17 +85,6 @@ export function QuickServices() {
       actionText: isAr ? "مركز المستندات" : "Document Center",
       badgeText: isAr ? "تدقيق ذكي" : "AI Verification",
       badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
-    },
-    {
-      title: isAr ? "نموذج البحث الاجتماعي" : "Social Research Form",
-      description: isAr
-        ? "أكمل نموذج البحث الاجتماعي بعد الحصول على الرقم الجامعي لطلب المنح والمساعدات."
-        : "Fill the social research form after obtaining Student ID for scholarship evaluation.",
-      icon: ClipboardList,
-      href: socialResearchHref,
-      actionText: isAr ? "تعبئة النموذج" : "Fill Form",
-      badgeText: isAr ? "دعم المنح" : "Scholarships",
-      badgeColor: "bg-[#0396E9]/10 text-[#0396E9] border-[#0396E9]/30",
     },
   ];
 

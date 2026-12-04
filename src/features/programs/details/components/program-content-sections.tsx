@@ -23,12 +23,11 @@ export function ProgramContentSections({ program }: { program: PublicProgram }) 
   const fees = program.fees ?? [];
 
   function localizedText(ar?: string | null, en?: string | null) {
-    const hasArabic = Boolean(ar?.trim());
-    const hasEnglish = Boolean(en?.trim());
-    const showArabic = hasArabic && (isArabic || !hasEnglish);
-    return showArabic
-      ? <span lang="ar" dir="rtl">{ar}</span>
-      : hasEnglish ? <span lang="en" dir="ltr">{en}</span> : null;
+    const value = isArabic ? ar?.trim() : en?.trim();
+    if (!value) return null;
+    return isArabic
+      ? <span lang="ar" dir="rtl">{value}</span>
+      : <span lang="en" dir="ltr">{value}</span>;
   }
 
   const missingEnglish = !isArabic && [
@@ -38,6 +37,8 @@ export function ProgramContentSections({ program }: { program: PublicProgram }) 
     ...(program.objectives ?? []).map((item) => [item.ar, item.en]),
     ...(program.graduate_outcomes ?? []).map((item) => [item.ar, item.en]),
     ...(program.courses ?? []).map((item) => [item.name_ar, item.name_en]),
+    ...thresholds.map((item) => [item.branch.name_ar, item.branch.name_en]),
+    ...links.map((item) => [item.label_ar, item.label_en]),
   ].some(([ar, en]) => Boolean(ar?.trim()) && !en?.trim());
 
   const description = localizedText(program.description_ar, program.description_en);

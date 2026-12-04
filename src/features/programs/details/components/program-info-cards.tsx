@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { BookOpen, Clock, Layers, Percent } from "lucide-react";
 import type { ProgramViewModel } from "../../types";
+import { getDegreeTranslationKey } from "../../utils/degree";
 
 type ProgramInfoCardsProps = {
   program: ProgramViewModel;
@@ -10,6 +11,8 @@ type ProgramInfoCardsProps = {
 
 export function ProgramInfoCards({ program }: ProgramInfoCardsProps) {
   const t = useTranslations("programsDetails");
+  const degreeKey = getDegreeTranslationKey(program.degree);
+  const degreeLabel = degreeKey ? t(degreeKey) : program.degree;
 
   const safeBranches = Array.isArray(program?.branches)
     ? program.branches
@@ -27,11 +30,11 @@ export function ProgramInfoCards({ program }: ProgramInfoCardsProps) {
           },
         ]
       : []),
-    ...(program.degree
+    ...(degreeLabel
       ? [
           {
             label: t("degree"),
-            value: program.degree,
+            value: degreeLabel,
             icon: BookOpen,
           },
         ]

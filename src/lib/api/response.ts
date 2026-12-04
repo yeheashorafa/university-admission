@@ -40,6 +40,34 @@ export function extractArray<T>(responseData: unknown): T[] {
   return [];
 }
 
+export function extractLastPage(responseData: unknown): number {
+  if (!responseData || typeof responseData !== "object") return 1;
+
+  const obj = responseData as Record<string, unknown>;
+  const data = obj.data;
+  const dataObj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+  const dataMeta = dataObj?.meta;
+  const dataMetaObj = dataMeta && typeof dataMeta === "object" ? (dataMeta as Record<string, unknown>) : null;
+  const meta = obj.meta;
+  const metaObj = meta && typeof meta === "object" ? (meta as Record<string, unknown>) : null;
+
+  const candidates = [
+    dataMetaObj?.last_page,
+    metaObj?.last_page,
+    dataObj?.last_page,
+    obj.last_page,
+  ];
+
+  for (const candidate of candidates) {
+    const value = Number(candidate);
+    if (Number.isFinite(value) && value > 0) {
+      return Math.floor(value);
+    }
+  }
+
+  return 1;
+}
+
 export function extractApplicationsArray<T>(responseData: unknown): T[] {
   if (!responseData) return [];
   if (Array.isArray(responseData)) return responseData as T[];

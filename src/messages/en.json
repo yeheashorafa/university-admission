@@ -143,12 +143,14 @@
     "admissionPortalBrand": "Admission Portal",
     "accessibility": {
       "closeSidebar": "Close sidebar"
-    }
+    },
+    "nameUnavailable": "Name unavailable"
   },
   "application": {
     "applicationHeader": "Bachelor Admission",
     "applicationTitle": "Admission Application",
     "description": "Complete your personal, academic, and program selection information.",
+    "nationalIdFromProfile": "National ID is prefilled from your profile and cannot be changed here.",
     "personalInfo": "Personal Information",
     "contactInfo": "Contact Information",
     "academicInfo": "Academic Information",
@@ -235,7 +237,33 @@
         "faculty": "Faculty of Commerce"
       }
     },
-    "noTawjihiRecordMessage": "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions."
+    "noTawjihiRecordMessage": "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions.",
+    "preferences": {
+      "title": "7. Admission Preferences",
+      "description": "Choose the programs you want to apply for, starting with your most preferred option.",
+      "desiredDegree": "Desired Degree:",
+      "selectFaculty": "Select Faculty *",
+      "availablePrograms": "Available Academic Programs",
+      "missingAverageNotice": "A secondary-school average in your official record is required to show programs with a minimum.",
+      "eligibilityError": "Could not load your program eligibility. Please refresh the page or try again later.",
+      "noAvailablePrograms": "No eligible programs are available for this faculty.",
+      "hiddenByThreshold": "Some programs are hidden because your average is below their minimum requirement.",
+      "added": "Added",
+      "notAvailable": "Not Available",
+      "addToPreference": "Add to Preference",
+      "emptySelection": "You have not selected any programs yet.",
+      "programFallback": "Program ID {id}",
+      "removeIneligible": "Remove this program because it is not available for your current average or eligibility.",
+      "remove": "Remove",
+      "nameUnavailable": "Name unavailable in the selected language",
+      "eligibilityRejected": "Your program eligibility has changed. Please review your preferences and try again.",
+      "degrees": {
+        "bachelor": "Bachelor",
+        "master": "Master",
+        "doctorate": "Doctorate",
+        "educational_diploma": "Educational Diploma"
+      }
+    }
   },
   "navigation": {
     "accountMenu": "Account menu",
@@ -647,7 +675,10 @@
         "title": "Business Administration",
         "description": "A program that prepares students in management, planning, marketing, and entrepreneurship."
       }
-    }
+    },
+    "nameUnavailable": "Name unavailable",
+    "loadError": "Unable to load the programs right now. Please try again later.",
+    "retry": "Retry"
   },
   "programsDetails": {
     "whyStudy": "Why study this program?",
@@ -1028,7 +1059,13 @@
           }
         ]
       }
-    }
+    },
+    "nameUnavailable": "Name unavailable",
+    "applicationGuidance": "Application Guidance",
+    "applicationGuidanceDescription": "To apply, please log in to your student account and navigate to My Applications > New Application.",
+    "loadError": "Unable to load this program",
+    "loadErrorDescription": "The program details are unavailable right now. Please try again later.",
+    "retry": "Retry"
   },
   "dashboard": {
     "title": "Student Dashboard",
@@ -1154,7 +1191,7 @@
   "studentStatusWorkflow": {
     "badge": "Admission Application Tracking",
     "title": "Your Application Status",
-    "description": "Follow the stages of your admission application from submission to university number issuance and social research completion.",
+    "description": "Follow the stages of your admission application from submission to the final decision.",
     "currentStatus": "Current Status",
     "program": "Program",
     "faculty": "Faculty",
@@ -1235,7 +1272,18 @@
         "title": "Admission Completed",
         "description": "All application stages have been completed successfully."
       }
-    }
+    },
+    "notAvailable": "Not available",
+    "loadErrorTitle": "Failed to load application status",
+    "loadErrorDescription": "Could not connect to the server. Please try again.",
+    "retry": "Retry",
+    "noApplications": "No submitted applications found.",
+    "returnedTitle": "Application Returned for Revision",
+    "returnedDescription": "Your application was returned by the admission office. Please review feedback and update details or attachments.",
+    "editApplication": "Edit Application Details",
+    "acceptedTitle": "Congratulations! Application Accepted",
+    "acceptedDescription": "Your admission application has been officially accepted. Please complete your profile and documents.",
+    "manageDocuments": "Manage Documents & Profile"
   },
   "profile": {
     "title": "Profile",
@@ -1311,7 +1359,24 @@
     "familyNameEn": "Family name (English)",
     "placeOfBirth": "Place of birth",
     "officialAddress": "Official address",
-    "missingBaseFieldsError": "Please fill in all basic personal details before saving."
+    "missingBaseFieldsError": "Please fill in all basic personal details before saving.",
+    "unavailable": "Unavailable",
+    "activeStudent": "Active Student",
+    "profileLoadError": "Unable to load profile data.",
+    "loadingSession": "Loading session...",
+    "accountNotVerified": "Account Not Verified",
+    "verifyAccountBeforeProfile": "Please verify your account before viewing your profile.",
+    "verifyAccount": "Verify Account",
+    "unableToLoadProfile": "Unable to load profile data",
+    "backendVerificationBypass": "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass.",
+    "retry": "Retry",
+    "loadingError": "Loading Error",
+    "socialInfoLoadError": "Unable to load additional social/contact information.",
+    "readOnly": "Read-only",
+    "selectGovernorate": "Select Governorate",
+    "contactNoChanges": "No changes to save",
+    "contactSaveSuccess": "Contact details saved successfully",
+    "contactSaveFailed": "Failed to save contact details"
   },
   "notifications": {
     "subtitle": "Student Center",
@@ -2238,7 +2303,9 @@
         "capacity": "Capacity",
         "branches": "Eligible branches",
         "selectFaculty": "Select faculty"
-      }
+      },
+      "statusUpdated": "Program status updated.",
+      "loading": "Loading..."
     },
     "admissionCycles": {
       "admissionCalendar": "Admission Calendar",
@@ -2841,7 +2908,9 @@
       "statuses": {
         "active": "Active",
         "inactive": "Inactive"
-      }
+      },
+      "yes": "Yes",
+      "no": "No"
     },
     "applicationTypes": {
       "academicStructure": "Academic Structure",
@@ -2995,7 +3064,9 @@
       "married": "Married",
       "orphan": "Orphan",
       "special_case": "Special case"
-    }
+    },
+    "unavailableTitle": "Social research is currently unavailable",
+    "unavailableDescription": "This service is not available at the moment. You can return to your application status to continue."
   },
   "errors": {
     "unauthorizedTitle": "You do not have permission to access this page",
@@ -3071,7 +3142,8 @@
     "table": {
       "faculty": "Faculty",
       "applications": "Applications",
-      "percentage": "Percentage"
+      "percentage": "Percentage",
+      "program": "Program"
     },
     "aiChart": {
       "title": "AI Risk Alerts",
@@ -3079,6 +3151,10 @@
       "high": "High Severity",
       "medium": "Medium Severity",
       "low": "Low Severity"
+    },
+    "programChart": {
+      "title": "Applications by program",
+      "description": "Number of applications per program"
     }
   }
 }

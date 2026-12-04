@@ -69,3 +69,28 @@ export const neighborhoodsByCity: Record<string, OptionItem[]> = {
     { id: "hikr", nameAr: "حكر الجامع", nameEn: "Hikr Al-Jame'" },
   ],
 };
+
+export function findGovernorate(value: string | null | undefined) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+
+  return governorates.find(
+    (governorate) =>
+      governorate.id === trimmed ||
+      governorate.nameAr === trimmed ||
+      governorate.nameEn.toLowerCase() === trimmed.toLowerCase()
+  );
+}
+
+export function getGovernorateId(value: string | null | undefined): string {
+  return findGovernorate(value)?.id ?? value?.trim() ?? "";
+}
+
+export function getGovernorateName(
+  value: string | null | undefined,
+  locale: string
+): string {
+  const governorate = findGovernorate(value);
+  if (!governorate) return value?.trim() ?? "";
+  return locale === "ar" ? governorate.nameAr : governorate.nameEn;
+}

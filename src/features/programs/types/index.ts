@@ -22,24 +22,28 @@ export type ProgramViewModel = {
   facultyName?: string;
 };
 
+function localizedText(
+  locale: string,
+  arabic: unknown,
+  english: unknown
+): string {
+  const value = locale === "ar" ? arabic : english;
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function toMinimumAverage(program: PublicProgram): number {
+  const raw = Number(program.minimum_average ?? program.minGPA ?? program.minimumAverage);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
 export function mapFacultyToViewModel(
   faculty: PublicFaculty,
   locale: string
 ): FacultyViewModel {
-  const name =
-    locale === "ar"
-      ? faculty.name_ar || faculty.name_en || faculty.name || ""
-      : faculty.name_en || faculty.name_ar || faculty.name || "";
-
-  const description =
-    locale === "ar"
-      ? faculty.description_ar || faculty.description_en || faculty.description || ""
-      : faculty.description_en || faculty.description_ar || faculty.description || "";
-
   return {
     id: String(faculty.id),
-    name: String(name),
-    description: String(description),
+    name: localizedText(locale, faculty.name_ar, faculty.name_en),
+    description: localizedText(locale, faculty.description_ar, faculty.description_en),
     isActive: faculty.is_active ?? true,
   };
 }
@@ -48,16 +52,6 @@ export function mapProgramToViewModel(
   program: PublicProgram,
   locale: string
 ): ProgramViewModel {
-  const name =
-    locale === "ar"
-      ? program.name_ar || program.name_en || program.name || ""
-      : program.name_en || program.name_ar || program.name || "";
-
-  const description =
-    locale === "ar"
-      ? program.description_ar || program.description_en || program.description || ""
-      : program.description_en || program.description_ar || program.description || "";
-
   const rawBranches = program.branches as unknown;
   let branchesList: unknown[] = [];
 
@@ -74,35 +68,26 @@ export function mapProgramToViewModel(
     }
   }
 
-  const safeBranchesList = Array.isArray(branchesList) ? branchesList : [];
-  const minAvg = Number(program.minimum_average ?? program.minGPA ?? program.minAverage ?? 0);
-
-  const facultyObj = program.faculty as PublicFaculty | undefined;
-  const facultyName = facultyObj
-    ? String(
-        locale === "ar"
-          ? facultyObj.name_ar || facultyObj.name_en || facultyObj.name || ""
-          : facultyObj.name_en || facultyObj.name_ar || facultyObj.name || ""
-      )
-    : undefined;
-
-  const mappedBranches = safeBranchesList
+  const mappedBranches = branchesList
     .map((item) => {
       if (typeof item === "object" && item !== null) {
-        const bObj = item as { name_ar?: string; name_en?: string; name?: string };
-        return locale === "ar"
-          ? bObj.name_ar || bObj.name_en || bObj.name || ""
-          : bObj.name_en || bObj.name_ar || bObj.name || "";
+        const branch = item as { name_ar?: string; name_en?: string };
+        return localizedText(locale, branch.name_ar, branch.name_en);
       }
-      return String(item);
+      return typeof item === "string" ? item.trim() : "";
     })
     .filter(Boolean);
 
+  const facultyObj = program.faculty as PublicFaculty | undefined;
+  const facultyName = facultyObj
+    ? localizedText(locale, facultyObj.name_ar, facultyObj.name_en)
+    : undefined;
+
   return {
     id: String(program.id),
-    name: String(name),
-    description: String(description),
-    minimumAverage: minAvg,
+    name: localizedText(locale, program.name_ar, program.name_en),
+    description: localizedText(locale, program.description_ar, program.description_en),
+    minimumAverage: toMinimumAverage(program),
     branches: mappedBranches,
     isActive: program.is_active ?? true,
     degree: program.degree ? String(program.degree) : undefined,

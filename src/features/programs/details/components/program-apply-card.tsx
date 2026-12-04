@@ -57,12 +57,10 @@ export function ProgramApplyCard({ program }: ProgramApplyCardProps) {
 
           <div>
             <p className="font-bold text-primary">
-              {locale === "ar" ? "معلومات التقديم" : "Application Guidance"}
+              {t("applicationGuidance")}
             </p>
             <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              {locale === "ar"
-                ? "للتقديم، يرجى الدخول إلى حساب الطالب ثم الذهاب إلى طلباتي > طلب جديد."
-                : "To apply, please log in to your student account and navigate to My Applications > New Application."}
+              {t("applicationGuidanceDescription")}
             </p>
           </div>
         </div>
