@@ -1705,6 +1705,7 @@
     "backendVerificationBypass": "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass.",
     "retry": "Retry",
     "loadingError": "Loading Error",
+    "basicPersonalDataLoadError": "Unable to load basic personal data.",
     "socialInfoLoadError": "Unable to load additional social/contact information.",
     "readOnly": "Read-only",
     "selectGovernorate": "Select Governorate",

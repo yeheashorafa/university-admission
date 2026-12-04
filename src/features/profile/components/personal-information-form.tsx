@@ -314,7 +314,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         <div className="flex flex-col items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
           <p className="text-muted-foreground font-medium">
-            {locale === "ar" ? "جاري تحميل الجلسة..." : "Loading session..."}
+            {t("loadingSession")}
           </p>
         </div>
       </section>
@@ -327,16 +327,16 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         <div className="flex flex-col items-center justify-center">
           <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
           <h2 className="mb-2 text-2xl font-semibold">
-            {locale === "ar" ? "خطأ في التحميل" : "Loading Error"}
+            {t("loadingError")}
           </h2>
           <p className="mb-6 max-w-md text-muted-foreground">
-            {locale === "ar" ? "تعذر تحميل بيانات الملف الشخصي الأساسية." : "Unable to load basic personal data."}
+            {t("basicPersonalDataLoadError")}
           </p>
           <button
             onClick={() => refetch()}
             className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
-            {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+            {t("retry")}
           </button>
         </div>
       </section>
