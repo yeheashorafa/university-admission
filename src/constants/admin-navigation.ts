@@ -7,7 +7,6 @@ import {
   FileSearch,
   FileSpreadsheet,
   FileText,
-  Settings,
   Users,
   LayoutDashboard,
   ShieldCheck,
@@ -98,12 +97,6 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     labelKey: "aiProviders",
     href: routes.adminAiProviders,
     icon: ShieldCheck,
-    allowedRoles: [userRoles.admin],
-  },
-  {
-    labelKey: "settings",
-    href: routes.adminSettings,
-    icon: Settings,
     allowedRoles: [userRoles.admin],
   },
   {

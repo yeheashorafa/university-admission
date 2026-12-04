@@ -288,7 +288,6 @@
     "manualReview": "Manual Review",
     "documentVerification": "Document Verification",
     "admissionCycles": "Admission Cycles",
-    "legalPolicies": "Legal Policies",
     "signOut": "Sign Out",
     "myApplication": "My Application",
     "trackStatus": "Track Status",
@@ -1459,8 +1458,6 @@
     "programsTitle": "Programs Management",
     "admissionCyclesTitle": "Admission Cycles",
     "reportsTitle": "Reports",
-    "settingsTitle": "Settings",
-    "legalPoliciesTitle": "Legal Policies",
     "aiPanel": {
       "title": "Document Verification AI",
       "overallConfidence": "Overall Confidence",
@@ -1611,7 +1608,6 @@
       "employeeNotifications": "Employee Notifications",
       "headNotifications": "Head Notifications",
       "aiProviders": "AI providers",
-      "settings": "Settings",
       "masterData": {
         "faculties": "Faculties",
         "documentTypes": "Document Types",
@@ -2598,176 +2594,6 @@
       "nationalIdColumn": "National ID",
       "errorDetailsColumn": "Errors",
       "markAsRead": "Mark as read"
-    },
-    "settings": {
-      "systemConfiguration": "System Configuration",
-      "title": "Admin Settings",
-      "description": "Configure admission rules, AI behavior, notifications, and security settings for the admission portal.",
-      "headerNote": "Changes may affect the whole admission system.",
-      "languages": {
-        "english": "English",
-        "arabic": "Arabic"
-      },
-      "cycles": {
-        "fall-2026": "Fall 2026 Admission",
-        "spring-2027": "Spring 2027 Admission"
-      },
-      "general": {
-        "title": "General Settings",
-        "description": "Basic information and behavior for the admission portal.",
-        "portalName": "Portal Name",
-        "portalNameDescription": "The name displayed across public and admin pages.",
-        "portalNameValue": "Islamic University of Gaza Admission Portal",
-        "supportEmail": "Support Email",
-        "supportEmailDescription": "Email shown to applicants when they need help.",
-        "defaultLanguage": "Default Language",
-        "defaultLanguageDescription": "The default language for first-time visitors.",
-        "maintenanceMode": "Maintenance Mode",
-        "maintenanceModeDescription": "Temporarily disable access to the public portal."
-      },
-      "admission": {
-        "title": "Admission Settings",
-        "description": "Control active admission cycles, deadlines, and applicant rules.",
-        "activeAdmissionCycle": "Active Admission Cycle",
-        "activeAdmissionCycleDescription": "The admission cycle currently open for applicants.",
-        "applicationOpeningDate": "Application Opening Date",
-        "applicationOpeningDateDescription": "The first day students can submit applications.",
-        "applicationDeadline": "Application Deadline",
-        "applicationDeadlineDescription": "Applications cannot be submitted after this date.",
-        "maximumProgramPreferences": "Maximum Program Preferences",
-        "maximumProgramPreferencesDescription": "Maximum number of program choices applicants can select.",
-        "allowApplicationEditing": "Allow Application Editing",
-        "allowApplicationEditingDescription": "Allow students to edit applications before final submission."
-      },
-      "ai": {
-        "title": "AI Review Settings",
-        "description": "Configure how the AI assistant analyzes documents and flags risks.",
-        "reviewMode": "AI Review Mode",
-        "reviewModeDescription": "Choose how much the system should rely on AI analysis.",
-        "autoFlagRiskThreshold": "Auto-Flag Risk Threshold",
-        "autoFlagRiskThresholdDescription": "Applications above this score will be sent to manual review.",
-        "autoApproveSafeDocuments": "Auto-Approve Safe Documents",
-        "autoApproveSafeDocumentsDescription": "Allow low-risk documents to be marked verified automatically.",
-        "requireHumanDecision": "Require Human Decision",
-        "requireHumanDecisionDescription": "Force a supervisor decision even if AI confidence is high."
-      },
-      "aiModes": {
-        "assistive": {
-          "label": "Assistive Only"
-        },
-        "semi-automatic": {
-          "label": "Semi-Automatic"
-        },
-        "manual": {
-          "label": "Manual Review Only"
-        }
-      },
-      "notification": {
-        "title": "Notification Settings",
-        "description": "Control how students receive updates about their applications.",
-        "emailNotifications": "Email Notifications",
-        "emailNotificationsDescription": "Send important application updates by email.",
-        "smsNotifications": "SMS Notifications",
-        "smsNotificationsDescription": "Send urgent updates to the applicant mobile number.",
-        "reminderBeforeDeadline": "Reminder Before Deadline",
-        "reminderBeforeDeadlineDescription": "Number of days before deadline to send a reminder.",
-        "senderName": "Sender Name",
-        "senderNameDescription": "The name displayed in notification messages.",
-        "senderNameValue": "IUG Admission"
-      },
-      "security": {
-        "title": "Security",
-        "description": "Protect supervisor accounts and sensitive admission data.",
-        "twoFactorAuthentication": "Two-Factor Authentication",
-        "twoFactorAuthenticationDescription": "Require staff to verify login with a second factor.",
-        "sessionTimeout": "Session Timeout",
-        "sessionTimeoutDescription": "Automatically sign out inactive staff after this period.",
-        "loginAttemptLimit": "Login Attempt Limit",
-        "loginAttemptLimitDescription": "Maximum failed login attempts before account lock.",
-        "securityStatus": "Security Status",
-        "securityStatusDescription": "Your admin portal currently follows the recommended security baseline.",
-        "protected": "Protected",
-        "protectedDescription": "2FA is enabled for staff accounts."
-      },
-      "unsavedChanges": "Unsaved changes",
-      "unsavedChangesDescription": "Review your updates before saving system settings.",
-      "reset": "Reset",
-      "saveSettings": "Save Settings"
-    },
-    "legalPolicies": {
-      "complianceCenter": "Compliance Center",
-      "title": "Legal Policies",
-      "description": "Manage legal documents, admission policies, privacy notices, and terms shown to applicants during the admission process.",
-      "newPolicy": "New Policy",
-      "stats": {
-        "totalPolicies": "Total Policies",
-        "published": "Published",
-        "drafts": "Drafts",
-        "archived": "Archived"
-      },
-      "policyLibrary": "Policy Library",
-      "policyLibraryDescription": "Select a policy to view, edit, or publish.",
-      "searchPlaceholder": "Search policies...",
-      "statuses": {
-        "published": "Published",
-        "draft": "Draft",
-        "archived": "Archived"
-      },
-      "policyEditor": "Policy Editor",
-      "lastUpdatedBy": "Last updated by {name} on {date}",
-      "preview": "Preview",
-      "history": "History",
-      "archive": "Archive",
-      "policyTitle": "Policy Title",
-      "shortDescription": "Short Description",
-      "policyContent": "Policy Content",
-      "applicantAgreement": "Applicant Agreement",
-      "applicantAgreementDescription": "Published policies may appear in applicant registration, submission confirmation, and legal agreement screens.",
-      "savingRevisionNote": "Saving changes will create a new policy revision.",
-      "saveDraft": "Save Draft",
-      "publishPolicy": "Publish Policy",
-      "rows": {
-        "terms": {
-          "title": "Terms and Conditions",
-          "description": "Defines applicant responsibilities, system usage rules, and admission portal terms.",
-          "lastUpdated": "Oct 12, 2026",
-          "updatedBy": "Ahmed Mahmoud",
-          "content": "Applicants must provide accurate and complete information. The university reserves the right to verify all submitted data and documents before making an admission decision."
-        },
-        "privacy": {
-          "title": "Privacy Policy",
-          "description": "Explains how applicant data is collected, processed, protected, and retained.",
-          "lastUpdated": "Sep 28, 2026",
-          "updatedBy": "Mona Saleh",
-          "content": "The admission portal collects personal, academic, and contact information required to process university applications. Data is handled securely and used only for admission-related purposes."
-        },
-        "admission": {
-          "title": "Admission Policy",
-          "description": "Outlines admission rules, eligibility conditions, program preferences, and decision stages.",
-          "lastUpdated": "Oct 18, 2026",
-          "updatedBy": "Admissions Office",
-          "content": "Admission decisions are based on academic eligibility, program capacity, document verification, and any additional requirements determined by the university."
-        },
-        "documents": {
-          "title": "Document Verification Policy",
-          "description": "Defines how uploaded documents are checked using AI-assisted and manual review.",
-          "lastUpdated": "Oct 05, 2026",
-          "updatedBy": "Document Verification Team",
-          "content": "Uploaded documents may be reviewed automatically and manually. Applicants may be requested to re-upload unclear, incomplete, or suspicious documents."
-        }
-      },
-      "successTitle": "Success",
-      "ok": "OK",
-      "cancel": "Cancel",
-      "delete": "Delete",
-      "createdSuccessfully": "Policy created successfully.",
-      "savedDraftSuccessfully": "Policy saved as draft successfully.",
-      "publishedSuccessfully": "Policy published successfully.",
-      "archivedSuccessfully": "Policy archived successfully.",
-      "deletedSuccessfully": "Policy deleted successfully.",
-      "deleteConfirmTitle": "Delete policy?",
-      "deleteConfirmDescription": "This action will remove the policy from the current list.",
-      "noResultsDescription": "No policies match your search."
     },
     "tawjihiImport": "Import Tawjihi Results",
     "tawjihiImportTitle": "Import Tawjihi Results",

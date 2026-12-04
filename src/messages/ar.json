@@ -288,7 +288,6 @@
     "manualReview": "المراجعة اليدوية",
     "documentVerification": "تدقيق المستندات",
     "admissionCycles": "دورات القبول",
-    "legalPolicies": "السياسات القانونية",
     "signOut": "تسجيل الخروج",
     "myApplication": "طلبي",
     "trackStatus": "متابعة الحالة",
@@ -1459,8 +1458,6 @@
     "programsTitle": "إدارة البرامج",
     "admissionCyclesTitle": "دورات القبول",
     "reportsTitle": "التقارير",
-    "settingsTitle": "الإعدادات",
-    "legalPoliciesTitle": "السياسات القانونية",
     "aiPanel": {
       "title": "التحقق من المستندات بالذكاء الاصطناعي",
       "overallConfidence": "نسبة الثقة الإجمالية",
@@ -1611,7 +1608,6 @@
       "employeeNotifications": "إشعارات الموظفين",
       "headNotifications": "إشعارات رئيس الكلية",
       "aiProviders": "مزوّدو الذكاء الاصطناعي",
-      "settings": "الإعدادات",
       "masterData": {
         "faculties": "الكليات",
         "documentTypes": "أنواع المستندات",
@@ -2598,176 +2594,6 @@
       "nationalIdColumn": "رقم الهوية",
       "errorDetailsColumn": "الأخطاء",
       "markAsRead": "تحديد كمقروء"
-    },
-    "settings": {
-      "systemConfiguration": "إعدادات النظام",
-      "title": "إعدادات الإدارة",
-      "description": "اضبط قواعد القبول، وسلوك الذكاء الاصطناعي، والإشعارات، وإعدادات الأمان الخاصة ببوابة القبول.",
-      "headerNote": "قد تؤثر التغييرات على نظام القبول بالكامل.",
-      "languages": {
-        "english": "الإنجليزية",
-        "arabic": "العربية"
-      },
-      "cycles": {
-        "fall-2026": "قبول خريف 2026",
-        "spring-2027": "قبول ربيع 2027"
-      },
-      "general": {
-        "title": "الإعدادات العامة",
-        "description": "المعلومات الأساسية وسلوك بوابة القبول.",
-        "portalName": "اسم البوابة",
-        "portalNameDescription": "الاسم الذي يظهر في الصفحات العامة وصفحات الإدارة.",
-        "portalNameValue": "بوابة القبول في الجامعة الإسلامية بغزة",
-        "supportEmail": "بريد الدعم",
-        "supportEmailDescription": "البريد الإلكتروني الظاهر للمتقدمين عند الحاجة للمساعدة.",
-        "defaultLanguage": "اللغة الافتراضية",
-        "defaultLanguageDescription": "اللغة الافتراضية للزوار عند أول دخول.",
-        "maintenanceMode": "وضع الصيانة",
-        "maintenanceModeDescription": "تعطيل الوصول مؤقتًا إلى البوابة العامة."
-      },
-      "admission": {
-        "title": "إعدادات القبول",
-        "description": "التحكم بدورات القبول النشطة، والمواعيد النهائية، وقواعد المتقدمين.",
-        "activeAdmissionCycle": "دورة القبول النشطة",
-        "activeAdmissionCycleDescription": "دورة القبول المفتوحة حاليًا للمتقدمين.",
-        "applicationOpeningDate": "تاريخ فتح التقديم",
-        "applicationOpeningDateDescription": "أول يوم يمكن فيه للطلاب تقديم الطلبات.",
-        "applicationDeadline": "آخر موعد للتقديم",
-        "applicationDeadlineDescription": "لا يمكن تقديم الطلبات بعد هذا التاريخ.",
-        "maximumProgramPreferences": "الحد الأقصى للرغبات",
-        "maximumProgramPreferencesDescription": "أكبر عدد من اختيارات البرامج التي يمكن للمتقدم تحديدها.",
-        "allowApplicationEditing": "السماح بتعديل الطلب",
-        "allowApplicationEditingDescription": "السماح للطلاب بتعديل الطلبات قبل الإرسال النهائي."
-      },
-      "ai": {
-        "title": "إعدادات مراجعة الذكاء الاصطناعي",
-        "description": "اضبط طريقة تحليل المساعد الذكي للمستندات وتحديد المخاطر.",
-        "reviewMode": "وضع مراجعة الذكاء الاصطناعي",
-        "reviewModeDescription": "اختر مدى اعتماد النظام على تحليل الذكاء الاصطناعي.",
-        "autoFlagRiskThreshold": "حد إرسال المخاطر للمراجعة",
-        "autoFlagRiskThresholdDescription": "الطلبات التي تتجاوز هذه الدرجة سيتم إرسالها للمراجعة اليدوية.",
-        "autoApproveSafeDocuments": "اعتماد المستندات الآمنة تلقائيًا",
-        "autoApproveSafeDocumentsDescription": "السماح باعتماد المستندات منخفضة المخاطر تلقائيًا.",
-        "requireHumanDecision": "طلب قرار بشري",
-        "requireHumanDecisionDescription": "إجبار وجود قرار من المشرف حتى لو كانت ثقة الذكاء الاصطناعي مرتفعة."
-      },
-      "aiModes": {
-        "assistive": {
-          "label": "مساعد فقط"
-        },
-        "semi-automatic": {
-          "label": "شبه تلقائي"
-        },
-        "manual": {
-          "label": "مراجعة يدوية فقط"
-        }
-      },
-      "notification": {
-        "title": "إعدادات الإشعارات",
-        "description": "التحكم بطريقة استقبال الطلاب لتحديثات طلباتهم.",
-        "emailNotifications": "إشعارات البريد الإلكتروني",
-        "emailNotificationsDescription": "إرسال تحديثات الطلب المهمة عبر البريد الإلكتروني.",
-        "smsNotifications": "إشعارات الرسائل القصيرة",
-        "smsNotificationsDescription": "إرسال التحديثات العاجلة إلى رقم جوال المتقدم.",
-        "reminderBeforeDeadline": "تذكير قبل الموعد النهائي",
-        "reminderBeforeDeadlineDescription": "عدد الأيام قبل الموعد النهائي لإرسال التذكير.",
-        "senderName": "اسم المرسل",
-        "senderNameDescription": "الاسم الذي يظهر في رسائل الإشعار.",
-        "senderNameValue": "قبول الجامعة الإسلامية"
-      },
-      "security": {
-        "title": "الأمان",
-        "description": "حماية حسابات المشرفين وبيانات القبول الحساسة.",
-        "twoFactorAuthentication": "المصادقة الثنائية",
-        "twoFactorAuthenticationDescription": "إلزام الموظفين بتأكيد تسجيل الدخول بعامل تحقق ثانٍ.",
-        "sessionTimeout": "مهلة الجلسة",
-        "sessionTimeoutDescription": "تسجيل خروج الموظفين غير النشطين تلقائيًا بعد هذه المدة.",
-        "loginAttemptLimit": "حد محاولات الدخول",
-        "loginAttemptLimitDescription": "الحد الأقصى لمحاولات الدخول الفاشلة قبل قفل الحساب.",
-        "securityStatus": "حالة الأمان",
-        "securityStatusDescription": "بوابة الإدارة تتبع حاليًا معايير الأمان الموصى بها.",
-        "protected": "محمي",
-        "protectedDescription": "المصادقة الثنائية مفعّلة لحسابات الموظفين."
-      },
-      "unsavedChanges": "تغييرات غير محفوظة",
-      "unsavedChangesDescription": "راجع تحديثاتك قبل حفظ إعدادات النظام.",
-      "reset": "إعادة تعيين",
-      "saveSettings": "حفظ الإعدادات"
-    },
-    "legalPolicies": {
-      "complianceCenter": "مركز الامتثال",
-      "title": "السياسات القانونية",
-      "description": "أدر المستندات القانونية، وسياسات القبول، وإشعارات الخصوصية، والشروط التي تظهر للمتقدمين أثناء عملية القبول.",
-      "newPolicy": "سياسة جديدة",
-      "stats": {
-        "totalPolicies": "إجمالي السياسات",
-        "published": "منشورة",
-        "drafts": "مسودات",
-        "archived": "مؤرشفة"
-      },
-      "policyLibrary": "مكتبة السياسات",
-      "policyLibraryDescription": "اختر سياسة لعرضها أو تعديلها أو نشرها.",
-      "searchPlaceholder": "ابحث في السياسات...",
-      "statuses": {
-        "published": "منشورة",
-        "draft": "مسودة",
-        "archived": "مؤرشفة"
-      },
-      "policyEditor": "محرر السياسة",
-      "lastUpdatedBy": "آخر تحديث بواسطة {name} بتاريخ {date}",
-      "preview": "معاينة",
-      "history": "السجل",
-      "archive": "أرشفة",
-      "policyTitle": "عنوان السياسة",
-      "shortDescription": "وصف مختصر",
-      "policyContent": "محتوى السياسة",
-      "applicantAgreement": "موافقة المتقدم",
-      "applicantAgreementDescription": "قد تظهر السياسات المنشورة في شاشات تسجيل المتقدمين، وتأكيد إرسال الطلب، والموافقات القانونية.",
-      "savingRevisionNote": "حفظ التغييرات سيؤدي إلى إنشاء نسخة جديدة من السياسة.",
-      "saveDraft": "حفظ كمسودة",
-      "publishPolicy": "نشر السياسة",
-      "rows": {
-        "terms": {
-          "title": "الشروط والأحكام",
-          "description": "تحدد مسؤوليات المتقدمين، وقواعد استخدام النظام، وشروط بوابة القبول.",
-          "lastUpdated": "12 أكتوبر 2026",
-          "updatedBy": "أحمد محمود",
-          "content": "يجب على المتقدمين تقديم معلومات دقيقة وكاملة. تحتفظ الجامعة بحق التحقق من جميع البيانات والمستندات المقدمة قبل اتخاذ قرار القبول."
-        },
-        "privacy": {
-          "title": "سياسة الخصوصية",
-          "description": "توضح كيفية جمع بيانات المتقدمين ومعالجتها وحمايتها والاحتفاظ بها.",
-          "lastUpdated": "28 سبتمبر 2026",
-          "updatedBy": "منى صالح",
-          "content": "تجمع بوابة القبول المعلومات الشخصية والأكاديمية وبيانات التواصل المطلوبة لمعالجة طلبات الالتحاق بالجامعة. يتم التعامل مع البيانات بأمان ولا تُستخدم إلا لأغراض متعلقة بالقبول."
-        },
-        "admission": {
-          "title": "سياسة القبول",
-          "description": "توضح قواعد القبول، وشروط الأهلية، ورغبات البرامج، ومراحل اتخاذ القرار.",
-          "lastUpdated": "18 أكتوبر 2026",
-          "updatedBy": "مكتب القبول",
-          "content": "تعتمد قرارات القبول على الأهلية الأكاديمية، وسعة البرنامج، والتحقق من المستندات، وأي متطلبات إضافية تحددها الجامعة."
-        },
-        "documents": {
-          "title": "سياسة التحقق من المستندات",
-          "description": "تحدد آلية فحص المستندات المرفوعة باستخدام المراجعة المدعومة بالذكاء الاصطناعي والمراجعة اليدوية.",
-          "lastUpdated": "05 أكتوبر 2026",
-          "updatedBy": "فريق التحقق من المستندات",
-          "content": "قد تتم مراجعة المستندات المرفوعة تلقائيًا ويدويًا. وقد يُطلب من المتقدمين إعادة رفع المستندات غير الواضحة أو غير المكتملة أو المشتبه بها."
-        }
-      },
-      "successTitle": "تمت العملية",
-      "ok": "حسنًا",
-      "cancel": "إلغاء",
-      "delete": "حذف",
-      "createdSuccessfully": "تم إنشاء السياسة بنجاح.",
-      "savedDraftSuccessfully": "تم حفظ السياسة كمسودة بنجاح.",
-      "publishedSuccessfully": "تم نشر السياسة بنجاح.",
-      "archivedSuccessfully": "تم أرشفة السياسة بنجاح.",
-      "deletedSuccessfully": "تم حذف السياسة بنجاح.",
-      "deleteConfirmTitle": "حذف السياسة؟",
-      "deleteConfirmDescription": "سيتم حذف السياسة من القائمة الحالية.",
-      "noResultsDescription": "لا توجد سياسات مطابقة للبحث."
     },
     "tawjihiImport": "استيراد نتائج التوجيهي",
     "tawjihiImportTitle": "استيراد نتائج التوجيهي",
