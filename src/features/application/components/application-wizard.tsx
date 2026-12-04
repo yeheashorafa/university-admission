@@ -52,6 +52,7 @@ import { isAdmissionCycleOpen } from "@/services/public-catalog.service";
 import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { resetQualificationData } from "../utils/qualification-identity";
+import { isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { applicationSteps } from "../data/application.data";
 import { QualificationDataStep } from "./steps/qualification-data-step";
 import { AdmissionTypeStep } from "./steps/admission-type-step";
@@ -86,6 +87,14 @@ export function ApplicationWizard() {
   const activeCycle = activeCycles[0];
   const activeCycleId = activeCycle?.id;
   const noOpenCycle = !isLoadingCycles && activeCycles.length === 0;
+
+  const refreshEligibility = async () => {
+    if (!activeCycleId) return;
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.student.eligibility(activeCycleId),
+      refetchType: "all",
+    });
+  };
 
   const applicationTypesQuery = usePublicApplicationTypesQuery();
   const activeAppTypeId = applicationTypesQuery.data?.find((type) => type.code === "new_admission")?.id;
@@ -639,6 +648,11 @@ export function ApplicationWizard() {
       }
     } catch (error) {
       const apiError = extractApiError(error);
+      if (isPreferencesEligibilityError(error)) {
+        await refreshEligibility();
+        toast.error(t("preferences.eligibilityRejected"));
+        return;
+      }
       if (apiError.status === 422) {
         toast.error(
           locale === "ar"
@@ -806,6 +820,13 @@ export function ApplicationWizard() {
 
         router.push(withLocale(locale, routes.applications));
       } catch (error: unknown) {
+        if (isPreferencesEligibilityError(error)) {
+          await refreshEligibility();
+          toast.error(t("preferences.eligibilityRejected"));
+          setIsSubmitting(false);
+          return;
+        }
+
         const err = error as { message?: string; status?: number; data?: { errors?: Record<string, string[]> } };
         let errorMessage =
           err?.message ||

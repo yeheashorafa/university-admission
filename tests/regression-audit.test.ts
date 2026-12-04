@@ -38,6 +38,7 @@ import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-au
 import { apiClient } from "../src/lib/api/client";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
 import { extractLastPage } from "../src/lib/api/response";
+import { ApiError } from "../src/lib/api/api-error";
 import {
   mapFacultyToViewModel,
   mapProgramToViewModel,
@@ -47,6 +48,7 @@ import {
   applyVerificationMethod,
   resetQualificationData,
 } from "../src/features/application/utils/qualification-identity";
+import { isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
@@ -77,7 +79,7 @@ function renderWithProviders(
       { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
       React.createElement(
         NextIntlClientProvider,
-        { locale, messages: arMessages },
+        { locale, messages: locale === "ar" ? arMessages : enMessages },
         content
       )
     )
@@ -1086,6 +1088,61 @@ test("preferences show only eligible programs and explain a missing secondary-sc
   assert.match(html, /Eligible program/);
   assert.doesNotMatch(html, /Hidden program/);
   assert.match(html, /secondary-school average/);
+  assert.doesNotMatch(html, /Some programs are hidden because your average is below/);
+});
+
+test("preferences show the threshold note only for hidden programs in the current faculty", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
+  queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+    { id: 1, name_en: "Eligible program" },
+    { id: 2, name_en: "Hidden program" },
+  ]);
+  queryClient.setQueryData(queryKeys.student.eligibility(7), {
+    eligible_program_ids: [1],
+    excluded_programs: [
+      { program_id: 2, reason: "below_minimum", minimum_average: 80 },
+      { program_id: 99, reason: "below_minimum", minimum_average: 70 },
+    ],
+  });
+
+  const html = renderWithProviders(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(PreferencesStep, {
+        admissionCycleId: 7,
+        selectedIds: [],
+        onChange: () => {},
+      }),
+    ),
+    { locale: "en" },
+  );
+
+  assert.match(html, /Some programs are hidden because your average is below their minimum requirement/);
+  assert.doesNotMatch(html, /Hidden program/);
+});
+
+test("preference eligibility errors are detected only for relevant 422 validation failures", () => {
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Average is below minimum", { status: 422 })),
+    true,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Validation failed", {
+      status: 422,
+      errors: { program_id: ["The selected program is not eligible."] },
+    })),
+    true,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Validation failed", { status: 422 })),
+    false,
+  );
+  assert.equal(
+    isPreferencesEligibilityError(new ApiError("Average is below minimum", { status: 500 })),
+    false,
+  );
 });
 
 const consentQueryKey = queryKeys.student.aiConsent(42);

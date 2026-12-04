@@ -236,7 +236,33 @@
         "faculty": "Faculty of Commerce"
       }
     },
-    "noTawjihiRecordMessage": "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions."
+    "noTawjihiRecordMessage": "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions.",
+    "preferences": {
+      "title": "7. Admission Preferences",
+      "description": "Choose the programs you want to apply for, starting with your most preferred option.",
+      "desiredDegree": "Desired Degree:",
+      "selectFaculty": "Select Faculty *",
+      "availablePrograms": "Available Academic Programs",
+      "missingAverageNotice": "A secondary-school average in your official record is required to show programs with a minimum.",
+      "eligibilityError": "Could not load your program eligibility. Please refresh the page or try again later.",
+      "noAvailablePrograms": "No eligible programs are available for this faculty.",
+      "hiddenByThreshold": "Some programs are hidden because your average is below their minimum requirement.",
+      "added": "Added",
+      "notAvailable": "Not Available",
+      "addToPreference": "Add to Preference",
+      "emptySelection": "You have not selected any programs yet.",
+      "programFallback": "Program ID {id}",
+      "removeIneligible": "Remove this program because it is not available for your current average or eligibility.",
+      "remove": "Remove",
+      "nameUnavailable": "Name unavailable in the selected language",
+      "eligibilityRejected": "Your program eligibility has changed. Please review your preferences and try again.",
+      "degrees": {
+        "bachelor": "Bachelor",
+        "master": "Master",
+        "doctorate": "Doctorate",
+        "educational_diploma": "Educational Diploma"
+      }
+    }
   },
   "navigation": {
     "accountMenu": "Account menu",
