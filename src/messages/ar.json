@@ -2238,7 +2238,9 @@
         "capacity": "السعة",
         "branches": "الفروع المؤهلة",
         "selectFaculty": "اختر الكلية"
-      }
+      },
+      "statusUpdated": "تم تحديث حالة البرنامج.",
+      "loading": "جارٍ التحميل..."
     },
     "admissionCycles": {
       "admissionCalendar": "تقويم القبول",
@@ -2841,7 +2843,9 @@
       "statuses": {
         "active": "نشط",
         "inactive": "غير نشط"
-      }
+      },
+      "yes": "نعم",
+      "no": "لا"
     },
     "applicationTypes": {
       "academicStructure": "الهيكل الأكاديمي",
@@ -3071,7 +3075,8 @@
     "table": {
       "faculty": "الكلية",
       "applications": "الالتحاق",
-      "percentage": "النسبة المئوية"
+      "percentage": "النسبة المئوية",
+      "program": "البرنامج"
     },
     "aiChart": {
       "title": "تنبيهات مخاطر الذكاء الاصطناعي",
@@ -3079,6 +3084,10 @@
       "high": "خطورة عالية",
       "medium": "خطورة متوسطة",
       "low": "خطورة منخفضة"
+    },
+    "programChart": {
+      "title": "الطلبات حسب البرنامج",
+      "description": "عدد الطلبات لكل برنامج"
     }
   }
 }

@@ -2238,7 +2238,9 @@
         "capacity": "Capacity",
         "branches": "Eligible branches",
         "selectFaculty": "Select faculty"
-      }
+      },
+      "statusUpdated": "Program status updated.",
+      "loading": "Loading..."
     },
     "admissionCycles": {
       "admissionCalendar": "Admission Calendar",
@@ -2841,7 +2843,9 @@
       "statuses": {
         "active": "Active",
         "inactive": "Inactive"
-      }
+      },
+      "yes": "Yes",
+      "no": "No"
     },
     "applicationTypes": {
       "academicStructure": "Academic Structure",
@@ -3071,7 +3075,8 @@
     "table": {
       "faculty": "Faculty",
       "applications": "Applications",
-      "percentage": "Percentage"
+      "percentage": "Percentage",
+      "program": "Program"
     },
     "aiChart": {
       "title": "AI Risk Alerts",
@@ -3079,6 +3084,10 @@
       "high": "High Severity",
       "medium": "Medium Severity",
       "low": "Low Severity"
+    },
+    "programChart": {
+      "title": "Applications by program",
+      "description": "Number of applications per program"
     }
   }
 }
