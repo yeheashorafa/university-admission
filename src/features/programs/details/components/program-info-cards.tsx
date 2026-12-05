@@ -11,8 +11,9 @@ type ProgramInfoCardsProps = {
 
 export function ProgramInfoCards({ program }: ProgramInfoCardsProps) {
   const t = useTranslations("programsDetails");
+  const tProgram = useTranslations("programsPage");
   const degreeKey = getDegreeTranslationKey(program.degree);
-  const degreeLabel = degreeKey ? t(degreeKey) : program.degree;
+  const degreeLabel = degreeKey && tProgram.has(degreeKey) ? tProgram(degreeKey) : program.degree;
 
   const safeBranches = Array.isArray(program?.branches)
     ? program.branches
@@ -30,7 +31,7 @@ export function ProgramInfoCards({ program }: ProgramInfoCardsProps) {
           },
         ]
       : []),
-    ...(degreeLabel
+    ...(degreeLabel?.trim()
       ? [
           {
             label: t("degree"),

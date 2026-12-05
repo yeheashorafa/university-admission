@@ -9,16 +9,11 @@ import {
   updateAdminDocumentType,
   type AdminDocumentTypePayload,
 } from "@/services/admin.service";
-import { useAuthStore } from "@/stores/auth.store";
-import { isAdminRole } from "@/constants/roles";
+import { userRoles } from "@/constants/roles";
+import { useStaffQueryGuard } from "./use-admin-queries";
 
 export function useAdminDocumentTypesQuery() {
-  const user = useAuthStore((state) => state.user);
-  const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
-  const hasHydrated = useAuthStore((state) => state.hasHydrated);
-
-  const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));
+  const isEnabled = useStaffQueryGuard([userRoles.admin]);
 
   return useQuery({
     queryKey: queryKeys.admin.documentTypes(),

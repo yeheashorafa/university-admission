@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { NextIntlClientProvider } from "next-intl";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
@@ -32,8 +33,11 @@ import {
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
+import { DocumentTypesPage } from "../src/features/admin/document-types/page";
+import { useAdminDocumentTypesQuery } from "../src/hooks/queries/use-admin-document-types-queries";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
 import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
+import { ProgramInfoCards } from "../src/features/programs/details/components/program-info-cards";
 import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
@@ -63,6 +67,7 @@ import {
   selectVisibleStatusApplication,
 } from "../src/features/status/utils/student-status-workflow";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
+import { applicationSteps } from "../src/features/application/data/application.data";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -74,6 +79,29 @@ const mockRouter = {
   replace: () => {},
   prefetch: () => {},
 };
+
+test("application wizard step titles, navigation, and review headings resolve in both locales", () => {
+  for (const [locale, messages, tawjihiHeading] of [
+    ["en", enMessages, "3. Tawjihi Academic Data"],
+    ["ar", arMessages, "3. بيانات التوجيهي الأكاديمية"],
+  ] as const) {
+    const t = createTranslator({
+      locale,
+      messages,
+      namespace: "application",
+      onError: (error) => { throw error; },
+    });
+
+    for (const step of applicationSteps) {
+      assert.ok(t(`steps.${step.id}`).trim());
+    }
+    for (const key of ["next", "previous", "submitApplication"] as const) {
+      assert.ok(t(`wizard.${key}`).trim());
+    }
+    assert.ok(t("steps.review.heading", { number: 10 }).trim());
+    assert.equal(t("steps.review.tawjihiHeading", { number: 3 }), tawjihiHeading);
+  }
+});
 
 test("application dates use Gaza winter and summer offsets", () => {
   const options = { locale: "en-GB", dateStyle: "short", timeStyle: "short" } as const;
@@ -182,7 +210,7 @@ test("2. RoleGuard SSR authorization rendering and redirect routing logic", () =
       addEventListener: () => {},
       removeEventListener: () => {},
       localStorage: mockStorage,
-      location: { pathname: "/" },
+      location: { pathname: "/", href: "http://localhost/" },
     },
     writable: true,
     configurable: true,
@@ -1053,6 +1081,39 @@ test("missing English program name shows the translated placeholder without Arab
   assert.doesNotMatch(markup, /اسم عربي/);
 });
 
+test("program details localize a recognized degree in both locales", () => {
+  const program = mapProgramToViewModel({ id: 1, degree: "bachelor" }, "en");
+
+  for (const [locale, label] of [["en", "Bachelor"], ["ar", "بكالوريوس"]]) {
+    for (const Component of [ProgramDetailsHero, ProgramInfoCards]) {
+      const markup = renderWithProviders(React.createElement(Component, { program }), { locale });
+      assert.ok(markup.includes(label));
+    }
+  }
+});
+
+test("program details omit an absent degree and display unknown degrees as provided", () => {
+  for (const Component of [ProgramDetailsHero, ProgramInfoCards]) {
+    const program = mapProgramToViewModel({ id: 1 }, "en");
+    const known = renderWithProviders(React.createElement(Component, {
+      program: { ...program, degree: "bachelor" },
+    }), { locale: "en" });
+    assert.match(known, /Bachelor/);
+
+    for (const degree of [undefined, "", "  "]) {
+      const markup = renderWithProviders(React.createElement(Component, {
+        program: { ...program, degree },
+      }), { locale: "en" });
+      assert.doesNotMatch(markup, /lucide-graduation-cap|lucide-book-open|Bachelor|>Degree</);
+    }
+
+    const unknown = renderWithProviders(React.createElement(Component, {
+      program: { ...program, degree: "Professional Certificate" },
+    }), { locale: "en" });
+    assert.match(unknown, /Professional Certificate/);
+  }
+});
+
 const guestAuth: CurrentAuthState = {
   isHydrated: true,
   user: null,
@@ -1060,6 +1121,53 @@ const guestAuth: CurrentAuthState = {
   isAuthenticated: false,
   role: null,
 };
+
+const documentTypesAdminAuth: CurrentAuthState = {
+  ...guestAuth,
+  user: { id: 7, name: "Test Admin", role: userRoles.admin },
+  token: "test-token",
+  role: userRoles.admin,
+  isAuthenticated: true,
+};
+
+test("document types query is enabled for an admin session and disabled for guests", () => {
+  function QueryGate() {
+    const query = useAdminDocumentTypesQuery();
+    return React.createElement("output", null, query.isEnabled ? "enabled" : "disabled");
+  }
+
+  for (const [auth, expected] of [
+    [documentTypesAdminAuth, "enabled"],
+    [guestAuth, "disabled"],
+  ] as const) {
+    const markup = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: new QueryClient() },
+        React.createElement(QueryGate)),
+      { auth },
+    );
+    assert.equal(markup, `<output>${expected}</output>`);
+  }
+});
+
+test("document types show a loading skeleton before the initial result and empty after a successful empty result", () => {
+  const client = new QueryClient();
+  const renderPage = () => renderWithProviders(
+    React.createElement(QueryClientProvider, { client },
+      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams() },
+        React.createElement(DocumentTypesPage))),
+    { locale: "en", auth: documentTypesAdminAuth },
+  );
+
+  const pending = renderPage();
+  assert.match(pending, /aria-label="Loading data\.\.\."/);
+  assert.doesNotMatch(pending, /No document types found/);
+
+  client.setQueryData(queryKeys.admin.documentTypes(), []);
+  const empty = renderPage();
+  assert.match(empty, /No document types found/);
+  assert.doesNotMatch(empty, /aria-label="Loading data\.\.\."/);
+  client.clear();
+});
 
 function renderEnglishPage(element: React.ReactElement) {
   return renderToStaticMarkup(
