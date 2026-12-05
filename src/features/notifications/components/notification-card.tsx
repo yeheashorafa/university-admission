@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Bell,
   FileWarning,
@@ -54,9 +54,8 @@ const typeConfig: Record<
 };
 
 export function NotificationCard({ notification }: NotificationCardProps) {
-  const locale = useLocale();
+  const messagesT = useTranslations();
   const t = useTranslations("notifications");
-  const isAr = locale === "ar";
 
   const type = typeConfig[notification.type] || typeConfig.general;
   const Icon = type.icon;
@@ -88,7 +87,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
 
               {isUnread && (
                 <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
-                  {isAr ? "جديد" : "New"}
+                  {messagesT("notifications.new")}
                 </span>
               )}
 

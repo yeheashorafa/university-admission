@@ -15,6 +15,7 @@ import { isUserVerified } from "@/services/auth.service";
 
 
 export function LoginForm() {
+  const messagesT = useTranslations();
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -65,9 +66,7 @@ export function LoginForm() {
       const apiError = extractApiError(error);
       const errorMessage =
         apiError.status === 401
-          ? locale === "ar"
-            ? "بيانات الدخول غير صحيحة"
-            : "Invalid login credentials"
+          ? messagesT("common.invalidCredentials")
           : getApiErrorMessage(error);
 
       setFormError(errorMessage);

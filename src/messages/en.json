@@ -752,7 +752,13 @@
     "resetPasswordEmailAndCodeRequired": "Enter your email and six-digit code",
     "resetPasswordTooManyAttempts": "Too many incorrect attempts. Try again after the code expires.",
     "resetPasswordCodeInvalid": "Invalid or expired code.",
-    "resetPasswordCodeLabel": "Password reset code"
+    "resetPasswordCodeLabel": "Password reset code",
+    "verifyEmailContent": {
+      "text1": "Invalid verification link"
+    },
+    "verifyOtpForm": {
+      "text1": "Verification email sent to your inbox"
+    }
   },
   "landing": {
     "nav": {
@@ -890,6 +896,139 @@
         "terms": "Terms of Service",
         "support": "Contact Support"
       }
+    },
+    "landingAdmissionWorkflow": {
+      "text1": "Submit Online Application",
+      "text2": "Fill personal, academic information and select your faculty preferences online.",
+      "text3": "Step 1",
+      "text4": "AI Document Verification",
+      "text5": "Automatic OCR scanning of transcripts and IDs with instant criteria matching.",
+      "text6": "AI Processed",
+      "text7": "Manual & Dept Head Review",
+      "text8": "Admission employee verification for low-confidence scans and faculty head sign-off.",
+      "text9": "Human Review",
+      "text10": "University Student ID Issued",
+      "text11": "Follow the university instructions after admission approval.",
+      "text12": "Student ID",
+      "text13": "Final Admission Completed",
+      "text14": "Congratulations! Your university admission file is officially verified and active.",
+      "text15": "Active Student",
+      "span1": "Full Admission Lifecycle Timeline",
+      "h21": "Transparent Workflow from Application to Student ID Generation",
+      "p1": "Every application flows through distinct, automated checkpoints giving you clear real-time updates at every single stage."
+    },
+    "landingAiVerificationPreview": {
+      "span1": "AI Verification Engine",
+      "h21": "Instant AI Document & Transcript Verification System",
+      "p1": "Our AI Engine instantly analyzes high school transcript scans, extracts Tawjihi averages, and matches program criteria. Low resolution uploads automatically trigger manual employee verification.",
+      "p2": "Automated AI checks reduce verification processing time from days to seconds while maintaining maximum accuracy.",
+      "p3": "Automatic Tawjihi Average Matching",
+      "p4": "Direct OCR extraction of marks and percentages from uploaded scans.",
+      "p5": "Manual Review Safety Net",
+      "p6": "Low confidence scans automatically route to admission staff.",
+      "span2": "Tawjihi Transcript Scan",
+      "span3": "AI Verified",
+      "span4": "Extracted Average:",
+      "span5": "Seat Number:",
+      "span6": "Branch:",
+      "span7": "Year:",
+      "span8": "National ID Scan (Low Resolution)",
+      "span9": "Manual Review Required",
+      "p7": "Document automatically transferred to admission employee review queue for identity check."
+    },
+    "landingApplicationsPreview": {
+      "text1": "Draft Application",
+      "text2": "Complete personal, academic details and preference ranking",
+      "text3": "Continue Draft",
+      "text4": "English Literature",
+      "text5": "Completed - ID: —",
+      "text6": "Admission active and verified. Review your details in your profile",
+      "text7": "View Final File",
+      "span1": "Multi-Application Architecture",
+      "h21": "Submit & Manage Multiple Admission Applications Independently",
+      "p1": "Our university gateway lets you file distinct applications across different faculties and track status and AI document verification for each file separately.",
+      "span2": "Go to My Applications",
+      "span3": "Progress",
+      "span4": "Program & Faculty",
+      "p2": "Required Next Action:"
+    },
+    "landingFacultiesPreview": {
+      "text1": "5 Specialized Programs",
+      "text2": "Min Avg: 75%",
+      "text3": "Software Engineering, CS, Multimedia Tech, and AI & Data Science.",
+      "text4": "8 Engineering Programs",
+      "text5": "Min Avg: 80%",
+      "text6": "Civil, Architectural, Computer, Electrical, and Embedded Systems Engineering.",
+      "text7": "Faculty of Medicine",
+      "text8": "Medicine & Surgery Program",
+      "text9": "Min Avg: 90%",
+      "text10": "Bachelor of Medicine & Surgery with clinical labs and teaching hospital rotations.",
+      "text11": "6 Allied Health Programs",
+      "text12": "Medical Laboratory Sciences, Nursing, Optometry, and Physical Therapy.",
+      "span1": "Academic Faculties First Model",
+      "h21": "Select Faculty First → Discover Programs & Specializations",
+      "p1": "Navigate through academic faculties first, check minimum high school averages and branch requirements, then submit your choices.",
+      "span2": "View All Faculties & Programs",
+      "span3": "Explore"
+    },
+    "landingFinalCta": {
+      "span1": "Join IUG Academic Community",
+      "h21": "Ready to Begin Your Academic Journey at IUG?",
+      "p1": "Submit your admission application online today, select your preferences, and track your progress in real time.",
+      "span2": "Submit New Application",
+      "span3": "View My Applications"
+    },
+    "landingPortalHero": {
+      "span1": "Islamic University of Gaza • E-Admission & Services Gateway",
+      "p1": "An integrated university portal allowing students to select faculties, submit multiple applications, and monitor AI document verification and admission decisions.",
+      "span2": "Manage Applications",
+      "p2": "Faculties",
+      "p3": "Programs",
+      "p4": "AI Verification",
+      "p5": "Digital Portal",
+      "p6": "Student Applicant",
+      "p7": "Registered Student",
+      "span3": "{value0} Applications",
+      "p8": "Next Action:",
+      "p9": "Continue application & services",
+      "Link1": "View App",
+      "p10": "No applications submitted yet",
+      "p11": "Admission Officer",
+      "span4": "Admissions Officer Task Board",
+      "span5": "Go to Admin Dashboard",
+      "p12": "Admission Portal Preview",
+      "p13": "Unified Digital Services Portal",
+      "p14": "Public Services",
+      "span6": "1. Submit New Application",
+      "p15": "Select your faculty, rank your choices, and upload required document scans.",
+      "span7": "2. Track Application Status",
+      "p16": "Follow each application from AI verification to faculty head approval.",
+      "span8": "3. Follow Admission Decisions",
+      "p17": "Review admission decisions and next steps in your portal.",
+      "span9": "Multi-Applications",
+      "span10": "AI Verification",
+      "span11": "Status Tracking",
+      "span12": "Create Student Account to Start",
+      "title": "Submit multiple applications & <highlight>track your status digitally</highlight>"
+    },
+    "quickServices": {
+      "text1": "Begin your academic journey and submit a new admission application easily.",
+      "text2": "Apply Now",
+      "text3": "Core Service",
+      "text4": "My Applications & Files",
+      "text5": "Manage and track all your submitted admission applications independently.",
+      "text6": "My Applications",
+      "text7": "Multi Apps",
+      "text8": "Track Application Status",
+      "text9": "Monitor your application progress and AI document verification in real-time.",
+      "text10": "Real-time",
+      "text11": "Upload & Verify Documents",
+      "text12": "Upload transcripts and official ID scans for automated AI verification.",
+      "text13": "Document Center",
+      "text14": "AI Verification",
+      "span1": "Student Services Portal Gateway",
+      "h21": "Quick Access to All Admission Services",
+      "p1": "An integrated digital suite allowing you to execute all your admission procedures efficiently."
     }
   },
   "programsPage": {
@@ -1428,7 +1567,11 @@
     "applicationProgress": "Application Progress",
     "requiredDocuments": "Required Documents",
     "latestNotifications": "Latest Notifications",
-    "quickActions": "Quick Actions",
+    "quickActions": {
+      "text1": "Start a new admission application",
+      "text2": "View and track all your applications",
+      "text3": "Upload identity & certificates"
+    },
     "applicationStatus": "Application Status",
     "currentStep": "Current Step",
     "completionRate": "Completion Rate",
@@ -1493,7 +1636,35 @@
         "title": "Your profile information was saved successfully.",
         "time": "3 days ago"
       }
-    ]
+    ],
+    "admissionTimeline": {
+      "text1": "Application Submission",
+      "text2": "Document Verification",
+      "text3": "Admission Decision",
+      "text4": "Student Registration"
+    },
+    "currentApplicationCard": {
+      "h21": "Admission Applications Center",
+      "p1": "Overview of your admission applications and quick actions",
+      "span1": "View All Applications",
+      "p2": "In Progress",
+      "p3": "Needs Action",
+      "p4": "Completed",
+      "h31": "Recent Applications",
+      "div1": "No active applications found.",
+      "p5": "Assigned Reviewer: ",
+      "span2": "Track Status"
+    },
+    "dashboardVerificationWarning": {
+      "p1": "Warning: Backend still requires account verification",
+      "p2": "Backend still requires account verification, so some dashboard data may be unavailable."
+    },
+    "dashboardWelcome": {
+      "text1": "Student"
+    },
+    "notificationsCard": {
+      "div1": "No recent notifications"
+    }
   },
   "documents": {
     "title": "Documents",
@@ -1540,6 +1711,49 @@
         "title": "High School Certificate",
         "description": "The original certified transcript issued by the Ministry of Education."
       }
+    },
+    "additionalDocumentsSection": {
+      "text1": "Please select a file",
+      "text2": "Choose a document file to upload first.",
+      "text3": "OK",
+      "text4": "Additional Document Uploaded",
+      "text5": "The document has been uploaded to the backend successfully.",
+      "text6": "Great",
+      "text7": "Failed to upload document",
+      "text8": "Backend still requires account verification, so the document cannot be uploaded right now.",
+      "text9": "The server rejected the upload because document upload permission is not enabled for this account or action. Please check backend authorization settings.",
+      "text10": "Invalid data",
+      "text11": "File size is too large.",
+      "text12": "Could not upload document. Try again.",
+      "text13": "Upload Error",
+      "text14": "Remove Additional Document?",
+      "text15": "Are you sure you want to remove this document?",
+      "text16": "Yes, remove",
+      "h21": "Additional Documents (Optional)",
+      "p1": "You can optionally upload supplementary documents to support your application (e.g. Father's Death Certificate, Family Income Proof, Medical Report).",
+      "span1": "Optional",
+      "label1": "Document Type",
+      "option1": "-- Select Document Type --",
+      "label2": "Select File (PDF / PNG / JPG)",
+      "button1": "Upload",
+      "h31": "Uploaded Documents",
+      "p2": "No additional documents uploaded yet.",
+      "button2": "Remove document"
+    },
+    "page": {
+      "text1": "Please select document type and file",
+      "text2": "Document uploaded successfully",
+      "text3": "Document deleted successfully",
+      "text4": "Failed to delete document",
+      "h31": "Failed to load documents",
+      "h32": "Failed to load documents",
+      "h33": "Upload New Document",
+      "label1": "Document Type",
+      "label2": "Choose File (PDF / JPG / PNG)",
+      "button1": "Upload to Backend",
+      "h34": "Currently Uploaded Documents",
+      "div1": "No uploaded documents found yet.",
+      "button2": "Delete document"
     }
   },
   "studentStatusWorkflow": {
@@ -1826,6 +2040,20 @@
         "time": "Oct 15, 2026",
         "actionLabel": "View Profile"
       }
+    },
+    "notificationsList": {
+      "h31": "Failed to load notifications",
+      "p1": "No notifications found."
+    },
+    "notificationsStats": {
+      "text1": "Unread Notifications",
+      "text2": "Document Alerts"
+    },
+    "notificationsToolbar": {
+      "text1": "All notifications marked as read",
+      "text2": "Failed to mark notifications as read",
+      "h31": "Filter & Search Notifications",
+      "button1": "Mark All as Read"
     }
   },
   "admin": {
@@ -3481,6 +3709,30 @@
     "programChart": {
       "title": "Applications by program",
       "description": "Number of applications per program"
+    }
+  },
+  "pages": {
+    "page": {
+      "p1": "Preparing admission application wizard..."
+    }
+  },
+  "applicationsPage": {
+    "page": {
+      "p1": "Manage and track all your admission applications at IUG",
+      "h31": "Failed to load applications",
+      "h32": "Failed to load applications",
+      "p2": "Server connection error",
+      "p3": "Action Required",
+      "button1": "All ({value0})",
+      "button2": "Action Needed ({value0})",
+      "button3": "In Progress ({value0})",
+      "button4": "Drafts",
+      "button5": "Completed ({value0})",
+      "div1": "Search by app # or program...",
+      "span1": "Date: {value0}",
+      "span2": "Specialization / Program",
+      "span3": "Reviewer",
+      "span4": "Track Status"
     }
   }
 }

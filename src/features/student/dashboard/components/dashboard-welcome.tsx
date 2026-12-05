@@ -1,14 +1,13 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { UserCircle2 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { useMyProfileQuery } from "@/hooks/queries/use-profile-queries";
 
 export function DashboardWelcome() {
+  const messagesT = useTranslations();
   const t = useTranslations("dashboard");
-  const locale = useLocale();
-  const isAr = locale === "ar";
   const user = useAuthStore((state) => state.user);
   const { data: profile } = useMyProfileQuery();
 
@@ -16,7 +15,7 @@ export function DashboardWelcome() {
   const name =
     pi
       ? [pi.first_name_ar, pi.family_name_ar].filter(Boolean).join(" ")
-      : profile?.name || user?.name || (isAr ? "عزيزي الطالب" : "Student");
+      : profile?.name || user?.name || (messagesT("dashboard.dashboardWelcome.text1"));
 
   return (
     <section className="flex flex-col justify-between gap-4 md:flex-row md:items-center">

@@ -1,15 +1,14 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { GitCommitHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { BACKEND_STATUS_MAP } from "@/lib/adapters/status-adapter";
 
 export function AdmissionTimeline() {
+  const messagesT = useTranslations();
   const t = useTranslations("dashboard");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: applications } = useStudentApplicationsQuery();
   const activeApp = applications?.[0];
@@ -17,10 +16,10 @@ export function AdmissionTimeline() {
   const stepIndex = BACKEND_STATUS_MAP[currentStatus]?.stepIndex ?? 0;
 
   const timelineSteps = [
-    { title: isAr ? "تقديم طلب الالتحاق" : "Application Submission", status: stepIndex >= 1 ? "completed" : stepIndex === 0 ? "active" : "pending" },
-    { title: isAr ? "مراجعة وتدقيق المستندات" : "Document Verification", status: stepIndex >= 2 ? "completed" : stepIndex === 1 ? "active" : "pending" },
-    { title: isAr ? "قرار القبول والاعتماد الأكاديمي" : "Admission Decision", status: stepIndex >= 3 ? "completed" : stepIndex === 2 ? "active" : "pending" },
-    { title: isAr ? "إصدار الرقم الجامعي واستكمال القيد" : "Student Registration", status: currentStatus === "accepted" ? "completed" : "pending" },
+    { title: messagesT("dashboard.admissionTimeline.text1"), status: stepIndex >= 1 ? "completed" : stepIndex === 0 ? "active" : "pending" },
+    { title: messagesT("dashboard.admissionTimeline.text2"), status: stepIndex >= 2 ? "completed" : stepIndex === 1 ? "active" : "pending" },
+    { title: messagesT("dashboard.admissionTimeline.text3"), status: stepIndex >= 3 ? "completed" : stepIndex === 2 ? "active" : "pending" },
+    { title: messagesT("dashboard.admissionTimeline.text4"), status: currentStatus === "accepted" ? "completed" : "pending" },
   ];
 
   return (

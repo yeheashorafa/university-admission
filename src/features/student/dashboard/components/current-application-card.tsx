@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes, withLocale } from "@/constants/routes";
@@ -10,6 +10,7 @@ import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { cn } from "@/lib/utils";
 
 export function CurrentApplicationCard() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const isAr = locale === "ar";
 
@@ -38,12 +39,10 @@ export function CurrentApplicationCard() {
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div>
           <h2 className="text-xl font-extrabold text-[#12360b] dark:text-[#8bd63a]">
-            {isAr ? "مركز طلبات القبول" : "Admission Applications Center"}
+            {messagesT("dashboard.currentApplicationCard.h21")}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {isAr
-              ? "متابعة وإدارة طلبات القبول الخاصة بك والحلول السريعة"
-              : "Overview of your admission applications and quick actions"}
+            {messagesT("dashboard.currentApplicationCard.p1")}
           </p>
         </div>
 
@@ -51,7 +50,7 @@ export function CurrentApplicationCard() {
           href={withLocale(locale, routes.applications)}
           className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
         >
-          <span>{isAr ? "عرض كل طلباتي" : "View All Applications"}</span>
+          <span>{messagesT("dashboard.currentApplicationCard.span1")}</span>
           <ChevronRight className="size-4 rtl:rotate-180" />
         </Link>
       </div>
@@ -71,14 +70,14 @@ export function CurrentApplicationCard() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-center">
               <p className="text-2xs font-bold text-muted-foreground">
-                {isAr ? "إجمالي الطلبات" : "Total Applications"}
+                {messagesT("admin.totalApplications")}
               </p>
               <p className="text-xl font-black text-foreground mt-0.5">{totalCount}</p>
             </div>
 
             <div className="rounded-xl border border-amber-200/60 bg-amber-500/5 p-3.5 text-center">
               <p className="text-2xs font-bold text-amber-700 dark:text-amber-400">
-                {isAr ? "قيد المراجعة" : "In Progress"}
+                {messagesT("dashboard.currentApplicationCard.p2")}
               </p>
               <p className="text-xl font-black text-amber-700 dark:text-amber-400 mt-0.5">
                 {inProgressCount}
@@ -87,7 +86,7 @@ export function CurrentApplicationCard() {
 
             <div className="rounded-xl border border-emerald-200/60 bg-emerald-500/5 p-3.5 text-center">
               <p className="text-2xs font-bold text-emerald-700 dark:text-emerald-400">
-                {isAr ? "بحاجة لإجراء" : "Needs Action"}
+                {messagesT("dashboard.currentApplicationCard.p3")}
               </p>
               <p className="text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
                 {actionRequiredCount}
@@ -96,7 +95,7 @@ export function CurrentApplicationCard() {
 
             <div className="rounded-xl border border-green-200/60 bg-green-500/5 p-3.5 text-center">
               <p className="text-2xs font-bold text-green-700 dark:text-green-400">
-                {isAr ? "مكتملة" : "Completed"}
+                {messagesT("dashboard.currentApplicationCard.p4")}
               </p>
               <p className="text-xl font-black text-green-700 dark:text-green-400 mt-0.5">
                 {completedCount}
@@ -107,12 +106,12 @@ export function CurrentApplicationCard() {
           {/* Recent Applications List */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {isAr ? "أحدث الطلبات" : "Recent Applications"}
+              {messagesT("dashboard.currentApplicationCard.h31")}
             </h3>
 
             {recentApps.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                {isAr ? "لا توجد طلبات تقديم حالياً." : "No active applications found."}
+                {messagesT("dashboard.currentApplicationCard.div1")}
               </div>
             ) : (
               <div className="grid gap-3">
@@ -139,11 +138,11 @@ export function CurrentApplicationCard() {
                           </span>
                         </div>
                         <p className="text-sm font-bold text-foreground">
-                          {app.programName || (isAr ? "طلب الالتحاق" : "Admission Application")}
+                          {app.programName || (messagesT("application.applicationTitle"))}
                         </p>
                         {app.assignedReviewer && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            {isAr ? "المراجع المسؤول: " : "Assigned Reviewer: "}
+                            {messagesT("dashboard.currentApplicationCard.p5")}
                             <span className="font-semibold text-foreground/80">{app.assignedReviewer.name}</span>
                           </p>
                         )}
@@ -154,7 +153,7 @@ export function CurrentApplicationCard() {
                           href={withLocale(locale, `/status/${app.id}`)}
                           className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-card px-3 text-2xs font-bold text-foreground hover:bg-muted"
                         >
-                          <span>{isAr ? "تتبع الحالة" : "Track Status"}</span>
+                          <span>{messagesT("dashboard.currentApplicationCard.span2")}</span>
                         </Link>
                       </div>
                     </div>

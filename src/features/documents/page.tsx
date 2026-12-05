@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import { Loader2, AlertTriangle, FileText, Upload, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 
 export function DocumentsPage() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const isAr = locale === "ar";
 
@@ -32,7 +33,7 @@ export function DocumentsPage() {
 
   async function handleUpload() {
     if (!selectedTypeId || !selectedFile) {
-      toast.error(isAr ? "يرجى اختيار نوع المستند والملف" : "Please select document type and file");
+      toast.error(messagesT("documents.page.text1"));
       return;
     }
 
@@ -41,30 +42,26 @@ export function DocumentsPage() {
         documentType: String(selectedTypeId),
         file: selectedFile,
       });
-      toast.success(isAr ? "تم رفع المستند بنجاح" : "Document uploaded successfully");
+      toast.success(messagesT("documents.page.text2"));
       setSelectedFile(null);
     } catch (err: unknown) {
       const typedErr = err as { status?: number; message?: string };
       const status = typedErr?.status;
       const isVerification = isVerificationError(err);
-      let errorMsg = typedErr?.message || (isAr ? "فشل في رفع المستند" : "Failed to upload document");
+      let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
 
       if (status === 403) {
         if (isVerification && isAccountVerificationBypassed()) {
-          errorMsg = isAr
-            ? "الباك ما زال يطلب تفعيل الحساب، لذلك لا يمكن رفع المستند حاليًا."
-            : "Backend still requires account verification, so the document cannot be uploaded right now.";
+          errorMsg = messagesT("documents.additionalDocumentsSection.text8");
         } else {
-          errorMsg = isAr
-            ? "رفض الخادم رفع المستند لأن صلاحية رفع المستندات غير مفعّلة لهذا الحساب أو لهذا الإجراء. يرجى مراجعة إعدادات الصلاحيات في الباك."
-            : "The server rejected the upload because document upload permission is not enabled for this account or action. Please check backend authorization settings.";
+          errorMsg = messagesT("documents.additionalDocumentsSection.text9");
         }
       } else if (status === 422) {
-        errorMsg = typedErr?.message || (isAr ? "بيانات غير صالحة" : "Invalid data");
+        errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text10"));
       } else if (status === 413) {
-        errorMsg = isAr ? "حجم الملف أكبر من المسموح." : "File size is too large.";
+        errorMsg = messagesT("documents.additionalDocumentsSection.text11");
       } else if ((status ?? 0) >= 500 || !status) {
-        errorMsg = isAr ? "تعذر رفع المستند. حاول مرة أخرى." : "Could not upload document. Try again.";
+        errorMsg = messagesT("documents.additionalDocumentsSection.text12");
       }
 
       toast.error(errorMsg);
@@ -74,9 +71,9 @@ export function DocumentsPage() {
   async function handleDelete(docId: string | number) {
     try {
       await deleteMutation.mutateAsync(String(docId));
-      toast.success(isAr ? "تم حذف المستند بنجاح" : "Document deleted successfully");
+      toast.success(messagesT("documents.page.text3"));
     } catch (err: unknown) {
-      const errorMsg = (err as Error)?.message || (isAr ? "فشل في حذف المستند" : "Failed to delete document");
+      const errorMsg = (err as Error)?.message || (messagesT("documents.page.text4"));
       toast.error(errorMsg);
     }
   }
@@ -97,36 +94,34 @@ export function DocumentsPage() {
           <div className="rounded-2xl border border-amber-300/50 bg-amber-50 p-6 text-center space-y-3 dark:border-amber-900/30 dark:bg-amber-950/20">
             <AlertTriangle className="size-8 text-amber-500 mx-auto" />
             <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
-              {isAr ? "تعذر تحميل المستندات" : "Failed to load documents"}
+              {messagesT("documents.page.h31")}
             </h3>
             <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-              {isAr
-                ? "الباك ما زال يطلب تفعيل الحساب. يرجى تفعيل التجاوز المؤقت من جهة الباك."
-                : "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass."}
+              {messagesT("profile.backendVerificationBypass")}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
             >
-              {isAr ? "إعادة المحاولة" : "Retry"}
+              {messagesT("adminAiProviders.retry")}
             </button>
           </div>
         ) : docsError ? (
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />
             <h3 className="text-base font-bold text-red-800">
-              {isAr ? "فشل التعرف على مستندات الطالب" : "Failed to load documents"}
+              {messagesT("documents.page.h32")}
             </h3>
             <p className="text-xs text-red-600">
-              {(docsErr as Error)?.message || (isAr ? "تعذر الاتصال بالخادم" : "Server connection error")}
+              {(docsErr as Error)?.message || (messagesT("applicationsPage.page.p2"))}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
             >
-              {isAr ? "إعادة المحاولة" : "Retry"}
+              {messagesT("adminAiProviders.retry")}
             </button>
           </div>
         ) : (
@@ -135,19 +130,19 @@ export function DocumentsPage() {
               {/* Direct Upload Form */}
               <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
                 <h3 className="text-base font-bold text-foreground">
-                  {isAr ? "رفع مستند جديد" : "Upload New Document"}
+                  {messagesT("documents.page.h33")}
                 </h3>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="text-xs font-bold text-muted-foreground block mb-1">
-                      {isAr ? "نوع المستند" : "Document Type"}
+                      {messagesT("documents.page.label1")}
                     </label>
                     <select
                       value={selectedTypeId}
                       onChange={(e) => setSelectedTypeId(e.target.value)}
                       className="w-full h-10 rounded-xl border border-input bg-background px-3 text-xs outline-none focus:border-primary"
                     >
-                      <option value="">{isAr ? "-- اختر نوع المستند --" : "-- Select Document Type --"}</option>
+                      <option value="">{messagesT("documents.additionalDocumentsSection.option1")}</option>
                       {safeDocTypes.map((dt) => {
                         const displayName = isAr
                           ? dt.display_name_ar || dt.name
@@ -156,7 +151,7 @@ export function DocumentsPage() {
 
                         return (
                           <option key={dt.id} value={dt.id}>
-                            {displayName} {isReq ? `(${isAr ? "مطلوب" : "Required"})` : ""}
+                            {displayName} {isReq ? `(${messagesT("documents.required")})` : ""}
                           </option>
                         );
                       })}
@@ -165,7 +160,7 @@ export function DocumentsPage() {
 
                   <div>
                     <label className="text-xs font-bold text-muted-foreground block mb-1">
-                      {isAr ? "اختر الملف (PDF / JPG / PNG)" : "Choose File (PDF / JPG / PNG)"}
+                      {messagesT("documents.page.label2")}
                     </label>
                     <input
                       type="file"
@@ -187,19 +182,19 @@ export function DocumentsPage() {
                   ) : (
                     <Upload className="size-4" />
                   )}
-                  {isAr ? "رفع إلى الخادم" : "Upload to Backend"}
+                  {messagesT("documents.page.button1")}
                 </button>
               </div>
 
               {/* Uploaded Documents List */}
               <div className="space-y-4">
                 <h3 className="text-base font-bold text-foreground">
-                  {isAr ? "المستندات المرفوعة حالياً" : "Currently Uploaded Documents"}
+                  {messagesT("documents.page.h34")}
                 </h3>
 
                 {safeMyDocs.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm text-muted-foreground">
-                    {isAr ? "لا توجد مستندات مرفوعة بعد." : "No uploaded documents found yet."}
+                    {messagesT("documents.page.div1")}
                   </div>
                 ) : (
                   safeMyDocs.map((doc) => (
@@ -230,7 +225,7 @@ export function DocumentsPage() {
                           onClick={() => handleDelete(doc.id)}
                           disabled={deleteMutation.isPending}
                           className="p-2 text-muted-foreground hover:text-red-600 transition"
-                          title={isAr ? "حذف المستند" : "Delete document"}
+                          title={messagesT("documents.page.button2")}
                         >
                           <Trash2 className="size-4" />
                         </button>

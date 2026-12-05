@@ -1,12 +1,11 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Bell, FileWarning, GraduationCap, MailOpen } from "lucide-react";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 
 export function NotificationsStats() {
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const messagesT = useTranslations();
 
   const { data: notifications } = useMyNotificationsQuery();
 
@@ -16,10 +15,10 @@ export function NotificationsStats() {
   const statusCount = notifications?.filter((n) => n.type === "admission" || n.type === "status").length ?? 0;
 
   const stats = [
-    { key: "total", label: isAr ? "إجمالي الإشعارات" : "Total Notifications", value: total, icon: Bell },
-    { key: "unread", label: isAr ? "غير مقروءة" : "Unread Notifications", value: unread, icon: MailOpen },
-    { key: "documents", label: isAr ? "إشعارات المستندات" : "Document Alerts", value: documentCount, icon: FileWarning },
-    { key: "status", label: isAr ? "تحديثات الحالة" : "Status Updates", value: statusCount, icon: GraduationCap },
+    { key: "total", label: messagesT("admin.notifications.stats.totalCount"), value: total, icon: Bell },
+    { key: "unread", label: messagesT("notifications.notificationsStats.text1"), value: unread, icon: MailOpen },
+    { key: "documents", label: messagesT("notifications.notificationsStats.text2"), value: documentCount, icon: FileWarning },
+    { key: "status", label: messagesT("notifications.statusUpdates"), value: statusCount, icon: GraduationCap },
   ];
 
   return (

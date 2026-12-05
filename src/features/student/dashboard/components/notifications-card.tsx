@@ -7,9 +7,9 @@ import { routes, withLocale } from "@/constants/routes";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 
 export function NotificationsCard() {
+  const messagesT = useTranslations();
   const t = useTranslations("dashboard");
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: notifications } = useMyNotificationsQuery();
   const list = notifications?.slice(0, 3) || [];
@@ -32,7 +32,7 @@ export function NotificationsCard() {
 
       {list.length === 0 ? (
         <div className="p-4 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
-          {isAr ? "لا توجد إشعارات حالية" : "No recent notifications"}
+          {messagesT("dashboard.notificationsCard.div1")}
         </div>
       ) : (
         <ul className="space-y-3">

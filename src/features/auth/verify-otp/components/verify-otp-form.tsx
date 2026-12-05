@@ -25,6 +25,7 @@ const RESEND_SECONDS = 90;
 type OtpChannel = "email" | "sms";
 
 export function VerifyOtpForm() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const router = useRouter();
   const t = useTranslations("auth");
@@ -165,9 +166,7 @@ export function VerifyOtpForm() {
     try {
       await resendVerificationEmail();
       toast.success(
-        locale === "ar"
-          ? "تم إرسال رسالة التحقق إلى بريدك الإلكتروني"
-          : "Verification email sent to your inbox"
+        messagesT("auth.verifyOtpForm.text1")
       );
     } catch (err) {
       toast.error(getApiErrorMessage(err));

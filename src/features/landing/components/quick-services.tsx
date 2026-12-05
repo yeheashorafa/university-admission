@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import {
   FileText,
   Search,
@@ -13,8 +13,8 @@ import { routes, withLocale } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 
 export function QuickServices() {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
   const { isAuthenticated, role } = useCurrentAuth();
 
   const newAppHref = !isAuthenticated
@@ -43,47 +43,39 @@ export function QuickServices() {
 
   const services = [
     {
-      title: isAr ? "تقديم طلب جديد" : "Submit New Application",
-      description: isAr
-        ? "ابدأ مسيرتك الجامعية وقدم طلب قبول جديد في الكلية والتخصص الذي ترغب به."
-        : "Begin your academic journey and submit a new admission application easily.",
+      title: messagesT("navigation.submitNewApplication"),
+      description: messagesT("landing.quickServices.text1"),
       icon: FileText,
       href: newAppHref,
-      actionText: isAr ? "تقديم طلب" : "Apply Now",
-      badgeText: isAr ? "خدمة رئيسية" : "Core Service",
+      actionText: messagesT("landing.quickServices.text2"),
+      badgeText: messagesT("landing.quickServices.text3"),
       badgeColor: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
     {
-      title: isAr ? "طلباتي وإدارة الملفات" : "My Applications & Files",
-      description: isAr
-        ? "استعرض كافة طلبات القبول المقدمة، تابع حالتها، وأكمل خطوات كل طلب بشكل مستقل."
-        : "Manage and track all your submitted admission applications independently.",
+      title: messagesT("landing.quickServices.text4"),
+      description: messagesT("landing.quickServices.text5"),
       icon: FolderKanban,
       href: myAppsHref,
-      actionText: isAr ? "عرض طلباتي" : "My Applications",
-      badgeText: isAr ? "طلبات متعددة" : "Multi Apps",
+      actionText: messagesT("landing.quickServices.text6"),
+      badgeText: messagesT("landing.quickServices.text7"),
       badgeColor: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
     {
-      title: isAr ? "تتبع حالة الطلب" : "Track Application Status",
-      description: isAr
-        ? "تابع تقدم طلب القبول ونتائج التدقيق بالذكاء الاصطناعي والمراجعة الأكاديمية."
-        : "Monitor your application progress and AI document verification in real-time.",
+      title: messagesT("landing.quickServices.text8"),
+      description: messagesT("landing.quickServices.text9"),
       icon: Search,
       href: statusHref,
-      actionText: isAr ? "متابعة الحالة" : "Track Status",
-      badgeText: isAr ? "تحديث فورائي" : "Real-time",
+      actionText: messagesT("navigation.trackStatus"),
+      badgeText: messagesT("landing.quickServices.text10"),
       badgeColor: "bg-[#0396E9]/10 text-[#0396E9] border-[#0396E9]/30",
     },
     {
-      title: isAr ? "رفع وتوثيق المستندات" : "Upload & Verify Documents",
-      description: isAr
-        ? "ارفاق كشوف درجات الثانوية العامة والوثائق الثبوتية للتحقق الذكي بالذكاء الاصطناعي."
-        : "Upload transcripts and official ID scans for automated AI verification.",
+      title: messagesT("landing.quickServices.text11"),
+      description: messagesT("landing.quickServices.text12"),
       icon: FileCheck2,
       href: docsHref,
-      actionText: isAr ? "مركز المستندات" : "Document Center",
-      badgeText: isAr ? "تدقيق ذكي" : "AI Verification",
+      actionText: messagesT("landing.quickServices.text13"),
+      badgeText: messagesT("landing.quickServices.text14"),
       badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
     },
   ];
@@ -95,17 +87,13 @@ export function QuickServices() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-black text-[#76BC21]">
             <FolderKanban className="size-4" />
-            <span>{isAr ? "بوابة الخدمات الطلابية" : "Student Services Portal Gateway"}</span>
+            <span>{messagesT("landing.quickServices.span1")}</span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#12360b] dark:text-[#8bd63a] md:text-3xl">
-            {isAr
-              ? "الوصول السريع لجميع خدمات القبول والتسجيل"
-              : "Quick Access to All Admission Services"}
+            {messagesT("landing.quickServices.h21")}
           </h2>
           <p className="max-w-2xl text-xs md:text-sm text-muted-foreground leading-relaxed">
-            {isAr
-              ? "منظومة إلكترونية متكاملة تتيح لك إنجاز كافة إجراءات قبولك في الجامعة الإسلامية بسهولة وشفافية."
-              : "An integrated digital suite allowing you to execute all your admission procedures efficiently."}
+            {messagesT("landing.quickServices.p1")}
           </p>
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
@@ -29,6 +31,7 @@ import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 type FilterTab = "all" | "in_progress" | "action_required" | "draft" | "completed";
 
 export function StudentApplicationsPage() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const isAr = locale === "ar";
 
@@ -47,9 +50,9 @@ export function StudentApplicationsPage() {
   const applications = safeApiApps.map((app) => ({
     id: String(app.id),
     applicationNo: app.applicationNo || String(app.id),
-    selectedProgram: app.programName || (isAr ? "غير متوفر" : "N/A"),
-    faculty: app.facultyName || (isAr ? "غير متوفر" : "N/A"),
-    average: isAr ? "غير متوفر" : "N/A",
+    selectedProgram: app.programName || (messagesT("profile.academicSummaryCard.div2")),
+    faculty: app.facultyName || (messagesT("profile.academicSummaryCard.div2")),
+    average: messagesT("profile.academicSummaryCard.div2"),
     currentStatus: app.status || "draft",
     createdAt: app.createdAt || app.submittedAt || new Date().toISOString().split("T")[0],
     statusConfig: getStatusConfig(app.status),
@@ -109,13 +112,11 @@ export function StudentApplicationsPage() {
                 <FileText className="size-5" />
               </span>
               <h1 className="text-2xl md:text-3xl font-extrabold text-[#12360b] dark:text-[#8bd63a]">
-                {isAr ? "طلباتي" : "My Applications"}
+                {messagesT("navigation.myApplications")}
               </h1>
             </div>
             <p className="text-sm text-muted-foreground">
-              {isAr
-                ? "إدارة وتتبع طلبات القبول الخاصة بك في الجامعة الإسلامية بغزة"
-                : "Manage and track all your admission applications at IUG"}
+              {messagesT("applicationsPage.page.p1")}
             </p>
           </div>
 
@@ -125,7 +126,7 @@ export function StudentApplicationsPage() {
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow-md hover:bg-primary/90 transition active:scale-95"
             >
               <Plus className="size-5" />
-              <span>{isAr ? "تقديم طلب جديد" : "Submit New Application"}</span>
+              <span>{messagesT("navigation.submitNewApplication")}</span>
             </Link>
           </div>
         </div>
@@ -136,36 +137,34 @@ export function StudentApplicationsPage() {
           <div className="rounded-2xl border border-amber-300/50 bg-amber-50 p-6 text-center space-y-3 dark:border-amber-900/30 dark:bg-amber-950/20">
             <AlertTriangle className="size-8 text-amber-500 mx-auto" />
             <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
-              {isAr ? "تعذر تحميل الطلبات" : "Failed to load applications"}
+              {messagesT("applicationsPage.page.h31")}
             </h3>
             <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-              {isAr
-                ? "الباك ما زال يطلب تفعيل الحساب. يرجى تفعيل التجاوز المؤقت من جهة الباك."
-                : "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass."}
+              {messagesT("profile.backendVerificationBypass")}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
             >
-              {isAr ? "إعادة المحاولة" : "Retry"}
+              {messagesT("adminAiProviders.retry")}
             </button>
           </div>
         ) : isError ? (
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />
             <h3 className="text-base font-bold text-red-800">
-              {isAr ? "فشل التعرف على طلبات القبول" : "Failed to load applications"}
+              {messagesT("applicationsPage.page.h32")}
             </h3>
             <p className="text-xs text-red-600">
-              {(error as Error)?.message || (isAr ? "تعذر الاتصال بالخادم" : "Server connection error")}
+              {(error as Error)?.message || (messagesT("applicationsPage.page.p2"))}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
             >
-              {isAr ? "إعادة المحاولة" : "Retry"}
+              {messagesT("adminAiProviders.retry")}
             </button>
           </div>
         ) : (
@@ -175,7 +174,7 @@ export function StudentApplicationsPage() {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-sm flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {isAr ? "إجمالي الطلبات" : "Total Applications"}
+                    {messagesT("admin.totalApplications")}
                   </p>
                   <h3 className="text-2xl font-black text-foreground mt-1">{totalCount}</h3>
                 </div>
@@ -187,7 +186,7 @@ export function StudentApplicationsPage() {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-sm flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {isAr ? "قيد المراجعة" : "In Progress"}
+                    {messagesT("dashboard.currentApplicationCard.p2")}
                   </p>
                   <h3 className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
                     {inProgressCount}
@@ -201,7 +200,7 @@ export function StudentApplicationsPage() {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-sm flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {isAr ? "بحاجة لإجراء" : "Action Required"}
+                    {messagesT("applicationsPage.page.p3")}
                   </p>
                   <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
                     {actionRequiredCount}
@@ -215,7 +214,7 @@ export function StudentApplicationsPage() {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-sm flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {isAr ? "مكتملة" : "Completed"}
+                    {messagesT("dashboard.currentApplicationCard.p4")}
                   </p>
                   <h3 className="text-2xl font-black text-green-600 dark:text-green-400 mt-1">
                     {completedCount}
@@ -241,7 +240,7 @@ export function StudentApplicationsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {isAr ? `الكل (${totalCount})` : `All (${totalCount})`}
+                  {messagesT("applicationsPage.page.button1", { value0: totalCount, value1: totalCount })}
                 </button>
                 <button
                   type="button"
@@ -253,7 +252,7 @@ export function StudentApplicationsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {isAr ? `بحاجة لإجراء (${actionRequiredCount})` : `Action Needed (${actionRequiredCount})`}
+                  {messagesT("applicationsPage.page.button2", { value0: actionRequiredCount, value1: actionRequiredCount })}
                 </button>
                 <button
                   type="button"
@@ -265,7 +264,7 @@ export function StudentApplicationsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {isAr ? `قيد المراجعة (${inProgressCount})` : `In Progress (${inProgressCount})`}
+                  {messagesT("applicationsPage.page.button3", { value0: inProgressCount, value1: inProgressCount })}
                 </button>
                 <button
                   type="button"
@@ -277,7 +276,7 @@ export function StudentApplicationsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {isAr ? "المسودات" : "Drafts"}
+                  {messagesT("applicationsPage.page.button4")}
                 </button>
                 <button
                   type="button"
@@ -289,7 +288,7 @@ export function StudentApplicationsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {isAr ? `مكتملة (${completedCount})` : `Completed (${completedCount})`}
+                  {messagesT("applicationsPage.page.button5", { value0: completedCount, value1: completedCount })}
                 </button>
               </div>
 
@@ -300,7 +299,7 @@ export function StudentApplicationsPage() {
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={isAr ? "بحث بالرقم أو التخصص..." : "Search by app # or program..."}
+                  placeholder={messagesT("applicationsPage.page.div1")}
                   className="h-10 w-full rounded-xl border border-border bg-card ps-9 pe-4 text-xs font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -335,7 +334,7 @@ export function StudentApplicationsPage() {
                   className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow transition hover:bg-primary/90"
                 >
                   <Plus className="size-4" />
-                  <span>{isAr ? "تقديم طلب جديد" : "Submit New Application"}</span>
+                  <span>{messagesT("navigation.submitNewApplication")}</span>
                 </Link>
               </div>
             ) : (
@@ -367,7 +366,7 @@ export function StudentApplicationsPage() {
 
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Calendar className="size-3.5" />
-                          <span>{isAr ? `التاريخ: ${app.createdAt}` : `Date: ${app.createdAt}`}</span>
+                          <span>{messagesT("applicationsPage.page.span1", { value0: app.createdAt, value1: app.createdAt })}</span>
                         </div>
                       </div>
 
@@ -376,7 +375,7 @@ export function StudentApplicationsPage() {
                         <div className="space-y-1">
                           <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                             <GraduationCap className="size-3.5 text-primary" />
-                            {isAr ? "التخصص المطلوب" : "Specialization / Program"}
+                            {messagesT("applicationsPage.page.span2")}
                           </span>
                           <p className="text-base font-extrabold text-foreground">
                             {app.selectedProgram}
@@ -386,21 +385,21 @@ export function StudentApplicationsPage() {
                         <div className="space-y-1">
                           <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                             <Building2 className="size-3.5 text-primary" />
-                            {isAr ? "الكلية" : "Faculty"}
+                            {messagesT("programsDetails.faculty")}
                           </span>
                           <p className="text-sm font-bold text-foreground">{app.faculty}</p>
                         </div>
 
                         <div className="space-y-1">
                           <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
-                            {isAr ? "المعدل" : "Average"}
+                            {messagesT("studentStatusWorkflow.average")}
                           </span>
                           <p className="text-sm font-bold text-foreground">{app.average}</p>
                         </div>
                         {app.assignedReviewer && (
                           <div className="space-y-1">
                             <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
-                              {isAr ? "المراجع" : "Reviewer"}
+                              {messagesT("applicationsPage.page.span3")}
                             </span>
                             <p className="text-sm font-bold text-foreground">{app.assignedReviewer.name}</p>
                           </div>
@@ -413,7 +412,7 @@ export function StudentApplicationsPage() {
                           href={withLocale(locale, `/status/${app.id}`)}
                           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground hover:bg-muted transition"
                         >
-                          <span>{isAr ? "تتبع حالة الطلب" : "Track Status"}</span>
+                          <span>{messagesT("applicationsPage.page.span4")}</span>
                           <ChevronRight className="size-4 rtl:rotate-180" />
                         </Link>
                       </div>
