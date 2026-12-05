@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ibmPlexSansArabic, ibmPlexSansEnglish } from "@/lib/fonts";
 import { routing } from "@/i18n/routing";
@@ -24,6 +24,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
+
+  setRequestLocale(locale);
   const isRTL = locale === "ar";
   const messages = await getMessages({ locale });
   const cookieStore = await cookies();
