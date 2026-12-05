@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale } from "next-intl";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { withLocale } from "@/constants/routes";
+import { usePathname } from "@/i18n/navigation";
 import { getNextLocale } from "@/lib/locale";
 
 export function LanguageToggle() {
@@ -12,19 +13,19 @@ export function LanguageToggle() {
 
   const nextLocale = getNextLocale(locale);
 
-  const pathnameWithoutLocale = pathname.replace(/^\/(en|ar)/, "");
-  const nextPathname = `/${nextLocale}${pathnameWithoutLocale || ""}`;
-
+  const nextPathname = withLocale(nextLocale, pathname);
   const queryString = searchParams.toString();
   const href = queryString ? `${nextPathname}?${queryString}` : nextPathname;
 
   return (
-    <Link
+    // Load the locale's document so its HTML direction and theme script initialize together.
+    <a
       href={href}
+      hrefLang={nextLocale}
       className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-bold uppercase text-primary transition hover:bg-muted"
       aria-label="Change language"
     >
       {nextLocale.toUpperCase()}
-    </Link>
+    </a>
   );
 }
