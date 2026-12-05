@@ -1,3 +1,5 @@
+import { formatAppDateTime } from "@/lib/datetime";
+
 export function getProgramLabel(app: Record<string, unknown>, isAr: boolean): string {
   const selectedProgram = app.selectedProgram;
   if (typeof selectedProgram === "string" && selectedProgram.trim()) {
@@ -136,21 +138,19 @@ export function extractNationalId(app: Record<string, unknown>): string {
 
 export function formatDateTime(value: unknown, locale: string = "ar"): string {
   if (!value) return "—";
-  
+
   try {
-    const date = new Date(value as string);
-    if (isNaN(date.getTime())) return "—";
-    
     // For Arabic, prefer readable Arabic with Latin digits
     const actualLocale = locale.startsWith("ar") ? "ar-EG-u-nu-latn" : locale;
-    
-    return new Intl.DateTimeFormat(actualLocale, {
+
+    return formatAppDateTime(value, {
+      locale: actualLocale,
       year: "numeric",
       month: "short",
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
-    }).format(date);
+    }) || "—";
   } catch {
     return "—";
   }

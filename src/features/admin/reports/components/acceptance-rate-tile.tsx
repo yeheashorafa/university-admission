@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
+import { APP_TIME_ZONE } from "@/lib/datetime";
 import {
   exportAcceptanceRateReport,
   type AcceptanceRateReport,
@@ -68,7 +69,7 @@ export function AcceptanceRateTile({
             {t("snapshot", {
               from: snapshot.periodStart,
               to: snapshot.periodEnd,
-              generatedAt: format.dateTime(generatedAt, { dateStyle: "medium", timeStyle: "short" }),
+              generatedAt: format.dateTime(generatedAt, { dateStyle: "medium", timeStyle: "short", timeZone: APP_TIME_ZONE }),
             })}
           </p>
         )}

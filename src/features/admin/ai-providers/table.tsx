@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { APP_TIME_ZONE } from "@/lib/datetime";
 import type { AiProvider, AiProviderList } from "@/services/admin-ai-providers.service";
 
 export function AiProvidersTable({ data, onEdit, renderActions }: {
@@ -50,7 +51,7 @@ export function AiProvidersTable({ data, onEdit, renderActions }: {
                       <p>{t(`status.${provider.last_test_status ?? "untested"}`)}</p>
                       {provider.tested_at && (
                         <time dateTime={provider.tested_at} className="block text-xs text-muted-foreground">
-                          {format.dateTime(new Date(provider.tested_at), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}
+                          {format.dateTime(new Date(provider.tested_at), { dateStyle: "medium", timeStyle: "short", timeZone: APP_TIME_ZONE })}
                         </time>
                       )}
                     </td>

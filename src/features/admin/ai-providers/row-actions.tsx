@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Swal from "sweetalert2";
+import { APP_TIME_ZONE } from "@/lib/datetime";
 import { textDirection } from "@/lib/locale";
 import {
   useActivateAiProviderMutation, useDeleteAiProviderMutation, useTestAiProviderMutation,
@@ -88,7 +89,7 @@ export function AiProviderRowActions({ provider, active }: { provider: AiProvide
           {t("testSummary", { status: t(`status.${result.status}`), message: t(`codes.${result.code}`), latency: result.latency_ms })}
           {" "}
           <time dateTime={result.tested_at}>
-            {format.dateTime(new Date(result.tested_at), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}
+            {format.dateTime(new Date(result.tested_at), { dateStyle: "medium", timeStyle: "short", timeZone: APP_TIME_ZONE })}
           </time>
         </p>
       )}
