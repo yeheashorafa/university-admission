@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale , useTranslations} from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes, withLocale } from "@/constants/routes";
 import { useStudentDashboardQuery, useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
+import { localizedValue } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
 export function CurrentApplicationCard() {
   const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: dashboardData, isLoading: loadingDash } = useStudentDashboardQuery();
   const { data: applications, isLoading: loadingApps } = useStudentApplicationsQuery();
@@ -134,7 +134,7 @@ export function CurrentApplicationCard() {
                               statusInfo.badgeClass
                             )}
                           >
-                            {isAr ? statusInfo.labelAr : statusInfo.labelEn}
+                            {localizedValue(locale, statusInfo.labelAr, statusInfo.labelEn)}
                           </span>
                         </div>
                         <p className="text-sm font-bold text-foreground">

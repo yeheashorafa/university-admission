@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedValue } from "@/lib/locale";
 import { useTranslations } from "next-intl";
 
 import { useState } from "react";
@@ -20,7 +21,6 @@ import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 export function AdditionalDocumentsSection() {
   const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: documentTypes } = useDocumentTypesQuery();
   const { data: myDocs } = useMyDocumentsQuery();
@@ -147,7 +147,7 @@ export function AdditionalDocumentsSection() {
             <option value="">{messagesT("documents.additionalDocumentsSection.option1")}</option>
             {activeDocTypes.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {isAr ? opt.display_name_ar || opt.name : opt.display_name_en || opt.name}
+                {localizedValue(locale, opt.display_name_ar, opt.display_name_en) || opt.name}
               </option>
             ))}
           </select>

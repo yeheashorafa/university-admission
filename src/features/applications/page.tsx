@@ -24,6 +24,7 @@ import { PortalFooter } from "@/components/layouts/portal-footer";
 import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
+import { localizedValue } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
@@ -360,7 +361,7 @@ export function StudentApplicationsPage() {
                               statusInfo.badgeClass
                             )}
                           >
-                            {isAr ? statusInfo.labelAr : statusInfo.labelEn}
+                            {localizedValue(locale, statusInfo.labelAr, statusInfo.labelEn)}
                           </span>
                         </div>
 

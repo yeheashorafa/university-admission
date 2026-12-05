@@ -27,3 +27,7 @@ export function pickLocalized(
 ) {
   return isArabicLocale(locale) ? ar || en : en || ar;
 }
+
+export function localizedValue<T>(locale: string, ar: T, en: T) {
+  return isArabicLocale(locale) ? ar : en;
+}
