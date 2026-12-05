@@ -17,6 +17,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
+import { offscreenSidebarClass } from "@/lib/locale";
 import { IugLogo } from "@/components/shared/iug-logo";
 import { getAdminNavigationItems } from "@/constants/admin-navigation";
 
@@ -64,7 +65,7 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
       <aside
         className={cn(
           "fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-border bg-card transition-transform duration-300 md:translate-x-0",
-          mobileOpen ? "translate-x-0" : (locale === "ar" ? "translate-x-full" : "-translate-x-full"),
+          mobileOpen ? "translate-x-0" : offscreenSidebarClass(locale),
         )}
       >
         <div className="border-b border-border px-5 py-4">

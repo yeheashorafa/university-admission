@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import {
   getGovernorateId,
   getGovernorateName,
+  getOptionName,
   governorates,
 } from "@/features/application/data/palestine-addresses.data";
 
@@ -280,7 +281,7 @@ export function ContactInformationForm() {
                 <option value="">{t("selectGovernorate")}</option>
                 {governorates.map((governorate) => (
                   <option key={governorate.id} value={governorate.id}>
-                    {locale === "ar" ? governorate.nameAr : governorate.nameEn}
+                    {getOptionName(governorate, locale)}
                   </option>
                 ))}
               </select>

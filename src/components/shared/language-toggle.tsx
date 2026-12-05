@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
+import { getNextLocale } from "@/lib/locale";
 
 export function LanguageToggle() {
   const locale = useLocale();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const nextLocale = locale === "ar" ? "en" : "ar";
+  const nextLocale = getNextLocale(locale);
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en|ar)/, "");
   const nextPathname = `/${nextLocale}${pathnameWithoutLocale || ""}`;

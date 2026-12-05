@@ -1,13 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { GraduationCap } from "lucide-react";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 
 export function AcademicSummaryCard() {
+  const messagesT = useTranslations();
   const t = useTranslations("profile");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: applications } = useStudentApplicationsQuery();
   const activeApp = applications?.[0];
@@ -22,16 +21,16 @@ export function AcademicSummaryCard() {
       <div className="space-y-4">
         <InfoRow
           label={t("highSchoolAverage")}
-          value={activeApp?.programName ? (isAr ? "مكتمل في الطلب" : "Attached to Application") : (isAr ? "غير متوفر" : "N/A")}
+          value={activeApp?.programName ? (messagesT("profile.academicSummaryCard.div1")) : (messagesT("profile.academicSummaryCard.div2"))}
           strong
         />
         <InfoRow
           label={t("academicBranch")}
-          value={activeApp?.facultyName || (isAr ? "غير متوفر" : "N/A")}
+          value={activeApp?.facultyName || (messagesT("profile.academicSummaryCard.div2"))}
         />
         <InfoRow
           label={t("graduationYear")}
-          value={activeApp?.submittedAt ? activeApp.submittedAt.split("-")[0] : (isAr ? "غير متوفر" : "N/A")}
+          value={activeApp?.submittedAt ? activeApp.submittedAt.split("-")[0] : (messagesT("profile.academicSummaryCard.div2"))}
         />
       </div>
     </section>

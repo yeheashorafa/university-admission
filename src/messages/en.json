@@ -144,7 +144,16 @@
     "accessibility": {
       "closeSidebar": "Close sidebar"
     },
-    "nameUnavailable": "Name unavailable"
+    "nameUnavailable": "Name unavailable",
+    "applicationWizard": {
+      "text1": "No active admission cycle available currently",
+      "text2": "Please complete the required information before continuing.",
+      "text3": "Failed to save details. Please check connection and try again.",
+      "text4": "No active admission cycle available",
+      "text5": "Failed to verify document checklist from server. Submission blocked.",
+      "text6": "Cannot submit: Required documents not satisfied ({value0})",
+      "text7": "Failed to attach document to application. Submission blocked."
+    }
   },
   "application": {
     "applicationHeader": "Bachelor Admission",
@@ -1722,7 +1731,39 @@
     "selectGovernorate": "Select Governorate",
     "contactNoChanges": "No changes to save",
     "contactSaveSuccess": "Contact details saved successfully",
-    "contactSaveFailed": "Failed to save contact details"
+    "contactSaveFailed": "Failed to save contact details",
+    "academicSummaryCard": {
+      "div1": "Attached to Application",
+      "div2": "N/A"
+    },
+    "personalInformationForm": {
+      "text1": "Cannot submit empty field. Please fill or leave unchanged.",
+      "text2": "Must not exceed 255 characters",
+      "text3": "Date of birth must be YYYY-MM-DD format",
+      "text4": "Must not exceed 2000 characters",
+      "text5": "National ID is missing from the account data returned by the server.",
+      "text6": "First name is required",
+      "text7": "Father name is required",
+      "text8": "Grandfather name is required",
+      "text9": "Family name is required",
+      "text10": "Gender is required",
+      "text11": "Nationality is required",
+      "text12": "Personal details saved successfully",
+      "text13": "Changes saved successfully",
+      "h31": "Name in Arabic *",
+      "h32": "Name in English (Optional)",
+      "div1": "Optional YYYY-MM-DD"
+    },
+    "secondarySchoolRecordForm": {
+      "text1": "School ID is required",
+      "text2": "Graduation year must be between 1990 and {value0}",
+      "text3": "Average must be between 0 and 100",
+      "text4": "Could not resolve the secondary school record id",
+      "text5": "Secondary school record saved",
+      "p1": "Please verify your account to view secondary school records.",
+      "p2": "No record available.",
+      "p3": "Unable to load secondary school record."
+    }
   },
   "notifications": {
     "subtitle": "Student Center",
@@ -3274,7 +3315,14 @@
     "quickLinks": "Quick Links",
     "studentServices": "Student Services",
     "rights": "All rights reserved.",
-    "universityAdmission": "University Admission"
+    "universityAdmission": "University Admission",
+    "portalFooter": {
+      "p1": "Islamic University of Gaza Admission Portal. Integrated portal for application submission, AI document verification, and scholarship research.",
+      "h31": "Student Services",
+      "h32": "Admission & Registration",
+      "span1": "Gaza, Rimal - Islamic University",
+      "div1": "Islamic University of Gaza - Deanship of Admission & Registration. All rights reserved."
+    }
   },
   "reports": {
     "badge": "Analytics Center",

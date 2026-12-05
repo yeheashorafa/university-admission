@@ -1,21 +1,20 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useMyProfileQuery } from "@/hooks/queries/use-profile-queries";
 
 export function AccountSecurityCard() {
+  const messagesT = useTranslations();
   const t = useTranslations("profile");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: profile } = useMyProfileQuery();
 
   const isEmailVerified = Boolean(profile?.email);
   const isPhoneVerified = Boolean(profile?.phone);
 
-  const lastLoginDisplay = isAr ? "غير متوفر" : "N/A";
-  const accountCreatedDisplay = isAr ? "غير متوفر" : "N/A";
+  const lastLoginDisplay = messagesT("profile.academicSummaryCard.div2");
+  const accountCreatedDisplay = messagesT("profile.academicSummaryCard.div2");
 
   return (
     <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">

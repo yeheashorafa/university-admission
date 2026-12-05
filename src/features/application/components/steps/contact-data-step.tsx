@@ -7,6 +7,7 @@ import {
   governorates,
   citiesByGovernorate,
   neighborhoodsByCity,
+  getOptionName,
 } from "../../data/palestine-addresses.data";
 
 type ContactDataStepProps = {
@@ -63,7 +64,7 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
                 key={g.id}
                 value={g.id}
               >
-                {locale === "ar" ? g.nameAr : g.nameEn}
+                {getOptionName(g, locale)}
               </option>
             ))}
           </select>
@@ -91,7 +92,7 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
                 key={c.id}
                 value={c.id}
               >
-                {locale === "ar" ? c.nameAr : c.nameEn}
+                {getOptionName(c, locale)}
               </option>
             ))}
           </select>
@@ -115,7 +116,7 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
                 key={n.id}
                 value={n.id}
               >
-                {locale === "ar" ? n.nameAr : n.nameEn}
+                {getOptionName(n, locale)}
               </option>
             ))}
           </select>

@@ -19,9 +19,9 @@ const GRADUATION_YEARS = Array.from({ length: 15 }, (_, i) =>
 );
 
 export function SecondarySchoolRecordForm() {
+  const messagesT = useTranslations();
   const t = useTranslations("profile");
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: record, isLoading, isError, error, refetch, isFetching } = useMySecondarySchoolRecordQuery();
   const mutation = useUpdateSecondarySchoolRecordMutation();
@@ -43,30 +43,26 @@ export function SecondarySchoolRecordForm() {
     const average = Number(value("average"));
 
     if (!value("student_school_id").trim()) {
-      const msg = isAr ? "رقم المدرسة مطلوب" : "School ID is required";
+      const msg = messagesT("profile.secondarySchoolRecordForm.text1");
       setFormError(msg);
       toast.error(msg);
       return;
     }
     if (!graduationYear || graduationYear < 1990 || graduationYear > CURRENT_YEAR) {
-      const msg = isAr
-        ? `سنة التخرج يجب أن تكون بين 1990 و ${CURRENT_YEAR}`
-        : `Graduation year must be between 1990 and ${CURRENT_YEAR}`;
+      const msg = messagesT("profile.secondarySchoolRecordForm.text2", { value0: CURRENT_YEAR, value1: CURRENT_YEAR });
       setFormError(msg);
       toast.error(msg);
       return;
     }
     if (Number.isNaN(average) || average < 0 || average > 100) {
-      const msg = isAr ? "المعدل يجب أن يكون بين 0 و 100" : "Average must be between 0 and 100";
+      const msg = messagesT("profile.secondarySchoolRecordForm.text3");
       setFormError(msg);
       toast.error(msg);
       return;
     }
 
     if (!record?.id) {
-      const msg = isAr
-        ? "تعذر تحديد سجل الثانوية العامة"
-        : "Could not resolve the secondary school record id";
+      const msg = messagesT("profile.secondarySchoolRecordForm.text4");
       setFormError(msg);
       toast.error(msg);
       return;
@@ -80,7 +76,7 @@ export function SecondarySchoolRecordForm() {
 
     try {
       await mutation.mutateAsync({ id: record.id, payload });
-      toast.success(isAr ? "تم حفظ سجل الثانوية العامة بنجاح" : "Secondary school record saved");
+      toast.success(messagesT("profile.secondarySchoolRecordForm.text5"));
     } catch (err) {
       const apiError = extractApiError(err);
       setFormError(apiError.message);
@@ -101,13 +97,13 @@ export function SecondarySchoolRecordForm() {
         <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)] text-center">
            <AlertCircle className="mx-auto mb-4 h-10 w-10 text-destructive" />
            <p className="mb-4 text-muted-foreground">
-             {isAr ? "يرجى تفعيل حسابك لعرض بيانات الثانوية العامة." : "Please verify your account to view secondary school records."}
+             {messagesT("profile.secondarySchoolRecordForm.p1")}
            </p>
            <Link
              href={`/${locale}/verify-otp?reason=verification`}
              className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
            >
-             {isAr ? "تفعيل الحساب" : "Verify Account"}
+             {messagesT("profile.verifyAccount")}
            </Link>
         </section>
       );
@@ -125,7 +121,7 @@ export function SecondarySchoolRecordForm() {
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <GraduationCap className="mb-4 h-12 w-12 text-muted-foreground/30" />
             <p className="text-muted-foreground font-medium">
-              {isAr ? "لا توجد سجلات ثانوية عامة متاحة." : "No record available."}
+              {messagesT("profile.secondarySchoolRecordForm.p2")}
             </p>
           </div>
         </section>
@@ -136,13 +132,13 @@ export function SecondarySchoolRecordForm() {
       <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)] text-center">
         <AlertCircle className="mx-auto mb-4 h-10 w-10 text-destructive" />
         <p className="mb-4 text-muted-foreground">
-          {isAr ? "تعذر تحميل سجل الثانوية العامة." : "Unable to load secondary school record."}
+          {messagesT("profile.secondarySchoolRecordForm.p3")}
         </p>
         <button
           onClick={() => refetch()}
           className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
         >
-          {isAr ? "إعادة المحاولة" : "Retry"}
+          {messagesT("adminAiProviders.retry")}
         </button>
       </section>
     );

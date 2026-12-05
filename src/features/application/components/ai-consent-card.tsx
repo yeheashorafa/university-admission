@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Swal from "sweetalert2";
+import { textDirection } from "@/lib/locale";
 import type { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 
 type Consent = ReturnType<typeof useStudentAiConsent>;
@@ -39,7 +40,7 @@ export function AiConsentCard({ consent }: { consent: Consent }) {
       confirmButtonText: t("withdraw"),
       cancelButtonText: t("cancel"),
       focusCancel: true,
-      didOpen: (popup) => { popup.dir = locale === "ar" ? "rtl" : "ltr"; },
+      didOpen: (popup) => { popup.dir = textDirection(locale); },
     });
 
     if (result.isConfirmed) {
