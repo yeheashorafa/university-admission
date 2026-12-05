@@ -3331,6 +3331,8 @@
       }
     },
     "documentTypes": {
+      "loadError": "Could not load document types.",
+      "retry": "Retry",
       "academicStructure": "Academic Structure",
       "managementTitle": "Document Types Management",
       "managementDescription": "Create and manage document types, their details, and availability.",

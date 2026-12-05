@@ -3331,6 +3331,8 @@
       }
     },
     "documentTypes": {
+      "loadError": "تعذر تحميل أنواع المستندات.",
+      "retry": "إعادة المحاولة",
       "academicStructure": "الهيكل الأكاديمي",
       "managementTitle": "إدارة أنواع المستندات",
       "managementDescription": "إنشاء وإدارة أنواع المستندات وتفاصيلها وتوفرها.",

@@ -42,7 +42,7 @@ type AdminApplicationsParams = {
   search?: string;
 };
 
-function useStaffQueryGuard(allowedRoles: string[], extraCondition: boolean = true) {
+export function useStaffQueryGuard(allowedRoles: string[], extraCondition: boolean = true) {
   const { user, token, role, isHydrated } = useCurrentAuth();
 
   return Boolean(

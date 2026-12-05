@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,6 +33,8 @@ import {
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
+import { DocumentTypesPage } from "../src/features/admin/document-types/page";
+import { useAdminDocumentTypesQuery } from "../src/hooks/queries/use-admin-document-types-queries";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
 import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
 import { ProgramInfoCards } from "../src/features/programs/details/components/program-info-cards";
@@ -207,7 +210,7 @@ test("2. RoleGuard SSR authorization rendering and redirect routing logic", () =
       addEventListener: () => {},
       removeEventListener: () => {},
       localStorage: mockStorage,
-      location: { pathname: "/" },
+      location: { pathname: "/", href: "http://localhost/" },
     },
     writable: true,
     configurable: true,
@@ -1118,6 +1121,53 @@ const guestAuth: CurrentAuthState = {
   isAuthenticated: false,
   role: null,
 };
+
+const documentTypesAdminAuth: CurrentAuthState = {
+  ...guestAuth,
+  user: { id: 7, name: "Test Admin", role: userRoles.admin },
+  token: "test-token",
+  role: userRoles.admin,
+  isAuthenticated: true,
+};
+
+test("document types query is enabled for an admin session and disabled for guests", () => {
+  function QueryGate() {
+    const query = useAdminDocumentTypesQuery();
+    return React.createElement("output", null, query.isEnabled ? "enabled" : "disabled");
+  }
+
+  for (const [auth, expected] of [
+    [documentTypesAdminAuth, "enabled"],
+    [guestAuth, "disabled"],
+  ] as const) {
+    const markup = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: new QueryClient() },
+        React.createElement(QueryGate)),
+      { auth },
+    );
+    assert.equal(markup, `<output>${expected}</output>`);
+  }
+});
+
+test("document types show a loading skeleton before the initial result and empty after a successful empty result", () => {
+  const client = new QueryClient();
+  const renderPage = () => renderWithProviders(
+    React.createElement(QueryClientProvider, { client },
+      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams() },
+        React.createElement(DocumentTypesPage))),
+    { locale: "en", auth: documentTypesAdminAuth },
+  );
+
+  const pending = renderPage();
+  assert.match(pending, /aria-label="Loading data\.\.\."/);
+  assert.doesNotMatch(pending, /No document types found/);
+
+  client.setQueryData(queryKeys.admin.documentTypes(), []);
+  const empty = renderPage();
+  assert.match(empty, /No document types found/);
+  assert.doesNotMatch(empty, /aria-label="Loading data\.\.\."/);
+  client.clear();
+});
 
 function renderEnglishPage(element: React.ReactElement) {
   return renderToStaticMarkup(

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { AdminLayout } from "@/components/layouts/admin-layout";
+import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/constants/routes";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { DocumentTypesHeader } from "./components/document-types-header";
@@ -42,8 +43,10 @@ export function DocumentTypesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("admin");
+  const tCommon = useTranslations("common");
 
-  const { data: apiDocumentTypes } = useAdminDocumentTypesQuery();
+  const { data: apiDocumentTypes, isPending, isError, isFetching, refetch } =
+    useAdminDocumentTypesQuery();
 
   const createMutation = useCreateAdminDocumentTypeMutation();
   const updateMutation = useUpdateAdminDocumentTypeMutation();
@@ -194,13 +197,26 @@ export function DocumentTypesPage() {
       <div className="flex flex-col gap-8">
         <DocumentTypesHeader onAddDocumentType={handleOpenCreate} />
 
-        {documentTypes.length === 0 ? (
+        {isPending ? (
+          <div role="status" aria-label={tCommon("loadingData")}>
+            <Skeleton className="h-56 w-full" />
+          </div>
+        ) : isError ? (
+          <div role="alert" className="space-y-3 rounded-2xl border border-border bg-card p-6 text-center">
+            <p>{t("documentTypes.loadError")}</p>
+            <button
+              type="button"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+              className="rounded-lg border border-border px-4 py-2 font-semibold hover:bg-muted disabled:opacity-50"
+            >
+              {t("documentTypes.retry")}
+            </button>
+          </div>
+        ) : documentTypes.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
-              لا توجد بيانات من الخادم حالياً
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              No data is currently available from the server.
+              {t("documentTypes.noResultsTitle")}
             </p>
           </div>
         ) : (
