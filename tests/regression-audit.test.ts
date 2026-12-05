@@ -91,7 +91,14 @@ function renderWithProviders(
       { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
       React.createElement(
         NextIntlClientProvider,
-        { locale, messages: locale === "ar" ? arMessages : enMessages },
+        {
+          locale,
+          timeZone: "UTC",
+          messages: locale === "ar" ? arMessages : enMessages,
+          onError: (error) => {
+            throw error;
+          },
+        },
         content
       )
     )
@@ -952,6 +959,7 @@ test("catalog details render informative fees and branch-specific admission thre
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
+      timeZone: "UTC",
       messages: enMessages,
     }, React.createElement(ProgramContentSections, {
         program: {
@@ -989,6 +997,7 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
+      timeZone: "UTC",
       messages: enMessages,
     }, React.createElement(ProgramContentSections, { program })),
   );
@@ -1002,6 +1011,7 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   const arabic = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "ar",
+      timeZone: "UTC",
       messages: arMessages,
     }, React.createElement(ProgramContentSections, { program })),
   );
@@ -1020,6 +1030,7 @@ test("missing English program name shows the translated placeholder without Arab
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
+      timeZone: "UTC",
       messages: enMessages,
     }, React.createElement(ProgramDetailsHero, { program })),
   );
@@ -1043,7 +1054,7 @@ function renderEnglishPage(element: React.ReactElement) {
       { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
       React.createElement(AuthProvider, { value: guestAuth },
         React.createElement(QueryClientProvider, { client: new QueryClient() },
-          React.createElement(NextIntlClientProvider, { locale: "en", messages: enMessages }, element),
+          React.createElement(NextIntlClientProvider, { locale: "en", timeZone: "UTC", messages: enMessages }, element),
         ),
       ),
     ),
