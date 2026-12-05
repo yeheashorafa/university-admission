@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { GuardianData } from "../../types/application-form.types";
 
 type GuardianDataStepProps = {
@@ -9,77 +9,134 @@ type GuardianDataStepProps = {
 };
 
 export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
-  const locale = useLocale();
+  const t = useTranslations("application");
 
   const relationships = [
-    { id: "father", labelAr: "أب", labelEn: "Father" },
-    { id: "mother", labelAr: "أم", labelEn: "Mother" },
-    { id: "brother", labelAr: "أخ", labelEn: "Brother" },
-    { id: "sister", labelAr: "أخت", labelEn: "Sister" },
-    { id: "paternal_uncle", labelAr: "عم", labelEn: "Paternal Uncle" },
-    { id: "maternal_uncle", labelAr: "خال", labelEn: "Maternal Uncle" },
-    { id: "grandfather", labelAr: "جد", labelEn: "Grandfather" },
-    { id: "other", labelAr: "آخر", labelEn: "Other" },
+    { id: "father", label: t("steps.guardianData.relationships.father") },
+    { id: "mother", label: t("steps.guardianData.relationships.mother") },
+    { id: "brother", label: t("steps.guardianData.relationships.brother") },
+    { id: "sister", label: t("steps.guardianData.relationships.sister") },
+    {
+      id: "paternal_uncle",
+      label: t("steps.guardianData.relationships.paternalUncle"),
+    },
+    {
+      id: "maternal_uncle",
+      label: t("steps.guardianData.relationships.maternalUncle"),
+    },
+    {
+      id: "grandfather",
+      label: t("steps.guardianData.relationships.grandfather"),
+    },
+    { id: "other", label: t("steps.guardianData.relationships.other") },
   ];
 
   const professions = [
-    { id: "government_employee", labelAr: "موظف حكومي", labelEn: "Government Employee" },
-    { id: "unrwa_employee", labelAr: "موظف وكالة (UNRWA)", labelEn: "UNRWA Employee" },
-    { id: "private_sector", labelAr: "قطاع خاص", labelEn: "Private Sector" },
-    { id: "merchant", labelAr: "تاجر", labelEn: "Merchant" },
-    { id: "craftsman", labelAr: "حرفي", labelEn: "Craftsman" },
-    { id: "teacher", labelAr: "معلم", labelEn: "Teacher" },
-    { id: "military", labelAr: "عسكري", labelEn: "Military" },
-    { id: "unemployed", labelAr: "عاطل عن العمل", labelEn: "Unemployed" },
-    { id: "retired", labelAr: "متقاعد", labelEn: "Retired" },
-    { id: "other", labelAr: "آخر", labelEn: "Other" },
+    {
+      id: "government_employee",
+      label: t("steps.guardianData.professions.governmentEmployee"),
+    },
+    {
+      id: "unrwa_employee",
+      label: t("steps.guardianData.professions.unrwaEmployee"),
+    },
+    {
+      id: "private_sector",
+      label: t("steps.guardianData.professions.privateSector"),
+    },
+    { id: "merchant", label: t("steps.guardianData.professions.merchant") },
+    { id: "craftsman", label: t("steps.guardianData.professions.craftsman") },
+    { id: "teacher", label: t("steps.guardianData.professions.teacher") },
+    { id: "military", label: t("steps.guardianData.professions.military") },
+    { id: "unemployed", label: t("steps.guardianData.professions.unemployed") },
+    { id: "retired", label: t("steps.guardianData.professions.retired") },
+    { id: "other", label: t("steps.guardianData.professions.other") },
   ];
 
   const workplaces = [
-    { id: "ministry_of_health", labelAr: "وزارة الصحة", labelEn: "Ministry of Health" },
-    { id: "ministry_of_education", labelAr: "وزارة التربية والتعليم", labelEn: "Ministry of Education" },
-    { id: "ministry_of_interior", labelAr: "وزارة الداخلية", labelEn: "Ministry of Interior" },
-    { id: "ministry_of_finance", labelAr: "وزارة المالية", labelEn: "Ministry of Finance" },
-    { id: "ministry_of_social_affairs", labelAr: "وزارة التنمية الاجتماعية", labelEn: "Ministry of Social Affairs" },
-    { id: "ministry_of_awqaf", labelAr: "وزارة الأوقاف", labelEn: "Ministry of Awqaf" },
-    { id: "ministry_of_justice", labelAr: "وزارة العدل", labelEn: "Ministry of Justice" },
-    { id: "ministry_of_public_works", labelAr: "وزارة الأشغال العامة", labelEn: "Ministry of Public Works" },
-    { id: "ministry_of_agriculture", labelAr: "وزارة الزراعة", labelEn: "Ministry of Agriculture" },
-    { id: "ministry_of_transportation", labelAr: "وزارة النقل والمواصلات", labelEn: "Ministry of Transportation" },
-    { id: "unrwa", labelAr: "الأونروا (UNRWA)", labelEn: "UNRWA" },
-    { id: "private_sector", labelAr: "القطاع الخاص", labelEn: "Private Sector" },
-    { id: "ngo", labelAr: "مؤسسة أهلية / مجتمع مدني", labelEn: "NGO" },
-    { id: "self_employed", labelAr: "عمل حر", labelEn: "Self Employed" },
-    { id: "other", labelAr: "أخرى", labelEn: "Other" },
+    {
+      id: "ministry_of_health",
+      label: t("steps.guardianData.workplaces.health"),
+    },
+    {
+      id: "ministry_of_education",
+      label: t("steps.guardianData.workplaces.education"),
+    },
+    {
+      id: "ministry_of_interior",
+      label: t("steps.guardianData.workplaces.interior"),
+    },
+    {
+      id: "ministry_of_finance",
+      label: t("steps.guardianData.workplaces.finance"),
+    },
+    {
+      id: "ministry_of_social_affairs",
+      label: t("steps.guardianData.workplaces.socialAffairs"),
+    },
+    {
+      id: "ministry_of_awqaf",
+      label: t("steps.guardianData.workplaces.awqaf"),
+    },
+    {
+      id: "ministry_of_justice",
+      label: t("steps.guardianData.workplaces.justice"),
+    },
+    {
+      id: "ministry_of_public_works",
+      label: t("steps.guardianData.workplaces.publicWorks"),
+    },
+    {
+      id: "ministry_of_agriculture",
+      label: t("steps.guardianData.workplaces.agriculture"),
+    },
+    {
+      id: "ministry_of_transportation",
+      label: t("steps.guardianData.workplaces.transportation"),
+    },
+    { id: "unrwa", label: t("steps.guardianData.workplaces.unrwa") },
+    {
+      id: "private_sector",
+      label: t("steps.guardianData.workplaces.privateSector"),
+    },
+    { id: "ngo", label: t("steps.guardianData.workplaces.ngo") },
+    {
+      id: "self_employed",
+      label: t("steps.guardianData.workplaces.selfEmployed"),
+    },
+    { id: "other", label: t("steps.guardianData.workplaces.other") },
   ];
 
   return (
     <div className="space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar" ? "4. بيانات ولي الأمر" : "4. Guardian Data"}
+          {t("steps.guardianData.heading", { number: 4 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "يرجى إدخال بيانات ولي الأمر وتحديد الحالة الاجتماعية والعملية للوالدين."
-            : "Please fill in your guardian details, along with parental status and work indicators."}
+          {t("steps.guardianData.description")}
         </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "صلة القرابة *" : "Relationship *"}
+            {t("steps.guardianData.relationshipLabel")}
           </label>
           <select
             value={data.guardianRelationship}
             onChange={(e) => onChange({ guardianRelationship: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="">{locale === "ar" ? "اختر صلة القرابة" : "Select Relation"}</option>
+            <option value="">
+              {t("steps.guardianData.selectRelationship")}
+            </option>
             {relationships.map((r) => (
-              <option key={r.id} value={r.id}>
-                {locale === "ar" ? r.labelAr : r.labelEn}
+              <option
+                key={r.id}
+                value={r.id}
+              >
+                {r.label}
               </option>
             ))}
           </select>
@@ -87,44 +144,53 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "اسم ولي الأمر كاملاً *" : "Guardian Full Name *"}
+            {t("steps.guardianData.fullNameLabel")}
           </label>
           <input
             type="text"
             value={data.guardianName}
             onChange={(e) => onChange({ guardianName: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder={locale === "ar" ? "أدخل الاسم رباعي" : "Enter guardian full name"}
+            placeholder={t("steps.guardianData.fullNamePlaceholder")}
           />
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "رقم هوية ولي الأمر *" : "Guardian ID Number *"}
+            {t("steps.guardianData.nationalIdLabel")}
           </label>
           <input
             type="text"
             value={data.guardianNationalId}
-            onChange={(e) => onChange({ guardianNationalId: e.target.value.replace(/\D/g, "").slice(0, 20) })}
+            onChange={(e) =>
+              onChange({
+                guardianNationalId: e.target.value
+                  .replace(/\D/g, "")
+                  .slice(0, 20),
+              })
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder={locale === "ar" ? "أدخل رقم هوية ولي الأمر" : "Enter guardian national ID"}
+            placeholder={t("steps.guardianData.nationalIdPlaceholder")}
             maxLength={20}
           />
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "مهنة ولي الأمر *" : "Guardian Occupation *"}
+            {t("steps.guardianData.occupationLabel")}
           </label>
           <select
             value={data.guardianJob}
             onChange={(e) => onChange({ guardianJob: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="">{locale === "ar" ? "اختر مهنة ولي الأمر" : "Select Occupation"}</option>
+            <option value="">{t("steps.guardianData.selectOccupation")}</option>
             {professions.map((p) => (
-              <option key={p.id} value={p.id}>
-                {locale === "ar" ? p.labelAr : p.labelEn}
+              <option
+                key={p.id}
+                value={p.id}
+              >
+                {p.label}
               </option>
             ))}
           </select>
@@ -132,17 +198,20 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "جهة العمل / مكان العمل *" : "Guardian Workplace *"}
+            {t("steps.guardianData.workplaceLabel")}
           </label>
           <select
             value={data.guardianWorkplace}
             onChange={(e) => onChange({ guardianWorkplace: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="">{locale === "ar" ? "اختر جهة العمل" : "Select Workplace"}</option>
+            <option value="">{t("steps.guardianData.selectWorkplace")}</option>
             {workplaces.map((w) => (
-              <option key={w.id} value={w.id}>
-                {locale === "ar" ? w.labelAr : w.labelEn}
+              <option
+                key={w.id}
+                value={w.id}
+              >
+                {w.label}
               </option>
             ))}
           </select>
@@ -150,12 +219,14 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "رقم جوال ولي الأمر *" : "Guardian Mobile Number *"}
+            {t("steps.guardianData.mobileLabel")}
           </label>
           <input
             type="text"
             value={data.guardianPhone}
-            onChange={(e) => onChange({ guardianPhone: e.target.value.replace(/\D/g, "") })}
+            onChange={(e) =>
+              onChange({ guardianPhone: e.target.value.replace(/\D/g, "") })
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="059XXXXXXX"
           />
@@ -163,7 +234,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
 
         <div className="space-y-3">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "حالة الأب *" : "Father's Status *"}
+            {t("steps.guardianData.fatherStatusLabel")}
           </label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
@@ -174,7 +245,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ fatherStatus: "alive" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "على قيد الحياة" : "Alive"}
+              {t("steps.guardianData.alive")}
             </label>
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
@@ -184,7 +255,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ fatherStatus: "deceased" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "متوفى" : "Deceased"}
+              {t("steps.guardianData.deceased")}
             </label>
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
@@ -194,14 +265,14 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ fatherStatus: "abandoned" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "مهجور" : "Abandoned"}
+              {t("steps.guardianData.abandoned")}
             </label>
           </div>
         </div>
 
         <div className="space-y-3">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "هل الأب يعمل؟ *" : "Does the Father Work? *"}
+            {t("steps.guardianData.fatherWorksLabel")}
           </label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
@@ -212,7 +283,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ fatherWorks: "yes" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "نعم" : "Yes"}
+              {t("steps.guardianData.yes")}
             </label>
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
@@ -222,14 +293,14 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ fatherWorks: "no" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "لا" : "No"}
+              {t("steps.guardianData.no")}
             </label>
           </div>
         </div>
 
         <div className="space-y-3">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "هل الأم تعمل؟ *" : "Does the Mother Work? *"}
+            {t("steps.guardianData.motherWorksLabel")}
           </label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
@@ -240,7 +311,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ motherWorks: "yes" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "نعم" : "Yes"}
+              {t("steps.guardianData.yes")}
             </label>
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
@@ -250,7 +321,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                 onChange={() => onChange({ motherWorks: "no" })}
                 className="size-4 text-primary border-border focus:ring-primary"
               />
-              {locale === "ar" ? "لا" : "No"}
+              {t("steps.guardianData.no")}
             </label>
           </div>
         </div>

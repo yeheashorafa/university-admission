@@ -48,11 +48,7 @@ export function ResetPasswordForm() {
 
   async function onSubmit(values: ResetPasswordFormValues) {
     if (!/^\d{6}$/.test(code) || !email) {
-      toast.error(
-        locale === "ar"
-          ? "أدخل البريد والرمز المكوّن من ستة أرقام"
-          : "Enter your email and six-digit code"
-      );
+      toast.error(t("resetPasswordEmailAndCodeRequired"));
       return;
     }
 
@@ -67,9 +63,9 @@ export function ResetPasswordForm() {
     } catch (err) {
       const error = extractApiError(err);
       if (error.status === 429) {
-        toast.error(locale === "ar" ? "محاولات كثيرة. حاول مجدداً بعد انتهاء صلاحية الرمز." : "Too many incorrect attempts. Try again after the code expires.");
+        toast.error(t("resetPasswordTooManyAttempts"));
       } else if (error.status === 422 && !error.errors) {
-        toast.error(locale === "ar" ? "الرمز غير صالح أو منتهي الصلاحية." : "Invalid or expired code.");
+        toast.error(t("resetPasswordCodeInvalid"));
       } else {
         toast.error(getApiErrorMessage(err));
       }
@@ -101,7 +97,7 @@ export function ResetPasswordForm() {
                 <input className="h-12 w-full rounded-lg border border-input bg-card px-4" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
               </label>
               <label className="block space-y-2">
-                <span>{locale === "ar" ? "رمز إعادة التعيين" : "Password reset code"}</span>
+                <span>{t("resetPasswordCodeLabel")}</span>
                 <input className="h-12 w-full rounded-lg border border-input bg-card px-4" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value)} />
               </label>
               <div className="space-y-2">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
@@ -27,8 +29,8 @@ import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-que
 const emptySubscribe = () => () => {};
 
 export function LandingPortalHero() {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
   const { user, isAuthenticated, role } = useCurrentAuth();
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -68,36 +70,24 @@ export function LandingPortalHero() {
           <div className="inline-flex items-center gap-2 rounded-full bg-[#12360b]/10 dark:bg-white/10 px-4 py-1.5 backdrop-blur-md border border-[#12360b]/15 dark:border-white/15">
             <span className="flex size-2 rounded-full bg-[#256b12] dark:bg-[#76BC21] animate-pulse" />
             <span className="text-xs font-extrabold tracking-wide text-[#205b0f] dark:text-[#76BC21]">
-              {isAr
-                ? "الجامعة الإسلامية بغزة • بوابة القبول والخدمات الإلكترونية"
-                : "Islamic University of Gaza • E-Admission & Services Gateway"}
+              {messagesT("landing.landingPortalHero.span1")}
             </span>
           </div>
 
           {/* Hero Title */}
           <h1 className="text-3xl font-black leading-tight sm:text-4xl lg:text-5xl text-slate-900 dark:text-white">
-            {isAr ? (
-              <>
-                قدم أكثر من طلب قبول{" "}
+            {messagesT.rich("landing.landingPortalHero.title", {
+              highlight: (chunks) => (
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1b6b0e] via-[#2d9118] to-[#40b822] dark:from-[#76BC21] dark:via-[#8bd63a] dark:to-[#a6f054]">
-                  وتابع كافة ملفاتك إلكترونياً
+                  {chunks}
                 </span>
-              </>
-            ) : (
-              <>
-                Submit multiple applications &{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1b6b0e] via-[#2d9118] to-[#40b822] dark:from-[#76BC21] dark:via-[#8bd63a] dark:to-[#a6f054]">
-                  track your status digitally
-                </span>
-              </>
-            )}
+              ),
+            })}
           </h1>
 
           {/* Subtitle */}
           <p className="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-200/90 sm:text-base">
-            {isAr
-              ? "بوابة خدمات طلابية متكاملة تتيح لك اختيار الكلية أولاً ثم البرامج، تقديم طلبات متعددة، ومتابعة التدقيق الآلي للوثائق بالذكاء الاصطناعي وقرارات القبول."
-              : "An integrated university portal allowing students to select faculties, submit multiple applications, and monitor AI document verification and admission decisions."}
+            {messagesT("landing.landingPortalHero.p1")}
           </p>
 
           {/* Primary Action Buttons */}
@@ -109,12 +99,8 @@ export function LandingPortalHero() {
               <FileText className="size-5" />
               <span>
                 {isAdmin
-                  ? isAr
-                    ? "لوحة الإدارة"
-                    : "Admin Panel"
-                  : isAr
-                    ? "تقديم طلب جديد"
-                    : "Submit New Application"}
+                  ? messagesT("navigation.adminPanel")
+                  : messagesT("navigation.submitNewApplication")}
               </span>
             </Link>
 
@@ -125,12 +111,8 @@ export function LandingPortalHero() {
               <FolderKanban className="size-5 text-[#256b12] dark:text-[#76BC21]" />
               <span>
                 {isAdmin
-                  ? isAr
-                    ? "إدارة الطلبات"
-                    : "Manage Applications"
-                  : isAr
-                    ? "طلباتي"
-                    : "My Applications"}
+                  ? messagesT("landing.landingPortalHero.span2")
+                  : messagesT("navigation.myApplications")}
               </span>
             </Link>
           </div>
@@ -142,7 +124,7 @@ export function LandingPortalHero() {
                 12+
               </p>
               <p className="text-2xs text-slate-600 dark:text-slate-300">
-                {isAr ? "كليات أكاديمية" : "Faculties"}
+                {messagesT("landing.landingPortalHero.p2")}
               </p>
             </div>
             <div>
@@ -150,7 +132,7 @@ export function LandingPortalHero() {
                 80+
               </p>
               <p className="text-2xs text-slate-600 dark:text-slate-300">
-                {isAr ? "تخصصاً دراسياً" : "Programs"}
+                {messagesT("landing.landingPortalHero.p3")}
               </p>
             </div>
             <div>
@@ -158,7 +140,7 @@ export function LandingPortalHero() {
                 98%
               </p>
               <p className="text-2xs text-slate-600 dark:text-slate-300">
-                {isAr ? "دقة التدقيق الآلي" : "AI Verification"}
+                {messagesT("landing.landingPortalHero.p4")}
               </p>
             </div>
             <div>
@@ -166,7 +148,7 @@ export function LandingPortalHero() {
                 100%
               </p>
               <p className="text-2xs text-slate-600 dark:text-slate-300">
-                {isAr ? "خدمات إلكترونية" : "Digital Portal"}
+                {messagesT("landing.landingPortalHero.p5")}
               </p>
             </div>
           </div>
@@ -185,18 +167,16 @@ export function LandingPortalHero() {
                   <div>
                     <p className="text-xs font-extrabold text-slate-900 dark:text-white">
                       {user?.name ??
-                        (isAr ? "طالب القبول" : "Student Applicant")}
+                        (messagesT("landing.landingPortalHero.p6"))}
                     </p>
                     <p className="text-2xs text-slate-600 dark:text-slate-300">
                       {user?.email ??
-                        (isAr ? "طالب مسجل" : "Registered Student")}
+                        (messagesT("landing.landingPortalHero.p7"))}
                     </p>
                   </div>
                 </div>
                 <span className="rounded-full bg-[#256b12]/15 dark:bg-[#76BC21]/20 px-2.5 py-0.5 text-2xs font-extrabold text-[#256b12] dark:text-[#76BC21] border border-[#256b12]/20 dark:border-[#76BC21]/30">
-                  {isAr
-                    ? `${studentApps.length} طلبات مقدمة`
-                    : `${studentApps.length} Applications`}
+                  {messagesT("landing.landingPortalHero.span3", { value0: studentApps.length, value1: studentApps.length })}
                 </span>
               </div>
 
@@ -224,34 +204,30 @@ export function LandingPortalHero() {
                   <div className="flex items-center justify-between rounded-lg bg-[#256b12]/10 dark:bg-[#76BC21]/15 p-3 border border-[#256b12]/20 dark:border-[#76BC21]/30">
                     <div className="space-y-0.5">
                       <p className="text-2xs font-bold text-[#256b12] dark:text-[#76BC21]">
-                        {isAr ? "الإجراء التالي:" : "Next Action:"}
+                        {messagesT("landing.landingPortalHero.p8")}
                       </p>
                       <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                        {isAr
-                          ? "متابعة حالة الطلب والخدمات الإلكترونية"
-                          : "Continue application & services"}
+                        {messagesT("landing.landingPortalHero.p9")}
                       </p>
                     </div>
                     <Link
                       href={withLocale(locale, routes.applications)}
                       className="inline-flex h-8 items-center justify-center rounded-lg bg-[#76BC21] px-3 text-2xs font-black text-[#0d2b08] hover:bg-[#86cd29] transition"
                     >
-                      {isAr ? "عرض الطلب" : "View App"}
+                      {messagesT("landing.landingPortalHero.Link1")}
                     </Link>
                   </div>
                 </div>
               ) : (
                 <div className="rounded-xl bg-white/80 dark:bg-black/40 p-4 border border-[#0d2b08]/10 dark:border-white/10 text-center space-y-2">
                   <p className="text-xs font-bold text-slate-900 dark:text-white">
-                    {isAr
-                      ? "لم تقم بتقديم طلبات قبول بعد"
-                      : "No applications submitted yet"}
+                    {messagesT("landing.landingPortalHero.p10")}
                   </p>
                   <Link
                     href={withLocale(locale, routes.newApplication)}
                     className="inline-flex h-9 items-center justify-center rounded-lg bg-[#76BC21] px-4 text-xs font-black text-[#0d2b08] hover:bg-[#86cd29] transition"
                   >
-                    {isAr ? "تقديم طلب قبول جديد" : "Submit New Application"}
+                    {messagesT("landing.landingFinalCta.span2")}
                   </Link>
                 </div>
               )}
@@ -267,7 +243,7 @@ export function LandingPortalHero() {
                   <div>
                     <p className="text-xs font-extrabold text-slate-900 dark:text-white">
                       {user?.name ??
-                        (isAr ? "موظف القبول والتسجيل" : "Admission Officer")}
+                        (messagesT("landing.landingPortalHero.p11"))}
                     </p>
                     <p className="text-2xs text-slate-600 dark:text-slate-300 capitalize">
                       {role}
@@ -275,7 +251,7 @@ export function LandingPortalHero() {
                   </div>
                 </div>
                 <span className="rounded-full bg-[#0396E9]/20 px-2.5 py-0.5 text-2xs font-extrabold text-[#0284c7] dark:text-[#0396E9] border border-[#0396E9]/30">
-                  {isAr ? "لوحة الإدارة" : "Admin Panel"}
+                  {messagesT("navigation.adminPanel")}
                 </span>
               </div>
 
@@ -287,9 +263,7 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2">
                     <FolderKanban className="size-4 text-[#256b12] dark:text-[#76BC21]" />
                     <span>
-                      {isAr
-                        ? "لوحة مهام موظف القبول"
-                        : "Admissions Officer Task Board"}
+                      {messagesT("landing.landingPortalHero.span4")}
                     </span>
                   </div>
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
@@ -302,9 +276,7 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2">
                     <Sparkles className="size-4 text-purple-600 dark:text-purple-400" />
                     <span>
-                      {isAr
-                        ? "طلبات فشل التحقق الآلي منها"
-                        : "Applications with Failed AI Verification"}
+                      {messagesT("admin.manualReview.employeeTitle")}
                     </span>
                   </div>
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
@@ -317,9 +289,7 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2">
                     <LayoutDashboard className="size-4 text-[#0284c7] dark:text-[#0396E9]" />
                     <span>
-                      {isAr
-                        ? "مراجعة المستندات يدويًا"
-                        : "Manual Document Review"}
+                      {messagesT("admin.documentVerification.title")}
                     </span>
                   </div>
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
@@ -333,9 +303,7 @@ export function LandingPortalHero() {
                 >
                   <LayoutDashboard className="size-4" />
                   <span>
-                    {isAr
-                      ? "الذهاب إلى لوحة الإدارة الكاملة"
-                      : "Go to Admin Dashboard"}
+                    {messagesT("landing.landingPortalHero.span5")}
                   </span>
                 </Link>
               </div>
@@ -351,20 +319,16 @@ export function LandingPortalHero() {
                   </div>
                   <div>
                     <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                      {isAr
-                        ? "معاينة خدمات بوابة القبول"
-                        : "Admission Portal Preview"}
+                      {messagesT("landing.landingPortalHero.p12")}
                     </p>
                     <p className="text-2xs text-slate-600 dark:text-slate-300">
-                      {isAr
-                        ? "بوابة الخدمات الإلكترونية الموحدة"
-                        : "Unified Digital Services Portal"}
+                      {messagesT("landing.landingPortalHero.p13")}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center justify-center rounded-full bg-[#256b12]/15 dark:bg-[#76BC21]/20 px-3 py-1 text-xs font-extrabold text-[#256b12] dark:text-[#76BC21] border border-[#256b12]/20 dark:border-[#76BC21]/30">
                   <p className="">
-                    {isAr ? "منظومة إلكترونية" : "Public Services"}{" "}
+                    {messagesT("landing.landingPortalHero.p14")}{" "}
                   </p>
                 </div>
               </div>
@@ -376,15 +340,11 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                     <Building2 className="size-4 text-[#256b12] dark:text-[#76BC21]" />
                     <span>
-                      {isAr
-                        ? "1. تقديم طلب قبول جديد"
-                        : "1. Submit New Application"}
+                      {messagesT("landing.landingPortalHero.span6")}
                     </span>
                   </div>
                   <p className="text-2xs text-slate-600 dark:text-slate-300 leading-relaxed ps-6">
-                    {isAr
-                      ? "اختر الكلية، حدد التخصصات المطلوبة، وارفع المستندات بسهولة."
-                      : "Select your faculty, rank your choices, and upload required document scans."}
+                    {messagesT("landing.landingPortalHero.p15")}
                   </p>
                 </div>
 
@@ -393,15 +353,11 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                     <Search className="size-4 text-[#0284c7] dark:text-[#0396E9]" />
                     <span>
-                      {isAr
-                        ? "2. تتبع حالة الطلب بالرقم"
-                        : "2. Track Application Status"}
+                      {messagesT("landing.landingPortalHero.span7")}
                     </span>
                   </div>
                   <p className="text-2xs text-slate-600 dark:text-slate-300 leading-relaxed ps-6">
-                    {isAr
-                      ? "تابع كل طلب من التقديم والتدقيق الذكي حتى الاعتماد النهائي."
-                      : "Follow each application from AI verification to faculty head approval."}
+                    {messagesT("landing.landingPortalHero.p16")}
                   </p>
                 </div>
 
@@ -410,15 +366,11 @@ export function LandingPortalHero() {
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                     <ClipboardList className="size-4 text-[#256b12] dark:text-[#76BC21]" />
                     <span>
-                      {isAr
-                        ? "3. متابعة قرارات القبول"
-                        : "3. Follow Admission Decisions"}
+                      {messagesT("landing.landingPortalHero.span8")}
                     </span>
                   </div>
                   <p className="text-2xs text-slate-600 dark:text-slate-300 leading-relaxed ps-6">
-                    {isAr
-                      ? "تابع قرارات القبول والخطوات التالية من داخل البوابة."
-                      : "Review admission decisions and next steps in your portal."}
+                    {messagesT("landing.landingPortalHero.p17")}
                   </p>
                 </div>
               </div>
@@ -427,15 +379,15 @@ export function LandingPortalHero() {
               <div className="pt-2 border-t border-[#0d2b08]/10 dark:border-white/10 grid grid-cols-2 gap-2 text-2xs font-extrabold text-slate-700 dark:text-slate-200">
                 <div className="flex items-center gap-1.5 rounded-lg bg-white/60 dark:bg-white/5 p-1.5 border border-[#0d2b08]/10 dark:border-white/10">
                   <Layers className="size-3.5 text-[#256b12] dark:text-[#76BC21]" />
-                  <span>{isAr ? "طلبات متعددة" : "Multi-Applications"}</span>
+                  <span>{messagesT("landing.landingPortalHero.span9")}</span>
                 </div>
                 <div className="flex items-center gap-1.5 rounded-lg bg-white/60 dark:bg-white/5 p-1.5 border border-[#0d2b08]/10 dark:border-white/10">
                   <Sparkles className="size-3.5 text-purple-600 dark:text-purple-300" />
-                  <span>{isAr ? "تدقيق ذكاء اصطناعي" : "AI Verification"}</span>
+                  <span>{messagesT("landing.landingPortalHero.span10")}</span>
                 </div>
                 <div className="flex items-center gap-1.5 rounded-lg bg-white/60 dark:bg-white/5 p-1.5 border border-[#0d2b08]/10 dark:border-white/10">
                   <ShieldCheck className="size-3.5 text-[#0284c7] dark:text-[#0396E9]" />
-                  <span>{isAr ? "تتبع الحالة" : "Status Tracking"}</span>
+                  <span>{messagesT("landing.landingPortalHero.span11")}</span>
                 </div>
               </div>
 
@@ -447,9 +399,7 @@ export function LandingPortalHero() {
                 >
                   <Lock className="size-4" />
                   <span>
-                    {isAr
-                      ? "إنشاء حساب كطالب لبدء القبول"
-                      : "Create Student Account to Start"}
+                    {messagesT("landing.landingPortalHero.span12")}
                   </span>
                 </Link>
               </div>

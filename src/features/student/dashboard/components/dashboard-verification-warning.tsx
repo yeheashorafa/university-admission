@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
 import { useStudentDashboardQuery, useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { useMyProfileQuery } from "@/hooks/queries/use-profile-queries";
@@ -11,8 +11,7 @@ import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 
 export function DashboardVerificationWarning() {
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const messagesT = useTranslations();
 
   const { error: dashError } = useStudentDashboardQuery();
   const { error: appsError } = useStudentApplicationsQuery();
@@ -38,14 +37,10 @@ export function DashboardVerificationWarning() {
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-500" />
       <div>
         <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-          {isAr
-            ? "تنبيه: الباك ما زال يطلب تفعيل الحساب"
-            : "Warning: Backend still requires account verification"}
+          {messagesT("dashboard.dashboardVerificationWarning.p1")}
         </p>
         <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-          {isAr
-            ? "الباك ما زال يطلب تفعيل الحساب، لذلك قد لا تظهر بعض بيانات لوحة التحكم."
-            : "Backend still requires account verification, so some dashboard data may be unavailable."}
+          {messagesT("dashboard.dashboardVerificationWarning.p2")}
         </p>
       </div>
     </div>

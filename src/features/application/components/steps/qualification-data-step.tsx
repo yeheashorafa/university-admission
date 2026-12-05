@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Info, RotateCcw, CheckCircle2 } from "lucide-react";
 import type { QualificationData } from "../../types/application-form.types";
@@ -24,8 +24,8 @@ export function QualificationDataStep({
   onConfirm,
   onReset,
 }: QualificationDataStepProps) {
-  const locale = useLocale();
   const t = useTranslations("application");
+  const profileT = useTranslations("profile");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isLocked = Boolean(data.lockedQualificationFields);
@@ -33,12 +33,11 @@ export function QualificationDataStep({
   const years = Array.from({ length: 25 }, (_, i) => String(2026 - i));
 
   // Determine allowed study levels based on qualification_type
-  const allowedStudyLevelIds =
-    QUALIFICATION_TO_STUDY_LEVELS[data.qualification_type]?.allowed || [
-      "bachelor",
-    ];
+  const allowedStudyLevelIds = QUALIFICATION_TO_STUDY_LEVELS[
+    data.qualification_type
+  ]?.allowed || ["bachelor"];
   const allowedStudyLevels = DESIRED_STUDY_LEVELS.filter((l) =>
-    allowedStudyLevelIds.includes(l.id)
+    allowedStudyLevelIds.includes(l.id),
   );
 
   const handleQualificationTypeChange = (newType: string) => {
@@ -64,7 +63,7 @@ export function QualificationDataStep({
   };
 
   const handleVerificationMethodChange = (
-    method: "seat_number" | "national_id"
+    method: "seat_number" | "national_id",
   ) => {
     setErrors((prev) => {
       const copy = { ...prev };
@@ -77,7 +76,7 @@ export function QualificationDataStep({
   };
 
   const handleResultCheckMethodChange = (
-    method: "percentage" | "total_score"
+    method: "percentage" | "total_score",
   ) => {
     setErrors((prev) => {
       const copy = { ...prev };
@@ -103,53 +102,49 @@ export function QualificationDataStep({
     const newErrors: Record<string, string> = {};
 
     if (!data.qualification_type) {
-      newErrors.qualification_type =
-        locale === "ar" ? "نوع القبول مطلوب" : "Qualification type is required";
+      newErrors.qualification_type = t(
+        "steps.qualificationData.errors.qualificationTypeRequired",
+      );
     }
 
     if (!data.desired_study_level) {
-      newErrors.desired_study_level =
-        locale === "ar"
-          ? "برنامج الدراسة مطلوب"
-          : "Desired study program is required";
+      newErrors.desired_study_level = t(
+        "steps.qualificationData.errors.studyLevelRequired",
+      );
     }
 
     if (!data.qualification_year) {
-      newErrors.qualification_year =
-        locale === "ar"
-          ? "سنة الدراسة/التوجيهي مطلوبة"
-          : "Qualification year is required";
+      newErrors.qualification_year = t(
+        "steps.qualificationData.errors.yearRequired",
+      );
     }
 
     if (!data.verification_method) {
-      newErrors.verification_method =
-        locale === "ar"
-          ? "طريقة التحقق مطلوبة"
-          : "Verification method is required";
+      newErrors.verification_method = t(
+        "steps.qualificationData.errors.verificationMethodRequired",
+      );
     }
 
     if (data.verification_method === "seat_number") {
       if (!data.seat_number || !data.seat_number.trim()) {
-        newErrors.identifier =
-          locale === "ar" ? "رقم الجلوس مطلوب" : "Seat number is required";
+        newErrors.identifier = t(
+          "steps.qualificationData.errors.seatNumberRequired",
+        );
       }
     } else if (data.verification_method === "national_id") {
       if (!data.national_id || !data.national_id.trim()) {
-        newErrors.identifier =
-          locale === "ar" ? "رقم الهوية مطلوب" : "National ID is required";
+        newErrors.identifier = t(
+            "steps.qualificationData.errors.nationalIdRequired",
+        );
       } else if (data.national_id.trim().length > 20) {
-        newErrors.identifier =
-          locale === "ar"
-            ? "يجب ألا يتجاوز رقم الهوية 20 رقماً"
-            : "National ID must not exceed 20 digits";
+        newErrors.identifier = t("steps.qualificationData.errors.nationalIdMaxLength", { max: 20 });
       }
     }
 
     if (!data.result_check_method) {
-      newErrors.result_check_method =
-        locale === "ar"
-          ? "طريقة فحص النتيجة مطلوبة"
-          : "Result check method is required";
+      newErrors.result_check_method = t(
+        "steps.qualificationData.errors.resultCheckMethodRequired",
+      );
     }
 
     if (data.result_check_method === "percentage") {
@@ -157,31 +152,24 @@ export function QualificationDataStep({
         data.tawjihi_percentage === undefined ||
         isNaN(data.tawjihi_percentage)
       ) {
-        newErrors.result_value =
-          locale === "ar" ? "نسبة توجيهي مطلوبة" : "Percentage is required";
-      } else if (
-        data.tawjihi_percentage < 0 ||
-        data.tawjihi_percentage > 100
-      ) {
-        newErrors.result_value =
-          locale === "ar"
-            ? "نسبة التوجيهي يجب أن تكون بين 0 و 100"
-            : "Percentage must be between 0 and 100";
+        newErrors.result_value = t(
+          "steps.qualificationData.errors.percentageRequired",
+        );
+      } else if (data.tawjihi_percentage < 0 || data.tawjihi_percentage > 100) {
+        newErrors.result_value = t("steps.qualificationData.errors.percentageRange", { min: 0, max: 100 });
       }
     } else if (data.result_check_method === "total_score") {
       if (
         data.tawjihi_total_score === undefined ||
         isNaN(data.tawjihi_total_score)
       ) {
-        newErrors.result_value =
-          locale === "ar"
-            ? "مجموع علامات التوجيهي مطلوب"
-            : "Total score is required";
+        newErrors.result_value = t(
+          "steps.qualificationData.errors.totalScoreRequired",
+        );
       } else if (data.tawjihi_total_score <= 0) {
-        newErrors.result_value =
-          locale === "ar"
-            ? "مجموع درجات التوجيهي يجب أن يكون أكثر من 0"
-            : "Total score must be a positive number";
+        newErrors.result_value = t(
+          "steps.qualificationData.errors.totalScorePositive",
+        );
       }
     }
 
@@ -205,14 +193,10 @@ export function QualificationDataStep({
       {/* Header & Title */}
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar"
-            ? "1. بيانات التوجيهي والمؤهل"
-            : "1. Qualification & Admission Data"}
+          {t("steps.qualificationData.heading", { number: 1 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "تعبئة بيانات المؤهل الدراسي ورقم التحقق الخاص بالقبول."
-            : "Enter your admission qualification details and verification number."}
+          {t("steps.qualificationData.description")}
         </p>
       </div>
 
@@ -220,11 +204,7 @@ export function QualificationDataStep({
       {data.verificationSource === "pending_backend_api" && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900/50 p-4 text-xs font-semibold text-amber-800 dark:text-amber-300 shadow-sm">
           <Info className="size-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-          <span>
-            {locale === "ar"
-              ? "سيتم التحقق من هذه البيانات لاحقاً من مصادر وزارة التربية والتعليم عند توفر الربط."
-              : "These details will be verified later through the Ministry/Education integration when available."}
-          </span>
+          <span>{t("steps.qualificationData.integrationNotice")}</span>
         </div>
       )}
 
@@ -234,9 +214,7 @@ export function QualificationDataStep({
           {/* A. Qualification Type */}
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar"
-                ? "نوع القبول (آخر شهادة حصلت عليها) *"
-                : "Qualification Type (Last Degree Obtained) *"}
+              {t("steps.qualificationData.qualificationTypeLabel")}
             </label>
             <select
               value={data.qualification_type}
@@ -248,9 +226,9 @@ export function QualificationDataStep({
                   : "border-input focus:border-primary focus:ring-primary"
               }`}
             >
-              {QUALIFICATION_TYPES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {locale === "ar" ? t.labelAr : t.labelEn}
+              {QUALIFICATION_TYPES.map((qualificationType) => (
+                <option key={qualificationType.id} value={qualificationType.id}>
+                  {t(`steps.qualificationData.qualificationTypes.${qualificationType.id}`)}
                 </option>
               ))}
             </select>
@@ -264,9 +242,7 @@ export function QualificationDataStep({
           {/* B. Desired Study Level */}
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar"
-                ? "برنامج الدراسة الذي ترغب الالتحاق به *"
-                : "Desired Study Level *"}
+              {t("steps.qualificationData.studyLevelLabel")}
             </label>
             <select
               value={data.desired_study_level}
@@ -286,8 +262,11 @@ export function QualificationDataStep({
               }`}
             >
               {allowedStudyLevels.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {locale === "ar" ? l.labelAr : l.labelEn}
+                <option
+                  key={l.id}
+                  value={l.id}
+                >
+                  {t(`steps.qualificationData.studyLevels.${l.id}`)}
                 </option>
               ))}
             </select>
@@ -301,9 +280,7 @@ export function QualificationDataStep({
           {/* C. Qualification Year */}
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar"
-                ? "سنة الدراسة/التوجيهي *"
-                : "Study / Tawjihi Year *"}
+              {t("steps.qualificationData.yearLabel")}
             </label>
             <select
               value={data.qualification_year}
@@ -322,11 +299,12 @@ export function QualificationDataStep({
                   : "border-input focus:border-primary focus:ring-primary"
               }`}
             >
-              <option value="">
-                {locale === "ar" ? "اختر السنة" : "Select Year"}
-              </option>
+              <option value="">{profileT("selectYear")}</option>
               {years.map((y) => (
-                <option key={y} value={y}>
+                <option
+                  key={y}
+                  value={y}
+                >
                   {y}
                 </option>
               ))}
@@ -341,7 +319,7 @@ export function QualificationDataStep({
           {/* D. Verification Method Radios */}
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar" ? "طريقة التحقق *" : "Verification Method *"}
+              {t("steps.qualificationData.verificationMethodLabel")}
             </label>
             <div className="flex items-center gap-6 h-11 px-1">
               <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold">
@@ -351,15 +329,10 @@ export function QualificationDataStep({
                   value="seat_number"
                   checked={data.verification_method === "seat_number"}
                   disabled={isLocked}
-                  onChange={() =>
-                    handleVerificationMethodChange("seat_number")
-                  }
+                  onChange={() => handleVerificationMethodChange("seat_number")}
                   className="size-4 text-primary focus:ring-primary accent-primary"
                 />
-                <span>{locale === "ar" ? "رقم الجلوس" : "Seat Number"}</span>
-              </label>
-
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold">
+                <span>{profileT("seatNumber")}</span>
                 <input
                   type="radio"
                   name="verification_method"
@@ -369,7 +342,7 @@ export function QualificationDataStep({
                   onChange={() => handleVerificationMethodChange("national_id")}
                   className="size-4 text-primary focus:ring-primary accent-primary"
                 />
-                <span>{locale === "ar" ? "رقم الهوية" : "National ID"}</span>
+                <span>{profileT("nationalId")}</span>
               </label>
             </div>
             {errors.verification_method && (
@@ -383,16 +356,16 @@ export function QualificationDataStep({
           <div className="space-y-2 sm:col-span-2">
             <label className="text-sm font-bold text-foreground block">
               {data.verification_method === "seat_number"
-                ? locale === "ar"
-                  ? "رقم الجلوس *"
-                  : "Seat Number *"
-                : locale === "ar"
-                ? "رقم الهوية *"
-                : "National ID *"}
+                ? t("steps.qualificationData.seatNumberLabel")
+                : t("steps.qualificationData.nationalIdLabel")}
             </label>
             <input
               type="text"
-              disabled={isLocked || (data.verification_method === "national_id" && data.isNationalIdReadOnly)}
+              disabled={
+                isLocked ||
+                (data.verification_method === "national_id" &&
+                  data.isNationalIdReadOnly)
+              }
               value={
                 data.verification_method === "seat_number"
                   ? data.seat_number || ""
@@ -408,20 +381,14 @@ export function QualificationDataStep({
                   onChange({ seat_number: e.target.value.replace(/\D/g, "") });
                 } else {
                   onChange({
-                    national_id: e.target.value
-                      .replace(/\D/g, "")
-                      .slice(0, 20),
+                    national_id: e.target.value.replace(/\D/g, "").slice(0, 20),
                   });
                 }
               }}
               placeholder={
                 data.verification_method === "seat_number"
-                  ? locale === "ar"
-                    ? "أدخل رقم الجلوس الخاص بالتوجيهي"
-                    : "Enter high school seat number"
-                  : locale === "ar"
-                  ? "أدخل رقم الهوية الوطنية"
-                  : "Enter national ID"
+                  ? t("steps.qualificationData.seatNumberPlaceholder")
+                  : t("steps.qualificationData.nationalIdPlaceholder")
               }
               maxLength={20}
               className={`w-full h-11 rounded-xl border bg-card px-3 text-sm outline-none transition focus:ring-1 ${
@@ -435,19 +402,19 @@ export function QualificationDataStep({
                 {errors.identifier}
               </p>
             )}
-            {data.verification_method === "national_id" && data.isNationalIdReadOnly && data.national_id && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("nationalIdFromProfile")}
-              </p>
-            )}
+            {data.verification_method === "national_id" &&
+              data.isNationalIdReadOnly &&
+              data.national_id && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {t("nationalIdFromProfile")}
+                </p>
+              )}
           </div>
 
           {/* F. Result Check Method Radios */}
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
-              {locale === "ar"
-                ? "طريقة فحص النتيجة *"
-                : "Result Check Method *"}
+              {t("steps.qualificationData.resultCheckMethodLabel")}
             </label>
             <div className="flex items-center gap-6 h-11 px-1">
               <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold">
@@ -460,9 +427,7 @@ export function QualificationDataStep({
                   onChange={() => handleResultCheckMethodChange("percentage")}
                   className="size-4 text-primary focus:ring-primary accent-primary"
                 />
-                <span>
-                  {locale === "ar" ? "نسبة التوجيهي" : "Tawjihi Percentage"}
-                </span>
+                <span>{t("steps.qualificationData.percentageMethod")}</span>
               </label>
 
               <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold">
@@ -475,11 +440,7 @@ export function QualificationDataStep({
                   onChange={() => handleResultCheckMethodChange("total_score")}
                   className="size-4 text-primary focus:ring-primary accent-primary"
                 />
-                <span>
-                  {locale === "ar"
-                    ? "مجموع درجات توجيهي"
-                    : "Tawjihi Total Score"}
-                </span>
+                <span>{t("steps.qualificationData.totalScoreMethod")}</span>
               </label>
             </div>
             {errors.result_check_method && (
@@ -493,12 +454,8 @@ export function QualificationDataStep({
           <div className="space-y-2 sm:col-span-2 md:col-span-1">
             <label className="text-sm font-bold text-foreground block">
               {data.result_check_method === "percentage"
-                ? locale === "ar"
-                  ? "نسبة توجيهي % *"
-                  : "Tawjihi Percentage % *"
-                : locale === "ar"
-                ? "مجموع علامات التوجيهي *"
-                : "Tawjihi Total Score *"}
+                ? t("steps.qualificationData.percentageLabel")
+                : t("steps.qualificationData.totalScoreLabel")}
             </label>
             <input
               type="text"
@@ -509,8 +466,8 @@ export function QualificationDataStep({
                     ? String(data.tawjihi_percentage)
                     : ""
                   : data.tawjihi_total_score !== undefined
-                  ? String(data.tawjihi_total_score)
-                  : ""
+                    ? String(data.tawjihi_total_score)
+                    : ""
               }
               onChange={(e) => {
                 setErrors((prev) => {
@@ -530,9 +487,7 @@ export function QualificationDataStep({
               placeholder={
                 data.result_check_method === "percentage"
                   ? "85.4"
-                  : locale === "ar"
-                  ? "مثال: 750"
-                  : "Example: 750"
+                  : t("steps.qualificationData.totalScorePlaceholder")
               }
               className={`w-full h-11 rounded-xl border bg-card px-3 text-sm outline-none transition focus:ring-1 ${
                 errors.result_value
@@ -556,7 +511,7 @@ export function QualificationDataStep({
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-5 text-sm font-bold text-foreground hover:bg-muted transition active:scale-95"
           >
             <RotateCcw className="size-4" />
-            {locale === "ar" ? "إعادة تعيين" : "Reset"}
+            {t("steps.qualificationData.reset")}
           </button>
 
           <button
@@ -565,7 +520,7 @@ export function QualificationDataStep({
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow-md hover:bg-primary/95 transition active:scale-95"
           >
             <CheckCircle2 className="size-4" />
-            {locale === "ar" ? "موافق وتأكيد" : "Confirm"}
+            {t("steps.qualificationData.confirm")}
           </button>
         </div>
       </div>

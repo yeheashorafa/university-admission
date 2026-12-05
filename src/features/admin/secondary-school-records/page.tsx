@@ -32,9 +32,12 @@ export function AdminSecondarySchoolRecordsPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  
+
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: currentYear - 1990 + 1 }, (_, i) => currentYear - i);
+  const years = Array.from(
+    { length: currentYear - 1990 + 1 },
+    (_, i) => currentYear - i,
+  );
 
   const importMutation = useImportSecondarySchoolRecordsMutation();
 
@@ -81,7 +84,7 @@ export function AdminSecondarySchoolRecordsPage() {
     if (!selectedFile) return;
 
     if (!graduationYear) {
-      const msg = locale === "ar" ? "يرجى تحديد سنة التخرج" : "Please select a graduation year";
+      const msg = t("selectGraduationYearRequired");
       setErrorMessage(msg);
       toast.error(msg);
       return;
@@ -92,9 +95,9 @@ export function AdminSecondarySchoolRecordsPage() {
     setSuccessMessage(null);
 
     try {
-      const res = await importMutation.mutateAsync({ 
-        file: selectedFile, 
-        graduationYear: parseInt(graduationYear, 10) 
+      const res = await importMutation.mutateAsync({
+        file: selectedFile,
+        graduationYear: parseInt(graduationYear, 10),
       });
       const displayMsg = res?.message || t("fileReceivedProcessing");
       setSuccessMessage(displayMsg);
@@ -157,7 +160,7 @@ export function AdminSecondarySchoolRecordsPage() {
               <CheckCircle2 className="size-8 text-emerald-600 shrink-0 mt-0.5" />
               <div className="space-y-2">
                 <h3 className="text-lg font-bold text-emerald-800 dark:text-emerald-300">
-                  {locale === "ar" ? "تم استلام الملف بنجاح!" : "File Received Successfully!"}
+                  {t("fileReceivedSuccessfully")}
                 </h3>
                 <p className="text-sm leading-relaxed text-emerald-700 dark:text-emerald-400 font-semibold">
                   {successMessage || t("fileReceivedProcessing")}
@@ -181,16 +184,19 @@ export function AdminSecondarySchoolRecordsPage() {
         <div className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-[0px_10px_35px_rgba(0,77,64,0.05)] space-y-6">
           <div className="space-y-2">
             <label className="text-sm font-bold text-foreground">
-              {locale === "ar" ? "سنة التخرج" : "Graduation Year"} <span className="text-destructive">*</span>
+              {t("graduationYear")} <span className="text-destructive">*</span>
             </label>
             <select
               value={graduationYear}
               onChange={(e) => setGraduationYear(e.target.value)}
               className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm font-semibold shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="">{locale === "ar" ? "اختر سنة التخرج" : "Select Graduation Year"}</option>
+              <option value="">{t("selectGraduationYear")}</option>
               {years.map((year) => (
-                <option key={year} value={year}>
+                <option
+                  key={year}
+                  value={year}
+                >
                   {year}
                 </option>
               ))}
@@ -209,8 +215,8 @@ export function AdminSecondarySchoolRecordsPage() {
               isDragOver
                 ? "border-primary bg-primary/10"
                 : selectedFile
-                ? "border-emerald-500/50 bg-emerald-500/5"
-                : "border-border hover:border-primary/50 hover:bg-muted/30"
+                  ? "border-emerald-500/50 bg-emerald-500/5"
+                  : "border-border hover:border-primary/50 hover:bg-muted/30"
             }`}
           >
             <input
@@ -244,7 +250,7 @@ export function AdminSecondarySchoolRecordsPage() {
                   className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-destructive hover:underline"
                 >
                   <X className="size-4" />
-                  <span>{locale === "ar" ? "إزالة الملف" : "Remove File"}</span>
+                  <span>{t("removeFile")}</span>
                 </button>
               </div>
             ) : (

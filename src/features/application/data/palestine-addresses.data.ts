@@ -92,5 +92,9 @@ export function getGovernorateName(
 ): string {
   const governorate = findGovernorate(value);
   if (!governorate) return value?.trim() ?? "";
-  return locale === "ar" ? governorate.nameAr : governorate.nameEn;
+  return getOptionName(governorate, locale);
+}
+
+export function getOptionName(option: OptionItem, locale: string): string {
+  return locale === "ar" ? option.nameAr : option.nameEn;
 }

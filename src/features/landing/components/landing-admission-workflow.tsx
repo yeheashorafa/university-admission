@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   FileText,
   Sparkles,
@@ -11,58 +11,47 @@ import {
 } from "lucide-react";
 
 export function LandingAdmissionWorkflow() {
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const messagesT = useTranslations();
 
   const steps = [
     {
       num: "01",
-      title: isAr ? "تقديم الطلب الإلكتروني" : "Submit Online Application",
-      desc: isAr
-        ? "إدخال البيانات الشخصية والأكاديمية واختيار الرغبات في الكليات والتخصصات المتاحة."
-        : "Fill personal, academic information and select your faculty preferences online.",
+      title: messagesT("landing.landingAdmissionWorkflow.text1"),
+      desc: messagesT("landing.landingAdmissionWorkflow.text2"),
       icon: FileText,
-      tag: isAr ? "الخطوة الأولى" : "Step 1",
+      tag: messagesT("landing.landingAdmissionWorkflow.text3"),
       color: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
     {
       num: "02",
-      title: isAr ? "التدقيق الآلي بالذكاء الاصطناعي" : "AI Document Verification",
-      desc: isAr
-        ? "فحص آلي وقراءة كشوف علامات الثانوية العامة والهوية بمحرك الذكاء الاصطناعي ومطابقة الشروط."
-        : "Automatic OCR scanning of transcripts and IDs with instant criteria matching.",
+      title: messagesT("landing.landingAdmissionWorkflow.text4"),
+      desc: messagesT("landing.landingAdmissionWorkflow.text5"),
       icon: Sparkles,
-      tag: isAr ? "معالجة ذكية" : "AI Processed",
+      tag: messagesT("landing.landingAdmissionWorkflow.text6"),
       color: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30",
     },
     {
       num: "03",
-      title: isAr ? "المراجعة الإدارية والأكاديمية" : "Manual & Dept Head Review",
-      desc: isAr
-        ? "تدقيق موظف القبول للمستندات غير الواضحة ثم اعتماد رئيس الكلية الأكاديمي للطلب."
-        : "Admission employee verification for low-confidence scans and faculty head sign-off.",
+      title: messagesT("landing.landingAdmissionWorkflow.text7"),
+      desc: messagesT("landing.landingAdmissionWorkflow.text8"),
       icon: UserCheck,
-      tag: isAr ? "مراجعة بشرية" : "Human Review",
+      tag: messagesT("landing.landingAdmissionWorkflow.text9"),
       color: "bg-[#0396E9]/10 text-[#0396E9] border-[#0396E9]/30",
     },
     {
       num: "04",
-      title: isAr ? "إصدار الرقم الجامعي" : "University Student ID Issued",
-      desc: isAr
-        ? "توليد الرقم الجامعي الرسمي وفق تعليمات الجامعة بعد اعتماد القبول."
-        : "Follow the university instructions after admission approval.",
+      title: messagesT("landing.landingAdmissionWorkflow.text10"),
+      desc: messagesT("landing.landingAdmissionWorkflow.text11"),
       icon: IdCard,
-      tag: isAr ? "رقم جامعي" : "Student ID",
+      tag: messagesT("landing.landingAdmissionWorkflow.text12"),
       color: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
     {
       num: "05",
-      title: isAr ? "القبول النهائي والاعتماد" : "Final Admission Completed",
-      desc: isAr
-        ? "مبارك! أصبح ملف قبولك الجامعي مكتظاً ومعتمداً بالكامل في الجامعة الإسلامية."
-        : "Congratulations! Your university admission file is officially verified and active.",
+      title: messagesT("landing.landingAdmissionWorkflow.text13"),
+      desc: messagesT("landing.landingAdmissionWorkflow.text14"),
       icon: CheckCircle2,
-      tag: isAr ? "قبول نهائي" : "Active Student",
+      tag: messagesT("landing.landingAdmissionWorkflow.text15"),
       color: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
     },
   ];
@@ -73,17 +62,13 @@ export function LandingAdmissionWorkflow() {
       <div className="text-center space-y-3 max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#76BC21]/10 px-4 py-1 text-xs font-black text-[#76BC21]">
           <GitCommit className="size-4" />
-          <span>{isAr ? "دورة حياة الطلب الشاملة" : "Full Admission Lifecycle Timeline"}</span>
+          <span>{messagesT("landing.landingAdmissionWorkflow.span1")}</span>
         </div>
         <h2 className="text-2xl md:text-3xl font-extrabold text-[#12360b] dark:text-[#8bd63a]">
-          {isAr
-            ? "خطوات شفافة ومؤتمتة من التقديم حتى إصدار الرقم الجامعي"
-            : "Transparent Workflow from Application to Student ID Generation"}
+          {messagesT("landing.landingAdmissionWorkflow.h21")}
         </h2>
         <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
-          {isAr
-            ? "يمر كل طلب يقدّمه الطالب بمراحل منظمة ومحكومة تتيح لك متابعة التحديثات، نتائج التدقيق الآلي، الإجراءات المطلوبة لحظة بلحظة."
-            : "Every application flows through distinct, automated checkpoints giving you clear real-time updates at every single stage."}
+          {messagesT("landing.landingAdmissionWorkflow.p1")}
         </p>
       </div>
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { localizedValue } from "@/lib/locale";
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import {
@@ -16,8 +19,8 @@ import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 
 export function AdditionalDocumentsSection() {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { data: documentTypes } = useDocumentTypesQuery();
   const { data: myDocs } = useMyDocumentsQuery();
@@ -37,12 +40,10 @@ export function AdditionalDocumentsSection() {
     e.preventDefault();
     if (!selectedFile) {
       await Swal.fire({
-        title: isAr ? "يرجى اختيار ملف" : "Please select a file",
-        text: isAr
-          ? "اختر ملف المستند المراد رفعه أولاً."
-          : "Choose a document file to upload first.",
+        title: messagesT("documents.additionalDocumentsSection.text1"),
+        text: messagesT("documents.additionalDocumentsSection.text2"),
         icon: "warning",
-        confirmButtonText: isAr ? "حسناً" : "OK",
+        confirmButtonText: messagesT("documents.additionalDocumentsSection.text3"),
       });
       return;
     }
@@ -57,56 +58,48 @@ export function AdditionalDocumentsSection() {
       setSelectedFile(null);
 
       await Swal.fire({
-        title: isAr ? "تم رفع المستند الإضافي" : "Additional Document Uploaded",
-        text: isAr
-          ? "تمت إضافة المستند بنجاح إلى ملفك في الخادم."
-          : "The document has been uploaded to the backend successfully.",
+        title: messagesT("documents.additionalDocumentsSection.text4"),
+        text: messagesT("documents.additionalDocumentsSection.text5"),
         icon: "success",
-        confirmButtonText: isAr ? "ممتاز" : "Great",
+        confirmButtonText: messagesT("documents.additionalDocumentsSection.text6"),
       });
     } catch (err: unknown) {
       const typedErr = err as { status?: number; message?: string };
       const status = typedErr?.status;
       const isVerification = isVerificationError(err);
-      let errorMsg = typedErr?.message || (isAr ? "فشل في رفع المستند" : "Failed to upload document");
+      let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
 
       if (status === 403) {
         if (isVerification && isAccountVerificationBypassed()) {
-          errorMsg = isAr
-            ? "الباك ما زال يطلب تفعيل الحساب، لذلك لا يمكن رفع المستند حاليًا."
-            : "Backend still requires account verification, so the document cannot be uploaded right now.";
+          errorMsg = messagesT("documents.additionalDocumentsSection.text8");
         } else {
-          errorMsg = isAr
-            ? "رفض الخادم رفع المستند لأن صلاحية رفع المستندات غير مفعّلة لهذا الحساب أو لهذا الإجراء. يرجى مراجعة إعدادات الصلاحيات في الباك."
-            : "The server rejected the upload because document upload permission is not enabled for this account or action. Please check backend authorization settings.";
+          errorMsg = messagesT("documents.additionalDocumentsSection.text9");
         }
       } else if (status === 422) {
-        errorMsg = typedErr?.message || (isAr ? "بيانات غير صالحة" : "Invalid data");
+        errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text10"));
       } else if (status === 413) {
-        errorMsg = isAr ? "حجم الملف أكبر من المسموح." : "File size is too large.";
+        errorMsg = messagesT("documents.additionalDocumentsSection.text11");
       } else if ((status ?? 0) >= 500 || !status) {
-        errorMsg = isAr ? "تعذر رفع المستند. حاول مرة أخرى." : "Could not upload document. Try again.";
+        errorMsg = messagesT("documents.additionalDocumentsSection.text12");
       }
 
       await Swal.fire({
-        title: isAr ? "خطأ في الرفع" : "Upload Error",
+        title: messagesT("documents.additionalDocumentsSection.text13"),
         text: errorMsg,
         icon: "error",
-        confirmButtonText: isAr ? "حسناً" : "OK",
+        confirmButtonText: messagesT("documents.additionalDocumentsSection.text3"),
       });
     }
   }
 
   async function handleRemove(docId: string | number) {
     const result = await Swal.fire({
-      title: isAr ? "حذف المستند الإضافي؟" : "Remove Additional Document?",
-      text: isAr
-        ? "هل أنت تأكد من رغبتك في حذف هذا المستند؟"
-        : "Are you sure you want to remove this document?",
+      title: messagesT("documents.additionalDocumentsSection.text14"),
+      text: messagesT("documents.additionalDocumentsSection.text15"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: isAr ? "نعم، احذف" : "Yes, remove",
-      cancelButtonText: isAr ? "إلغاء" : "Cancel",
+      confirmButtonText: messagesT("documents.additionalDocumentsSection.text16"),
+      cancelButtonText: messagesT("adminAiProviders.cancel"),
     });
 
     if (result.isConfirmed) {
@@ -129,16 +122,14 @@ export function AdditionalDocumentsSection() {
         <div>
           <h2 className="flex items-center gap-2.5 text-2xl font-bold text-primary">
             <FilePlus className="size-6 text-secondary" />
-            {isAr ? "مستندات إضافية (اختيارية)" : "Additional Documents (Optional)"}
+            {messagesT("documents.additionalDocumentsSection.h21")}
           </h2>
           <p className="mt-1 leading-6 text-muted-foreground text-sm">
-            {isAr
-              ? "يمكنك رفع مستندات إضافية اختيارية لتوفير إثباتات داعمة لطلب القبول (مثل شهادة وفاة الأب، إثبات دخل الأسرة، أو تقرير طبي)."
-              : "You can optionally upload supplementary documents to support your application (e.g. Father's Death Certificate, Family Income Proof, Medical Report)."}
+            {messagesT("documents.additionalDocumentsSection.p1")}
           </p>
         </div>
         <span className="w-max rounded-full bg-secondary/15 px-3 py-1 text-xs font-bold text-secondary">
-          {isAr ? "اختياري - غير إجباري" : "Optional"}
+          {messagesT("documents.additionalDocumentsSection.span1")}
         </span>
       </div>
 
@@ -146,17 +137,17 @@ export function AdditionalDocumentsSection() {
       <form onSubmit={handleUpload} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <label className="mb-2 block text-xs font-bold text-foreground">
-            {isAr ? "نوع المستند الإضافي" : "Document Type"}
+            {messagesT("documents.additionalDocumentsSection.label1")}
           </label>
           <select
             value={selectedTypeId}
             onChange={(e) => setSelectedTypeId(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="">{isAr ? "-- اختر نوع المستند --" : "-- Select Document Type --"}</option>
+            <option value="">{messagesT("documents.additionalDocumentsSection.option1")}</option>
             {activeDocTypes.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {isAr ? opt.display_name_ar || opt.name : opt.display_name_en || opt.name}
+                {localizedValue(locale, opt.display_name_ar, opt.display_name_en) || opt.name}
               </option>
             ))}
           </select>
@@ -164,7 +155,7 @@ export function AdditionalDocumentsSection() {
 
         <div className="lg:col-span-5">
           <label className="mb-2 block text-xs font-bold text-foreground">
-            {isAr ? "اختر الملف (PDF / PNG / JPG)" : "Select File (PDF / PNG / JPG)"}
+            {messagesT("documents.additionalDocumentsSection.label2")}
           </label>
           <input
             type="file"
@@ -185,7 +176,7 @@ export function AdditionalDocumentsSection() {
             ) : (
               <UploadCloud className="size-4" />
             )}
-            {isAr ? "رفع المستند" : "Upload"}
+            {messagesT("documents.additionalDocumentsSection.button1")}
           </button>
         </div>
       </form>
@@ -193,14 +184,12 @@ export function AdditionalDocumentsSection() {
       {/* Uploaded Optional Documents Table / List */}
       <div className="mt-6 space-y-3">
         <h3 className="text-sm font-bold text-primary">
-          {isAr ? "المستندات المرفوعة في الخادم" : "Uploaded Documents"} ({myDocs?.length || 0})
+          {messagesT("documents.additionalDocumentsSection.h31")} ({myDocs?.length || 0})
         </h3>
 
         {(!myDocs || myDocs.length === 0) ? (
           <p className="rounded-xl border border-dashed border-border bg-muted/40 p-5 text-center text-xs text-muted-foreground">
-            {isAr
-              ? "لم يتم رفع أي مستندات إضافية حتى الآن."
-              : "No additional documents uploaded yet."}
+            {messagesT("documents.additionalDocumentsSection.p2")}
           </p>
         ) : (
           <div className="divide-y divide-border rounded-xl border border-border bg-background">
@@ -225,7 +214,7 @@ export function AdditionalDocumentsSection() {
 
                 <div className="flex items-center gap-3">
                   <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                    {doc.ai_check_status || (isAr ? "مرفوع" : "Uploaded")}
+                    {doc.ai_check_status || (messagesT("application.steps.documents.uploaded"))}
                   </span>
 
                   <button
@@ -233,7 +222,7 @@ export function AdditionalDocumentsSection() {
                     onClick={() => handleRemove(doc.id)}
                     disabled={deleteMutation.isPending}
                     className="inline-flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive transition hover:bg-destructive/20 disabled:opacity-50"
-                    title={isAr ? "حذف المستند" : "Remove document"}
+                    title={messagesT("documents.additionalDocumentsSection.button2")}
                   >
                     <Trash2 className="size-4" />
                   </button>

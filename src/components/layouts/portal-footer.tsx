@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { withLocale } from "@/constants/routes";
 import { IugLogo } from "@/components/shared/iug-logo";
@@ -13,8 +13,8 @@ import {
 } from "@/constants/role-navigation";
 
 export function PortalFooter() {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
   const { role } = useCurrentAuth();
 
 
@@ -34,16 +34,14 @@ export function PortalFooter() {
           </Link>
 
           <p className="max-w-md text-xs md:text-sm leading-relaxed text-muted-foreground">
-            {isAr
-              ? "بوابة القبول الإلكتروني بالجامعة الإسلامية بغزة - عمادة القبول والتسجيل. منصة متكاملة لتقديم الطلبات، رفع المستندات والتحقق الذكي، واستكمال طلبات المنح."
-              : "Islamic University of Gaza Admission Portal. Integrated portal for application submission, AI document verification, and scholarship research."}
+            {messagesT("footer.portalFooter.p1")}
           </p>
         </div>
 
         {/* Quick Links */}
         <div>
           <h3 className="mb-4 text-sm font-extrabold text-[#76BC21]">
-            {isAr ? "روابط سريعة" : "Quick Links"}
+            {messagesT("footer.quickLinks")}
           </h3>
 
           <ul className="space-y-2.5">
@@ -63,7 +61,7 @@ export function PortalFooter() {
         {/* Student Services */}
         <div>
           <h3 className="mb-4 text-sm font-extrabold text-[#76BC21]">
-            {isAr ? "الخدمات الطلابية" : "Student Services"}
+            {messagesT("footer.portalFooter.h31")}
           </h3>
 
           <ul className="space-y-2.5">
@@ -83,16 +81,14 @@ export function PortalFooter() {
         {/* Institutional Contact Info */}
         <div>
           <h3 className="mb-4 text-sm font-extrabold text-[#76BC21]">
-            {isAr ? "عمادة القبول والتسجيل" : "Admission & Registration"}
+            {messagesT("footer.portalFooter.h32")}
           </h3>
 
           <ul className="space-y-3 text-xs text-muted-foreground">
             <li className="flex items-start gap-2">
               <MapPin className="size-4 shrink-0 text-[#76BC21] mt-0.5" />
               <span>
-                {isAr
-                  ? "غزة، الرمال - الجامعة الإسلامية"
-                  : "Gaza, Rimal - Islamic University"}
+                {messagesT("footer.portalFooter.span1")}
               </span>
             </li>
             <li className="flex items-center gap-2">
@@ -110,9 +106,7 @@ export function PortalFooter() {
       <div className="border-t border-border py-4">
         <div className="app-container text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()}{" "}
-          {isAr
-            ? "الجامعة الإسلامية بغزة - عمادة القبول والتسجيل. جميع الحقوق محفوظة."
-            : "Islamic University of Gaza - Deanship of Admission & Registration. All rights reserved."}
+          {messagesT("footer.portalFooter.div1")}
         </div>
       </div>
     </footer>

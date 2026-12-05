@@ -12,6 +12,7 @@ import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 import { AlertTriangle } from "lucide-react";
 
 export function NotificationsList() {
+  const messagesT = useTranslations();
   const t = useTranslations("notifications");
   const locale = useLocale();
   const isAr = locale === "ar";
@@ -65,18 +66,16 @@ export function NotificationsList() {
           <div className="p-12 text-center space-y-3 bg-amber-50 dark:bg-amber-950/20">
             <AlertTriangle className="size-8 mx-auto text-amber-500" />
             <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
-              {isAr ? "تعذر تحميل الإشعارات" : "Failed to load notifications"}
+              {messagesT("notifications.notificationsList.h31")}
             </h3>
             <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-              {isAr
-                ? "الباك ما زال يطلب تفعيل الحساب. يرجى تفعيل التجاوز المؤقت من جهة الباك."
-                : "Backend still requires account verification. Please ask the backend team to enable the temporary verification bypass."}
+              {messagesT("profile.backendVerificationBypass")}
             </p>
           </div>
         ) : isError || filteredNotifications.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground space-y-3">
             <BellOff className="size-8 mx-auto text-muted-foreground/50" />
-            <p>{isAr ? "لا توجد الإشعارات حالياً." : "No notifications found."}</p>
+            <p>{messagesT("notifications.notificationsList.p1")}</p>
           </div>
         ) : (
           filteredNotifications.map((notification) => (

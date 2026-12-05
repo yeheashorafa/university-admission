@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import {
   FileText,
   CheckCircle2,
@@ -14,8 +14,8 @@ import { routes, withLocale } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 
 export function LandingApplicationsPreview() {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
   const { isAuthenticated, role } = useCurrentAuth();
 
   const myAppsHref = !isAuthenticated
@@ -28,15 +28,13 @@ export function LandingApplicationsPreview() {
     {
       id: "app-5",
       appNo: "APP-2026-1005",
-      program: isAr ? "الهندسة المدنية" : "Civil Engineering",
-      faculty: isAr ? "كلية الهندسة" : "Faculty of Engineering",
-      statusLabel: isAr ? "مسودة غير مكتملة" : "Draft Application",
+      program: messagesT("programsPage.programs.civilEngineering.title"),
+      faculty: messagesT("application.programOptions.computer-engineering.faculty"),
+      statusLabel: messagesT("landing.landingApplicationsPreview.text1"),
       statusBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
       progress: 30,
-      nextAction: isAr
-        ? "استكمال تعبئة البيانات الشحصية والأكاديمية واختيار الرغبات"
-        : "Complete personal, academic details and preference ranking",
-      actionText: isAr ? "متابعة تعبئة الطلب" : "Continue Draft",
+      nextAction: messagesT("landing.landingApplicationsPreview.text2"),
+      actionText: messagesT("landing.landingApplicationsPreview.text3"),
       actionHref: routes.applications,
       btnClass: "bg-[#76BC21] text-[#0d2b08] hover:bg-[#86cd29]",
       icon: FileText,
@@ -44,15 +42,13 @@ export function LandingApplicationsPreview() {
     {
       id: "app-6",
       appNo: "APP-2026-1006",
-      program: isAr ? "اللغة الإنجليزية وآدابها" : "English Literature",
-      faculty: isAr ? "كلية الآداب" : "Faculty of Arts",
-      statusLabel: isAr ? "مكتمل - رقم جامعي: —" : "Completed - ID: —",
+      program: messagesT("landing.landingApplicationsPreview.text4"),
+      faculty: messagesT("application.programOptions.english.faculty"),
+      statusLabel: messagesT("landing.landingApplicationsPreview.text5"),
       statusBg: "bg-[#76BC21]/15 text-[#76BC21] border-[#76BC21]/30",
       progress: 100,
-      nextAction: isAr
-        ? "ملف القبول مكتمل ورسمي، يمكنك متابعة بياناتك من الملف الشخصي"
-        : "Admission active and verified. Review your details in your profile",
-      actionText: isAr ? "عرض بطاقة الملف" : "View Final File",
+      nextAction: messagesT("landing.landingApplicationsPreview.text6"),
+      actionText: messagesT("landing.landingApplicationsPreview.text7"),
       actionHref: routes.profile,
       btnClass: "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700",
       icon: CheckCircle2,
@@ -66,17 +62,13 @@ export function LandingApplicationsPreview() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-black text-[#76BC21]">
             <Layers className="size-4" />
-            <span>{isAr ? "منظومة الطلبات المتعددة" : "Multi-Application Architecture"}</span>
+            <span>{messagesT("landing.landingApplicationsPreview.span1")}</span>
           </div>
           <h2 className="text-2xl font-extrabold text-[#12360b] dark:text-[#8bd63a] md:text-3xl">
-            {isAr
-              ? "يمكنك تقديم أكثر من طلب قبول ومتابعة كل طلب بشكل مستقل"
-              : "Submit & Manage Multiple Admission Applications Independently"}
+            {messagesT("landing.landingApplicationsPreview.h21")}
           </h2>
           <p className="max-w-2xl text-xs md:text-sm text-muted-foreground leading-relaxed">
-            {isAr
-              ? "تسمح البوابة للطالب بتقديم رغبات متعددة في كليات مختلفة (مثل الحاسوب والهندسة والآداب). يمكنك تتبع كل طلب على حدة، ومتابعة نسبة التدقيق بالذكاء الاصطناعي بشكل مستقل."
-              : "Our university gateway lets you file distinct applications across different faculties and track status and AI document verification for each file separately."}
+            {messagesT("landing.landingApplicationsPreview.p1")}
           </p>
         </div>
 
@@ -85,7 +77,7 @@ export function LandingApplicationsPreview() {
             href={withLocale(locale, myAppsHref)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#76BC21] px-5 text-xs font-black text-[#0d2b08] shadow transition hover:bg-[#86cd29] active:scale-95"
           >
-            <span>{isAr ? "الانتقال لمركز طلباتي" : "Go to My Applications"}</span>
+            <span>{messagesT("landing.landingApplicationsPreview.span2")}</span>
             <ArrowUpRight className="size-4 rtl:rotate-180" />
           </Link>
         </div>
@@ -118,7 +110,7 @@ export function LandingApplicationsPreview() {
                 {/* Progress bar */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-2xs font-bold text-muted-foreground">
-                    <span>{isAr ? "مستوى التقدم" : "Progress"}</span>
+                    <span>{messagesT("landing.landingApplicationsPreview.span3")}</span>
                     <span>{app.progress}%</span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
@@ -133,7 +125,7 @@ export function LandingApplicationsPreview() {
                 <div className="space-y-1 pt-1">
                   <span className="text-2xs font-bold text-muted-foreground uppercase flex items-center gap-1">
                     <GraduationCap className="size-3.5 text-[#76BC21]" />
-                    {isAr ? "التخصص والكلية" : "Program & Faculty"}
+                    {messagesT("landing.landingApplicationsPreview.span4")}
                   </span>
                   <h3 className="text-base font-extrabold text-foreground">
                     {app.program}
@@ -147,7 +139,7 @@ export function LandingApplicationsPreview() {
                 <div className="rounded-xl bg-muted/60 p-3.5 border border-border/60 space-y-1">
                   <p className="text-2xs font-bold text-[#0396E9] flex items-center gap-1">
                     <Sparkles className="size-3" />
-                    {isAr ? "الإجراء المطلوب حالياً:" : "Required Next Action:"}
+                    {messagesT("landing.landingApplicationsPreview.p2")}
                   </p>
                   <p className="text-xs font-bold text-foreground leading-snug">
                     {app.nextAction}

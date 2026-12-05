@@ -10,6 +10,7 @@ import { verifyEmailLink } from "@/services/auth.service";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 
 export function VerifyEmailContent() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const t = useTranslations("auth");
   const searchParams = useSearchParams();
@@ -32,9 +33,7 @@ export function VerifyEmailContent() {
     if (!id || !hash) {
       Promise.resolve().then(() =>
         fail(
-          locale === "ar"
-            ? "رابط التحقق غير صالح"
-            : "Invalid verification link"
+          messagesT("auth.verifyEmailContent.text1")
         )
       );
       return () => {
@@ -51,7 +50,7 @@ export function VerifyEmailContent() {
     return () => {
       cancelled = true;
     };
-  }, [searchParams, locale]);
+  }, [searchParams, locale, messagesT]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-foreground">

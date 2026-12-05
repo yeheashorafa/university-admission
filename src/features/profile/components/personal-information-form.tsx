@@ -1,29 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Save, UserRound, Loader2, AlertCircle, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { FormSkeleton } from "@/components/common/loading/form-skeleton";
-import { useMyProfileQuery, useUpdateMyProfileMutation } from "@/hooks/queries/use-profile-queries";
+import {
+  useMyProfileQuery,
+  useUpdateMyProfileMutation,
+} from "@/hooks/queries/use-profile-queries";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { extractApiError } from "@/lib/api/api-error";
 import type { PersonalInformation } from "@/services/profile.service";
 
 type FormErrors = Partial<Record<keyof PersonalInformation, string>>;
 
-export function PersonalInformationForm({ nationalId }: { nationalId?: string }) {
+export function PersonalInformationForm({
+  nationalId,
+}: {
+  nationalId?: string;
+}) {
+  const messagesT = useTranslations();
   const t = useTranslations("profile");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const { isHydrated } = useCurrentAuth();
-  const { data: profile, isLoading, isFetched, isError, refetch, status, fetchStatus } = useMyProfileQuery();
+  const {
+    data: profile,
+    isLoading,
+    isFetched,
+    isError,
+    refetch,
+    status,
+    fetchStatus,
+  } = useMyProfileQuery();
   const updateMutation = useUpdateMyProfileMutation();
 
   const isAuthHydrating = !isHydrated;
   const isQueryDisabled = status === "pending" && fetchStatus === "idle";
-  
+
   const isProfileLoaded = !isLoading && isFetched && profile !== undefined;
   const pi = profile?.personal_information;
   const nationalIdValue = nationalId;
@@ -45,11 +59,13 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
   const formValues = {
     first_name_ar: userEdits.first_name_ar ?? pi?.first_name_ar ?? "",
     father_name_ar: userEdits.father_name_ar ?? pi?.father_name_ar ?? "",
-    grandfather_name_ar: userEdits.grandfather_name_ar ?? pi?.grandfather_name_ar ?? "",
+    grandfather_name_ar:
+      userEdits.grandfather_name_ar ?? pi?.grandfather_name_ar ?? "",
     family_name_ar: userEdits.family_name_ar ?? pi?.family_name_ar ?? "",
     first_name_en: userEdits.first_name_en ?? pi?.first_name_en ?? "",
     father_name_en: userEdits.father_name_en ?? pi?.father_name_en ?? "",
-    grandfather_name_en: userEdits.grandfather_name_en ?? pi?.grandfather_name_en ?? "",
+    grandfather_name_en:
+      userEdits.grandfather_name_en ?? pi?.grandfather_name_en ?? "",
     family_name_en: userEdits.family_name_en ?? pi?.family_name_en ?? "",
     gender: (userEdits.gender ?? pi?.gender ?? "male") as "male" | "female",
     nationality: userEdits.nationality ?? pi?.nationality ?? "ps",
@@ -86,14 +102,12 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
     const lowerCombined = allErrorsCombined.toLowerCase();
 
     let displayMsg = apiError.message;
-    if (lowerCombined.includes("is required when personal information is present")) {
-      displayMsg = isAr
-        ? "يرجى تعبئة جميع بياناتك الشخصية الأساسية قبل الحفظ."
-        : "Please fill in all basic personal details before saving.";
+    if (
+      lowerCombined.includes("is required when personal information is present")
+    ) {
+      displayMsg = messagesT("profile.missingBaseFieldsError");
     } else if (lowerCombined.includes("field is required.")) {
-      displayMsg = isAr
-        ? "لا يمكن إرسال حقل فارغ. يرجى تعبئة الحقل أو تركه بدون تعديل."
-        : "Cannot submit empty field. Please fill or leave unchanged.";
+      displayMsg = messagesT("profile.personalInformationForm.text1");
     }
 
     const mappedFieldErrors: FormErrors = {};
@@ -114,9 +128,13 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         "official_address",
       ];
       for (const k of keys) {
-        if (backendErrors[k]?.[0] || backendErrors[`personal_information.${k}`]?.[0]) {
+        if (
+          backendErrors[k]?.[0] ||
+          backendErrors[`personal_information.${k}`]?.[0]
+        ) {
           mappedFieldErrors[k] =
-            backendErrors[k]?.[0] || backendErrors[`personal_information.${k}`]?.[0];
+            backendErrors[k]?.[0] ||
+            backendErrors[`personal_information.${k}`]?.[0];
         }
       }
     }
@@ -136,23 +154,27 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
     for (const k of enKeys) {
       const val = formValues[k];
       if (val && val.length > 255) {
-        newFieldErrors[k] = isAr ? "يجب ألا يتجاوز 255 حرفاً" : "Must not exceed 255 characters";
+        newFieldErrors[k] = messagesT("profile.personalInformationForm.text2");
       }
     }
     if (formValues.date_of_birth.trim()) {
       const dob = formValues.date_of_birth.trim();
       const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (!dobRegex.test(dob)) {
-        newFieldErrors.date_of_birth = isAr
-          ? "تاريخ الميلاد يجب أن يكون بصيغة YYYY-MM-DD"
-          : "Date of birth must be YYYY-MM-DD format";
+        newFieldErrors.date_of_birth = messagesT("profile.personalInformationForm.text3");
       }
     }
-    if (formValues.place_of_birth.trim() && formValues.place_of_birth.trim().length > 255) {
-      newFieldErrors.place_of_birth = isAr ? "يجب ألا يتجاوز 255 حرفاً" : "Must not exceed 255 characters";
+    if (
+      formValues.place_of_birth.trim() &&
+      formValues.place_of_birth.trim().length > 255
+    ) {
+      newFieldErrors.place_of_birth = messagesT("profile.personalInformationForm.text2");
     }
-    if (formValues.official_address.trim() && formValues.official_address.trim().length > 2000) {
-      newFieldErrors.official_address = isAr ? "يجب ألا يتجاوز 2000 حرفاً" : "Must not exceed 2000 characters";
+    if (
+      formValues.official_address.trim() &&
+      formValues.official_address.trim().length > 2000
+    ) {
+      newFieldErrors.official_address = messagesT("profile.personalInformationForm.text4");
     }
   }
 
@@ -161,9 +183,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
     setFieldErrors({});
 
     if (!nationalIdValue) {
-      const msg = isAr
-        ? "رقم الهوية غير موجود في بيانات الحساب القادمة من الخادم."
-        : "National ID is missing from the account data returned by the server.";
+      const msg = messagesT("profile.personalInformationForm.text5");
       setFormError(msg);
       toast.error(msg);
       return;
@@ -174,31 +194,29 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
     if (isBaseProfileIncomplete) {
       // First base completion: ALL 6 required base fields must be present
       if (!formValues.first_name_ar.trim()) {
-        newFieldErrors.first_name_ar = isAr ? "الاسم الأول بالعربية مطلوب." : "First name is required";
+        newFieldErrors.first_name_ar = messagesT("profile.personalInformationForm.text6");
       }
       if (!formValues.father_name_ar.trim()) {
-        newFieldErrors.father_name_ar = isAr ? "اسم الأب بالعربية مطلوب." : "Father name is required";
+        newFieldErrors.father_name_ar = messagesT("profile.personalInformationForm.text7");
       }
       if (!formValues.grandfather_name_ar.trim()) {
-        newFieldErrors.grandfather_name_ar = isAr ? "اسم الجد بالعربية مطلوب." : "Grandfather name is required";
+        newFieldErrors.grandfather_name_ar = messagesT("profile.personalInformationForm.text8");
       }
       if (!formValues.family_name_ar.trim()) {
-        newFieldErrors.family_name_ar = isAr ? "اسم العائلة بالعربية مطلوب." : "Family name is required";
+        newFieldErrors.family_name_ar = messagesT("profile.personalInformationForm.text9");
       }
       if (!formValues.gender) {
-        newFieldErrors.gender = isAr ? "الجنس مطلوب." : "Gender is required";
+        newFieldErrors.gender = messagesT("profile.personalInformationForm.text10");
       }
       if (!formValues.nationality.trim()) {
-        newFieldErrors.nationality = isAr ? "الجنسية مطلوبة." : "Nationality is required";
+        newFieldErrors.nationality = messagesT("profile.personalInformationForm.text11");
       }
 
       validateOptionalFields(newFieldErrors);
 
       if (Object.keys(newFieldErrors).length > 0) {
         setFieldErrors(newFieldErrors);
-        const baseMsg = isAr
-          ? "يرجى تعبئة جميع بياناتك الشخصية الأساسية قبل الحفظ."
-          : "Please fill in all basic personal details before saving.";
+        const baseMsg = messagesT("profile.missingBaseFieldsError");
         setFormError(baseMsg);
         toast.error(baseMsg);
         return;
@@ -215,20 +233,29 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         nationality: formValues.nationality.trim() || "ps",
       };
 
-      if (formValues.first_name_en.trim()) payload.first_name_en = formValues.first_name_en.trim();
-      if (formValues.father_name_en.trim()) payload.father_name_en = formValues.father_name_en.trim();
-      if (formValues.grandfather_name_en.trim()) payload.grandfather_name_en = formValues.grandfather_name_en.trim();
-      if (formValues.family_name_en.trim()) payload.family_name_en = formValues.family_name_en.trim();
-      if (formValues.date_of_birth.trim()) payload.date_of_birth = formValues.date_of_birth.trim();
-      if (formValues.place_of_birth.trim()) payload.place_of_birth = formValues.place_of_birth.trim();
-      if (formValues.official_address.trim()) payload.official_address = formValues.official_address.trim();
+      if (formValues.first_name_en.trim())
+        payload.first_name_en = formValues.first_name_en.trim();
+      if (formValues.father_name_en.trim())
+        payload.father_name_en = formValues.father_name_en.trim();
+      if (formValues.grandfather_name_en.trim())
+        payload.grandfather_name_en = formValues.grandfather_name_en.trim();
+      if (formValues.family_name_en.trim())
+        payload.family_name_en = formValues.family_name_en.trim();
+      if (formValues.date_of_birth.trim())
+        payload.date_of_birth = formValues.date_of_birth.trim();
+      if (formValues.place_of_birth.trim())
+        payload.place_of_birth = formValues.place_of_birth.trim();
+      if (formValues.official_address.trim())
+        payload.official_address = formValues.official_address.trim();
 
       try {
         await updateMutation.mutateAsync({
           personal_information: payload,
         });
         setUserEdits({});
-        toast.success(isAr ? "تم حفظ البيانات الشخصية بنجاح" : "Personal details saved successfully");
+        toast.success(
+          messagesT("profile.personalInformationForm.text12"),
+        );
       } catch (err) {
         handleBackendError(err);
       }
@@ -243,16 +270,14 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         key: keyof PersonalInformation,
         val: string,
         initialVal: string,
-        isRequired: boolean
+        isRequired: boolean,
       ) => {
         if (userEdits[key] !== undefined && userEdits[key] !== initialVal) {
           const trimmed = val.trim();
           if (!trimmed) {
             if (isRequired) {
               hasEmptyClearedField = true;
-              newFieldErrors[key] = isAr
-                ? "لا يمكن إرسال حقل فارغ. يرجى تعبئة الحقل أو تركه بدون تعديل."
-                : "Cannot submit empty field. Please fill or leave unchanged.";
+              newFieldErrors[key] = messagesT("profile.personalInformationForm.text1");
             }
           } else {
             if (key === "gender") {
@@ -264,35 +289,93 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         }
       };
 
-      checkField("first_name_ar", formValues.first_name_ar, pi?.first_name_ar ?? "", true);
-      checkField("father_name_ar", formValues.father_name_ar, pi?.father_name_ar ?? "", true);
-      checkField("grandfather_name_ar", formValues.grandfather_name_ar, pi?.grandfather_name_ar ?? "", true);
-      checkField("family_name_ar", formValues.family_name_ar, pi?.family_name_ar ?? "", true);
+      checkField(
+        "first_name_ar",
+        formValues.first_name_ar,
+        pi?.first_name_ar ?? "",
+        true,
+      );
+      checkField(
+        "father_name_ar",
+        formValues.father_name_ar,
+        pi?.father_name_ar ?? "",
+        true,
+      );
+      checkField(
+        "grandfather_name_ar",
+        formValues.grandfather_name_ar,
+        pi?.grandfather_name_ar ?? "",
+        true,
+      );
+      checkField(
+        "family_name_ar",
+        formValues.family_name_ar,
+        pi?.family_name_ar ?? "",
+        true,
+      );
       checkField("gender", formValues.gender, pi?.gender ?? "male", true);
-      checkField("nationality", formValues.nationality, pi?.nationality ?? "ps", true);
+      checkField(
+        "nationality",
+        formValues.nationality,
+        pi?.nationality ?? "ps",
+        true,
+      );
 
-      checkField("first_name_en", formValues.first_name_en, pi?.first_name_en ?? "", false);
-      checkField("father_name_en", formValues.father_name_en, pi?.father_name_en ?? "", false);
-      checkField("grandfather_name_en", formValues.grandfather_name_en, pi?.grandfather_name_en ?? "", false);
-      checkField("family_name_en", formValues.family_name_en, pi?.family_name_en ?? "", false);
-      checkField("date_of_birth", formValues.date_of_birth, pi?.date_of_birth ?? "", false);
-      checkField("place_of_birth", formValues.place_of_birth, pi?.place_of_birth ?? "", false);
-      checkField("official_address", formValues.official_address, pi?.official_address ?? "", false);
+      checkField(
+        "first_name_en",
+        formValues.first_name_en,
+        pi?.first_name_en ?? "",
+        false,
+      );
+      checkField(
+        "father_name_en",
+        formValues.father_name_en,
+        pi?.father_name_en ?? "",
+        false,
+      );
+      checkField(
+        "grandfather_name_en",
+        formValues.grandfather_name_en,
+        pi?.grandfather_name_en ?? "",
+        false,
+      );
+      checkField(
+        "family_name_en",
+        formValues.family_name_en,
+        pi?.family_name_en ?? "",
+        false,
+      );
+      checkField(
+        "date_of_birth",
+        formValues.date_of_birth,
+        pi?.date_of_birth ?? "",
+        false,
+      );
+      checkField(
+        "place_of_birth",
+        formValues.place_of_birth,
+        pi?.place_of_birth ?? "",
+        false,
+      );
+      checkField(
+        "official_address",
+        formValues.official_address,
+        pi?.official_address ?? "",
+        false,
+      );
 
       validateOptionalFields(newFieldErrors);
 
       if (hasEmptyClearedField || Object.keys(newFieldErrors).length > 0) {
         setFieldErrors(newFieldErrors);
-        const emptyMsg = isAr
-          ? "لا يمكن إرسال حقل فارغ. يرجى تعبئة الحقل أو تركه بدون تعديل."
-          : "Cannot submit empty field. Please fill or leave unchanged.";
+        const emptyMsg = messagesT("profile.personalInformationForm.text1");
         setFormError(emptyMsg);
         toast.error(emptyMsg);
         return;
       }
 
       if (Object.keys(changedFields).length === 0) {
-        toast.info(isAr ? "لم يتم إجراء أي تغييرات" : "No changes to save");
+        toast.info(messagesT("profile.contactNoChanges"));
         return;
       }
 
@@ -301,7 +384,9 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
           personal_information: changedFields,
         });
         setUserEdits({});
-        toast.success(isAr ? "تم حفظ التغييرات بنجاح" : "Changes saved successfully");
+        toast.success(
+          messagesT("profile.personalInformationForm.text13"),
+        );
       } catch (err) {
         handleBackendError(err);
       }
@@ -314,7 +399,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         <div className="flex flex-col items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
           <p className="text-muted-foreground font-medium">
-            {locale === "ar" ? "جاري تحميل الجلسة..." : "Loading session..."}
+            {t("loadingSession")}
           </p>
         </div>
       </section>
@@ -326,17 +411,15 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
       <section className="rounded-xl border border-destructive/30 bg-destructive/5 p-12 text-center shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
         <div className="flex flex-col items-center justify-center">
           <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
-          <h2 className="mb-2 text-2xl font-semibold">
-            {locale === "ar" ? "خطأ في التحميل" : "Loading Error"}
-          </h2>
+          <h2 className="mb-2 text-2xl font-semibold">{t("loadingError")}</h2>
           <p className="mb-6 max-w-md text-muted-foreground">
-            {locale === "ar" ? "تعذر تحميل بيانات الملف الشخصي الأساسية." : "Unable to load basic personal data."}
+            {t("basicPersonalDataLoadError")}
           </p>
           <button
             onClick={() => refetch()}
             className="inline-flex h-12 items-center justify-center rounded-[16px] bg-primary px-8 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
-            {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+            {t("retry")}
           </button>
         </div>
       </section>
@@ -393,7 +476,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         {/* Required Arabic Names */}
         <div>
           <h3 className="mb-3 text-sm font-bold text-foreground">
-            {isAr ? "الاسم باللغة العربية *" : "Name in Arabic *"}
+            {messagesT("profile.personalInformationForm.h31")}
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <ProfileInput
@@ -450,7 +533,9 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
               <option value="female">{t("female")}</option>
             </select>
             {fieldErrors.gender && (
-              <p className="mt-1 text-xs font-medium text-destructive">{fieldErrors.gender}</p>
+              <p className="mt-1 text-xs font-medium text-destructive">
+                {fieldErrors.gender}
+              </p>
             )}
           </div>
 
@@ -466,7 +551,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         {/* Optional English Names */}
         <div>
           <h3 className="mb-3 text-sm font-bold text-muted-foreground">
-            {isAr ? "الاسم باللغة الإنجليزية (اختياري)" : "Name in English (Optional)"}
+            {messagesT("profile.personalInformationForm.h32")}
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <ProfileInput
@@ -504,7 +589,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <ProfileInput
             id="date-of-birth"
-            label={`${t("birthDate")} (${isAr ? "اختياري YYYY-MM-DD" : "Optional YYYY-MM-DD"})`}
+            label={`${t("birthDate")} (${messagesT("profile.personalInformationForm.div1")})`}
             value={formValues.date_of_birth}
             error={fieldErrors.date_of_birth}
             placeholder="2005-01-15"
@@ -512,7 +597,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
           />
           <ProfileInput
             id="place-of-birth"
-            label={`${t("placeOfBirth")} (${isAr ? "اختياري" : "Optional"})`}
+            label={`${t("placeOfBirth")} (${messagesT("application.steps.documents.optional")})`}
             value={formValues.place_of_birth}
             error={fieldErrors.place_of_birth}
             onChange={(value) => updateField("place_of_birth", value)}
@@ -523,7 +608,7 @@ export function PersonalInformationForm({ nationalId }: { nationalId?: string })
         <div>
           <ProfileInput
             id="official-address"
-            label={`${t("officialAddress")} (${isAr ? "اختياري" : "Optional"})`}
+            label={`${t("officialAddress")} (${messagesT("application.steps.documents.optional")})`}
             value={formValues.official_address}
             error={fieldErrors.official_address}
             onChange={(value) => updateField("official_address", value)}

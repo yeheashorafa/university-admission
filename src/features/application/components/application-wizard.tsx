@@ -5,9 +5,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, ArrowLeft, ArrowRight, Save, Loader2, AlertCircle } from "lucide-react";
+import {
+  Check,
+  ArrowLeft,
+  ArrowRight,
+  Save,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
 import { cn } from "@/lib/utils";
+import { stepProgressOffset } from "@/lib/locale";
 import { isVerificationError, extractApiError } from "@/lib/api/api-error";
 import { isUserVerified } from "@/services/auth.service";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
@@ -68,6 +76,7 @@ import { ReviewStep } from "./steps/review-step";
 import { FinalConfirmationStep } from "./steps/final-confirmation-step";
 
 export function ApplicationWizard() {
+  const messagesT = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const locale = useLocale();
@@ -75,9 +84,12 @@ export function ApplicationWizard() {
   const user = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();
 
-  const [isUnverified, setIsUnverified] = useState<boolean>(() => isUserVerified(user) === false);
+  const [isUnverified, setIsUnverified] = useState<boolean>(
+    () => isUserVerified(user) === false,
+  );
 
-  const { data: admissionCycles, isLoading: isLoadingCycles } = usePublicAdmissionCyclesQuery();
+  const { data: admissionCycles, isLoading: isLoadingCycles } =
+    usePublicAdmissionCyclesQuery();
   const { data: documentTypes } = useDocumentTypesQuery();
 
   const activeCycles = useMemo(() => {
@@ -98,24 +110,28 @@ export function ApplicationWizard() {
   };
 
   const applicationTypesQuery = usePublicApplicationTypesQuery();
-  const activeAppTypeId = applicationTypesQuery.data?.find((type) => type.code === "new_admission")?.id;
+  const activeAppTypeId = applicationTypesQuery.data?.find(
+    (type) => type.code === "new_admission",
+  )?.id;
   const applicationTypeError = applicationTypesQuery.isError
-    ? locale === "ar"
-      ? "تعذر تحميل أنواع الطلبات. تحقق من اتصالك وحاول مرة أخرى."
-      : "Could not load application types. Check your connection and try again."
+    ? t("wizard.applicationTypesLoadError")
     : !applicationTypesQuery.isPending && !activeAppTypeId
-      ? locale === "ar"
-        ? "نوع طلب القبول الجديد غير متاح حاليًا."
-        : "The new admission application type is currently unavailable."
+      ? t("wizard.applicationTypeUnavailable")
       : null;
 
   const applicationId = searchParams.get("id");
-  const { data: existingApplication } = useStudentApplicationDetailsQuery(applicationId ?? undefined);
+  const { data: existingApplication } = useStudentApplicationDetailsQuery(
+    applicationId ?? undefined,
+  );
   const [targetId, setTargetId] = useState<string | null>(applicationId);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loadedProfile, setLoadedProfile] = useState<StudentProfile | null>(null);
+  const [loadedProfile, setLoadedProfile] = useState<StudentProfile | null>(
+    null,
+  );
 
-  const hasTawjihiRecord = loadedProfile ? hasVerifiedTawjihiRecord(loadedProfile) : true;
+  const hasTawjihiRecord = loadedProfile
+    ? hasVerifiedTawjihiRecord(loadedProfile)
+    : true;
 
   const [currentStep, setCurrentStep] = useState(1);
   const [state, setState] = useState<ApplicationWizardState>({
@@ -183,10 +199,16 @@ export function ApplicationWizard() {
 
         let verificationErrorDetected = false;
 
-        if (profileRes.status === "rejected" && isVerificationError(profileRes.reason)) {
+        if (
+          profileRes.status === "rejected" &&
+          isVerificationError(profileRes.reason)
+        ) {
           verificationErrorDetected = true;
         }
-        if (socialRes.status === "rejected" && isVerificationError(socialRes.reason)) {
+        if (
+          socialRes.status === "rejected" &&
+          isVerificationError(socialRes.reason)
+        ) {
           verificationErrorDetected = true;
         }
 
@@ -209,16 +231,20 @@ export function ApplicationWizard() {
             ...curr,
             qualificationData: {
               ...curr.qualificationData,
-              national_id: curr.qualificationData.national_id || resolvedNationalId || "",
+              national_id:
+                curr.qualificationData.national_id || resolvedNationalId || "",
               isNationalIdReadOnly: !!resolvedNationalId,
             },
             tawjihi: {
               ...curr.tawjihi,
               nationalId: resolvedNationalId || curr.tawjihi.nationalId,
               firstNameAr: curr.tawjihi.firstNameAr || pi?.first_name_ar || "",
-              fatherNameAr: curr.tawjihi.fatherNameAr || pi?.father_name_ar || "",
-              grandfatherNameAr: curr.tawjihi.grandfatherNameAr || pi?.grandfather_name_ar || "",
-              familyNameAr: curr.tawjihi.familyNameAr || pi?.family_name_ar || "",
+              fatherNameAr:
+                curr.tawjihi.fatherNameAr || pi?.father_name_ar || "",
+              grandfatherNameAr:
+                curr.tawjihi.grandfatherNameAr || pi?.grandfather_name_ar || "",
+              familyNameAr:
+                curr.tawjihi.familyNameAr || pi?.family_name_ar || "",
               gender: curr.tawjihi.gender || pi?.gender || "male",
               nationality: curr.tawjihi.nationality || pi?.nationality || "ps",
             },
@@ -232,34 +258,87 @@ export function ApplicationWizard() {
               ? {
                   basicData: {
                     ...curr.basicData,
-                    birthPlace: curr.basicData.birthPlace || (embeddedSocial as Record<string, string>).birth_place || (embeddedSocial as Record<string, string>).place_of_birth || "",
-                    birthDate: curr.basicData.birthDate || (embeddedSocial as Record<string, string>).birth_date || (embeddedSocial as Record<string, string>).date_of_birth || "",
-                    firstNameEn: curr.basicData.firstNameEn || embeddedSocial.first_name_en || "",
-                    fatherNameEn: curr.basicData.fatherNameEn || embeddedSocial.father_name_en || "",
-                    grandfatherNameEn: curr.basicData.grandfatherNameEn || embeddedSocial.grandfather_name_en || "",
-                    lastNameEn: curr.basicData.lastNameEn || embeddedSocial.family_name_en || "",
+                    birthPlace:
+                      curr.basicData.birthPlace ||
+                      (embeddedSocial as Record<string, string>).birth_place ||
+                      (embeddedSocial as Record<string, string>)
+                        .place_of_birth ||
+                      "",
+                    birthDate:
+                      curr.basicData.birthDate ||
+                      (embeddedSocial as Record<string, string>).birth_date ||
+                      (embeddedSocial as Record<string, string>)
+                        .date_of_birth ||
+                      "",
+                    firstNameEn:
+                      curr.basicData.firstNameEn ||
+                      embeddedSocial.first_name_en ||
+                      "",
+                    fatherNameEn:
+                      curr.basicData.fatherNameEn ||
+                      embeddedSocial.father_name_en ||
+                      "",
+                    grandfatherNameEn:
+                      curr.basicData.grandfatherNameEn ||
+                      embeddedSocial.grandfather_name_en ||
+                      "",
+                    lastNameEn:
+                      curr.basicData.lastNameEn ||
+                      embeddedSocial.family_name_en ||
+                      "",
                   },
                   guardian: {
                     ...curr.guardian,
-                    guardianName: curr.guardian.guardianName || embeddedSocial.guardian_name || "",
-                    guardianNationalId: curr.guardian.guardianNationalId || embeddedSocial.guardian_national_id || "",
-                    guardianRelationship: curr.guardian.guardianRelationship || embeddedSocial.guardian_relationship || "",
-                    guardianJob: curr.guardian.guardianJob || embeddedSocial.guardian_profession || "",
-                    guardianWorkplace: curr.guardian.guardianWorkplace || embeddedSocial.guardian_workplace || "",
-                    guardianPhone: curr.guardian.guardianPhone || embeddedSocial.guardian_phone || "",
-                    fatherStatus: (embeddedSocial.father_status as FatherStatus) || curr.guardian.fatherStatus || "alive",
-                    fatherWorks: curr.guardian.fatherWorks || (embeddedSocial.father_is_working ? "yes" : "no"),
-                    motherWorks: curr.guardian.motherWorks || (embeddedSocial.mother_is_working ? "yes" : "no"),
+                    guardianName:
+                      curr.guardian.guardianName ||
+                      embeddedSocial.guardian_name ||
+                      "",
+                    guardianNationalId:
+                      curr.guardian.guardianNationalId ||
+                      embeddedSocial.guardian_national_id ||
+                      "",
+                    guardianRelationship:
+                      curr.guardian.guardianRelationship ||
+                      embeddedSocial.guardian_relationship ||
+                      "",
+                    guardianJob:
+                      curr.guardian.guardianJob ||
+                      embeddedSocial.guardian_profession ||
+                      "",
+                    guardianWorkplace:
+                      curr.guardian.guardianWorkplace ||
+                      embeddedSocial.guardian_workplace ||
+                      "",
+                    guardianPhone:
+                      curr.guardian.guardianPhone ||
+                      embeddedSocial.guardian_phone ||
+                      "",
+                    fatherStatus:
+                      (embeddedSocial.father_status as FatherStatus) ||
+                      curr.guardian.fatherStatus ||
+                      "alive",
+                    fatherWorks:
+                      curr.guardian.fatherWorks ||
+                      (embeddedSocial.father_is_working ? "yes" : "no"),
+                    motherWorks:
+                      curr.guardian.motherWorks ||
+                      (embeddedSocial.mother_is_working ? "yes" : "no"),
                   },
                   contact: {
                     ...curr.contact,
                     email: curr.contact.email || p.email || user?.email || "",
                     mobile: curr.contact.mobile || p.phone || user?.phone || "",
-                    governorate: getGovernorateId(curr.contact.governorate || embeddedSocial.governorate),
+                    governorate: getGovernorateId(
+                      curr.contact.governorate || embeddedSocial.governorate,
+                    ),
                     city: curr.contact.city || embeddedSocial.city || "",
-                    neighborhood: curr.contact.neighborhood || embeddedSocial.neighborhood || "",
+                    neighborhood:
+                      curr.contact.neighborhood ||
+                      embeddedSocial.neighborhood ||
+                      "",
                     street: curr.contact.street || embeddedSocial.street || "",
-                    phone: curr.contact.phone || embeddedSocial.phone_landline || "",
+                    phone:
+                      curr.contact.phone || embeddedSocial.phone_landline || "",
                   },
                 }
               : {}),
@@ -272,30 +351,68 @@ export function ApplicationWizard() {
             ...curr,
             basicData: {
               ...curr.basicData,
-              birthPlace: (s.birth_place as string) || (s.place_of_birth as string) || curr.basicData.birthPlace,
-              birthDate: (s.birth_date as string) || (s.date_of_birth as string) || curr.basicData.birthDate,
-              firstNameEn: (s.first_name_en as string) || curr.basicData.firstNameEn,
-              fatherNameEn: (s.father_name_en as string) || curr.basicData.fatherNameEn,
-              grandfatherNameEn: (s.grandfather_name_en as string) || curr.basicData.grandfatherNameEn,
-              lastNameEn: (s.family_name_en as string) || (s.last_name_en as string) || curr.basicData.lastNameEn,
+              birthPlace:
+                (s.birth_place as string) ||
+                (s.place_of_birth as string) ||
+                curr.basicData.birthPlace,
+              birthDate:
+                (s.birth_date as string) ||
+                (s.date_of_birth as string) ||
+                curr.basicData.birthDate,
+              firstNameEn:
+                (s.first_name_en as string) || curr.basicData.firstNameEn,
+              fatherNameEn:
+                (s.father_name_en as string) || curr.basicData.fatherNameEn,
+              grandfatherNameEn:
+                (s.grandfather_name_en as string) ||
+                curr.basicData.grandfatherNameEn,
+              lastNameEn:
+                (s.family_name_en as string) ||
+                (s.last_name_en as string) ||
+                curr.basicData.lastNameEn,
             },
             guardian: {
               ...curr.guardian,
-              guardianName: (s.guardian_name as string) || curr.guardian.guardianName,
-              guardianNationalId: (s.guardian_national_id as string) || curr.guardian.guardianNationalId,
-              guardianRelationship: (s.guardian_relationship as string) || curr.guardian.guardianRelationship,
-              guardianJob: (s.guardian_profession as string) || (s.guardian_job as string) || curr.guardian.guardianJob,
-              guardianWorkplace: (s.guardian_workplace as string) || curr.guardian.guardianWorkplace,
-              guardianPhone: (s.guardian_phone as string) || curr.guardian.guardianPhone,
-              fatherStatus: (s.father_status as FatherStatus) || curr.guardian.fatherStatus,
-              fatherWorks: typeof s.father_is_working === "boolean" ? (s.father_is_working ? "yes" : "no") : curr.guardian.fatherWorks,
-              motherWorks: typeof s.mother_is_working === "boolean" ? (s.mother_is_working ? "yes" : "no") : curr.guardian.motherWorks,
+              guardianName:
+                (s.guardian_name as string) || curr.guardian.guardianName,
+              guardianNationalId:
+                (s.guardian_national_id as string) ||
+                curr.guardian.guardianNationalId,
+              guardianRelationship:
+                (s.guardian_relationship as string) ||
+                curr.guardian.guardianRelationship,
+              guardianJob:
+                (s.guardian_profession as string) ||
+                (s.guardian_job as string) ||
+                curr.guardian.guardianJob,
+              guardianWorkplace:
+                (s.guardian_workplace as string) ||
+                curr.guardian.guardianWorkplace,
+              guardianPhone:
+                (s.guardian_phone as string) || curr.guardian.guardianPhone,
+              fatherStatus:
+                (s.father_status as FatherStatus) || curr.guardian.fatherStatus,
+              fatherWorks:
+                typeof s.father_is_working === "boolean"
+                  ? s.father_is_working
+                    ? "yes"
+                    : "no"
+                  : curr.guardian.fatherWorks,
+              motherWorks:
+                typeof s.mother_is_working === "boolean"
+                  ? s.mother_is_working
+                    ? "yes"
+                    : "no"
+                  : curr.guardian.motherWorks,
             },
             contact: {
               ...curr.contact,
-              governorate: getGovernorateId((s.governorate as string) || curr.contact.governorate),
+              governorate: getGovernorateId(
+                (s.governorate as string) || curr.contact.governorate,
+              ),
               city: (s.city as string) || curr.contact.city,
-              neighborhood: (s.neighborhood as string) || curr.contact.neighborhood,
+              neighborhood:
+                (s.neighborhood as string) || curr.contact.neighborhood,
               street: (s.street as string) || curr.contact.street,
               phone: (s.phone_landline as string) || curr.contact.phone,
             },
@@ -310,7 +427,7 @@ export function ApplicationWizard() {
 
   const updateSection = <K extends keyof ApplicationWizardState>(
     section: K,
-    updatedData: Partial<ApplicationWizardState[K]>
+    updatedData: Partial<ApplicationWizardState[K]>,
   ) => {
     setState((curr) => ({
       ...curr,
@@ -326,11 +443,7 @@ export function ApplicationWizard() {
       ...curr,
       qualificationData: resetQualificationData(curr.qualificationData),
     }));
-    toast.success(
-      locale === "ar"
-        ? "تم إعادة تعيين بيانات التوجيهي إلى القيم الافتراضية"
-        : "Qualification details reset to default values"
-    );
+    toast.success(t("wizard.qualificationReset"));
   };
 
   const validateStep = (step: number): boolean => {
@@ -355,66 +468,38 @@ export function ApplicationWizard() {
         !verification_method ||
         !result_check_method
       ) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى تعبئة جميع حقول بيانات التوجيهي المطلوبة *"
-            : "Please fill in all required qualification fields *"
-        );
+        toast.error(t("wizard.requiredQualificationFields"));
         return false;
       }
 
       if (verification_method === "seat_number") {
         if (!seat_number || !seat_number.trim()) {
-          toast.error(
-            locale === "ar" ? "رقم الجلوس مطلوب *" : "Seat number is required *"
-          );
+          toast.error(t("wizard.seatNumberRequired"));
           return false;
         }
       } else if (verification_method === "national_id") {
         if (!national_id || !national_id.trim()) {
-          toast.error(
-            locale === "ar" ? "رقم الهوية مطلوب *" : "National ID is required *"
-          );
+          toast.error(t("wizard.nationalIdRequired"));
           return false;
         }
       }
 
       if (result_check_method === "percentage") {
-        if (
-          tawjihi_percentage === undefined ||
-          isNaN(tawjihi_percentage)
-        ) {
-          toast.error(
-            locale === "ar" ? "نسبة توجيهي مطلوبة *" : "Percentage is required *"
-          );
+        if (tawjihi_percentage === undefined || isNaN(tawjihi_percentage)) {
+          toast.error(t("wizard.percentageRequired"));
           return false;
         }
         if (tawjihi_percentage < 0 || tawjihi_percentage > 100) {
-          toast.error(
-            locale === "ar"
-              ? "نسبة التوجيهي يجب أن تكون بين 0 و 100"
-              : "Percentage must be between 0 and 100"
-          );
+          toast.error(t("wizard.percentageRange", { min: 0, max: 100 }));
           return false;
         }
       } else if (result_check_method === "total_score") {
-        if (
-          tawjihi_total_score === undefined ||
-          isNaN(tawjihi_total_score)
-        ) {
-          toast.error(
-            locale === "ar"
-              ? "مجموع علامات التوجيهي مطلوب *"
-              : "Total score is required *"
-          );
+        if (tawjihi_total_score === undefined || isNaN(tawjihi_total_score)) {
+          toast.error(t("wizard.totalScoreRequired"));
           return false;
         }
         if (tawjihi_total_score <= 0) {
-          toast.error(
-            locale === "ar"
-              ? "مجموع درجات التوجيهي يجب أن يكون أكثر من 0"
-              : "Total score must be greater than 0"
-          );
+          toast.error(t("wizard.totalScorePositive"));
           return false;
         }
       }
@@ -422,12 +507,11 @@ export function ApplicationWizard() {
 
     // Step 2: Admission Type
     if (step === 2) {
-      if (!state.admissionType.admissionType || !state.admissionType.studentType) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى اختيار درجة الدراسة ونوع الشهادة"
-            : "Please select study degree and student type"
-        );
+      if (
+        !state.admissionType.admissionType ||
+        !state.admissionType.studentType
+      ) {
+        toast.error(t("wizard.admissionTypeRequired"));
         return false;
       }
     }
@@ -436,24 +520,41 @@ export function ApplicationWizard() {
     if (step === 3) {
       const { studyProgram, studyYear, seatNumber, totalMarks, percentage } =
         state.tawjihi;
-      if (!studyProgram || !studyYear || !seatNumber || !totalMarks || !percentage) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+      if (
+        !studyProgram ||
+        !studyYear ||
+        !seatNumber ||
+        !totalMarks ||
+        !percentage
+      ) {
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
       if (parseFloat(percentage) > 100) {
-        toast.error(
-          locale === "ar" ? "النسبة المئوية لا يمكن أن تتجاوز 100%" : "Percentage cannot exceed 100%"
-        );
+        toast.error(t("wizard.percentageMax", { max: 100 }));
         return false;
       }
     }
 
     // Step 4: Basic Personal Data
     if (step === 4) {
-      const { birthPlace, birthDate, firstNameEn, fatherNameEn, grandfatherNameEn, lastNameEn } =
-        state.basicData;
-      if (!birthPlace || !birthDate || !firstNameEn || !fatherNameEn || !grandfatherNameEn || !lastNameEn) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+      const {
+        birthPlace,
+        birthDate,
+        firstNameEn,
+        fatherNameEn,
+        grandfatherNameEn,
+        lastNameEn,
+      } = state.basicData;
+      if (
+        !birthPlace ||
+        !birthDate ||
+        !firstNameEn ||
+        !fatherNameEn ||
+        !grandfatherNameEn ||
+        !lastNameEn
+      ) {
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
     }
@@ -476,15 +577,11 @@ export function ApplicationWizard() {
         !guardianWorkplace ||
         !guardianPhone
       ) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
       if (guardianNationalId.trim().length > 20) {
-        toast.error(
-          locale === "ar"
-            ? "يجب ألا يتجاوز رقم هوية ولي الأمر 20 رقماً"
-            : "Guardian ID must not exceed 20 digits"
-        );
+        toast.error(t("wizard.guardianIdMaxLength", { max: 20 }));
         return false;
       }
     }
@@ -493,7 +590,7 @@ export function ApplicationWizard() {
     if (step === 6) {
       const { governorate, city, neighborhood, email, mobile } = state.contact;
       if (!governorate || !city || !neighborhood || !email || !mobile) {
-        toast.error(locale === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة *" : "Please fill in all required fields *");
+        toast.error(t("wizard.requiredFields"));
         return false;
       }
     }
@@ -501,7 +598,7 @@ export function ApplicationWizard() {
     // Step 7: Preferences
     if (step === 7) {
       if (state.preferences.preferences.length === 0) {
-        toast.error(locale === "ar" ? "يجب إضافة رغبة واحدة على الأقل" : "Please select at least 1 preference");
+        toast.error(t("wizard.preferenceRequired", { count: 1 }));
         return false;
       }
     }
@@ -509,15 +606,17 @@ export function ApplicationWizard() {
     // Step 8: Photo
     if (step === 8) {
       if (!state.photo.photoUrl) {
-        const hasPhotoDocType = Array.isArray(documentTypes) && documentTypes.some(
-          (dt) =>
-            dt.name.toLowerCase().includes("photo") ||
-            dt.name.toLowerCase().includes("personal") ||
-            dt.name.includes("صورة") ||
-            dt.name.includes("شخصية")
-        );
+        const hasPhotoDocType =
+          Array.isArray(documentTypes) &&
+          documentTypes.some(
+            (dt) =>
+              dt.name.toLowerCase().includes("photo") ||
+              dt.name.toLowerCase().includes("personal") ||
+              dt.name.includes("صورة") ||
+              dt.name.includes("شخصية"),
+          );
         if (hasPhotoDocType) {
-          toast.error(locale === "ar" ? "يرجى تحميل الصورة الشخصية للطالب" : "Please upload a personal photo");
+          toast.error(t("wizard.photoRequired"));
           return false;
         }
       }
@@ -525,13 +624,11 @@ export function ApplicationWizard() {
 
     // Step 9: Documents
     if (step === 9) {
-      const uncomplete = state.documents.documents.some((doc) => !doc.uploaded && !doc.pledge);
+      const uncomplete = state.documents.documents.some(
+        (doc) => !doc.uploaded && !doc.pledge,
+      );
       if (uncomplete) {
-        toast.error(
-          locale === "ar"
-            ? "يرجى رفع المستندات المطلوبة أو تفعيل خيار التعهد بالرفع اللاحق"
-            : "Please upload required documents or toggle the pledge to submit later"
-        );
+        toast.error(t("wizard.documentsRequired"));
         return false;
       }
     }
@@ -539,19 +636,11 @@ export function ApplicationWizard() {
     // Step 11: Final Confirmation
     if (step === 11) {
       if (!hasTawjihiRecord) {
-        toast.error(
-          locale === "ar"
-            ? "لا يوجد سجل توجيهي مرتبط برقم الهوية الخاص بك. يرجى التأكد من رقم الهوية أو مراجعة القبول والتسجيل."
-            : "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions."
-        );
+        toast.error(t("noTawjihiRecordMessage"));
         return false;
       }
       if (!state.confirmation.confirmData || !state.confirmation.agreeTerms) {
-        toast.error(
-          locale === "ar"
-            ? "يجب تأكيد صحة البيانات والموافقة على شروط الالتحاق"
-            : "You must confirm data accuracy and agree to admission terms"
-        );
+        toast.error(t("wizard.confirmationRequired"));
         return false;
       }
     }
@@ -560,8 +649,10 @@ export function ApplicationWizard() {
   };
 
   const totalSteps = applicationSteps.length;
-  const requiresApplicationType = (currentStep === 7 && !targetId) || currentStep === totalSteps;
-  const applicationTypeBlocked = requiresApplicationType &&
+  const requiresApplicationType =
+    (currentStep === 7 && !targetId) || currentStep === totalSteps;
+  const applicationTypeBlocked =
+    requiresApplicationType &&
     (applicationTypesQuery.isPending || Boolean(applicationTypeError));
 
   const handleNext = async () => {
@@ -587,9 +678,11 @@ export function ApplicationWizard() {
         await updateSocialInformation({
           guardian_name: state.guardian.guardianName,
           guardian_national_id: state.guardian.guardianNationalId,
-          guardian_relationship: state.guardian.guardianRelationship as GuardianRelationship,
+          guardian_relationship: state.guardian
+            .guardianRelationship as GuardianRelationship,
           guardian_profession: state.guardian.guardianJob as GuardianProfession,
-          guardian_workplace: state.guardian.guardianWorkplace as GuardianWorkplace,
+          guardian_workplace: state.guardian
+            .guardianWorkplace as GuardianWorkplace,
           guardian_phone: state.guardian.guardianPhone,
           father_status: state.guardian.fatherStatus as FatherStatus,
           father_is_working: state.guardian.fatherWorks === "yes",
@@ -610,9 +703,7 @@ export function ApplicationWizard() {
       } else if (currentStep === 7) {
         if (!activeCycleId) {
           toast.error(
-            locale === "ar"
-              ? "لا توجد دورة قبول مفتوحة حاليًا في الجامعة"
-              : "No active admission cycle available currently"
+            messagesT("common.applicationWizard.text1"),
           );
           return;
         }
@@ -634,17 +725,29 @@ export function ApplicationWizard() {
             queryKeys.student.applications,
             (old: StudentApplicationDetail[] | undefined) => {
               const prev = Array.isArray(old) ? old : [];
-              if (prev.some((a) => String(a.id) === String(draft.id))) return prev;
+              if (prev.some((a) => String(a.id) === String(draft.id)))
+                return prev;
               return [draft, ...prev];
-            }
+            },
           );
-          queryClient.invalidateQueries({ queryKey: queryKeys.student.applications });
-          queryClient.invalidateQueries({ queryKey: queryKeys.student.dashboard });
-          queryClient.invalidateQueries({ queryKey: queryKeys.application.myApplication });
-          queryClient.invalidateQueries({ queryKey: queryKeys.application.status });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.student.applications,
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.student.dashboard,
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.application.myApplication,
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.application.status,
+          });
         }
         if (state.preferences.preferences.length > 0) {
-          await updateApplicationPreferences(activeId, state.preferences.preferences);
+          await updateApplicationPreferences(
+            activeId,
+            state.preferences.preferences,
+          );
         }
       }
     } catch (error) {
@@ -656,17 +759,13 @@ export function ApplicationWizard() {
       }
       if (apiError.status === 422) {
         toast.error(
-          locale === "ar"
-            ? "يرجى إكمال البيانات المطلوبة قبل المتابعة."
-            : "Please complete the required information before continuing."
+          messagesT("common.applicationWizard.text2"),
         );
         return;
       }
       toast.error(
         apiError.message ||
-          (locale === "ar"
-            ? "فشل حفظ البيانات. يرجى التحقق من الاتصال والمحاولة مرة أخرى."
-            : "Failed to save details. Please check connection and try again.")
+          (messagesT("common.applicationWizard.text3")),
       );
       return;
     }
@@ -682,9 +781,7 @@ export function ApplicationWizard() {
         if (!activeId) {
           if (!activeCycleId) {
             toast.error(
-              locale === "ar"
-                ? "لا توجد دورة قبول مفتوحة حالياً"
-                : "No active admission cycle available"
+              messagesT("common.applicationWizard.text4"),
             );
             setIsSubmitting(false);
             return;
@@ -704,7 +801,10 @@ export function ApplicationWizard() {
         }
 
         if (state.preferences.preferences.length > 0) {
-          await updateApplicationPreferences(activeId, state.preferences.preferences);
+          await updateApplicationPreferences(
+            activeId,
+            state.preferences.preferences,
+          );
         }
 
         // Real checklist gate: verify required documents via backend checklist
@@ -715,9 +815,7 @@ export function ApplicationWizard() {
           const err = error as { message?: string };
           toast.error(
             err?.message ||
-              (locale === "ar"
-                ? "فشل التحقق من قائمة المستندات المطلوبة من الخادم. تعذر إرسال الطلب."
-                : "Failed to verify document checklist from server. Submission blocked.")
+              (messagesT("common.applicationWizard.text5")),
           );
           setIsSubmitting(false);
           return;
@@ -725,28 +823,32 @@ export function ApplicationWizard() {
 
         const unsatisfiedRequired = checklist.filter((item) => {
           if (!item.isRequired || item.satisfied) return false;
-          
+
           const rawItem = item as Record<string, unknown>;
-          const canPledge = Boolean(item.canPledge || rawItem.can_pledge || rawItem.pledge_allowed);
+          const canPledge = Boolean(
+            item.canPledge || rawItem.can_pledge || rawItem.pledge_allowed,
+          );
           if (canPledge) {
             const targetDocTypeId = item.documentTypeId ?? item.id;
             const isPledgedLocally = state.documents.documents.some(
-              (d) => String(d.documentTypeId) === String(targetDocTypeId) && d.pledge
+              (d) =>
+                String(d.documentTypeId) === String(targetDocTypeId) &&
+                d.pledge,
             );
             if (isPledgedLocally) return false;
           }
-          
+
           return true;
         });
 
         if (unsatisfiedRequired.length > 0) {
           const missingNames = unsatisfiedRequired
-            .map((i) => i.documentTypeName || i.displayNameAr || i.displayNameEn)
+            .map(
+              (i) => i.documentTypeName || i.displayNameAr || i.displayNameEn,
+            )
             .join(", ");
           toast.error(
-            locale === "ar"
-              ? `تعذر تقديم الطلب: المستندات التالية مطلوبة وغير مكتملة (${missingNames})`
-              : `Cannot submit: Required documents not satisfied (${missingNames})`
+            messagesT("common.applicationWizard.text6", { value0: missingNames, value1: missingNames }),
           );
           setIsSubmitting(false);
           return;
@@ -756,9 +858,14 @@ export function ApplicationWizard() {
         for (const doc of state.documents.documents) {
           if (doc.uploaded && doc.uploadedDocumentId) {
             try {
-              await attachDocumentToApplication(activeId, doc.uploadedDocumentId);
+              await attachDocumentToApplication(
+                activeId,
+                doc.uploadedDocumentId,
+              );
             } catch (error) {
-              const errMsg = String((error as { message?: string })?.message || "").toLowerCase();
+              const errMsg = String(
+                (error as { message?: string })?.message || "",
+              ).toLowerCase();
               const isAlreadyAttached =
                 errMsg.includes("already attached") ||
                 errMsg.includes("مرفق مسبق") ||
@@ -766,9 +873,7 @@ export function ApplicationWizard() {
 
               if (!isAlreadyAttached) {
                 toast.error(
-                  locale === "ar"
-                    ? "فشل إرفاق المستند بالطلب. تعذر التقديم."
-                    : "Failed to attach document to application. Submission blocked."
+                  messagesT("common.applicationWizard.text7"),
                 );
                 setIsSubmitting(false);
                 return;
@@ -797,26 +902,30 @@ export function ApplicationWizard() {
 
         // Await query cache invalidations
         await Promise.all([
-          queryClient.invalidateQueries({ queryKey: queryKeys.student.applications }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.student.dashboard }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.student.applicationDetail(activeId) }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.application.myApplication }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.application.status }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.notifications.myNotifications() }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.student.applications,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.student.dashboard,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.student.applicationDetail(activeId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.application.myApplication,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.application.status,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.notifications.myNotifications(),
+          }),
         ]);
 
         if (!listContainsId && refreshedList.length > 0) {
-          toast.warning(
-            locale === "ar"
-              ? "تم إرسال الطلب، لكن لم يتم تحديث قائمة طلباتي بعد. يرجى تحديث الصفحة أو التواصل مع الدعم."
-              : "Application submitted, but My Applications list has not updated yet. Please refresh or contact support."
-          );
+          toast.warning(t("wizard.submittedListNotUpdated"));
         } else {
-          toast.success(
-            locale === "ar"
-              ? "تم تقديم طلب الالتحاق بنجاح!"
-              : "Admission application submitted successfully!"
-          );
+          toast.success(t("wizard.submissionSuccess"));
         }
 
         router.push(withLocale(locale, routes.applications));
@@ -828,12 +937,12 @@ export function ApplicationWizard() {
           return;
         }
 
-        const err = error as { message?: string; status?: number; data?: { errors?: Record<string, string[]> } };
-        let errorMessage =
-          err?.message ||
-          (locale === "ar"
-            ? "فشل في تقديم الطلب. يرجى التاكد من رفع كافة المستندات والبيانات المطلوبة."
-            : "Failed to submit application. Please make sure all required documents and details are attached.");
+        const err = error as {
+          message?: string;
+          status?: number;
+          data?: { errors?: Record<string, string[]> };
+        };
+        let errorMessage = err?.message || t("wizard.submissionError");
 
         if (err?.data?.errors) {
           const formatted = Object.values(err.data.errors).flat().join(" - ");
@@ -846,10 +955,7 @@ export function ApplicationWizard() {
           lowerMsg.includes("tawjihi") ||
           lowerMsg.includes("سجل توجيهي")
         ) {
-          errorMessage =
-            locale === "ar"
-              ? "لا يوجد سجل توجيهي مرتبط برقم الهوية الخاص بك. يرجى التأكد من رقم الهوية أو مراجعة القبول والتسجيل."
-              : "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions.";
+          errorMessage = t("noTawjihiRecordMessage");
         }
 
         toast.error(errorMessage);
@@ -877,19 +983,17 @@ export function ApplicationWizard() {
             <AlertCircle className="size-8 text-amber-600 dark:text-amber-400" />
           </div>
           <h2 className="text-xl font-bold text-amber-900 dark:text-amber-200">
-            {locale === "ar" ? "تأكيد الحساب مطلوب" : "Account Verification Required"}
+            {t("wizard.accountVerificationRequired")}
           </h2>
           <p className="mt-2 text-base text-amber-800 dark:text-amber-300">
-            {locale === "ar"
-              ? "يرجى تفعيل حسابك قبل تعبئة طلب الالتحاق."
-              : "Please verify your account before filling out the admission application."}
+            {t("wizard.verifyAccountBeforeApplication")}
           </p>
           <div className="mt-6 flex justify-center">
             <Link
               href={withLocale(locale, routes.verifyOtp)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
             >
-              {locale === "ar" ? "الانتقال لتفعيل الحساب" : "Go to Account Verification"}
+              {t("wizard.goToAccountVerification")}
             </Link>
           </div>
         </div>
@@ -902,16 +1006,15 @@ export function ApplicationWizard() {
       {noOpenCycle && (
         <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm font-bold shadow-sm">
           <AlertCircle className="size-5 shrink-0 text-red-600" />
-          <span>
-            {locale === "ar"
-              ? "تنبيه: لا توجد دورة قبول مفتوحة حاليًا في الجامعة."
-              : "Notice: There is currently no open admission cycle available."}
-          </span>
+          <span>{t("wizard.noOpenCycle")}</span>
         </div>
       )}
 
       {applicationTypeError && (
-        <div role="alert" className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800 shadow-sm">
+        <div
+          role="alert"
+          className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800 shadow-sm"
+        >
           <AlertCircle className="size-5 shrink-0 text-red-600" />
           <span>{applicationTypeError}</span>
           {applicationTypesQuery.isError && (
@@ -921,14 +1024,17 @@ export function ApplicationWizard() {
               onClick={() => void applicationTypesQuery.refetch()}
               className="shrink-0 underline disabled:opacity-50"
             >
-              {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+              {t("wizard.retry")}
             </button>
           )}
         </div>
       )}
       {requiresApplicationType && applicationTypesQuery.isPending && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {locale === "ar" ? "جارٍ تحميل أنواع الطلبات…" : "Loading application types…"}
+        <p
+          role="status"
+          className="text-sm text-muted-foreground"
+        >
+          {t("wizard.loadingApplicationTypes")}
         </p>
       )}
 
@@ -937,9 +1043,10 @@ export function ApplicationWizard() {
         {/* Mobile Info */}
         <div className="flex items-center justify-between md:hidden">
           <span className="text-xs font-bold text-muted-foreground">
-            {locale === "ar"
-              ? `الخطوة ${currentStep} من ${totalSteps}`
-              : `Step ${currentStep} of ${totalSteps}`}
+            {t("wizard.stepProgress", {
+              current: currentStep,
+              total: totalSteps,
+            })}
           </span>
           <span className="text-sm font-extrabold text-primary">
             {t(`steps.${currentStep}`)}
@@ -959,8 +1066,7 @@ export function ApplicationWizard() {
             className="absolute left-4 top-4 h-0.5 bg-primary transition-all duration-300 z-0"
             style={{
               width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`,
-              right: locale === "ar" ? "auto" : undefined,
-              left: locale === "ar" ? undefined : "1rem",
+              ...stepProgressOffset(locale),
             }}
           />
 
@@ -984,9 +1090,13 @@ export function ApplicationWizard() {
                 <div
                   className={cn(
                     "flex size-9 items-center justify-center rounded-full border-2 text-xs font-extrabold transition-all duration-200",
-                    isCompleted && "bg-primary border-primary text-primary-foreground",
-                    isActive && "bg-background border-primary text-primary ring-4 ring-primary/10 scale-105",
-                    !isCompleted && !isActive && "bg-background border-muted text-muted-foreground group-hover:border-muted-foreground"
+                    isCompleted &&
+                      "bg-primary border-primary text-primary-foreground",
+                    isActive &&
+                      "bg-background border-primary text-primary ring-4 ring-primary/10 scale-105",
+                    !isCompleted &&
+                      !isActive &&
+                      "bg-background border-muted text-muted-foreground group-hover:border-muted-foreground",
                   )}
                 >
                   {isCompleted ? <Check className="size-4" /> : stepNum}
@@ -996,7 +1106,7 @@ export function ApplicationWizard() {
                     "mt-2 text-[10px] font-bold max-w-[75px] text-center leading-normal transition truncate",
                     isActive && "text-primary scale-105",
                     isCompleted && "text-muted-foreground",
-                    !isActive && !isCompleted && "text-muted-foreground"
+                    !isActive && !isCompleted && "text-muted-foreground",
                   )}
                 >
                   {t(`steps.${stepNum}`)}
@@ -1050,9 +1160,15 @@ export function ApplicationWizard() {
         {currentStep === 7 && (
           <PreferencesStep
             selectedIds={state.preferences.preferences}
-            admissionCycleId={applicationId ? existingApplication?.admissionCycleId : activeCycleId}
+            admissionCycleId={
+              applicationId
+                ? existingApplication?.admissionCycleId
+                : activeCycleId
+            }
             desiredStudyLevel={state.qualificationData.desired_study_level}
-            onChange={(updatedIds) => updateSection("preferences", { preferences: updatedIds })}
+            onChange={(updatedIds) =>
+              updateSection("preferences", { preferences: updatedIds })
+            }
           />
         )}
         {currentStep === 8 && (
@@ -1092,13 +1208,19 @@ export function ApplicationWizard() {
           className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-bold text-foreground hover:bg-muted transition active:scale-95 w-full sm:w-auto"
         >
           <ArrowLeft className="size-4 rtl:rotate-180" />
-          {locale === "ar" ? "السابق" : "Previous"}
+          {t("wizard.previous")}
         </button>
 
         <button
           type="button"
           onClick={handleNext}
-          disabled={isSubmitting || applicationTypeBlocked || (currentStep === totalSteps && loadedProfile !== null && !hasTawjihiRecord)}
+          disabled={
+            isSubmitting ||
+            applicationTypeBlocked ||
+            (currentStep === totalSteps &&
+              loadedProfile !== null &&
+              !hasTawjihiRecord)
+          }
           className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-extrabold text-primary-foreground shadow-md hover:bg-primary/95 transition hover:shadow-lg active:scale-95 disabled:opacity-50 w-full sm:w-auto"
         >
           {isSubmitting ? (
@@ -1106,11 +1228,11 @@ export function ApplicationWizard() {
           ) : currentStep === totalSteps ? (
             <>
               <Save className="size-4" />
-              {locale === "ar" ? "اعتماد وإرسال الطلب" : "Submit Admission Application"}
+              {t("wizard.submitApplication")}
             </>
           ) : (
             <>
-              {locale === "ar" ? "التالي" : "Next"}
+              {t("wizard.next")}
               <ArrowRight className="size-4 rtl:rotate-180" />
             </>
           )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CheckCheck, Filter, Search, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMarkAllNotificationsAsReadMutation } from "@/hooks/queries/use-notifications-queries";
@@ -8,9 +8,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 export function NotificationsToolbar() {
+  const messagesT = useTranslations();
   const t = useTranslations("notifications");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const markAllMutation = useMarkAllNotificationsAsReadMutation();
 
@@ -24,9 +23,9 @@ export function NotificationsToolbar() {
   async function handleMarkAllRead() {
     try {
       await markAllMutation.mutateAsync();
-      toast.success(isAr ? "تم تحديد جميع الإشعارات كمقروءة" : "All notifications marked as read");
+      toast.success(messagesT("notifications.notificationsToolbar.text1"));
     } catch {
-      toast.error(isAr ? "فشل العملية" : "Failed to mark notifications as read");
+      toast.error(messagesT("notifications.notificationsToolbar.text2"));
     }
   }
 
@@ -43,7 +42,7 @@ export function NotificationsToolbar() {
     <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)] space-y-4">
       <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
         <h3 className="text-sm font-bold text-muted-foreground">
-          {isAr ? "تصفية وتظليل الإشعارات" : "Filter & Search Notifications"}
+          {messagesT("notifications.notificationsToolbar.h31")}
         </h3>
 
         <button
@@ -57,7 +56,7 @@ export function NotificationsToolbar() {
           ) : (
             <CheckCheck className="size-3.5" />
           )}
-          {isAr ? "تحديد الكل كمقروء" : "Mark All as Read"}
+          {messagesT("notifications.notificationsToolbar.button1")}
         </button>
       </div>
 

@@ -1,25 +1,25 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo } from "react";
-import { useLocale } from "next-intl";
 import { useAdminReportsQuery } from "@/hooks/queries/use-admin-reports-queries";
 import { AdminKpiCard } from "./admin-kpi-card";
 import type { AdminKpiCard as KpiCardType } from "../data/admin-dashboard.data";
 
 export function AdminKpiGrid() {
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const messagesT = useTranslations();
   const { data: reports, isLoading } = useAdminReportsQuery();
 
   const cards: KpiCardType[] = useMemo(() => {
     if (isLoading) {
       return [
-        { id: "total", label: isAr ? "إجمالي الطلبات" : "Total Applications", value: "..." },
-        { id: "review", label: isAr ? "قيد المراجعة" : "Under Review", value: "...", variant: "warning" },
-        { id: "missing", label: isAr ? "معادة للاستكمال" : "Returned / Revision", value: "..." },
-        { id: "accepted", label: isAr ? "الطلبات المقبولة" : "Accepted", value: "...", variant: "success" },
-        { id: "rejected", label: isAr ? "الطلبات المرفوضة" : "Rejected", value: "...", variant: "danger" },
-        { id: "cancelled", label: isAr ? "الطلبات الملغاة" : "Cancelled", value: "..." },
+        { id: "total", label: messagesT("admin.totalApplications"), value: "..." },
+        { id: "review", label: messagesT("dashboard.underReview"), value: "...", variant: "warning" },
+        { id: "missing", label: messagesT("admin.dashboard.adminKpiGrid.text1"), value: "..." },
+        { id: "accepted", label: messagesT("admin.dashboard.adminKpiGrid.text2"), value: "...", variant: "success" },
+        { id: "rejected", label: messagesT("reports.cards.rejected.label"), value: "...", variant: "danger" },
+        { id: "cancelled", label: messagesT("admin.kpi.cancelled"), value: "..." },
       ];
     }
 
@@ -27,14 +27,14 @@ export function AdminKpiGrid() {
     const byStatus = reports?.byStatus;
 
     if (isReportsFailed) {
-      const unavailable = isAr ? "غير متوفر" : "Unavailable";
+      const unavailable = messagesT("profile.unavailable");
       return [
-        { id: "total", label: isAr ? "إجمالي الطلبات" : "Total Applications", value: unavailable },
-        { id: "review", label: isAr ? "قيد المراجعة" : "Under Review", value: unavailable, variant: "warning" },
-        { id: "missing", label: isAr ? "معادة للاستكمال" : "Returned / Revision", value: unavailable },
-        { id: "accepted", label: isAr ? "الطلبات المقبولة" : "Accepted", value: unavailable, variant: "success" },
-        { id: "rejected", label: isAr ? "الطلبات المرفوضة" : "Rejected", value: unavailable, variant: "danger" },
-        { id: "cancelled", label: isAr ? "الطلبات الملغاة" : "Cancelled", value: unavailable },
+        { id: "total", label: messagesT("admin.totalApplications"), value: unavailable },
+        { id: "review", label: messagesT("dashboard.underReview"), value: unavailable, variant: "warning" },
+        { id: "missing", label: messagesT("admin.dashboard.adminKpiGrid.text1"), value: unavailable },
+        { id: "accepted", label: messagesT("admin.dashboard.adminKpiGrid.text2"), value: unavailable, variant: "success" },
+        { id: "rejected", label: messagesT("reports.cards.rejected.label"), value: unavailable, variant: "danger" },
+        { id: "cancelled", label: messagesT("admin.kpi.cancelled"), value: unavailable },
       ];
     }
 
@@ -81,39 +81,39 @@ export function AdminKpiGrid() {
     return [
       {
         id: "total",
-        label: isAr ? "إجمالي الطلبات" : "Total Applications",
+        label: messagesT("admin.totalApplications"),
         value: String(totalCount),
       },
       {
         id: "review",
-        label: isAr ? "قيد المراجعة" : "Under Review",
+        label: messagesT("dashboard.underReview"),
         value: String(reviewCount),
         variant: "warning",
       },
       {
         id: "missing",
-        label: isAr ? "معادة للاستكمال" : "Returned / Revision",
+        label: messagesT("admin.dashboard.adminKpiGrid.text1"),
         value: String(returnedCount),
       },
       {
         id: "accepted",
-        label: isAr ? "الطلبات المقبولة" : "Accepted",
+        label: messagesT("admin.dashboard.adminKpiGrid.text2"),
         value: String(acceptedCount),
         variant: "success",
       },
       {
         id: "rejected",
-        label: isAr ? "الطلبات المرفوضة" : "Rejected",
+        label: messagesT("reports.cards.rejected.label"),
         value: String(rejectedCount),
         variant: "danger",
       },
       {
         id: "cancelled",
-        label: isAr ? "الطلبات الملغاة" : "Cancelled",
+        label: messagesT("admin.kpi.cancelled"),
         value: String(cancelledCount),
       },
     ];
-  }, [reports, isLoading, isAr]);
+  }, [reports, isLoading, messagesT]);
 
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">

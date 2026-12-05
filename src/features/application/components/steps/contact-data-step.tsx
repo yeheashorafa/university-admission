@@ -1,12 +1,13 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import type { ContactData } from "../../types/application-form.types";
 import {
   governorates,
   citiesByGovernorate,
   neighborhoodsByCity,
+  getOptionName,
 } from "../../data/palestine-addresses.data";
 
 type ContactDataStepProps = {
@@ -16,6 +17,8 @@ type ContactDataStepProps = {
 
 export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
   const locale = useLocale();
+  const t = useTranslations("application");
+  const profileT = useTranslations("profile");
 
   const availableCities = useMemo(() => {
     if (!data.governorate) return [];
@@ -31,19 +34,17 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
     <div className="space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">
-          {locale === "ar" ? "5. بيانات العنوان والاتصال" : "5. Address & Contact Data"}
+          {t("steps.contactData.heading", { number: 5 })}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {locale === "ar"
-            ? "يرجى اختيار المحافظة والمدينة والحي لتحديد عنوانك بالتفصيل."
-            : "Please select your governorate, city, and neighborhood to define your details."}
+          {t("steps.contactData.description")}
         </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "المحافظة *" : "Governorate *"}
+            {profileT("governorate")} *
           </label>
           <select
             value={data.governorate}
@@ -57,10 +58,13 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
             }}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
           >
-            <option value="">{locale === "ar" ? "اختر المحافظة" : "Select Governorate"}</option>
+            <option value="">{profileT("selectGovernorate")}</option>
             {governorates.map((g) => (
-              <option key={g.id} value={g.id}>
-                {locale === "ar" ? g.nameAr : g.nameEn}
+              <option
+                key={g.id}
+                value={g.id}
+              >
+                {getOptionName(g, locale)}
               </option>
             ))}
           </select>
@@ -68,7 +72,7 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "المدينة *" : "City / Town *"}
+            {t("steps.contactData.cityLabel")}
           </label>
           <select
             value={data.city}
@@ -82,10 +86,13 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
             }}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none disabled:opacity-50 disabled:bg-muted"
           >
-            <option value="">{locale === "ar" ? "اختر المدينة" : "Select City"}</option>
+            <option value="">{t("steps.contactData.selectCity")}</option>
             {availableCities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {locale === "ar" ? c.nameAr : c.nameEn}
+              <option
+                key={c.id}
+                value={c.id}
+              >
+                {getOptionName(c, locale)}
               </option>
             ))}
           </select>
@@ -93,7 +100,7 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "الحي / المنطقة *" : "Neighborhood *"}
+            {t("steps.contactData.neighborhoodLabel")}
           </label>
           <select
             value={data.neighborhood}
@@ -101,10 +108,15 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
             onChange={(e) => onChange({ neighborhood: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none disabled:opacity-50 disabled:bg-muted"
           >
-            <option value="">{locale === "ar" ? "اختر الحي" : "Select Neighborhood"}</option>
+            <option value="">
+              {t("steps.contactData.selectNeighborhood")}
+            </option>
             {availableNeighborhoods.map((n) => (
-              <option key={n.id} value={n.id}>
-                {locale === "ar" ? n.nameAr : n.nameEn}
+              <option
+                key={n.id}
+                value={n.id}
+              >
+                {getOptionName(n, locale)}
               </option>
             ))}
           </select>
@@ -112,20 +124,20 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "الشارع / تفاصيل إضافية" : "Street / Additional Details"}
+            {t("steps.contactData.streetLabel")}
           </label>
           <input
             type="text"
             value={data.street}
             onChange={(e) => onChange({ street: e.target.value })}
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder={locale === "ar" ? "مثال: شارع الجلاء، بجوار مسجد الهداية" : "Example: Jalaa Street, near Hidayah mosque"}
+            placeholder={t("steps.contactData.streetPlaceholder")}
           />
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "البريد الإلكتروني *" : "Email Address *"}
+            {profileT("emailAddress")} *
           </label>
           <input
             type="email"
@@ -138,12 +150,14 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "رقم الهاتف الأرضي" : "Landline Phone"}
+            {t("steps.contactData.landlineLabel")}
           </label>
           <input
             type="text"
             value={data.phone}
-            onChange={(e) => onChange({ phone: e.target.value.replace(/\D/g, "") })}
+            onChange={(e) =>
+              onChange({ phone: e.target.value.replace(/\D/g, "") })
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="0828XXXXX"
           />
@@ -151,12 +165,14 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
-            {locale === "ar" ? "رقم الجوال الشخصي *" : "Mobile Phone *"}
+            {t("steps.contactData.mobileLabel")}
           </label>
           <input
             type="text"
             value={data.mobile}
-            onChange={(e) => onChange({ mobile: e.target.value.replace(/\D/g, "") })}
+            onChange={(e) =>
+              onChange({ mobile: e.target.value.replace(/\D/g, "") })
+            }
             className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
             placeholder="059XXXXXXX"
           />
