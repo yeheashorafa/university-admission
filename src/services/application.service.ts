@@ -19,7 +19,6 @@ export type ApplicationPreference = {
 
 export type StudentEligibility = {
   eligible_program_ids: number[];
-  excluded_programs: { program_id: number; reason: "missing_average" | "below_minimum"; minimum_average: number }[];
 };
 
 export async function getStudentEligibility(cycleId: string | number): Promise<StudentEligibility> {

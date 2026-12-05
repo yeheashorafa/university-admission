@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
+import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
 import { useStudentEligibilityQuery } from "@/hooks/queries/use-application-queries";
 import { ArrowUp, ArrowDown, Trash2, Plus, School, Loader2 } from "lucide-react";
 import {
@@ -46,6 +47,7 @@ export function PreferencesStep({
   const { data: facultyProgramsData, isLoading: isLoadingPrograms } =
     useFacultyProgramsQuery(activeFacultyId);
 
+  const { data: secondarySchoolRecord, isSuccess: hasSchoolRecordResponse } = useMySecondarySchoolRecordQuery();
   const { data: eligibility, isError: eligibilityError } = useStudentEligibilityQuery(admissionCycleId);
 
   const availablePrograms: ProgramViewModel[] = useMemo(() => {
@@ -84,13 +86,15 @@ export function PreferencesStep({
   };
 
   const safeFacultiesList = Array.isArray(facultiesList) ? facultiesList : [];
-  const eligibleIds = new Set((eligibility?.eligible_program_ids ?? []).map(String));
+  const eligibleProgramIds = Array.isArray(eligibility?.eligible_program_ids)
+    ? eligibility.eligible_program_ids
+    : [];
+  const eligibleIds = new Set(eligibleProgramIds.map(String));
   const safeAvailablePrograms = availablePrograms.filter((program) => eligibleIds.has(program.id));
-  const missingAverage = eligibility?.excluded_programs.some((program) => program.reason === "missing_average");
-  const facultyProgramIds = new Set(availablePrograms.map((program) => program.id));
-  const hiddenByThreshold = (eligibility?.excluded_programs ?? []).filter(
-    (program) => program.reason === "below_minimum" && facultyProgramIds.has(String(program.program_id))
-  ).length;
+  const missingAverage = hasSchoolRecordResponse && secondarySchoolRecord?.average == null;
+  const hiddenCount = eligibility && !eligibilityError
+    ? availablePrograms.length - safeAvailablePrograms.length
+    : 0;
 
   const desiredLevelLabel = useMemo(() => {
     if (!desiredStudyLevel) return null;
@@ -171,9 +175,9 @@ export function PreferencesStep({
                 </p>
               )}
 
-              {hiddenByThreshold > 0 && (
+              {hiddenCount > 0 && (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {t("preferences.hiddenByThreshold")}
+                  {t("preferences.hiddenCount", { count: hiddenCount })}
                 </p>
               )}
 
@@ -277,11 +281,6 @@ export function PreferencesStep({
                         <h5 className="font-bold text-xs text-foreground truncate">
                           {availablePrograms.find((p) => String(p.id) === String(id))?.name || t("preferences.programFallback", { id })}
                         </h5>
-                        {eligibility?.excluded_programs.some((program) => String(program.program_id) === String(id)) && (
-                          <p className="text-xs text-destructive">
-                            {t("preferences.removeIneligible")}
-                          </p>
-                        )}
                       </div>
                     </div>
 
