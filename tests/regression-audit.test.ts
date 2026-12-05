@@ -5,6 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { NextIntlClientProvider } from "next-intl";
+import { formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
@@ -73,6 +74,19 @@ const mockRouter = {
   replace: () => {},
   prefetch: () => {},
 };
+
+test("application dates use Gaza winter and summer offsets", () => {
+  const options = { locale: "en-GB", dateStyle: "short", timeStyle: "short" } as const;
+
+  assert.equal(formatAppDateTime("2026-01-15T22:30:00Z", options), "16/01/2026, 00:30");
+  assert.equal(formatAppDateTime("2026-07-15T22:30:00Z", options), "16/07/2026, 01:30");
+});
+
+test("application date formatting returns an empty string for missing or invalid dates", () => {
+  for (const value of [null, undefined, "not a date", new Date(NaN)]) {
+    assert.equal(formatAppDateTime(value), "");
+  }
+});
 
 function renderWithProviders(
   element: React.ReactElement,
