@@ -592,7 +592,7 @@
       "missingAverageNotice": "A secondary-school average in your official record is required to show programs with a minimum.",
       "eligibilityError": "Could not load your program eligibility. Please refresh the page or try again later.",
       "noAvailablePrograms": "No eligible programs are available for this faculty.",
-      "hiddenByThreshold": "Some programs are hidden because your average is below their minimum requirement.",
+      "hiddenCount": "{count, plural, one {# program is hidden.} other {# programs are hidden.}}",
       "added": "Added",
       "notAvailable": "Not Available",
       "addToPreference": "Add to Preference",

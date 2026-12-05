@@ -1207,6 +1207,7 @@ test("direct social research route shows only the unavailable state", () => {
 
 test("preferences show only eligible programs and explain a missing secondary-school average", () => {
   const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.profile.secondarySchoolRecord, null);
   queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
   queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
     { id: 1, name_en: "Eligible program" },
@@ -1214,7 +1215,6 @@ test("preferences show only eligible programs and explain a missing secondary-sc
   ]);
   queryClient.setQueryData(queryKeys.student.eligibility(7), {
     eligible_program_ids: [1],
-    excluded_programs: [{ program_id: 2, reason: "missing_average", minimum_average: 80 }],
   });
 
   const html = renderWithProviders(
@@ -1236,7 +1236,7 @@ test("preferences show only eligible programs and explain a missing secondary-sc
   assert.doesNotMatch(html, /Some programs are hidden because your average is below/);
 });
 
-test("preferences show the threshold note only for hidden programs in the current faculty", () => {
+test("preferences hidden count equals faculty programs minus eligible faculty programs", () => {
   const queryClient = new QueryClient();
   queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
   queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
@@ -1244,11 +1244,7 @@ test("preferences show the threshold note only for hidden programs in the curren
     { id: 2, name_en: "Hidden program" },
   ]);
   queryClient.setQueryData(queryKeys.student.eligibility(7), {
-    eligible_program_ids: [1],
-    excluded_programs: [
-      { program_id: 2, reason: "below_minimum", minimum_average: 80 },
-      { program_id: 99, reason: "below_minimum", minimum_average: 70 },
-    ],
+    eligible_program_ids: [1, 99],
   });
 
   const html = renderWithProviders(
@@ -1264,8 +1260,44 @@ test("preferences show the threshold note only for hidden programs in the curren
     { locale: "en" },
   );
 
-  assert.match(html, /Some programs are hidden because your average is below their minimum requirement/);
+  assert.match(html, /1 program is hidden/);
+  assert.doesNotMatch(html, /below their minimum|Remove this program/);
   assert.doesNotMatch(html, /Hidden program/);
+});
+
+test("preferences tolerate missing response arrays and derive the missing-average note from the school record", () => {
+  for (const [eligibility, average, hiddenCount] of [
+    [{}, 85, 2],
+    [{ eligible_program_ids: null }, 0, 2],
+    [{ eligible_program_ids: [1, 2, 99] }, null, 0],
+  ] as const) {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(queryKeys.profile.secondarySchoolRecord, { average });
+    queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
+    queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+      { id: 1, name_en: "First program" },
+      { id: 2, name_en: "Second program" },
+    ]);
+    queryClient.setQueryData(queryKeys.student.eligibility(7), eligibility);
+    const html = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(PreferencesStep, {
+          admissionCycleId: 7,
+          selectedIds: [2],
+          onChange: () => {},
+        }),
+      ),
+      { locale: "en" },
+    );
+    if (hiddenCount) {
+      assert.match(html, /2 programs are hidden/);
+    } else {
+      assert.doesNotMatch(html, /programs are hidden/);
+    }
+    assert.equal(html.includes("secondary-school average"), average === null);
+    assert.doesNotMatch(html, /below their minimum|Remove this program/);
+    queryClient.clear();
+  }
 });
 
 test("profile display names never cross the active language script", () => {
