@@ -32,9 +32,12 @@ export function AdminSecondarySchoolRecordsPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  
+
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: currentYear - 1990 + 1 }, (_, i) => currentYear - i);
+  const years = Array.from(
+    { length: currentYear - 1990 + 1 },
+    (_, i) => currentYear - i,
+  );
 
   const importMutation = useImportSecondarySchoolRecordsMutation();
 
@@ -92,9 +95,9 @@ export function AdminSecondarySchoolRecordsPage() {
     setSuccessMessage(null);
 
     try {
-      const res = await importMutation.mutateAsync({ 
-        file: selectedFile, 
-        graduationYear: parseInt(graduationYear, 10) 
+      const res = await importMutation.mutateAsync({
+        file: selectedFile,
+        graduationYear: parseInt(graduationYear, 10),
       });
       const displayMsg = res?.message || t("fileReceivedProcessing");
       setSuccessMessage(displayMsg);
@@ -190,7 +193,10 @@ export function AdminSecondarySchoolRecordsPage() {
             >
               <option value="">{t("selectGraduationYear")}</option>
               {years.map((year) => (
-                <option key={year} value={year}>
+                <option
+                  key={year}
+                  value={year}
+                >
                   {year}
                 </option>
               ))}
@@ -209,8 +215,8 @@ export function AdminSecondarySchoolRecordsPage() {
               isDragOver
                 ? "border-primary bg-primary/10"
                 : selectedFile
-                ? "border-emerald-500/50 bg-emerald-500/5"
-                : "border-border hover:border-primary/50 hover:bg-muted/30"
+                  ? "border-emerald-500/50 bg-emerald-500/5"
+                  : "border-border hover:border-primary/50 hover:bg-muted/30"
             }`}
           >
             <input

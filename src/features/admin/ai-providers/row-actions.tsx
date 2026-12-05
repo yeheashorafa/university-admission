@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Swal from "sweetalert2";
+import { textDirection } from "@/lib/locale";
 import {
   useActivateAiProviderMutation, useDeleteAiProviderMutation, useTestAiProviderMutation,
 } from "@/hooks/queries/use-admin-ai-providers-queries";
@@ -52,7 +53,7 @@ export function AiProviderRowActions({ provider, active }: { provider: AiProvide
       cancelButtonText: t("cancel"),
       showCancelButton: true,
       focusCancel: true,
-      didOpen: (popup) => { popup.dir = locale === "ar" ? "rtl" : "ltr"; },
+      didOpen: (popup) => { popup.dir = textDirection(locale); },
     });
     if (!confirmation.isConfirmed) return;
 

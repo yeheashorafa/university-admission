@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isArabicLocale, pickLocalized } from "@/lib/locale";
 import { useLocale } from "next-intl";
 import { createTranslator } from "next-intl";
 import { ArrowLeft, ChevronDown, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -354,7 +355,7 @@ function FormBody({
   isSubmitting,
 }: Props) {
   const locale = useLocale();
-  const t = createTranslator({ locale, messages: editorMessages[locale === "ar" ? "ar" : "en"] });
+  const t = createTranslator({ locale, messages: editorMessages[locale as "ar" | "en"] });
   const { data: rawFaculties = [] } = useAdminFacultiesQuery();
   const faculties = rawFaculties as Record<string, unknown>[];
   const branchesQuery = useAdminBranchesQuery();
@@ -810,7 +811,7 @@ function FormBody({
                     <option value="">{t("fields.selectBranch")}</option>
                     {branches.map((b) => (
                       <option key={String(b.id)} value={String(b.id)}>
-                        {String(locale === "ar" ? b.name_ar || b.name_en : b.name_en || b.name_ar)}
+                        {String(pickLocalized(locale, b.name_ar as string, b.name_en as string))}
                       </option>
                     ))}
                   </select>
@@ -876,7 +877,7 @@ function FormBody({
             {links.map((link, index) => (
               <article key={`${link.url}-${index}`} className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-foreground">{locale === "ar" ? link.label_ar || link.label_en : link.label_en || link.label_ar}</h3>
+                  <h3 className="font-semibold text-foreground">{pickLocalized(locale, link.label_ar, link.label_en)}</h3>
                   <p className="mt-1 min-w-0 break-all text-sm leading-5 text-muted-foreground" dir="ltr">{link.url}</p>
                   <span className="mt-2 inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{link.kind === "study_plan" ? t("linkKinds.study_plan") : link.kind === "program_page" ? t("linkKinds.program_page") : link.kind === "other" ? t("linkKinds.other") : link.kind}</span>
                 </div>
@@ -995,7 +996,7 @@ function ProgramFormSection({
   children: React.ReactNode;
 }) {
   const locale = useLocale();
-  const sectionT = createTranslator({ locale, messages: editorMessages[locale === "ar" ? "ar" : "en"] });
+  const sectionT = createTranslator({ locale, messages: editorMessages[locale as "ar" | "en"] });
   return (
     <section id={`program-form-section-${id}`} className="rounded-xl border border-border bg-card">
       <button
@@ -1025,13 +1026,13 @@ function CareerTags({
   error?: ProgramFormError;
 }) {
   const locale = useLocale();
-  const t = createTranslator({ locale, messages: editorMessages[locale === "ar" ? "ar" : "en"] });
+  const t = createTranslator({ locale, messages: editorMessages[locale as "ar" | "en"] });
   const [draft, setDraft] = useState("");
 
   function addCareer() {
     const value = draft.trim();
     if (!value) return;
-    setRows((previous) => [...previous, locale === "ar" ? { ar: value, en: "" } : { ar: "", en: value }]);
+    setRows((previous) => [...previous, isArabicLocale(locale) ? { ar: value, en: "" } : { ar: "", en: value }]);
     setDraft("");
   }
 
@@ -1040,7 +1041,7 @@ function CareerTags({
       <div className="flex min-h-10 flex-wrap gap-2">
         {rows.map((row, index) => (
           <span key={`${row.ar}-${row.en}-${index}`} className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-medium text-foreground">
-            {locale === "ar" ? row.ar || row.en : row.en || row.ar}
+            {pickLocalized(locale, row.ar, row.en)}
             <button type="button" aria-label={t("remove")} onClick={() => setRows((previous) => previous.filter((_, i) => i !== index))} className="rounded-full text-muted-foreground hover:text-destructive">
               <X className="size-3.5" />
             </button>

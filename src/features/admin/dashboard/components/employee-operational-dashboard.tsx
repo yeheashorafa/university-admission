@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale , useTranslations} from "next-intl";
 import {
   FileCheck2,
   FileSearch,
@@ -24,6 +24,7 @@ import {
 } from "@/lib/utils/application-formatters";
 
 export function EmployeeOperationalDashboard() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
@@ -50,12 +51,10 @@ export function EmployeeOperationalDashboard() {
       {/* Employee Header */}
       <header className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
         <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          {isAr ? "لوحة مهام موظف القبول" : "Admission Employee Workspace"}
+          {messagesT("admin.dashboard.employeeOperationalDashboard.h11")}
         </h1>
         <p className="mt-2 leading-7 text-muted-foreground">
-          {isAr
-            ? "مرحباً بك. يرجى التركيز على المهام التشغيلية اليومية من تدقيق المستندات والمراجعة اليدوية للطلبات."
-            : "Welcome. Focus on daily operational tasks including document verification and manual application reviews."}
+          {messagesT("admin.dashboard.employeeOperationalDashboard.p1")}
         </p>
       </header>
 
@@ -75,13 +74,13 @@ export function EmployeeOperationalDashboard() {
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-primary">
-            {isAr ? "طلبات قيد المراجعة اليدوية" : "Pending Manual Reviews"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.h31")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAr ? "طلبات تتطلب قرار موظف القبول" : "Applications requiring decision"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.p2")}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-primary">
-            <span>{isAr ? "الانتقال إلى القائمة" : "Go to queue"}</span>
+            <span>{messagesT("admin.dashboard.employeeOperationalDashboard.span1")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -100,13 +99,13 @@ export function EmployeeOperationalDashboard() {
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-destructive">
-            {isAr ? "فشل التحقق الآلي (AI)" : "AI Verification Failures"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.h32")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAr ? "طلبات تتطلب فحصاً يدويأً دقيقاً" : "Requires careful manual check"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.p3")}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-destructive">
-            <span>{isAr ? "معالجة الحالات" : "Process cases"}</span>
+            <span>{messagesT("admin.dashboard.employeeOperationalDashboard.span2")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -125,13 +124,13 @@ export function EmployeeOperationalDashboard() {
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-secondary">
-            {isAr ? "مستندات بانتظار التحقق" : "Documents Pending Verification"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.h33")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAr ? "فحص واعتماد وثائق الطلبة" : "Verify and approve student document files"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.p4")}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-secondary">
-            <span>{isAr ? "بدء التدقيق" : "Start verification"}</span>
+            <span>{messagesT("admin.dashboard.employeeOperationalDashboard.span3")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -150,13 +149,13 @@ export function EmployeeOperationalDashboard() {
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-primary">
-            {isAr ? "طابور المراجعة التشغيلية" : "Manual Review Queue"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.h34")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAr ? "اتخاذ القرارات وتحديث الحالات" : "Make decisions and update status"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.p5")}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-primary">
-            <span>{isAr ? "استعراض الطابور" : "Review queue"}</span>
+            <span>{messagesT("admin.dashboard.employeeOperationalDashboard.span4")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -166,13 +165,13 @@ export function EmployeeOperationalDashboard() {
       <section className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-primary">
-            {isAr ? "الطلبات الحالية بانتظار إجرائك" : "Applications Awaiting Your Action"}
+            {messagesT("admin.dashboard.employeeOperationalDashboard.h21")}
           </h2>
           <Link
             href={withLocale(locale, routes.adminManualReview)}
             className="text-sm font-bold text-secondary hover:underline"
           >
-            {isAr ? "عرض الكل" : "View All"}
+            {messagesT("dashboard.viewAll")}
           </Link>
         </div>
 
@@ -180,24 +179,24 @@ export function EmployeeOperationalDashboard() {
           <table className="w-full text-start text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50 text-muted-foreground">
-                <th className="p-3 text-start">{isAr ? "رقم الطلب" : "App No"}</th>
-                <th className="p-3 text-start">{isAr ? "اسم الطالب" : "Student Name"}</th>
-                <th className="p-3 text-start">{isAr ? "البرنامج" : "Program"}</th>
-                <th className="p-3 text-start">{isAr ? "الحالة الحالية" : "Current Status"}</th>
-                <th className="p-3 text-center">{isAr ? "الإجراء" : "Action"}</th>
+                <th className="p-3 text-start">{messagesT("admin.dashboard.employeeOperationalDashboard.th1")}</th>
+                <th className="p-3 text-start">{messagesT("admin.documentVerification.fields.student-name")}</th>
+                <th className="p-3 text-start">{messagesT("studentStatusWorkflow.program")}</th>
+                <th className="p-3 text-start">{messagesT("studentStatusWorkflow.currentStatus")}</th>
+                <th className="p-3 text-center">{messagesT("application.steps.documents.action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {isLoading ? (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-muted-foreground">
-                    {isAr ? "جاري تحميل الطلبات..." : "Loading applications..."}
+                    {messagesT("admin.dashboard.employeeOperationalDashboard.td1")}
                   </td>
                 </tr>
               ) : manualReviewApps.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-muted-foreground">
-                    {isAr ? "لا توجد طلبات بانتظار إجرائك حالياً." : "No applications currently awaiting action."}
+                    {messagesT("admin.dashboard.employeeOperationalDashboard.td2")}
                   </td>
                 </tr>
               ) : (
@@ -217,12 +216,8 @@ export function EmployeeOperationalDashboard() {
                       <td className="p-3">
                         <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
                           {appStatus.includes("ai") || appStatus.includes("fail")
-                            ? isAr
-                              ? "فشل تحقق الذكاء الاصطناعي"
-                              : "AI Failed"
-                            : isAr
-                              ? "قيد المراجعة"
-                              : "Under Review"}
+                            ? messagesT("admin.dashboard.employeeOperationalDashboard.span5")
+                            : messagesT("dashboard.underReview")}
                         </span>
                       </td>
                       <td className="p-3 text-center">
@@ -233,7 +228,7 @@ export function EmployeeOperationalDashboard() {
                           )}
                           className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
                         >
-                          {isAr ? "تدقيق الطلب" : "Verify Application"}
+                          {messagesT("admin.dashboard.employeeOperationalDashboard.Link1")}
                         </Link>
                       </td>
                     </tr>

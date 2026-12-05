@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
@@ -23,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { isForwardedToHead, type HeadApplication } from "@/services/department-head.service";
 
 export function DepartmentHeadOperationalDashboard() {
+  const messagesT = useTranslations();
   const locale = useLocale();
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
@@ -60,12 +63,10 @@ export function DepartmentHeadOperationalDashboard() {
       {/* Faculty Head Header */}
       <header className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
         <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          {isAr ? "لوحة مهام رئيس الكلية" : "Faculty Head Workspace"}
+          {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h11")}
         </h1>
         <p className="mt-2 leading-7 text-muted-foreground">
-          {isAr
-            ? "مرحباً بك. تتيح لك هذه اللوحة متابعة والبت في طلبات الالتحاق المحولة لقسمك الأكاديمي."
-            : "Welcome. Review and decide on admission applications forwarded to your faculty."}
+          {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p1")}
         </p>
       </header>
 
@@ -89,27 +90,25 @@ export function DepartmentHeadOperationalDashboard() {
               {isAppsLoading ? (
                 <span data-testid="apps-loading-indicator" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   <Loader2 className="size-5 animate-spin" />
-                  <span>{isAr ? "جاري التحميل..." : "Loading..."}</span>
+                  <span>{messagesT("common.loading")}</span>
                 </span>
               ) : isAppsError ? (
-                <span data-testid="apps-error-indicator">{isAr ? "تعذر التحميل" : "Unavailable"}</span>
+                <span data-testid="apps-error-indicator">{messagesT("admin.dashboard.departmentHeadOperationalDashboard.span1")}</span>
               ) : (
                 <span data-testid="apps-count">{forwardedApps.length}</span>
               )}
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-primary">
-            {isAr ? "طلبات محولة بانتظار قرار الكلية" : "Forwarded Applications"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h31")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {isAppsError
-              ? (isAr ? "فشل استرجاع الطلبات من الخادم" : "Failed to load applications from server")
-              : (isAr
-                  ? "طلبات التحاق محولة من موظف القبول وتتطلب موافقة القسم"
-                  : "Applications forwarded by admission employee awaiting faculty decision")}
+              ? (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p2"))
+              : (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p3"))}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-primary">
-            <span>{isAr ? "الانتقال إلى قائمة الطلبات" : "View Applications"}</span>
+            <span>{messagesT("admin.dashboard.departmentHeadOperationalDashboard.span2")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -127,21 +126,19 @@ export function DepartmentHeadOperationalDashboard() {
               "text-2xl font-extrabold",
               isNotifsError ? "text-lg text-destructive" : "text-secondary"
             )}>
-              {isNotifsLoading ? "..." : isNotifsError ? (isAr ? "تعذر التحميل" : "Unavailable") : unreadNotifsCount}
+              {isNotifsLoading ? "..." : isNotifsError ? (messagesT("admin.dashboard.departmentHeadOperationalDashboard.span1")) : unreadNotifsCount}
             </span>
           </div>
           <h3 className="font-bold text-foreground group-hover:text-secondary">
-            {isAr ? "التنبيهات الأكاديمية الجديدة" : "Unread Notifications"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h32")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {isNotifsError
-              ? (isAr ? "فشل استرجاع الإشعارات من الخادم" : "Failed to load notifications from server")
-              : (isAr
-                  ? "الإشعارات الواردة بخصوص التحويلات والتحديثات الأكاديمية"
-                  : "Incoming notifications regarding forwarded files and academic updates")}
+              ? (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p4"))
+              : (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p5"))}
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-bold text-secondary">
-            <span>{isAr ? "عرض مركز التنبيهات" : "View Notifications"}</span>
+            <span>{messagesT("admin.dashboard.departmentHeadOperationalDashboard.span3")}</span>
             <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </div>
         </Link>
@@ -153,21 +150,17 @@ export function DepartmentHeadOperationalDashboard() {
               <ShieldAlert className="size-6" />
             </div>
             <span className="text-xs font-semibold rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
-              {isAr ? "نطاق أكاديمي" : "Academic Scope"}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.span4")}
             </span>
           </div>
           <h3 className="font-bold text-foreground">
-            {isAr ? "الإحصائيات الكلية للجامعة" : "University Global Statistics"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h33")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAr
-              ? "غير متوفرة في الحساب الأكاديمي (مخصصة لعميد القبول والإدارة فقط)"
-              : "Unavailable in academic account (restricted to Dean and Admin)"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p6")}
           </p>
           <div className="mt-4 text-xs text-muted-foreground">
-            {isAr
-              ? "يعرض النظام فقط الطلبات الموجهة لقسمكم الأكاديمي"
-              : "System only exposes applications scoped to your faculty"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.div1")}
           </div>
         </div>
       </section>
@@ -177,19 +170,17 @@ export function DepartmentHeadOperationalDashboard() {
         <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-xl font-bold text-primary">
-              {isAr ? "طابور الطلبات المحولة للقسم" : "Forwarded Applications Queue"}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h21")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {isAr
-                ? "قائمة الطلبات المحولة التي تحتاج إلى مراجعة أكاديمية واتخاذ قرار"
-                : "Applications forwarded to your faculty requiring academic evaluation"}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p7")}
             </p>
           </div>
           <Link
             href={withLocale(locale, routes.adminApplications)}
             className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"
           >
-            {isAr ? "عرض كافة الطلبات" : "View all applications"}
+            {messagesT("admin.dashboard.departmentHeadOperationalDashboard.Link1")}
             <ArrowIcon className="size-4" />
           </Link>
         </div>
@@ -202,7 +193,7 @@ export function DepartmentHeadOperationalDashboard() {
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center text-destructive">
             <AlertCircle className="size-8" />
             <p className="font-bold">
-              {isAr ? "تعذر تحميل الطلبات المحولة" : "Failed to load forwarded applications"}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p8")}
             </p>
             <p className="text-xs text-muted-foreground">
               {appsError instanceof Error ? appsError.message : String(appsError)}
@@ -212,12 +203,10 @@ export function DepartmentHeadOperationalDashboard() {
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 p-12 text-center text-muted-foreground">
             <FileCheck2 className="size-10 text-muted-foreground/50" />
             <p className="font-bold text-foreground">
-              {isAr ? "لا توجد طلبات محولة حالياً بانتظار قرار الكلية" : "No forwarded applications awaiting faculty decision"}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p9")}
             </p>
             <p className="text-sm">
-              {isAr
-                ? "سيتم إدراج أي طلب جديد يتم تحويله من قبل موظفي القبول فور وصوله."
-                : "Any application forwarded by admission staff will appear here immediately."}
+              {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p10")}
             </p>
           </div>
         ) : (
@@ -226,22 +215,22 @@ export function DepartmentHeadOperationalDashboard() {
               <thead>
                 <tr className="border-b border-border bg-muted/30 text-xs font-bold text-muted-foreground">
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "رقم الطلب" : "App #"}
+                    {messagesT("admin.dashboard.departmentHeadOperationalDashboard.th1")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "اسم الطالب" : "Student Name"}
+                    {messagesT("admin.documentVerification.fields.student-name")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "البرنامج" : "Program"}
+                    {messagesT("studentStatusWorkflow.program")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "تاريخ التحويل" : "Date"}
+                    {messagesT("admin.dashboard.departmentHeadOperationalDashboard.th2")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "الحالة" : "Status"}
+                    {messagesT("common.status")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {isAr ? "الإجراء" : "Action"}
+                    {messagesT("application.steps.documents.action")}
                   </th>
                 </tr>
               </thead>
@@ -275,7 +264,7 @@ export function DepartmentHeadOperationalDashboard() {
                         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
                       >
                         <Eye className="size-3.5" />
-                        {isAr ? "مراجعة والبت" : "Review"}
+                        {messagesT("admin.dashboard.departmentHeadOperationalDashboard.Link2")}
                       </Link>
                     </td>
                   </tr>

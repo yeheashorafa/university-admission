@@ -165,63 +165,63 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
 }
 
 export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
+  const messagesT = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
 
   return (
     <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
       <h2 className="mb-5 text-xl font-bold text-primary">
-        {isAr ? "تفاصيل الطلب ومعلومات الطالب" : "Application Details & Student Information"}
+        {messagesT("admin.applicationDetails.page.h21")}
       </h2>
 
       <div className="grid gap-4 md:grid-cols-2">
         <SummaryItem
           icon={User}
-          label={isAr ? "اسم الطالب" : "Student Name"}
+          label={messagesT("admin.documentVerification.fields.student-name")}
           value={application.studentName}
         />
 
         <SummaryItem
           icon={IdCard}
-          label={isAr ? "رقم الهوية" : "National ID"}
+          label={messagesT("auth.nationalId")}
           value={application.nationalId}
         />
 
         {application.studentSchoolId && application.studentSchoolId !== "—" && (
           <SummaryItem
             icon={GraduationCap}
-            label={isAr ? "رقم الجلوس / الرقم المدرسي" : "Seat Number / School ID"}
+            label={messagesT("admin.applicationDetails.page.div1")}
             value={application.studentSchoolId}
           />
         )}
 
         <SummaryItem
           icon={GraduationCap}
-          label={isAr ? "البرنامج الأكاديمي" : "Program"}
+          label={messagesT("admin.applicationDetails.page.div2")}
           value={application.selectedProgram}
         />
 
         <SummaryItem
           icon={FileText}
-          label={isAr ? "الكلية" : "Faculty"}
+          label={messagesT("programsDetails.faculty")}
           value={application.faculty}
         />
 
         <SummaryItem
           icon={Percent}
-          label={isAr ? "المعدل" : "Average"}
+          label={messagesT("studentStatusWorkflow.average")}
           value={application.average}
         />
 
         <SummaryItem
           icon={Calendar}
-          label={isAr ? "تاريخ التقديم" : "Submitted At"}
+          label={messagesT("admin.applicationDetails.page.div3")}
           value={formatDateTime(application.createdAt, locale)}
         />
 
         <SummaryItem
           icon={Calendar}
-          label={isAr ? "تاريخ التحديث" : "Updated At"}
+          label={messagesT("admin.applicationDetails.page.div4")}
           value={formatDateTime(application.updatedAt ?? application.createdAt, locale)}
         />
 
@@ -235,7 +235,7 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
           <div className="flex items-center gap-2.5 text-sky-800 dark:text-sky-300">
             <FileText className="size-5 shrink-0" />
             <p className="text-base font-bold">
-              {isAr ? "سبب التحويل من موظف القبول" : "Forwarding Reason from Admission Employee"}
+              {messagesT("admin.applicationDetails.page.p1")}
             </p>
           </div>
           <p
@@ -251,12 +251,10 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
           className="mt-5 rounded-[18px] border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-300"
         >
           <p className="font-bold">
-            {isAr ? "سبب التحويل من موظف القبول:" : "Forwarding Reason from Admission Employee:"}
+            {messagesT("admin.applicationDetails.page.p2")}
           </p>
           <p className="mt-1">
-            {isAr
-              ? "سبب التحويل غير متوفر في استجابة الخادم."
-              : "Forwarding reason is not available in the server response."}
+            {messagesT("admin.applicationDetails.page.p3")}
           </p>
         </div>
       ) : null}
@@ -267,7 +265,7 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
           className="mt-5 rounded-[18px] border border-amber-300/40 bg-amber-500/10 p-4"
         >
           <p className="font-bold text-amber-700 dark:text-amber-300">
-            {isAr ? "الملاحظات وتفاصيل القرار" : "Notes & Decision Details"}
+            {messagesT("admin.applicationDetails.page.p4")}
           </p>
           <p className="mt-2 text-sm leading-6 text-foreground">
             {application.rejectionNote ?? application.missingDocumentsNote}

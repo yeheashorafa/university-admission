@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
-import { useLocale } from "next-intl";
 import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes } from "@/constants/routes";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
@@ -14,8 +15,7 @@ import type { ReportsChartItem } from "@/features/admin/reports/utils/admin-repo
 import { BarChart3, Clock, FileText, Loader2, AlertCircle } from "lucide-react";
 
 export function DeanReportsPage() {
-  const locale = useLocale();
-  const isAr = locale === "ar";
+  const messagesT = useTranslations();
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
 
   const { data: reports, isLoading, isError, error } = useDeanReportsQuery(range);
@@ -67,12 +67,10 @@ export function DeanReportsPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-                {isAr ? "تقارير عمادة القبول والتسجيل" : "Admission Dean Reports"}
+                {messagesT("admin.deanReports.page.h11")}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {isAr
-                  ? "مؤشرات أداء القبول الإجمالية على مستوى الجامعة مصنفة حسب التواريخ والحالات"
-                  : "Comprehensive university-wide admission metrics scoped by date and status"}
+                {messagesT("admin.deanReports.page.p1")}
               </p>
             </div>
           </div>
@@ -85,14 +83,14 @@ export function DeanReportsPage() {
           <div className="flex flex-col items-center justify-center py-20 text-center bg-card rounded-[28px] border border-border shadow-sm">
             <Loader2 className="size-10 animate-spin text-primary mb-3" />
             <p className="text-sm font-bold text-muted-foreground">
-              {isAr ? "جاري تحميل التقارير والإحصائيات..." : "Loading reports and analytics..."}
+              {messagesT("admin.deanReports.page.p2")}
             </p>
           </div>
         ) : isError ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center text-destructive">
             <AlertCircle className="size-10" />
             <h3 className="text-lg font-bold">
-              {isAr ? "تعذر تحميل تقارير العميد" : "Failed to load Dean reports"}
+              {messagesT("admin.deanReports.page.h31")}
             </h3>
             <p className="text-xs text-muted-foreground">
               {error instanceof Error ? error.message : String(error)}
@@ -105,7 +103,7 @@ export function DeanReportsPage() {
               <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-muted-foreground">
-                    {isAr ? "إجمالي الطلبات" : "Total Applications"}
+                    {messagesT("admin.totalApplications")}
                   </span>
                   <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <FileText className="size-5" />
@@ -114,17 +112,17 @@ export function DeanReportsPage() {
                 <p className="mt-4 text-3xl font-extrabold text-primary">
                   {totalApplications !== null
                     ? totalApplications
-                    : (isAr ? "غير متوفر" : "Unavailable")}
+                    : (messagesT("profile.unavailable"))}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {isAr ? "موزعة حسب الحالات الرسمية" : "Classified by official statuses"}
+                  {messagesT("admin.deanReports.page.p3")}
                 </p>
               </div>
 
               <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-muted-foreground">
-                    {isAr ? "حجم رفع الوثائق" : "Uploaded Documents"}
+                    {messagesT("admin.deanReports.page.span1")}
                   </span>
                   <div className="flex size-9 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
                     <BarChart3 className="size-5" />
@@ -133,17 +131,17 @@ export function DeanReportsPage() {
                 <p className="mt-4 text-3xl font-extrabold text-secondary">
                   {totalUploads !== null
                     ? totalUploads
-                    : (isAr ? "غير متوفر" : "Unavailable")}
+                    : (messagesT("profile.unavailable"))}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {isAr ? "إجمالي الملفات والوثائق المرفوعة" : "Total uploaded admission files"}
+                  {messagesT("admin.deanReports.page.p4")}
                 </p>
               </div>
 
               <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-muted-foreground">
-                    {isAr ? "متوسط وقت المراجعة" : "Avg Review Time"}
+                    {messagesT("admin.deanReports.page.span2")}
                   </span>
                   <div className="flex size-9 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
                     <Clock className="size-5" />
@@ -151,11 +149,11 @@ export function DeanReportsPage() {
                 </div>
                 <p className="mt-4 text-3xl font-extrabold text-amber-600">
                   {avgMinutesInReview !== null
-                    ? `${avgMinutesInReview} ${isAr ? "دقيقة" : "mins"}`
-                    : (isAr ? "غير متوفر" : "Unavailable")}
+                    ? `${avgMinutesInReview} ${messagesT("admin.deanReports.page.p5")}`
+                    : (messagesT("profile.unavailable"))}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {isAr ? "متوسط بقاء الطلب في مرحلة التدقيق" : "Average time in verification stage"}
+                  {messagesT("admin.deanReports.page.p6")}
                 </p>
               </div>
             </section>

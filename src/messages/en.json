@@ -2336,6 +2336,17 @@
             "description": "The lower-left corner has reduced scan quality, but the main data is readable."
           }
         }
+      },
+      "page": {
+        "h21": "Application Details & Student Information",
+        "div1": "Seat Number / School ID",
+        "div2": "Program",
+        "div3": "Submitted At",
+        "div4": "Updated At",
+        "p1": "Forwarding Reason from Admission Employee",
+        "p2": "Forwarding Reason from Admission Employee:",
+        "p3": "Forwarding reason is not available in the server response.",
+        "p4": "Notes & Decision Details"
       }
     },
     "manualReview": {
@@ -2569,6 +2580,24 @@
           "title": "Auto rejection suggested",
           "description": "The document has low confidence or a critical mismatch."
         }
+      },
+      "studentApplicationDocumentsTable": {
+        "text1": "approve",
+        "text2": "reject",
+        "text3": "Confirm Document {value0}",
+        "text4": "Are you sure you want to {value0} this document?",
+        "text5": "Success",
+        "text6": "Document has been {value0}.",
+        "h21": "Student Submitted Documents",
+        "p1": "Review documents for {value0} (App No: {value1})",
+        "div1": "No documents attached for this application yet.",
+        "th1": "File & Date",
+        "th2": "Status",
+        "th3": "Actions",
+        "button1": "Previewing",
+        "button2": "Preview document",
+        "button3": "Approve",
+        "button4": "Reject"
       }
     },
     "programs": {
@@ -3189,6 +3218,74 @@
       },
       "yes": "Yes",
       "no": "No"
+    },
+    "dashboard": {
+      "adminKpiGrid": {
+        "text1": "Returned / Revision",
+        "text2": "Accepted"
+      },
+      "departmentHeadOperationalDashboard": {
+        "h11": "Faculty Head Workspace",
+        "p1": "Welcome. Review and decide on admission applications forwarded to your faculty.",
+        "span1": "Unavailable",
+        "h31": "Forwarded Applications",
+        "p2": "Failed to load applications from server",
+        "p3": "Applications forwarded by admission employee awaiting faculty decision",
+        "span2": "View Applications",
+        "h32": "Unread Notifications",
+        "p4": "Failed to load notifications from server",
+        "p5": "Incoming notifications regarding forwarded files and academic updates",
+        "span3": "View Notifications",
+        "span4": "Academic Scope",
+        "h33": "University Global Statistics",
+        "p6": "Unavailable in academic account (restricted to Dean and Admin)",
+        "div1": "System only exposes applications scoped to your faculty",
+        "h21": "Forwarded Applications Queue",
+        "p7": "Applications forwarded to your faculty requiring academic evaluation",
+        "Link1": "View all applications",
+        "p8": "Failed to load forwarded applications",
+        "p9": "No forwarded applications awaiting faculty decision",
+        "p10": "Any application forwarded by admission staff will appear here immediately.",
+        "th1": "App #",
+        "th2": "Date",
+        "Link2": "Review"
+      },
+      "employeeOperationalDashboard": {
+        "h11": "Admission Employee Workspace",
+        "p1": "Welcome. Focus on daily operational tasks including document verification and manual application reviews.",
+        "h31": "Pending Manual Reviews",
+        "p2": "Applications requiring decision",
+        "span1": "Go to queue",
+        "h32": "AI Verification Failures",
+        "p3": "Requires careful manual check",
+        "span2": "Process cases",
+        "h33": "Documents Pending Verification",
+        "p4": "Verify and approve student document files",
+        "span3": "Start verification",
+        "h34": "Manual Review Queue",
+        "p5": "Make decisions and update status",
+        "span4": "Review queue",
+        "h21": "Applications Awaiting Your Action",
+        "th1": "App No",
+        "td1": "Loading applications...",
+        "td2": "No applications currently awaiting action.",
+        "span5": "AI Failed",
+        "Link1": "Verify Application"
+      }
+    },
+    "deanReports": {
+      "page": {
+        "h11": "Admission Dean Reports",
+        "p1": "Comprehensive university-wide admission metrics scoped by date and status",
+        "p2": "Loading reports and analytics...",
+        "h31": "Failed to load Dean reports",
+        "p3": "Classified by official statuses",
+        "span1": "Uploaded Documents",
+        "p4": "Total uploaded admission files",
+        "span2": "Avg Review Time",
+        "p5": "mins",
+        "p6": "Average time in verification stage"
+      }
     }
   },
   "applicationSubmitted": {
