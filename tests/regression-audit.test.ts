@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { NextIntlClientProvider } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
@@ -64,6 +64,7 @@ import {
   selectVisibleStatusApplication,
 } from "../src/features/status/utils/student-status-workflow";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
+import { applicationSteps } from "../src/features/application/data/application.data";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -75,6 +76,29 @@ const mockRouter = {
   replace: () => {},
   prefetch: () => {},
 };
+
+test("application wizard step titles, navigation, and review headings resolve in both locales", () => {
+  for (const [locale, messages, tawjihiHeading] of [
+    ["en", enMessages, "3. Tawjihi Academic Data"],
+    ["ar", arMessages, "3. بيانات التوجيهي الأكاديمية"],
+  ] as const) {
+    const t = createTranslator({
+      locale,
+      messages,
+      namespace: "application",
+      onError: (error) => { throw error; },
+    });
+
+    for (const step of applicationSteps) {
+      assert.ok(t(`steps.${step.id}`).trim());
+    }
+    for (const key of ["next", "previous", "submitApplication"] as const) {
+      assert.ok(t(`wizard.${key}`).trim());
+    }
+    assert.ok(t("steps.review.heading", { number: 10 }).trim());
+    assert.equal(t("steps.review.tawjihiHeading", { number: 3 }), tawjihiHeading);
+  }
+});
 
 test("application dates use Gaza winter and summer offsets", () => {
   const options = { locale: "en-GB", dateStyle: "short", timeStyle: "short" } as const;
