@@ -34,6 +34,7 @@ import { ApplicationSummaryCard } from "../src/features/admin/application-detail
 import { RoleGuard } from "../src/components/auth/role-guard";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
 import { ProgramDetailsHero } from "../src/features/programs/details/components/program-details-hero";
+import { ProgramInfoCards } from "../src/features/programs/details/components/program-info-cards";
 import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
@@ -1051,6 +1052,39 @@ test("missing English program name shows the translated placeholder without Arab
 
   assert.match(markup, /Name unavailable/);
   assert.doesNotMatch(markup, /اسم عربي/);
+});
+
+test("program details localize a recognized degree in both locales", () => {
+  const program = mapProgramToViewModel({ id: 1, degree: "bachelor" }, "en");
+
+  for (const [locale, label] of [["en", "Bachelor"], ["ar", "بكالوريوس"]]) {
+    for (const Component of [ProgramDetailsHero, ProgramInfoCards]) {
+      const markup = renderWithProviders(React.createElement(Component, { program }), { locale });
+      assert.ok(markup.includes(label));
+    }
+  }
+});
+
+test("program details omit an absent degree and display unknown degrees as provided", () => {
+  for (const Component of [ProgramDetailsHero, ProgramInfoCards]) {
+    const program = mapProgramToViewModel({ id: 1 }, "en");
+    const known = renderWithProviders(React.createElement(Component, {
+      program: { ...program, degree: "bachelor" },
+    }), { locale: "en" });
+    assert.match(known, /Bachelor/);
+
+    for (const degree of [undefined, "", "  "]) {
+      const markup = renderWithProviders(React.createElement(Component, {
+        program: { ...program, degree },
+      }), { locale: "en" });
+      assert.doesNotMatch(markup, /lucide-graduation-cap|lucide-book-open|Bachelor|>Degree</);
+    }
+
+    const unknown = renderWithProviders(React.createElement(Component, {
+      program: { ...program, degree: "Professional Certificate" },
+    }), { locale: "en" });
+    assert.match(unknown, /Professional Certificate/);
+  }
 });
 
 const guestAuth: CurrentAuthState = {
