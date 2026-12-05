@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Swal from "sweetalert2";
+import { APP_TIME_ZONE } from "@/lib/datetime";
 import { textDirection } from "@/lib/locale";
 import type { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 
@@ -67,7 +68,7 @@ export function AiConsentCard({ consent }: { consent: Consent }) {
         <>
           <p className="text-sm text-muted-foreground">
             {data?.granted_at
-              ? t("grantedOn", { date: format.dateTime(new Date(data.granted_at), { dateStyle: "medium", timeZone: "UTC" }) })
+              ? t("grantedOn", { date: format.dateTime(new Date(data.granted_at), { dateStyle: "medium", timeZone: APP_TIME_ZONE }) })
               : t("granted")}
           </p>
           <button type="button" className={buttonClass} disabled={saving}

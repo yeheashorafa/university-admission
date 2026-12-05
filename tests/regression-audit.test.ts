@@ -5,6 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { NextIntlClientProvider } from "next-intl";
+import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
@@ -74,6 +75,19 @@ const mockRouter = {
   prefetch: () => {},
 };
 
+test("application dates use Gaza winter and summer offsets", () => {
+  const options = { locale: "en-GB", dateStyle: "short", timeStyle: "short" } as const;
+
+  assert.equal(formatAppDateTime("2026-01-15T22:30:00Z", options), "16/01/2026, 00:30");
+  assert.equal(formatAppDateTime("2026-07-15T22:30:00Z", options), "16/07/2026, 01:30");
+});
+
+test("application date formatting returns an empty string for missing or invalid dates", () => {
+  for (const value of [null, undefined, "not a date", new Date(NaN)]) {
+    assert.equal(formatAppDateTime(value), "");
+  }
+});
+
 function renderWithProviders(
   element: React.ReactElement,
   options?: { locale?: string; auth?: CurrentAuthState }
@@ -93,7 +107,7 @@ function renderWithProviders(
         NextIntlClientProvider,
         {
           locale,
-          timeZone: "UTC",
+          timeZone: APP_TIME_ZONE,
           messages: locale === "ar" ? arMessages : enMessages,
           onError: (error) => {
             throw error;
@@ -959,7 +973,7 @@ test("catalog details render informative fees and branch-specific admission thre
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
-      timeZone: "UTC",
+      timeZone: APP_TIME_ZONE,
       messages: enMessages,
     }, React.createElement(ProgramContentSections, {
         program: {
@@ -997,7 +1011,7 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
-      timeZone: "UTC",
+      timeZone: APP_TIME_ZONE,
       messages: enMessages,
     }, React.createElement(ProgramContentSections, { program })),
   );
@@ -1011,7 +1025,7 @@ test("missing English content is labelled Arabic and empty catalog sections are 
   const arabic = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "ar",
-      timeZone: "UTC",
+      timeZone: APP_TIME_ZONE,
       messages: arMessages,
     }, React.createElement(ProgramContentSections, { program })),
   );
@@ -1030,7 +1044,7 @@ test("missing English program name shows the translated placeholder without Arab
   const markup = renderToStaticMarkup(
     React.createElement(NextIntlClientProvider, {
       locale: "en",
-      timeZone: "UTC",
+      timeZone: APP_TIME_ZONE,
       messages: enMessages,
     }, React.createElement(ProgramDetailsHero, { program })),
   );
@@ -1054,7 +1068,7 @@ function renderEnglishPage(element: React.ReactElement) {
       { value: mockRouter as unknown as React.ContextType<typeof AppRouterContext> },
       React.createElement(AuthProvider, { value: guestAuth },
         React.createElement(QueryClientProvider, { client: new QueryClient() },
-          React.createElement(NextIntlClientProvider, { locale: "en", timeZone: "UTC", messages: enMessages }, element),
+          React.createElement(NextIntlClientProvider, { locale: "en", timeZone: APP_TIME_ZONE, messages: enMessages }, element),
         ),
       ),
     ),
@@ -1239,7 +1253,7 @@ const consentAuth: CurrentAuthState = {
 
 const currentConsent: StudentAiConsent = {
   granted: true,
-  granted_at: "2026-03-09T12:00:00.000Z",
+  granted_at: "2026-07-15T22:30:00Z",
   withdrawn_at: null,
   consent_version: "2",
   required_version: "2",
@@ -1256,7 +1270,7 @@ function renderDocumentConsent(client: QueryClient, locale: "ar" | "en" = "en") 
   return renderToStaticMarkup(
     React.createElement(AuthProvider, { value: consentAuth },
       React.createElement(QueryClientProvider, { client },
-        React.createElement(NextIntlClientProvider, { locale, timeZone: "UTC", messages: locale === "ar" ? arMessages : enMessages },
+        React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages: locale === "ar" ? arMessages : enMessages },
           React.createElement(DocumentsStep, { documents: [], onChange: () => {} }),
         ),
       ),
@@ -1280,7 +1294,7 @@ test("missing or withdrawn AI consent disables upload and presents the agreement
   assert.match(english, /You need current consent/);
   assert.doesNotMatch(english, /Granted on/);
 
-  client.setQueryData(consentQueryKey, { ...currentConsent, granted: false, withdrawn_at: "2026-03-10T12:00:00.000Z" });
+  client.setQueryData(consentQueryKey, { ...currentConsent, granted: false, withdrawn_at: "2026-07-17T12:00:00.000Z" });
   const arabic = renderDocumentConsent(client, "ar");
   assertUploadDisabled(arabic, true);
   assert.match(arabic, /أوافق على إرسال المستندات/);
@@ -1288,12 +1302,12 @@ test("missing or withdrawn AI consent disables upload and presents the agreement
   assert.doesNotMatch(arabic, /تمت الموافقة في/);
 });
 
-test("current AI consent displays the date and withdrawal action and enables upload", () => {
+test("current AI consent displays the Gaza date and withdrawal action and enables upload", () => {
   const client = newConsentQueryClient();
   client.setQueryData(consentQueryKey, currentConsent);
   const html = renderDocumentConsent(client);
   assertUploadDisabled(html, false);
-  assert.match(html, /Granted on Mar 9, 2026/);
+  assert.match(html, /Granted on Jul 16, 2026/);
   assert.match(html, /Withdraw consent/);
   assert.doesNotMatch(html, /You need current consent/);
 });
@@ -1373,7 +1387,7 @@ function renderAiProviderComponent(
         user: { id: 1, name: "Test Admin", email: "admin@example.test", role: "admin" },
       },
     }, React.createElement(QueryClientProvider, { client },
-      React.createElement(NextIntlClientProvider, { locale, timeZone: "UTC", messages: locale === "ar" ? arMessages : enMessages },
+      React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages: locale === "ar" ? arMessages : enMessages },
         element,
       ),
     )),

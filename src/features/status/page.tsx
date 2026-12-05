@@ -11,6 +11,7 @@ import { StudentWorkflowTimeline } from "./components/student-workflow-timeline"
 import { StudentRequiredAction } from "./components/student-required-action";
 import { PortalNavbar } from "@/components/layouts/portal-navbar";
 import { routes } from "@/constants/routes";
+import { APP_TIME_ZONE } from "@/lib/datetime";
 import { PortalFooter } from "@/components/layouts/portal-footer";
 import { useStudentApplicationsQuery, useStudentApplicationDetailsQuery } from "@/hooks/queries/use-application-queries";
 import type { WorkflowApplication } from "@/features/admin/applications/data/applications-workflow.data";
@@ -60,7 +61,9 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             decision: "submitted",
             actorName: workflowT("actors.student"),
             note: `${t("currentStatus")}: ${workflowT(`statuses.${liveApp.status || "submitted"}`)}`,
-            createdAt: liveApp.createdAt || new Date().toLocaleString(),
+            createdAt: (liveApp.createdAt ? new Date(liveApp.createdAt) : new Date()).toLocaleString(locale, {
+              timeZone: APP_TIME_ZONE,
+            }),
           },
         ],
       } as WorkflowApplication)
