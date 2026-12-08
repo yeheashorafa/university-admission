@@ -44,12 +44,12 @@ export function ProgramCard({ program, locale }: ProgramCardProps) {
       </h3>
 
       {program.description && (
-        <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+        <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted-foreground">
           {program.description}
         </p>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
         {degreeLabel && (
           <InfoBox label={t("degree")} value={degreeLabel} />
         )}
