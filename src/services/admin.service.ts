@@ -75,7 +75,9 @@ export async function getAdminMasterCatalogPrograms() {
 }
 
 export async function getAdminAdmissionCycles() {
-  const response = await apiClient.get(ENDPOINTS.admin.admissionCycles);
+  const response = await apiClient.get(ENDPOINTS.admin.admissionCycles, {
+    params: { per_page: 100 },
+  });
   return extractArray(response.data);
 }
 
@@ -123,9 +125,25 @@ export async function deleteAdminFaculty(facultyId: string | number): Promise<vo
 
 // ---------- Admission Cycles CRUD ----------
 
+export type AdminAdmissionCycle = {
+  id: number;
+  name: string;
+  name_ar: string | null;
+  academic_year: string;
+  academic_year_ar: string | null;
+  semester: "first" | "second" | "summer";
+  starts_at: string;
+  ends_at: string;
+  is_active: boolean;
+  is_open: boolean;
+  applications_count?: number;
+};
+
 export type AdminAdmissionCyclePayload = {
   name: string;
+  name_ar?: string | null;
   academic_year: string;
+  academic_year_ar?: string | null;
   semester: "first" | "second" | "summer";
   starts_at: string;
   ends_at: string;
@@ -148,6 +166,12 @@ export async function updateAdminAdmissionCycle(
     payload
   );
   return extractResource<Record<string, unknown>>(response.data);
+}
+
+export async function deleteAdminAdmissionCycle(
+  cycleId: string | number
+): Promise<void> {
+  await apiClient.delete(`${ENDPOINTS.admin.admissionCycles}/${cycleId}`);
 }
 
 // ---------- Document Types CRUD ----------

@@ -2224,7 +2224,8 @@
         "faculties": "Faculties",
         "documentTypes": "Document Types",
         "applicationTypes": "Application Types",
-        "branches": "Branches"
+        "branches": "Branches",
+        "admissionCycles": "Admission Cycles"
       }
     },
     "profileAlert": {
@@ -2952,81 +2953,60 @@
     "admissionCycles": {
       "admissionCalendar": "Admission Calendar",
       "title": "Admission Cycles",
-      "description": "Create, configure, open, close, and monitor university admission cycles across semesters and academic years.",
+      "description": "Create, edit, open, close and delete the academic semesters (admission cycles) that control when students can submit applications.",
       "newCycle": "New Cycle",
+      "editCycle": "Edit Cycle",
       "stats": {
-        "activeCycle": "Active Cycle",
-        "upcomingCycles": "Upcoming Cycles",
-        "totalApplications": "Total Applications",
-        "currentCapacity": "Current Capacity"
+        "openCycles": "Open Now",
+        "upcomingCycles": "Upcoming",
+        "closedCycles": "Closed",
+        "totalApplications": "Total Applications"
       },
-      "cyclesList": "Cycles List",
-      "cyclesListDescription": "Select a cycle to view or edit its admission configuration.",
-      "searchPlaceholder": "Search cycles...",
+      "cyclesList": "All Cycles",
+      "searchPlaceholder": "Search by name or academic year...",
+      "allSemesters": "All semesters",
+      "allStatuses": "All statuses",
       "status": {
         "open": "Open",
         "upcoming": "Upcoming",
         "closed": "Closed",
-        "archived": "Archived"
+        "inactive": "Inactive"
       },
       "semesters": {
-        "Fall": "Fall",
-        "Spring": "Spring",
-        "Summer": "Summer"
+        "first": "First semester",
+        "second": "Second semester",
+        "summer": "Summer semester"
       },
-      "apps": "Apps",
-      "capacity": "Capacity",
-      "cycleConfiguration": "Cycle Configuration",
-      "cycleConfigurationDescription": "Configure dates, capacity, and operational status for this cycle.",
-      "openCycle": "Open Cycle",
-      "closeCycle": "Close Cycle",
-      "archive": "Archive",
       "cycleName": "Cycle Name",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
       "academicYear": "Academic Year",
+      "academicYearEn": "Academic year (English)",
+      "academicYearAr": "Academic year (Arabic)",
       "semester": "Semester",
-      "totalCapacity": "Total Capacity",
-      "applicationsOpenDate": "Applications Open Date",
-      "applicationsCloseDate": "Applications Close Date",
-      "internalNotes": "Internal Notes",
+      "startsAt": "Registration starts",
+      "endsAt": "Registration ends",
       "applications": "Applications",
-      "accepted": "Accepted",
-      "remainingSeats": "Remaining Seats",
-      "cycleRule": "Cycle Rule",
-      "cycleRuleDescription": "Applicants can submit new applications only while the cycle is open and before the application close date.",
-      "savingWarning": "Saving changes may affect all applicants in this admission cycle.",
-      "saveCycle": "Save Cycle",
-      "cycles": {
-        "fall-2026": {
-          "name": "Fall 2026 Admission",
-          "notes": "Main admission cycle for new undergraduate applicants."
-        },
-        "spring-2027": {
-          "name": "Spring 2027 Admission",
-          "notes": "Limited program availability depending on remaining seats."
-        },
-        "fall-2025": {
-          "name": "Fall 2025 Admission",
-          "notes": "Closed cycle. Reports are available for review."
-        },
-        "spring-2025": {
-          "name": "Spring 2025 Admission",
-          "notes": "Archived cycle kept for historical reporting."
-        }
-      },
-      "successTitle": "Success",
-      "ok": "OK",
-      "cancel": "Cancel",
+      "statusLabel": "Status",
+      "registrationEnabled": "Registration enabled",
+      "registrationEnabledHint": "Students can apply only while this is on and today is within the dates.",
+      "edit": "Edit",
       "delete": "Delete",
+      "cancel": "Cancel",
+      "saveCycle": "Save",
+      "noResults": "No admission cycles found.",
+      "validation": {
+        "required": "This field is required.",
+        "endAfterStart": "End date must be after the start date."
+      },
       "createdSuccessfully": "Admission cycle created successfully.",
       "savedSuccessfully": "Admission cycle saved successfully.",
-      "openedSuccessfully": "Admission cycle opened successfully.",
-      "closedSuccessfully": "Admission cycle closed successfully.",
-      "archivedSuccessfully": "Admission cycle archived successfully.",
+      "saveFailed": "Could not save the admission cycle.",
       "deletedSuccessfully": "Admission cycle deleted successfully.",
-      "statusChangedSuccessfully": "Admission cycle status changed successfully.",
+      "deleteFailed": "Could not delete the admission cycle.",
+      "deleteBlocked": "This cycle is referenced by applications, fees, thresholds or links and cannot be deleted. Deactivate it instead.",
       "deleteConfirmTitle": "Delete admission cycle?",
-      "deleteConfirmDescription": "This action will remove the cycle from the current list.",
-      "noResultsDescription": "No admission cycles match your search."
+      "deleteConfirmDescription": "“{name}” will be permanently removed. This cannot be undone."
     },
     "users": {
       "accessControl": "Access Control",

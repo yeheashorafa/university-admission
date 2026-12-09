@@ -7,6 +7,7 @@ import {
   getAdminAdmissionCycles,
   createAdminAdmissionCycle,
   updateAdminAdmissionCycle,
+  deleteAdminAdmissionCycle,
   type AdminAdmissionCyclePayload,
   type AdminApplicationStatus,
 } from "@/services/admin.service";
@@ -308,6 +309,16 @@ export function useCreateAdmissionCycleMutation() {
   return useMutation({
     mutationFn: (payload: AdminAdmissionCyclePayload) =>
       createAdminAdmissionCycle(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "admissionCycles"] });
+    },
+  });
+}
+
+export function useDeleteAdmissionCycleMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string | number) => deleteAdminAdmissionCycle(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "admissionCycles"] });
     },

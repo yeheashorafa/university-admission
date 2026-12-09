@@ -1,36 +1,20 @@
-export type AdmissionCycleStatus = "open" | "upcoming" | "closed" | "archived";
+import type { AdminAdmissionCycle } from "@/services/admin.service";
 
-export type AdmissionCycle = {
-  id: string;
-  name: string;
-  academicYear: string;
-  semester: string;
-  status: AdmissionCycleStatus;
-  applicationsOpenAt: string;
-  applicationsCloseAt: string;
-  capacity: number;
-  applicationsCount: number;
-  acceptedCount: number;
-  notes: string;
-};
+export type AdmissionCycleStatus = "open" | "upcoming" | "closed" | "inactive";
 
-export const admissionCyclesMock: AdmissionCycle[] = [];
+export const semesterValues = ["first", "second", "summer"] as const;
 
-export const admissionCycleStatsMock = [
-  {
-    key: "activeCycle",
-    value: "1",
-  },
-  {
-    key: "upcomingCycles",
-    value: "1",
-  },
-  {
-    key: "totalApplications",
-    value: "1,248",
-  },
-  {
-    key: "currentCapacity",
-    value: "2,840",
-  },
-] as const;
+/**
+ * Derives the display status of a cycle. A cycle is "open" only while it is
+ * active and today falls within its registration window (same rule as the
+ * backend's `AdmissionCycle::isOpen()`).
+ */
+export function getAdmissionCycleStatus(
+  cycle: Pick<AdminAdmissionCycle, "is_active" | "starts_at" | "ends_at">,
+  today: string = new Date().toISOString().slice(0, 10)
+): AdmissionCycleStatus {
+  if (!cycle.is_active) return "inactive";
+  if (cycle.starts_at > today) return "upcoming";
+  if (cycle.ends_at < today) return "closed";
+  return "open";
+}

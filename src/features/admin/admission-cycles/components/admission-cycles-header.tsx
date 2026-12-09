@@ -14,12 +14,12 @@ export function AdmissionCyclesHeader({
 
   return (
     <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
-        <div>
-          <p className="mb-2 text-sm font-medium text-muted-foreground">
-            {t("admissionCycles.admissionCalendar")}
-          </p>
+      <div>
+        <p className="mb-2 text-sm font-medium text-muted-foreground">
+          {t("admissionCycles.admissionCalendar")}
+        </p>
 
-          <h1 className="text-3xl font-bold text-primary md:text-4xl">
+        <h1 className="text-3xl font-bold text-primary md:text-4xl">
           {t("admissionCycles.title")}
         </h1>
 

@@ -2224,7 +2224,8 @@
         "faculties": "الكليات",
         "documentTypes": "أنواع المستندات",
         "applicationTypes": "أنواع الطلبات",
-        "branches": "الفروع"
+        "branches": "الفروع",
+        "admissionCycles": "دورات القبول"
       }
     },
     "profileAlert": {
@@ -2952,81 +2953,60 @@
     "admissionCycles": {
       "admissionCalendar": "تقويم القبول",
       "title": "دورات القبول",
-      "description": "أنشئ وفعّل وأغلق وراقب دورات القبول الجامعي عبر الفصول والسنوات الأكاديمية.",
+      "description": "أنشئ الفصول الدراسية (دورات القبول) وعدّلها وافتحها وأغلقها واحذفها، وهي التي تحدد متى يمكن للطلبة تقديم الطلبات.",
       "newCycle": "دورة جديدة",
+      "editCycle": "تعديل الدورة",
       "stats": {
-        "activeCycle": "الدورة النشطة",
-        "upcomingCycles": "الدورات القادمة",
-        "totalApplications": "إجمالي الطلبات",
-        "currentCapacity": "السعة الحالية"
+        "openCycles": "مفتوحة حالياً",
+        "upcomingCycles": "قادمة",
+        "closedCycles": "مغلقة",
+        "totalApplications": "إجمالي الطلبات"
       },
-      "cyclesList": "قائمة الدورات",
-      "cyclesListDescription": "اختر دورة لعرض أو تعديل إعدادات القبول الخاصة بها.",
-      "searchPlaceholder": "ابحث في الدورات...",
+      "cyclesList": "جميع الدورات",
+      "searchPlaceholder": "ابحث بالاسم أو السنة الأكاديمية...",
+      "allSemesters": "كل الفصول",
+      "allStatuses": "كل الحالات",
       "status": {
         "open": "مفتوحة",
         "upcoming": "قادمة",
         "closed": "مغلقة",
-        "archived": "مؤرشفة"
+        "inactive": "غير مفعّلة"
       },
       "semesters": {
-        "Fall": "الخريف",
-        "Spring": "الربيع",
-        "Summer": "الصيف"
+        "first": "الفصل الأول",
+        "second": "الفصل الثاني",
+        "summer": "الفصل الصيفي"
       },
-      "apps": "الطلبات",
-      "capacity": "السعة",
-      "cycleConfiguration": "إعدادات الدورة",
-      "cycleConfigurationDescription": "اضبط التواريخ والسعة والحالة التشغيلية لهذه الدورة.",
-      "openCycle": "فتح الدورة",
-      "closeCycle": "إغلاق الدورة",
-      "archive": "أرشفة",
       "cycleName": "اسم الدورة",
+      "nameEn": "الاسم (إنجليزي)",
+      "nameAr": "الاسم (عربي)",
       "academicYear": "السنة الأكاديمية",
+      "academicYearEn": "السنة الأكاديمية (إنجليزي)",
+      "academicYearAr": "السنة الأكاديمية (عربي)",
       "semester": "الفصل",
-      "totalCapacity": "إجمالي السعة",
-      "applicationsOpenDate": "تاريخ فتح الطلبات",
-      "applicationsCloseDate": "تاريخ إغلاق الطلبات",
-      "internalNotes": "ملاحظات داخلية",
+      "startsAt": "بداية التسجيل",
+      "endsAt": "نهاية التسجيل",
       "applications": "الطلبات",
-      "accepted": "المقبولون",
-      "remainingSeats": "المقاعد المتبقية",
-      "cycleRule": "قاعدة الدورة",
-      "cycleRuleDescription": "يمكن للمتقدمين إرسال طلبات جديدة فقط عندما تكون الدورة مفتوحة وقبل تاريخ إغلاق التقديم.",
-      "savingWarning": "قد يؤثر حفظ التغييرات على جميع المتقدمين في دورة القبول هذه.",
-      "saveCycle": "حفظ الدورة",
-      "cycles": {
-        "fall-2026": {
-          "name": "قبول خريف 2026",
-          "notes": "دورة القبول الرئيسية للمتقدمين الجدد لمرحلة البكالوريوس."
-        },
-        "spring-2027": {
-          "name": "قبول ربيع 2027",
-          "notes": "إتاحة محدودة للبرامج حسب المقاعد المتبقية."
-        },
-        "fall-2025": {
-          "name": "قبول خريف 2025",
-          "notes": "دورة مغلقة. التقارير متاحة للمراجعة."
-        },
-        "spring-2025": {
-          "name": "قبول ربيع 2025",
-          "notes": "دورة مؤرشفة محفوظة للتقارير التاريخية."
-        }
-      },
-      "successTitle": "تمت العملية",
-      "ok": "حسنًا",
-      "cancel": "إلغاء",
+      "statusLabel": "الحالة",
+      "registrationEnabled": "تفعيل التسجيل",
+      "registrationEnabledHint": "يستطيع الطلبة التقديم فقط عندما يكون مفعّلاً ويقع اليوم ضمن التواريخ.",
+      "edit": "تعديل",
       "delete": "حذف",
+      "cancel": "إلغاء",
+      "saveCycle": "حفظ",
+      "noResults": "لا توجد دورات قبول.",
+      "validation": {
+        "required": "هذا الحقل مطلوب.",
+        "endAfterStart": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية."
+      },
       "createdSuccessfully": "تم إنشاء دورة القبول بنجاح.",
       "savedSuccessfully": "تم حفظ دورة القبول بنجاح.",
-      "openedSuccessfully": "تم فتح دورة القبول بنجاح.",
-      "closedSuccessfully": "تم إغلاق دورة القبول بنجاح.",
-      "archivedSuccessfully": "تم أرشفة دورة القبول بنجاح.",
+      "saveFailed": "تعذر حفظ دورة القبول.",
       "deletedSuccessfully": "تم حذف دورة القبول بنجاح.",
-      "statusChangedSuccessfully": "تم تغيير حالة دورة القبول بنجاح.",
+      "deleteFailed": "تعذر حذف دورة القبول.",
+      "deleteBlocked": "لا يمكن حذف هذه الدورة لارتباطها بطلبات أو رسوم أو حدود قبول أو روابط. قم بإلغاء تفعيلها بدلاً من ذلك.",
       "deleteConfirmTitle": "حذف دورة القبول؟",
-      "deleteConfirmDescription": "سيتم حذف دورة القبول من القائمة الحالية.",
-      "noResultsDescription": "لا توجد دورات قبول مطابقة للبحث."
+      "deleteConfirmDescription": "سيتم حذف «{name}» نهائياً ولا يمكن التراجع."
     },
     "users": {
       "accessControl": "التحكم في الوصول",

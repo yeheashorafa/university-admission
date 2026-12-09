@@ -1771,3 +1771,16 @@ test("terminal refresh failure clears the session and redirects to login without
   assert.equal(storage.size, 0);
   assert.equal(location.href, "/ar/login?reason=session");
 });
+
+test("admission cycle status is derived from the active flag and date window", async () => {
+  const { getAdmissionCycleStatus } = await import(
+    "../src/features/admin/admission-cycles/data/admission-cycles.data"
+  );
+  const base = { is_active: true, starts_at: "2026-09-01", ends_at: "2026-10-31" };
+
+  assert.equal(getAdmissionCycleStatus(base, "2026-09-01"), "open");
+  assert.equal(getAdmissionCycleStatus(base, "2026-10-31"), "open");
+  assert.equal(getAdmissionCycleStatus(base, "2026-08-31"), "upcoming");
+  assert.equal(getAdmissionCycleStatus(base, "2026-11-01"), "closed");
+  assert.equal(getAdmissionCycleStatus({ ...base, is_active: false }, "2026-09-15"), "inactive");
+});
