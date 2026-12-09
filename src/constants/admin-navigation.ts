@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  CalendarDays,
   Bell,
   ChartBar,
   Building2,
@@ -115,6 +116,12 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     labelKey: "masterData.applicationTypes",
     href: routes.adminApplicationTypes,
     icon: FileSpreadsheet,
+    allowedRoles: [userRoles.admin],
+  },
+  {
+    labelKey: "masterData.admissionCycles",
+    href: routes.adminAdmissionCycles,
+    icon: CalendarDays,
     allowedRoles: [userRoles.admin],
   },
   {

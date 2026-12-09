@@ -1,149 +1,136 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useTranslations } from "next-intl";
+import { Search } from "lucide-react";
 import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes } from "@/constants/routes";
-import { AdmissionCyclesStats } from "./components/admission-cycles-stats";
-import { AdmissionCyclesWorkspace } from "./components/admission-cycles-workspace";
+import { useAdminAdmissionCyclesQuery } from "@/hooks/queries/use-admin-queries";
+import type { AdminAdmissionCycle } from "@/services/admin.service";
 import { AdmissionCyclesHeader } from "./components/admission-cycles-header";
-import { AdmissionCycleCreateModal } from "./components/admission-cycle-create-modal";
+import { AdmissionCyclesStats } from "./components/admission-cycles-stats";
 import {
-  type AdmissionCycle,
+  AdmissionCyclesTable,
+  type AdmissionCycleRow,
+} from "./components/admission-cycles-table";
+import { AdmissionCycleFormModal } from "./components/admission-cycle-form-modal";
+import { AdmissionCycleDeleteConfirm } from "./components/admission-cycle-delete-confirm";
+import {
+  getAdmissionCycleStatus,
+  semesterValues,
   type AdmissionCycleStatus,
 } from "./data/admission-cycles.data";
-import {
-  useAdminAdmissionCyclesQuery,
-  useCreateAdmissionCycleMutation,
-  useUpdateAdmissionCycleMutation,
-} from "@/hooks/queries/use-admin-queries";
-import { getApiErrorMessage } from "@/lib/api/api-error";
-import type { AdminAdmissionCyclePayload } from "@/services/admin.service";
-
-const SEMESTER_TO_BACKEND: Record<string, AdminAdmissionCyclePayload["semester"]> = {
-  Fall: "first",
-  Spring: "second",
-  Summer: "summer",
-};
-
-function mapCycleUpdates(
-  updates: Partial<AdmissionCycle>
-): Partial<AdminAdmissionCyclePayload> {
-  const payload: Partial<AdminAdmissionCyclePayload> = {};
-  if (updates.name !== undefined) payload.name = updates.name;
-  if (updates.academicYear !== undefined) payload.academic_year = updates.academicYear;
-  if (updates.semester !== undefined) {
-    payload.semester =
-      SEMESTER_TO_BACKEND[updates.semester] ??
-      (updates.semester as AdminAdmissionCyclePayload["semester"]);
-  }
-  if (updates.applicationsOpenAt !== undefined)
-    payload.starts_at = updates.applicationsOpenAt;
-  if (updates.applicationsCloseAt !== undefined)
-    payload.ends_at = updates.applicationsCloseAt;
-  return payload;
-}
 
 export function AdminAdmissionCyclesPage() {
-  const { data: apiCycles } = useAdminAdmissionCyclesQuery();
-  const createMutation = useCreateAdmissionCycleMutation();
-  const updateMutation = useUpdateAdmissionCycleMutation();
+  const t = useTranslations("admin.admissionCycles");
+  const { data, isLoading } = useAdminAdmissionCyclesQuery();
 
-  const [showCreate, setShowCreate] = useState(false);
+  const [search, setSearch] = useState("");
+  const [semesterFilter, setSemesterFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedCycle, setSelectedCycle] = useState<AdminAdmissionCycle | null>(null);
+  const [cycleToDelete, setCycleToDelete] = useState<AdminAdmissionCycle | null>(null);
 
-  const cycles: AdmissionCycle[] = useMemo(() => {
-    const list = Array.isArray(apiCycles) ? apiCycles : [];
+  const rows: AdmissionCycleRow[] = useMemo(() => {
+    const list = (Array.isArray(data) ? data : []) as AdminAdmissionCycle[];
+    return list.map((cycle) => ({
+      cycle,
+      status: getAdmissionCycleStatus(cycle),
+      applicationsCount: Number(cycle.applications_count ?? 0),
+    }));
+  }, [data]);
 
-    return list.map((item) => {
-      const c = item as Record<string, unknown>;
-      return {
-        id: String(c.id),
-        name: String(c.name || c.academic_year || "—"),
-        academicYear: String(c.academic_year || "—"),
-        semester: String(c.semester || "—"),
-        status: (c.is_active === true || c.status === "open" ? "active" : "closed") as AdmissionCycleStatus,
-        applicationsOpenAt: String(c.starts_at || c.start_date || "—"),
-        applicationsCloseAt: String(c.ends_at || c.end_date || "—"),
-        capacity: c.capacity !== undefined && c.capacity !== null ? Number(c.capacity) : 0,
-        applicationsCount: Number(c.applications_count || 0),
-        acceptedCount: Number(c.accepted_count || 0),
-        notes: String(c.notes || "—"),
-      };
+  const filteredRows = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return rows.filter(({ cycle, status }) => {
+      if (semesterFilter && cycle.semester !== semesterFilter) return false;
+      if (statusFilter && status !== statusFilter) return false;
+      if (!term) return true;
+      return [cycle.name, cycle.name_ar, cycle.academic_year, cycle.academic_year_ar]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term));
     });
-  }, [apiCycles]);
+  }, [rows, search, semesterFilter, statusFilter]);
 
-  const [activeCycleId, setActiveCycleId] = useState(cycles[0]?.id ?? "");
-
-  const activeCycle = useMemo(() => {
-    return cycles.find((cycle) => cycle.id === activeCycleId) ?? cycles[0];
-  }, [cycles, activeCycleId]);
-
-  function handleCreateCycle() {
-    setShowCreate(true);
-  }
-
-  async function handleUpdateCycle(
-    cycleId: string,
-    updates: Partial<AdmissionCycle>,
-    successMessage?: string
-  ) {
-    try {
-      await updateMutation.mutateAsync({ id: cycleId, payload: mapCycleUpdates(updates) });
-      toast.success(successMessage || "Admission cycle updated.");
-    } catch (error) {
-      toast.error(getApiErrorMessage(error));
-    }
-  }
-
-  async function handleChangeStatus(cycleId: string, status: AdmissionCycleStatus) {
-    try {
-      await updateMutation.mutateAsync({
-        id: cycleId,
-        payload: { is_active: status === "open" },
-      });
-      toast.success(status === "open" ? "Cycle opened." : "Cycle closed.");
-    } catch (error) {
-      toast.error(getApiErrorMessage(error));
-    }
-  }
+  const statuses: AdmissionCycleStatus[] = ["open", "upcoming", "closed", "inactive"];
+  const controlClass =
+    "h-10 rounded-lg border border-border bg-background px-3 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
   return (
     <AdminLayout activePath={routes.adminAdmissionCycles}>
       <div className="flex flex-col gap-8">
-        <AdmissionCyclesHeader onCreateCycle={handleCreateCycle} />
+        <AdmissionCyclesHeader
+          onCreateCycle={() => {
+            setSelectedCycle(null);
+            setIsFormOpen(true);
+          }}
+        />
 
-        {cycles.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
-            <p className="text-lg font-bold text-muted-foreground">
-              لا توجد بيانات من الخادم حالياً
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              No data is currently available from the server.
-            </p>
-          </div>
-        ) : (
-          <>
-            <AdmissionCyclesStats cycles={cycles} />
+        <AdmissionCyclesStats rows={rows} />
 
-            <AdmissionCyclesWorkspace
-              cycles={cycles}
-              activeCycle={activeCycle}
-              activeCycleId={activeCycleId}
-              onSelectCycle={setActiveCycleId}
-              onUpdateCycle={handleUpdateCycle}
-              onChangeStatus={handleChangeStatus}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className={`${controlClass} w-full ps-9`}
             />
-          </>
-        )}
+          </div>
+          <select
+            value={semesterFilter}
+            onChange={(event) => setSemesterFilter(event.target.value)}
+            className={controlClass}
+            aria-label={t("semester")}
+          >
+            <option value="">{t("allSemesters")}</option>
+            {semesterValues.map((value) => (
+              <option key={value} value={value}>
+                {t(`semesters.${value}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className={controlClass}
+            aria-label={t("statusLabel")}
+          >
+            <option value="">{t("allStatuses")}</option>
+            {statuses.map((value) => (
+              <option key={value} value={value}>
+                {t(`status.${value}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <AdmissionCyclesTable
+          rows={filteredRows}
+          isLoading={isLoading}
+          onEdit={(cycle) => {
+            setSelectedCycle(cycle);
+            setIsFormOpen(true);
+          }}
+          onDelete={setCycleToDelete}
+        />
       </div>
 
-      <AdmissionCycleCreateModal
-        open={showCreate}
-        onClose={() => setShowCreate(false)}
-        onSubmit={async (payload) => {
-          await createMutation.mutateAsync(payload);
-          toast.success("Admission cycle created.");
+      <AdmissionCycleFormModal
+        isOpen={isFormOpen}
+        cycle={selectedCycle}
+        onClose={() => {
+          setIsFormOpen(false);
+          setSelectedCycle(null);
         }}
+      />
+
+      <AdmissionCycleDeleteConfirm
+        isOpen={!!cycleToDelete}
+        cycle={cycleToDelete}
+        onClose={() => setCycleToDelete(null)}
       />
     </AdminLayout>
   );
