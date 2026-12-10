@@ -21,6 +21,7 @@ type Props = {
 const formSchema = z.object({
   name_ar: z.string().min(1, "Required"),
   name_en: z.string().min(1, "Required"),
+  code: z.string().optional(),
   is_active: z.boolean(),
 });
 
@@ -39,6 +40,7 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
     defaultValues: {
       name_ar: "",
       name_en: "",
+      code: "",
       is_active: true,
     },
   });
@@ -51,12 +53,14 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
         reset({
           name_ar: branch.name_ar || "",
           name_en: branch.name_en || "",
+          code: branch.code || "",
           is_active: branch.is_active ?? true,
         });
       } else {
         reset({
           name_ar: "",
           name_en: "",
+          code: "",
           is_active: true,
         });
       }
@@ -65,7 +69,8 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
 
   if (!isOpen) return null;
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = (formValues: FormValues) => {
+    const values = { ...formValues, code: formValues.code?.trim() || null };
     if (isEditing) {
       updateMutation.mutate(
         { branchId: branch.id, payload: values },
@@ -126,6 +131,14 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
               className="h-11 w-full rounded-lg border border-border bg-background px-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             {errors.name_en && <p className="text-xs text-destructive">{errors.name_en.message}</p>}
+          </label>
+
+          <label className="space-y-2 block">
+            <span className="block text-sm font-medium text-muted-foreground">{t("code")}</span>
+            <input
+              {...register("code")}
+              className="h-11 w-full rounded-lg border border-border bg-background px-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
           </label>
 
           <div className="flex flex-row items-center justify-between rounded-lg border border-border p-4">

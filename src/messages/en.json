@@ -3250,6 +3250,7 @@
       "deleteFailed": "Failed to delete branch",
       "nameAr": "Arabic Name",
       "nameEn": "English Name",
+      "code": "Code (optional)",
       "status": "Status",
       "active": "Active",
       "inactive": "Inactive",

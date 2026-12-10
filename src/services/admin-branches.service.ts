@@ -6,12 +6,15 @@ export type AdminBranch = {
   name?: string;
   name_en?: string;
   name_ar?: string;
+  code?: string | null;
   is_active?: boolean;
 };
 
 export type AdminBranchPayload = {
   name_en: string;
   name_ar: string;
+  /** Optional; send null (not an empty string) when left blank. */
+  code?: string | null;
   is_active?: boolean;
 };
 
