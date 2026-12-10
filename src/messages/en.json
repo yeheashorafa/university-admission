@@ -3667,6 +3667,7 @@
         "description": "Applications flagged with potential issues by AI"
       },
       "averageAi": {
+        "empty": "No AI scores yet",
         "label": "Avg AI Confidence",
         "description": "Average confidence score of AI document verification"
       }

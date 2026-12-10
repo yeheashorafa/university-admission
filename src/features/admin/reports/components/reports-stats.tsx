@@ -9,6 +9,7 @@ import {
   Clock3,
   XCircle,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { buildAdminReportsAnalytics } from "../utils/admin-reports-analytics";
 
 type ReportsStatsProps = {
@@ -46,7 +47,7 @@ export function ReportsStats({ analytics }: ReportsStatsProps) {
     },
     {
       key: "averageAi",
-      value: "N/A",
+      value: analytics.averageAiConfidence,
       icon: Bot,
     },
   ] as const;
@@ -69,8 +70,13 @@ export function ReportsStats({ analytics }: ReportsStatsProps) {
               {t(`cards.${stat.key}.label`)}
             </p>
 
-            <p className="mt-2 text-3xl font-extrabold text-primary">
-              {stat.value}
+            <p
+              className={cn(
+                "mt-2 font-extrabold text-primary",
+                stat.value === null ? "text-xl leading-9" : "text-3xl"
+              )}
+            >
+              {stat.value ?? t("cards.averageAi.empty")}
             </p>
 
             <p className="mt-2 text-sm leading-6 text-muted-foreground">

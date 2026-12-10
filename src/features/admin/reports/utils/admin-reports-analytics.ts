@@ -59,9 +59,10 @@ export function buildAdminReportsAnalytics(
     (app) => typeof app.aiConfidence === "number" && app.aiConfidence > 0
   );
 
-  const averageAiConfidence =
+  // null (not 0) when no application carries a confidence score, so the UI can say so.
+  const averageAiConfidence: number | null =
     applicationsWithConfidence.length === 0
-      ? 0
+      ? null
       : Math.round(
           (applicationsWithConfidence.reduce(
             (total, app) => total + app.aiConfidence,
