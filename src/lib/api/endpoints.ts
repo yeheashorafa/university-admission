@@ -102,6 +102,7 @@ export const ENDPOINTS = {
     },
   },
   admin: {
+    dashboard: "/admin/dashboard",
     aiProviders: "/admin/ai-providers",
     aiProvider: (id: number) => `/admin/ai-providers/${id}`,
     applications: "/admin/applications",

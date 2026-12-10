@@ -3492,6 +3492,42 @@
         "td2": "لا توجد طلبات بانتظار إجرائك حالياً.",
         "span5": "فشل تحقق الذكاء الاصطناعي",
         "Link1": "تدقيق الطلب"
+      },
+      "overview": {
+        "loading": "جارٍ تحميل البيانات...",
+        "error": "تعذّر تحميل هذا القسم.",
+        "retry": "إعادة المحاولة",
+        "empty": "لا توجد بيانات لعرضها بعد.",
+        "cards": {
+          "total_submitted": "الطلبات المقدَّمة",
+          "submitted_today": "مقدَّمة اليوم",
+          "submittedWeekHint": "{week} هذا الأسبوع",
+          "under_review": "بانتظار المراجعة",
+          "forwarded_to_department_head": "لدى رئيس الكلية",
+          "overdue": "متأخرة",
+          "overdueHint": "بدون تغيير حالة لأكثر من {days} أيام",
+          "acceptance_rate": "نسبة القبول",
+          "noDecisions": "لا توجد قرارات بعد",
+          "documents_awaiting_verification": "وثائق بانتظار التحقق",
+          "students_registered": "الطلاب المسجَّلون"
+        },
+        "charts": {
+          "byStatus": "الطلبات حسب الحالة",
+          "byStatusDescription": "لا تُحتسب المسودات",
+          "total": "الإجمالي",
+          "byFaculty": "الطلبات حسب الكلية",
+          "byFacultyDescription": "الطلبات المقدَّمة لكل كلية",
+          "others": "كليات أخرى",
+          "trend": "الطلبات المقدَّمة خلال 30 يومًا",
+          "trendDescription": "عدد الطلبات المقدَّمة يوميًا",
+          "trendPeak": "الذروة: {value} في اليوم",
+          "trendTotal": "الإجمالي: {value}"
+        },
+        "activity": {
+          "title": "آخر النشاطات",
+          "description": "أحدث 10 تغييرات في حالات الطلبات",
+          "system": "النظام"
+        }
       }
     },
     "deanReports": {

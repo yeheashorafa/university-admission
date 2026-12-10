@@ -82,6 +82,8 @@ import {
 } from "../src/features/status/utils/student-status-workflow";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import { applicationSteps } from "../src/features/application/data/application.data";
+import { AdminDashboardOverview } from "../src/features/admin/dashboard/components/admin-dashboard-overview";
+import type { AdminDashboardData } from "../src/services/admin-dashboard.service";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
@@ -1029,6 +1031,81 @@ test("document types show a loading skeleton before the initial result and empty
   assert.match(empty, /No document types found/);
   assert.doesNotMatch(empty, /aria-label="Loading data\.\.\."/);
   client.clear();
+});
+
+const adminDashboardFixture: AdminDashboardData = {
+  cards: {
+    total_submitted: 1234,
+    submitted_today: 7,
+    submitted_this_week: 41,
+    under_review: 90,
+    forwarded_to_department_head: 12,
+    overdue: 5,
+    overdue_after_days: 7,
+    acceptance_rate: null,
+    documents_awaiting_verification: 33,
+    students_registered: 980,
+  },
+  charts: {
+    by_status: [
+      { status: "submitted", count: 60 },
+      { status: "accepted", count: 40 },
+    ],
+    by_faculty: [{ faculty_id: 1, name_ar: "كلية الهندسة", name_en: "Engineering", count: 25 }],
+    submissions_last_30_days: Array.from({ length: 30 }, (_, i) => ({
+      date: `2026-11-${String(i + 1).padStart(2, "0")}`,
+      count: i % 4,
+    })),
+  },
+  recent_activity: [
+    {
+      application_id: 9,
+      application_number: "APP-2026-0009",
+      old_status: "submitted",
+      new_status: "under_review",
+      changed_at: "2026-11-30T10:00:00Z",
+      actor_role: "admission_employee",
+    },
+  ],
+};
+
+function renderAdminDashboard(data: AdminDashboardData | undefined, locale: string) {
+  const client = new QueryClient();
+  if (data) client.setQueryData(queryKeys.admin.adminDashboard, data);
+  const markup = renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(AdminDashboardOverview)),
+    { locale, auth: documentTypesAdminAuth },
+  );
+  client.clear();
+  return markup;
+}
+
+test("admin dashboard renders eight cards, the charts and the activity list in both locales", () => {
+  for (const locale of ["en", "ar"]) {
+    const markup = renderAdminDashboard(adminDashboardFixture, locale);
+
+    assert.equal((markup.match(/data-testid="dashboard-card-/g) ?? []).length, 8);
+    assert.match(markup, /APP-2026-0009/);
+    assert.match(markup, /Engineering|كلية الهندسة/);
+    assert.match(markup, /aria-label="(Applications by status|الطلبات حسب الحالة)"/);
+    assert.match(markup, /—/, "null acceptance rate renders a dash");
+    assert.doesNotMatch(markup, /aria-label="(Loading data\.\.\.|جارٍ تحميل البيانات\.\.\.)"/);
+  }
+});
+
+test("admin dashboard shows loading skeletons before data arrives", () => {
+  const markup = renderAdminDashboard(undefined, "en");
+  assert.ok((markup.match(/aria-label="Loading data\.\.\."/g) ?? []).length >= 8);
+});
+
+test("admin dashboard shows empty states when there is no data", () => {
+  const empty: AdminDashboardData = {
+    cards: { ...adminDashboardFixture.cards, total_submitted: 0 },
+    charts: { by_status: [], by_faculty: [], submissions_last_30_days: [] },
+    recent_activity: [],
+  };
+  const markup = renderAdminDashboard(empty, "en");
+  assert.ok((markup.match(/No data to show yet\./g) ?? []).length >= 4);
 });
 
 function renderEnglishPage(element: React.ReactElement) {

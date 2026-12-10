@@ -54,6 +54,7 @@ export const queryKeys = {
   admin: {
     aiProviders: ["admin", "ai-providers"] as const,
     dashboardStats: ["admin", "dashboard-stats"] as const,
+    adminDashboard: ["admin", "dashboard-summary"] as const,
     deanDashboard: ["admin", "dean-dashboard"] as const,
     applications: (params?: unknown) =>
       ["admin", "applications", params] as const,

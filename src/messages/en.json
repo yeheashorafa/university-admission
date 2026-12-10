@@ -3492,6 +3492,42 @@
         "td2": "No applications currently awaiting action.",
         "span5": "AI Failed",
         "Link1": "Verify Application"
+      },
+      "overview": {
+        "loading": "Loading data...",
+        "error": "Could not load this section.",
+        "retry": "Try again",
+        "empty": "No data to show yet.",
+        "cards": {
+          "total_submitted": "Submitted applications",
+          "submitted_today": "Submitted today",
+          "submittedWeekHint": "{week} this week",
+          "under_review": "Awaiting review",
+          "forwarded_to_department_head": "With faculty head",
+          "overdue": "Overdue",
+          "overdueHint": "No status change for over {days} days",
+          "acceptance_rate": "Acceptance rate",
+          "noDecisions": "No decisions yet",
+          "documents_awaiting_verification": "Documents awaiting verification",
+          "students_registered": "Registered students"
+        },
+        "charts": {
+          "byStatus": "Applications by status",
+          "byStatusDescription": "Drafts are not counted",
+          "total": "Total",
+          "byFaculty": "Applications by faculty",
+          "byFacultyDescription": "Submitted applications per faculty",
+          "others": "Other faculties",
+          "trend": "Submissions, last 30 days",
+          "trendDescription": "Applications submitted per day",
+          "trendPeak": "Peak: {value} a day",
+          "trendTotal": "Total: {value}"
+        },
+        "activity": {
+          "title": "Latest activity",
+          "description": "The 10 most recent status changes",
+          "system": "System"
+        }
       }
     },
     "deanReports": {
