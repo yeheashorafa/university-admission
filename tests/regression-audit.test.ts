@@ -31,6 +31,7 @@ import { AdminProgramsHeader } from "../src/features/admin/programs/components/a
 import { ApplicationTypesHeader } from "../src/features/admin/application-types/components/application-types-header";
 import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
+import { splitEligiblePreferences } from "../src/features/application/utils/eligible-preferences";
 import { ApplicationChangeProgram } from "../src/features/admin/applications/components/application-change-program";
 import { changeApplicationProgramByAdmin } from "../src/services/admin.service";
 import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
@@ -1922,5 +1923,48 @@ test("admin list headers no longer render handler-less export buttons", () => {
       assert.equal("export" in (messages[section] as Record<string, unknown>), false, `${locale}: ${section}.export`);
     }
     assert.equal("exportPrograms" in (messages.programs as Record<string, unknown>), false);
+  }
+});
+
+test("splitEligiblePreferences removes ineligible selections and leaves them alone without an id list", () => {
+  assert.deepEqual(splitEligiblePreferences([1, "2", 3], [1, 3, 99]), { kept: [1, 3], removed: ["2"] });
+  assert.deepEqual(splitEligiblePreferences([1, 2], []), { kept: [], removed: [1, 2] });
+  for (const missing of [undefined, null, {}, "1,2"]) {
+    assert.deepEqual(splitEligiblePreferences([1, 2], missing), { kept: [1, 2], removed: [] });
+  }
+});
+
+test("hidden-programs notice is a visible alert in Arabic and English and keeps ineligible programs out of the list", () => {
+  for (const locale of ["ar", "en"]) {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty", name_ar: "كلية" }]);
+    queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+      { id: 1, name_en: "Eligible program", name_ar: "برنامج مؤهل" },
+      { id: 2, name_en: "Hidden program", name_ar: "برنامج مخفي" },
+    ]);
+    queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1] });
+    const html = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [], onChange: () => {} }),
+      ),
+      { locale },
+    );
+    const messages = (locale === "ar" ? arMessages : enMessages).application.preferences;
+    assert.ok(messages.removedIneligible.trim());
+    assert.match(html, /role="status"/);
+    assert.match(html, /border-amber-300/);
+    assert.match(html, locale === "ar" ? /تم إخفاء 1 من البرامج لأنك لا تستوفي شروط القبول/ : /1 program is hidden because you do not currently meet its admission requirements/);
+    assert.doesNotMatch(html, /Hidden program|برنامج مخفي/);
+    assert.doesNotMatch(html, /role="alert"/);
+
+    const withRemoved = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [1], removedCount: 2, onChange: () => {} }),
+      ),
+      { locale },
+    );
+    assert.match(withRemoved, /role="alert"/);
+    assert.match(withRemoved, locale === "ar" ? /تمت إزالة 2 من البرامج من تفضيلاتك/ : /2 programs were removed from your preferences/);
+    queryClient.clear();
   }
 });

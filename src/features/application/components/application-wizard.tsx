@@ -39,7 +39,10 @@ import {
   type StudentApplicationDetail,
 } from "@/services/application.service";
 import { attachDocumentToApplication } from "@/services/documents.service";
-import { useStudentApplicationDetailsQuery } from "@/hooks/queries/use-application-queries";
+import {
+  useStudentApplicationDetailsQuery,
+  useStudentEligibilityQuery,
+} from "@/hooks/queries/use-application-queries";
 import {
   usePublicAdmissionCyclesQuery,
   useDocumentTypesQuery,
@@ -61,6 +64,7 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { resetQualificationData } from "../utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../utils/preferences-errors";
+import { splitEligiblePreferences } from "../utils/eligible-preferences";
 import { applicationSteps } from "../data/application.data";
 import { getGovernorateId } from "../data/palestine-addresses.data";
 import { QualificationDataStep } from "./steps/qualification-data-step";
@@ -182,6 +186,20 @@ export function ApplicationWizard() {
     },
     confirmation: { confirmData: false, agreeTerms: false },
   });
+
+  const eligibilityCycleId = applicationId ? existingApplication?.admissionCycleId : activeCycleId;
+  const { data: eligibility, isError: eligibilityError } = useStudentEligibilityQuery(eligibilityCycleId);
+
+  // Programs the student is not (or no longer) eligible for are derived out of the
+  // selection instead of being kept in state, so they are neither shown as selected
+  // nor sent with the preferences (the backend would reject them).
+  const { kept: effectivePreferences, removed: removedPreferences } = useMemo(
+    () =>
+      eligibilityError
+        ? { kept: state.preferences.preferences, removed: [] }
+        : splitEligiblePreferences(state.preferences.preferences, eligibility?.eligible_program_ids),
+    [eligibility, eligibilityError, state.preferences.preferences],
+  );
 
   const userIsUnverified = isUnverified || isUserVerified(user) === false;
 
@@ -597,7 +615,7 @@ export function ApplicationWizard() {
 
     // Step 7: Preferences
     if (step === 7) {
-      if (state.preferences.preferences.length === 0) {
+      if (effectivePreferences.length === 0) {
         toast.error(t("wizard.preferenceRequired", { count: 1 }));
         return false;
       }
@@ -711,7 +729,7 @@ export function ApplicationWizard() {
         let activeId = targetId;
         if (!activeId) {
           if (!activeAppTypeId) return;
-          const firstProgramId = state.preferences.preferences[0];
+          const firstProgramId = effectivePreferences[0];
           const draft = await createStudentApplication({
             program_id: firstProgramId,
             application_type_id: activeAppTypeId,
@@ -743,11 +761,8 @@ export function ApplicationWizard() {
             queryKey: queryKeys.application.status,
           });
         }
-        if (state.preferences.preferences.length > 0) {
-          await updateApplicationPreferences(
-            activeId,
-            state.preferences.preferences,
-          );
+        if (effectivePreferences.length > 0) {
+          await updateApplicationPreferences(activeId, effectivePreferences);
         }
       }
     } catch (error) {
@@ -786,7 +801,7 @@ export function ApplicationWizard() {
             setIsSubmitting(false);
             return;
           }
-          const firstProgramId = state.preferences.preferences[0];
+          const firstProgramId = effectivePreferences[0];
           if (!activeAppTypeId) {
             setIsSubmitting(false);
             return;
@@ -800,11 +815,8 @@ export function ApplicationWizard() {
           setTargetId(activeId);
         }
 
-        if (state.preferences.preferences.length > 0) {
-          await updateApplicationPreferences(
-            activeId,
-            state.preferences.preferences,
-          );
+        if (effectivePreferences.length > 0) {
+          await updateApplicationPreferences(activeId, effectivePreferences);
         }
 
         // Real checklist gate: verify required documents via backend checklist
@@ -1159,12 +1171,9 @@ export function ApplicationWizard() {
         )}
         {currentStep === 7 && (
           <PreferencesStep
-            selectedIds={state.preferences.preferences}
-            admissionCycleId={
-              applicationId
-                ? existingApplication?.admissionCycleId
-                : activeCycleId
-            }
+            selectedIds={effectivePreferences}
+            removedCount={removedPreferences.length}
+            admissionCycleId={eligibilityCycleId}
             desiredStudyLevel={state.qualificationData.desired_study_level}
             onChange={(updatedIds) =>
               updateSection("preferences", { preferences: updatedIds })

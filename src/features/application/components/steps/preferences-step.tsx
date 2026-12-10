@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
 import { useStudentEligibilityQuery } from "@/hooks/queries/use-application-queries";
-import { ArrowUp, ArrowDown, Trash2, Plus, School, Loader2 } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Plus, School, Loader2, AlertTriangle } from "lucide-react";
 import {
   useFacultyProgramsQuery,
   usePublicFacultiesQuery,
@@ -23,6 +23,8 @@ type PreferencesStepProps = {
   onChange: (updatedIds: (string | number)[]) => void;
   desiredStudyLevel?: string;
   admissionCycleId?: string | number;
+  /** Selected programs dropped because the student is no longer eligible for them. */
+  removedCount?: number;
 };
 
 export function PreferencesStep({
@@ -30,6 +32,7 @@ export function PreferencesStep({
   onChange,
   desiredStudyLevel,
   admissionCycleId,
+  removedCount = 0,
 }: PreferencesStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
@@ -124,6 +127,16 @@ export function PreferencesStep({
         )}
       </div>
 
+      {removedCount > 0 && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>{t("preferences.removedIneligible", { count: removedCount })}</p>
+        </div>
+      )}
+
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Side: Select Faculty and Programs */}
         <div className="space-y-6 lg:col-span-8">
@@ -176,9 +189,13 @@ export function PreferencesStep({
               )}
 
               {hiddenCount > 0 && (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t("preferences.hiddenCount", { count: hiddenCount })}
-                </p>
+                <div
+                  role="status"
+                  className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
+                >
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <p>{t("preferences.hiddenCount", { count: hiddenCount })}</p>
+                </div>
               )}
 
               {eligibilityError || !admissionCycleId ? (
