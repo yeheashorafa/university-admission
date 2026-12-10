@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 type DocumentTypesHeaderProps = {
   onAddDocumentType: () => void;
@@ -29,14 +29,6 @@ export function DocumentTypesHeader({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-bold text-foreground transition hover:bg-muted"
-        >
-          <Download className="size-5" />
-          {t("documentTypes.export")}
-        </button>
-
         <button
           type="button"
           onClick={onAddDocumentType}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Download } from "lucide-react";
 
 export function AdminDashboardHeader() {
   const t = useTranslations("admin");
@@ -21,14 +20,6 @@ export function AdminDashboardHeader() {
           {t("admissionOverviewDescription")}
         </p>
       </div>
-
-      <button
-        type="button"
-        className="inline-flex h-12 w-max items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-      >
-        <Download className="size-5" />
-        {t("exportReport")}
-      </button>
     </header>
   );
 }
