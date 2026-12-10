@@ -26,6 +26,11 @@ import {
 } from "../src/constants/roles";
 import { canAccessRoute, getDashboardRouteByRole } from "../src/constants/role-navigation";
 import { routes } from "../src/constants/routes";
+import { FacultiesHeader } from "../src/features/admin/faculties/components/faculties-header";
+import { AdminProgramsHeader } from "../src/features/admin/programs/components/admin-programs-header";
+import { ApplicationTypesHeader } from "../src/features/admin/application-types/components/application-types-header";
+import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
+import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
 import { ApplicationChangeProgram } from "../src/features/admin/applications/components/application-change-program";
 import { changeApplicationProgramByAdmin } from "../src/services/admin.service";
 import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
@@ -1893,5 +1898,29 @@ test("change-program form shows for editable statuses and is hidden for rejected
     for (const status of ["rejected", "cancelled"]) {
       assert.equal(render(status, locale), "", `${locale}/${status}: expected no form`);
     }
+  }
+});
+
+test("admin list headers no longer render handler-less export buttons", () => {
+  const noop = () => {};
+  const headers = [
+    React.createElement(FacultiesHeader, { onAddFaculty: noop }),
+    React.createElement(AdminProgramsHeader, { onAddProgram: noop }),
+    React.createElement(ApplicationTypesHeader),
+    React.createElement(DocumentTypesHeader, { onAddDocumentType: noop }),
+    React.createElement(AdminDashboardHeader),
+  ];
+
+  for (const locale of ["ar", "en"]) {
+    for (const header of headers) {
+      const markup = renderWithProviders(header, { locale });
+      assert.doesNotMatch(markup, /Export|تصدير|lucide-download/i, `${locale}: unexpected export control`);
+    }
+    const messages = (locale === "ar" ? arMessages : enMessages).admin as Record<string, Record<string, unknown> | unknown>;
+    assert.equal("exportReport" in messages, false);
+    for (const section of ["documentTypes", "applicationTypes", "faculties"]) {
+      assert.equal("export" in (messages[section] as Record<string, unknown>), false, `${locale}: ${section}.export`);
+    }
+    assert.equal("exportPrograms" in (messages.programs as Record<string, unknown>), false);
   }
 });
