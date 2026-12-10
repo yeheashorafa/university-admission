@@ -476,21 +476,25 @@ test("5. API failure renders unavailable, not zero (Implementation Test)", () =>
 
 test("6. Paginated application lists must not be treated as global totals", () => {
   // Check translation messages explicitly declare current page scope
-  const arTotal = arMessages.admin.applications.totalApplications;
-  const enTotal = enMessages.admin.applications.totalApplications;
+  // The scope is declared once by the notice and on each card by the page-scoped badge,
+  // not repeated inside every label.
+  const arBadge = arMessages.admin.applications.pageScopedBadge;
+  const enBadge = enMessages.admin.applications.pageScopedBadge;
   const arNotice = arMessages.admin.applications.currentPageNotice;
   const enNotice = enMessages.admin.applications.currentPageNotice;
   const arCancelled = arMessages.admin.applications.cancelledApplications;
   const enCancelled = enMessages.admin.applications.cancelledApplications;
 
   assert.ok(
-    arTotal.includes("في الصفحة الحالية"),
-    "Arabic totalApplications must mention current page"
+    arBadge.includes("في الصفحة الحالية"),
+    "Arabic pageScopedBadge must mention current page"
   );
   assert.ok(
-    enTotal.includes("Current Page"),
-    "English totalApplications must mention Current Page"
+    enBadge.includes("Current Page"),
+    "English pageScopedBadge must mention Current Page"
   );
+  assert.ok(arNotice.includes("الصفحة الحالية"), "Arabic currentPageNotice must mention current page");
+  assert.ok(enNotice.includes("current page"), "English currentPageNotice must mention current page");
   assert.ok(arNotice.length > 0, "Arabic currentPageNotice must exist");
   assert.ok(enNotice.length > 0, "English currentPageNotice must exist");
   assert.ok(arCancelled.length > 0, "Arabic cancelledApplications must exist");
