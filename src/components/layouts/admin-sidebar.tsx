@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   LogOut,
@@ -21,6 +21,8 @@ import { offscreenSidebarClass } from "@/lib/locale";
 import { IugLogo } from "@/components/shared/iug-logo";
 import { getAdminNavigationItems } from "@/constants/admin-navigation";
 
+const NAV_SCROLL_STORAGE_KEY = "admin-sidebar-nav-scroll";
+
 type AdminSidebarProps = {
   activePath?: string;
 };
@@ -34,6 +36,17 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+
+  // Every admin page mounts its own layout, so the sidebar remounts on navigation.
+  // Persist the nav scroll position to keep it where the user left it.
+  const navRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const saved = Number(window.sessionStorage.getItem(NAV_SCROLL_STORAGE_KEY));
+    if (navRef.current && Number.isFinite(saved) && saved > 0) {
+      navRef.current.scrollTop = saved;
+    }
+  }, []);
 
   const logout = useLogout();
   
@@ -156,7 +169,13 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
           </div>
         </div>
 
-        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pb-6">
+        <nav
+          ref={navRef}
+          onScroll={(event) =>
+            window.sessionStorage.setItem(NAV_SCROLL_STORAGE_KEY, String(event.currentTarget.scrollTop))
+          }
+          className="mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pb-6"
+        >
           {navigationItems.map((item) => {
             const Icon = item.icon;
 
