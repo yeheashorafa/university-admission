@@ -12,7 +12,7 @@ import { UploadGuidelinesCard } from "./components/upload-guidelines-card";
 import { DocumentsSubmitCard } from "./components/documents-submit-card";
 import { AdditionalDocumentsSection } from "./components/additional-documents-section";
 import { PortalFooter } from "../../components/layouts/portal-footer";
-import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation } from "@/hooks/queries/use-documents-queries";
+import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
@@ -27,6 +27,7 @@ export function DocumentsPage() {
 
   const uploadMutation = useUploadDocumentMutation();
   const deleteMutation = useDeleteDocumentMutation();
+  const canDeleteDocuments = useCanDeleteDocuments();
 
   const [selectedTypeId, setSelectedTypeId] = useState<string | number>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -220,6 +221,7 @@ export function DocumentsPage() {
                           {doc.ai_check_status || "Uploaded"}
                         </span>
 
+                        {canDeleteDocuments && (
                         <button
                           type="button"
                           onClick={() => handleDelete(doc.id)}
@@ -229,6 +231,7 @@ export function DocumentsPage() {
                         >
                           <Trash2 className="size-4" />
                         </button>
+                        )}
                       </div>
                     </div>
                   ))

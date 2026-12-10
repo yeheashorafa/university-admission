@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
-import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation } from "@/hooks/queries/use-documents-queries";
+import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { isVerificationError } from "@/lib/api/api-error";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 
@@ -26,6 +26,7 @@ export function AdditionalDocumentsSection() {
   const { data: myDocs } = useMyDocumentsQuery();
   const uploadMutation = useUploadDocumentMutation();
   const deleteMutation = useDeleteDocumentMutation();
+  const canDeleteDocuments = useCanDeleteDocuments();
 
   const [selectedTypeId, setSelectedTypeId] = useState<string | number>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -217,6 +218,7 @@ export function AdditionalDocumentsSection() {
                     {doc.ai_check_status || (messagesT("application.steps.documents.uploaded"))}
                   </span>
 
+                  {canDeleteDocuments && (
                   <button
                     type="button"
                     onClick={() => handleRemove(doc.id)}
@@ -226,6 +228,7 @@ export function AdditionalDocumentsSection() {
                   >
                     <Trash2 className="size-4" />
                   </button>
+                  )}
                 </div>
               </div>
             ))}

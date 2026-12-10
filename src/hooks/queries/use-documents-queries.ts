@@ -9,6 +9,21 @@ import {
 } from "@/services/documents.service";
 
 import { useCurrentAuth } from "@/hooks/use-current-auth";
+import { useMyApplicationQuery } from "@/hooks/queries/use-application-queries";
+
+const DOCUMENT_EDITABLE_STATUSES = new Set(["draft", "returned_for_revision"]);
+
+/**
+ * Documents (required and optional) can only be deleted while the application is
+ * still editable. Once it has been submitted the backend rejects deletions, so the
+ * delete controls are hidden. With no application yet there is nothing locked.
+ */
+export function useCanDeleteDocuments(): boolean {
+  const { data: application, isLoading } = useMyApplicationQuery();
+  if (isLoading) return false;
+  if (!application) return true;
+  return DOCUMENT_EDITABLE_STATUSES.has(application.status);
+}
 
 export function useMyDocumentsQuery() {
   const { token, role, isHydrated } = useCurrentAuth();
