@@ -4,6 +4,8 @@ export type BackendApplicationStatus =
   | "under_review"
   | "returned_for_revision"
   | "forwarded_to_department_head"
+  // LEGACY: the return-to-employee flow was removed from the backend, but it still
+  // reports this status in its statistics. Keep it until the backend drops it.
   | "returned_to_employee"
   | "accepted"
   | "rejected"
