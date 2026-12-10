@@ -66,6 +66,8 @@ import {
   matchesLocaleScript,
 } from "../src/lib/adapters/student-profile-adapter";
 import {
+  getAddressLanguage,
+  getAddressParts,
   getGovernorateId,
   getGovernorateName,
 } from "../src/features/application/data/palestine-addresses.data";
@@ -1998,4 +2000,26 @@ test("tracking page renders the empty state instead of a blank page when the stu
   assert.ok(html.includes(enMessages.studentStatusWorkflow.noApplications));
   assert.ok(html.includes(enMessages.studentStatusWorkflow.startApplication));
   queryClient.clear();
+});
+
+test("address is shown in the language the student entered, never mixing the governorate language", () => {
+  // Arabic free text under an English UI keeps the Arabic governorate.
+  assert.equal(getAddressLanguage(["غزة", "الرمال", null], "en"), "ar");
+  assert.deepEqual(
+    getAddressParts({ governorate: "gaza", city: "غزة", neighborhood: "الرمال", street: "شارع الوحدة" }, "en"),
+    ["غزة", "غزة", "الرمال", "شارع الوحدة"],
+  );
+
+  // Latin free text under an Arabic UI keeps the English governorate.
+  assert.equal(getAddressLanguage(["Gaza City", "Rimal"], "ar"), "en");
+  assert.deepEqual(
+    getAddressParts({ governorate: "khan_younis", city: "Khan Younis", neighborhood: "Al-Katiba" }, "ar"),
+    ["Khan Younis", "Khan Younis", "Al-Katiba"],
+  );
+
+  // Mixed or empty free text falls back to the UI locale.
+  assert.equal(getAddressLanguage(["Gaza", "غزة"], "ar"), "ar");
+  assert.equal(getAddressLanguage(["Gaza", "غزة"], "en"), "en");
+  assert.deepEqual(getAddressParts({ governorate: "rafah" }, "ar"), ["رفح"]);
+  assert.deepEqual(getAddressParts({ governorate: "rafah" }, "en"), ["Rafah"]);
 });

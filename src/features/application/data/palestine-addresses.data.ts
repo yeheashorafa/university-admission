@@ -98,3 +98,43 @@ export function getGovernorateName(
 export function getOptionName(option: OptionItem, locale: string): string {
   return locale === "ar" ? option.nameAr : option.nameEn;
 }
+
+/**
+ * Picks the language to show a composed address in: the language the student typed the
+ * free-text parts (city, neighborhood, street) in. Falls back to the UI locale when none
+ * of them contains letters, so the governorate never gets translated away from the
+ * language of the rest of the address.
+ */
+export function getAddressLanguage(
+  freeTextParts: ReadonlyArray<string | null | undefined>,
+  uiLocale: string
+): "ar" | "en" {
+  const text = freeTextParts.filter(Boolean).join(" ");
+  const hasArabic = /[؀-ۿ]/.test(text);
+  const hasLatin = /[A-Za-z]/.test(text);
+  if (hasArabic && !hasLatin) return "ar";
+  if (hasLatin && !hasArabic) return "en";
+  return uiLocale === "ar" ? "ar" : "en";
+}
+
+/** Governorate (in the address language) followed by the free-text parts as entered. */
+export function getAddressParts(
+  address: {
+    governorate?: string | null;
+    city?: string | null;
+    neighborhood?: string | null;
+    street?: string | null;
+  },
+  uiLocale: string
+): string[] {
+  const language = getAddressLanguage(
+    [address.city, address.neighborhood, address.street],
+    uiLocale
+  );
+  return [
+    getGovernorateName(address.governorate, language),
+    address.city?.trim(),
+    address.neighborhood?.trim(),
+    address.street?.trim(),
+  ].filter((part): part is string => Boolean(part));
+}

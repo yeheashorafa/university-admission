@@ -7,7 +7,7 @@ import { getProgramById } from "@/services/programs.service";
 import { useLocale, useTranslations } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
-import { getGovernorateName } from "../../data/palestine-addresses.data";
+import { getAddressParts } from "../../data/palestine-addresses.data";
 
 import {
   QUALIFICATION_TYPES,
@@ -416,9 +416,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.detailedAddress")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {getGovernorateName(state.contact.governorate, locale)} /{" "}
-                {state.contact.city} / {state.contact.neighborhood}{" "}
-                {state.contact.street && `- ${state.contact.street}`}
+                {getAddressParts(state.contact, locale).join(" / ")}
               </span>
             </div>
             <div>

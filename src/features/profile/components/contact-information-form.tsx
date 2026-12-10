@@ -10,7 +10,7 @@ import { useSocialInformationQuery, useUpdateSocialInformationMutation } from "@
 import { useAuthStore } from "@/stores/auth.store";
 import {
   getGovernorateId,
-  getGovernorateName,
+  getAddressParts,
   getOptionName,
   governorates,
 } from "@/features/application/data/palestine-addresses.data";
@@ -43,14 +43,15 @@ export function ContactInformationForm() {
   const initialAlternativePhone = effectiveSocial?.phone_landline || "";
   const initialCity = effectiveSocial?.city || profile?.city || "";
   const initialAddress =
-    [
-      getGovernorateName(effectiveSocial?.governorate, locale),
-      effectiveSocial?.city,
-      effectiveSocial?.neighborhood,
-      effectiveSocial?.street,
-    ]
-      .filter(Boolean)
-      .join(", ") ||
+    getAddressParts(
+      {
+        governorate: effectiveSocial?.governorate,
+        city: effectiveSocial?.city,
+        neighborhood: effectiveSocial?.neighborhood,
+        street: effectiveSocial?.street,
+      },
+      locale
+    ).join(", ") ||
     profile?.address ||
     "";
 
