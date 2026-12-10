@@ -34,13 +34,11 @@ export function ApplicationWorkflowActions({
     acceptMutation: employeeAcceptMutation,
     forwardMutation,
     requestRevisionMutation,
-    rejectMutation: employeeRejectMutation,
   } = useEmployeeWorkflowMutations();
 
   const {
     acceptMutation: headAcceptMutation,
     rejectMutation: headRejectMutation,
-    returnToEmployeeMutation,
   } = useHeadWorkflowMutations();
 
   const isEmployee = role === userRoles.admissionEmployee;
@@ -174,34 +172,6 @@ export function ApplicationWorkflowActions({
     }
   }
 
-  async function handleEmployeeReject() {
-    if (!note.trim()) {
-      await Swal.fire({ title: "سبب الرفض مطلوب", text: "يرجى كتابة سبب رفض الطلب", icon: "warning" });
-      return;
-    }
-    const res = await Swal.fire({
-      title: "تأكيد الرفض",
-      text: "هل أنت تأكد من رفض هذا الطلب؟",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "نعم، ارفض",
-      cancelButtonText: t("cancel"),
-    });
-    if (!res.isConfirmed) return;
-
-    setIsSubmitting(true);
-    try {
-      await employeeRejectMutation.mutateAsync({ id: applicationId, reason: note });
-      setNote("");
-      await Swal.fire({ title: t("successTitle"), text: "تم رفض الطلب بنجاح", icon: "success" });
-      onSuccessAction?.();
-    } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   async function handleHeadAccept() {
     const res = await Swal.fire({
       title: "تأكيد القبول",
@@ -227,6 +197,11 @@ export function ApplicationWorkflowActions({
   }
 
   async function handleHeadReject() {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ title: "سبب الرفض مطلوب", text: "يرجى كتابة سبب رفض الطلب", icon: "warning" });
+      return;
+    }
     const res = await Swal.fire({
       title: "تأكيد الرفض",
       text: "هل أنت متأكد من رفض هذا الطلب؟",
@@ -239,33 +214,9 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await headRejectMutation.mutateAsync({ id: applicationId });
+      await headRejectMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
       await Swal.fire({ title: t("successTitle"), text: "تم رفض الطلب بنجاح", icon: "success" });
-      onSuccessAction?.();
-    } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleHeadReturnToEmployee() {
-    const res = await Swal.fire({
-      title: "تأكيد الإرجاع",
-      text: "هل أنت متأكد من إرجاع الطلب لموظف القبول؟",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "إرجاع",
-      cancelButtonText: t("cancel"),
-    });
-    if (!res.isConfirmed) return;
-
-    setIsSubmitting(true);
-    try {
-      await returnToEmployeeMutation.mutateAsync({ id: applicationId });
-      setNote("");
-      await Swal.fire({ title: t("successTitle"), text: "تم إرجاع الطلب للموظف بنجاح", icon: "success" });
       onSuccessAction?.();
     } catch (err) {
       await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
@@ -326,15 +277,6 @@ export function ApplicationWorkflowActions({
             >
               {isSubmitting ? "جاري المعالجة..." : "طلب إعادة الرفع / تعديل"}
             </button>
-
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleEmployeeReject}
-              className="h-11 rounded-[16px] bg-destructive text-sm font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:opacity-50"
-            >
-              {isSubmitting ? "جاري المعالجة..." : "رفض الطلب"}
-            </button>
           </>
         )}
 
@@ -352,15 +294,6 @@ export function ApplicationWorkflowActions({
             <button
               type="button"
               disabled={isSubmitting}
-              onClick={handleHeadReturnToEmployee}
-              className="h-11 rounded-[16px] border border-warning/40 bg-warning/10 text-sm font-bold text-warning transition hover:bg-warning/15 disabled:opacity-50"
-            >
-              {isSubmitting ? "جاري المعالجة..." : "إرجاع للموظف"}
-            </button>
-
-            <button
-              type="button"
-              disabled={isSubmitting}
               onClick={handleHeadReject}
               className="h-11 rounded-[16px] bg-destructive text-sm font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:opacity-50"
             >
@@ -371,4 +304,4 @@ export function ApplicationWorkflowActions({
       </div>
     </section>
   );
-}
+}

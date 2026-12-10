@@ -272,20 +272,12 @@ export async function acceptApplicationByHead(
 }
 
 export async function rejectApplicationByHead(
-  id: string | number
+  id: string | number,
+  reason: string
 ): Promise<HeadApplication> {
   const response = await apiClient.post<Record<string, unknown> | { data: Record<string, unknown> }>(
-    ENDPOINTS.departmentHead.reject(id)
-  );
-  const raw = extractResource<Record<string, unknown>>(response.data);
-  return normalizeHeadApplication(raw);
-}
-
-export async function returnApplicationToEmployee(
-  id: string | number
-): Promise<HeadApplication> {
-  const response = await apiClient.post<Record<string, unknown> | { data: Record<string, unknown> }>(
-    ENDPOINTS.departmentHead.returnToEmployee(id)
+    ENDPOINTS.departmentHead.reject(id),
+    { decision_reason: reason }
   );
   const raw = extractResource<Record<string, unknown>>(response.data);
   return normalizeHeadApplication(raw);

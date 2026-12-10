@@ -17,8 +17,6 @@ import {
   acceptEmployeeApplication,
   forwardApplicationToDepartment,
   requestApplicationRevision,
-  rejectApplicationByEmployee,
-  reForwardApplication,
   verifyAiCheck,
   addEmployeeComment,
   updateEmployeeComment,
@@ -30,7 +28,6 @@ import {
   getHeadApplications,
   acceptApplicationByHead,
   rejectApplicationByHead,
-  returnApplicationToEmployee,
 } from "@/services/department-head.service";
 
 
@@ -166,12 +163,6 @@ export function useEmployeeWorkflowMutations() {
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
-  const rejectMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
-      rejectApplicationByEmployee(id, reason),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
-  });
-
   const verifyAiMutation = useMutation({
     mutationFn: ({ id, notes }: { id: string | number; notes?: string }) =>
       verifyAiCheck(id, notes),
@@ -189,12 +180,6 @@ export function useEmployeeWorkflowMutations() {
       reviewNotes?: string;
     }) => verifyDocumentByEmployee(documentId, status, reviewNotes),
     onSuccess: () => invalidateAllWorkflowQueries(),
-  });
-
-  const reForwardMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      reForwardApplication(id),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
   const addCommentMutation = useMutation({
@@ -231,10 +216,8 @@ export function useEmployeeWorkflowMutations() {
     forwardMutation,
     acceptMutation,
     requestRevisionMutation,
-    rejectMutation,
     verifyAiMutation,
     verifyDocumentMutation,
-    reForwardMutation,
     addCommentMutation,
     updateCommentMutation,
     deleteCommentMutation,
@@ -266,21 +249,14 @@ export function useHeadWorkflowMutations() {
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      rejectApplicationByHead(id),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
-  });
-
-  const returnToEmployeeMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      returnApplicationToEmployee(id),
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      rejectApplicationByHead(id, reason),
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
   return {
     acceptMutation,
     rejectMutation,
-    returnToEmployeeMutation,
   };
 }
 

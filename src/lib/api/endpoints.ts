@@ -58,10 +58,6 @@ export const ENDPOINTS = {
       `/admission_employee/applications/${id}/forward`,
     requestRevision: (id: string | number) =>
       `/admission_employee/applications/${id}/request-revision`,
-    reForward: (id: string | number) =>
-      `/admission_employee/applications/${id}/re-forward`,
-    reject: (id: string | number) =>
-      `/admission_employee/applications/${id}/reject`,
     verifyAi: (id: string | number) =>
       `/admission_employee/applications/${id}/verify-ai`,
     comments: (id: string | number) =>
@@ -87,8 +83,6 @@ export const ENDPOINTS = {
       `/department_head/applications/${id}/accept`,
     reject: (id: string | number) =>
       `/department_head/applications/${id}/reject`,
-    returnToEmployee: (id: string | number) =>
-      `/department_head/applications/${id}/return-to-employee`,
     notifications: "/department_head/notifications",
     readNotification: (id: string | number) =>
       `/department_head/notifications/${id}/read`,

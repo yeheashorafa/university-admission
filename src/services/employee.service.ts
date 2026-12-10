@@ -77,26 +77,6 @@ export async function requestApplicationRevision(
   return extractResource<EmployeeApplication>(response.data);
 }
 
-export async function reForwardApplication(
-  id: string | number
-): Promise<EmployeeApplication> {
-  const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.reForward(id)
-  );
-  return extractResource<EmployeeApplication>(response.data);
-}
-
-export async function rejectApplicationByEmployee(
-  id: string | number,
-  reason: string
-): Promise<EmployeeApplication> {
-  const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.reject(id),
-    { decision_reason: reason }
-  );
-  return extractResource<EmployeeApplication>(response.data);
-}
-
 export async function verifyAiCheck(
   id: string | number,
   notes?: string
