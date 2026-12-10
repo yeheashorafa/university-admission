@@ -2401,8 +2401,6 @@
       "verifyAiSuccess": "AI verification completed successfully.",
       "verifyAiConfirmTitle": "Run AI Verification",
       "verifyAiConfirmDescription": "This will trigger the AI verification engine for this application. Continue?",
-      "forwardTo": "Forward To",
-      "forwardToDepartmentHead": "Faculty Head",
       "note": "Note",
       "processing": "Processing...",
       "commentsTitle": "Comments",

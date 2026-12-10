@@ -2401,8 +2401,6 @@
       "verifyAiSuccess": "تم اكتمال التحقق الآلي بنجاح.",
       "verifyAiConfirmTitle": "تشغيل التحقق الآلي",
       "verifyAiConfirmDescription": "سيؤدي هذا إلى تشغيل محرك التحقق بالذكاء الاصطناعي لهذا الطلب. هل تريد المتابعة؟",
-      "forwardTo": "التحويل إلى",
-      "forwardToDepartmentHead": "رئيس الكلية",
       "note": "ملاحظة",
       "processing": "جاري المعالجة...",
       "commentsTitle": "الملاحظات",
