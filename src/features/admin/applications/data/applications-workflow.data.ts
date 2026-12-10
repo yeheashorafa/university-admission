@@ -448,6 +448,14 @@ export function mapBackendApplicationToWorkflowApplication(
   }
 
   const academicObj = (app.academic_information ?? app.academic_info ?? app.academicInfo) as Record<string, unknown> | undefined;
+
+  let secondaryAverage: string | undefined;
+  if (secRecord && typeof secRecord === "object") {
+    const rawAverage = (secRecord as Record<string, unknown>).average;
+    const parsedAverage =
+      typeof rawAverage === "number" ? rawAverage : typeof rawAverage === "string" && rawAverage.trim() ? Number(rawAverage) : NaN;
+    if (Number.isFinite(parsedAverage)) secondaryAverage = `${parsedAverage}%`;
+  }
   const average =
     (typeof app.average === "string" && app.average) ||
     (typeof app.average === "number" ? `${app.average}%` : undefined) ||
@@ -463,6 +471,7 @@ export function mapBackendApplicationToWorkflowApplication(
       (typeof academicObj.tawjihi_percentage === "number" ? `${academicObj.tawjihi_percentage}%` : (typeof academicObj.tawjihi_percentage === "string" ? academicObj.tawjihi_percentage : undefined)) ||
       (typeof academicObj.gpa === "number" ? `${academicObj.gpa}%` : (typeof academicObj.gpa === "string" ? academicObj.gpa : undefined))
     )) ||
+    secondaryAverage ||
     "—";
 
   const rawStatus =
