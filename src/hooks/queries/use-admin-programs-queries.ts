@@ -1,11 +1,12 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import {
   createAdminProgram,
   deleteAdminProgram,
-  getAdminPrograms,
+  getAdminProgramsPage,
+  type AdminProgramListParams,
   getAllAdminPrograms,
   getAdminProgramCatalogDetails,
   updateAdminProgramCatalogDetails,
@@ -18,14 +19,7 @@ import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
-type AdminProgramsParams = {
-  page?: number;
-  search?: string;
-  faculty?: string;
-  status?: string;
-};
-
-export function useAdminProgramsQuery(params?: AdminProgramsParams) {
+export function useAdminProgramsQuery(params?: AdminProgramListParams) {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const role = useAuthStore((state) => state.role);
@@ -34,9 +28,10 @@ export function useAdminProgramsQuery(params?: AdminProgramsParams) {
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));
 
   return useQuery({
-    queryKey: queryKeys.admin.programs(params),
-    queryFn: () => getAdminPrograms(params),
+    queryKey: queryKeys.admin.programsPage(params),
+    queryFn: () => getAdminProgramsPage(params),
     enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

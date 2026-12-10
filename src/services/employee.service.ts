@@ -1,5 +1,12 @@
-import { apiClient, extractApplicationsArray, extractResource } from "@/lib/api/client";
+import { apiClient, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import {
+  cleanQueryParams,
+  extractPaginated,
+  fetchAllPages,
+  type PageParams,
+  type Paginated,
+} from "@/lib/api/pagination";
 import type { BackendApplicationStatus } from "@/lib/adapters/status-adapter";
 
 export type EmployeeComment = {
@@ -23,16 +30,26 @@ export type EmployeeApplication = {
   comments?: EmployeeComment[];
 };
 
-export async function getEmployeeApplications(params?: {
-  page?: number;
+export type EmployeeApplicationListParams = PageParams & {
   status?: string;
   search?: string;
-}): Promise<EmployeeApplication[]> {
+};
+
+export async function getEmployeeApplicationsPage(
+  params?: EmployeeApplicationListParams
+): Promise<Paginated<EmployeeApplication>> {
   const response = await apiClient.get<EmployeeApplication[] | { data: EmployeeApplication[] }>(
     ENDPOINTS.admissionEmployee.applications,
-    { params }
+    { params: cleanQueryParams(params) }
   );
-  return extractApplicationsArray<EmployeeApplication>(response.data);
+  return extractPaginated<EmployeeApplication>(response.data);
+}
+
+/** Every page of the (optionally filtered) list, for dashboards and queues that need the full set. */
+export async function getEmployeeApplications(
+  params?: Omit<EmployeeApplicationListParams, keyof PageParams>
+): Promise<EmployeeApplication[]> {
+  return fetchAllPages((page, per_page) => getEmployeeApplicationsPage({ ...params, page, per_page }));
 }
 
 export async function getEmployeeApplicationById(
@@ -56,12 +73,10 @@ export async function acceptEmployeeApplication(
 }
 
 export async function forwardApplicationToDepartment(
-  id: string | number,
-  note?: string
+  id: string | number
 ): Promise<EmployeeApplication> {
   const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.forward(id),
-    note ? { decision_reason: note } : undefined
+    ENDPOINTS.admissionEmployee.forward(id)
   );
   return extractResource<EmployeeApplication>(response.data);
 }

@@ -1,8 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import {
   getAdminApplicationById,
   getAdminApplications,
+  getAdminApplicationsPage,
+  type AdminApplicationListParams,
   getAdminMasterCatalogPrograms,
   getAdminAdmissionCycles,
   createAdminAdmissionCycle,
@@ -14,6 +16,8 @@ import {
 import {
   getEmployeeApplicationById,
   getEmployeeApplications,
+  getEmployeeApplicationsPage,
+  type EmployeeApplicationListParams,
   acceptEmployeeApplication,
   forwardApplicationToDepartment,
   requestApplicationRevision,
@@ -26,6 +30,8 @@ import {
 import {
   getHeadApplicationById,
   getHeadApplications,
+  getHeadApplicationsPage,
+  type HeadApplicationListParams,
   acceptApplicationByHead,
   rejectApplicationByHead,
 } from "@/services/department-head.service";
@@ -35,7 +41,6 @@ import { userRoles } from "@/constants/roles";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 
 type AdminApplicationsParams = {
-  page?: number;
   status?: AdminApplicationStatus;
   search?: string;
 };
@@ -54,11 +59,22 @@ export function useStaffQueryGuard(allowedRoles: string[], extraCondition: boole
 }
 
 export function useAdminApplicationsQuery(params?: AdminApplicationsParams) {
-  const isEnabled = useStaffQueryGuard([userRoles.admin, userRoles.admissionDean]);
+  const isEnabled = useStaffQueryGuard([userRoles.admin]);
   return useQuery({
     queryKey: queryKeys.admin.applications(params),
     queryFn: () => getAdminApplications(params),
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useAdminApplicationsPageQuery(params?: AdminApplicationListParams) {
+  const isEnabled = useStaffQueryGuard([userRoles.admin]);
+  return useQuery({
+    queryKey: queryKeys.admin.applicationsPage(params),
+    queryFn: () => getAdminApplicationsPage(params),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }
@@ -86,12 +102,23 @@ export function useAdminApplicationDetailsQuery(applicationId: string | number) 
   });
 }
 
-export function useEmployeeApplicationsQuery(params?: { page?: number; status?: string; search?: string }) {
+export function useEmployeeApplicationsQuery(params?: { status?: string; search?: string }) {
   const isEnabled = useStaffQueryGuard([userRoles.admissionEmployee]);
   return useQuery({
     queryKey: queryKeys.employee.applications(params),
     queryFn: () => getEmployeeApplications(params),
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useEmployeeApplicationsPageQuery(params?: EmployeeApplicationListParams) {
+  const isEnabled = useStaffQueryGuard([userRoles.admissionEmployee]);
+  return useQuery({
+    queryKey: queryKeys.employee.applicationsPage(params),
+    queryFn: () => getEmployeeApplicationsPage(params),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }
@@ -106,12 +133,23 @@ export function useEmployeeApplicationDetailQuery(id: string | number) {
   });
 }
 
-export function useHeadApplicationsQuery(params?: { page?: number; status?: string; search?: string }) {
+export function useHeadApplicationsQuery(params?: { status?: string; search?: string }) {
   const isEnabled = useStaffQueryGuard([userRoles.departmentHead]);
   return useQuery({
     queryKey: queryKeys.departmentHead.applications(params),
     queryFn: () => getHeadApplications(params),
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useHeadApplicationsPageQuery(params?: HeadApplicationListParams) {
+  const isEnabled = useStaffQueryGuard([userRoles.departmentHead]);
+  return useQuery({
+    queryKey: queryKeys.departmentHead.applicationsPage(params),
+    queryFn: () => getHeadApplicationsPage(params),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }
@@ -146,8 +184,7 @@ export function useEmployeeWorkflowMutations() {
   };
 
   const forwardMutation = useMutation({
-    mutationFn: ({ id, note }: { id: string | number; note?: string }) =>
-      forwardApplicationToDepartment(id, note),
+    mutationFn: ({ id }: { id: string | number }) => forwardApplicationToDepartment(id),
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 

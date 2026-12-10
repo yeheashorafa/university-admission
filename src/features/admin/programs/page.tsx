@@ -17,8 +17,10 @@ import {
 } from "./data/admin-programs.data";
 import { AdminProgramsFilterBar } from "./components/admin-programs-filter-bar";
 
-import { useAdminMasterCatalogProgramsQuery } from "@/hooks/queries/use-admin-queries";
+import { useAdminFacultiesQuery } from "@/hooks/queries/use-admin-faculties-queries";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
+  useAdminProgramsQuery,
   useCreateAdminProgramMutation,
   useUpdateAdminProgramMutation,
   useDeleteAdminProgramMutation,
@@ -28,17 +30,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-const PAGE_SIZE = 4;
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
+const PAGE_SIZE = 20;
 
 export function AdminProgramsPage() {
 
@@ -46,7 +38,6 @@ export function AdminProgramsPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const { data: apiPrograms } = useAdminMasterCatalogProgramsQuery();
   const t = useTranslations("admin");
 
   const createProgramMutation = useCreateAdminProgramMutation();
@@ -61,10 +52,21 @@ export function AdminProgramsPage() {
   const faculty = searchParams.get("faculty") ?? "";
   const status = searchParams.get("status") ?? "";
   const branch = searchParams.get("branch") ?? "";
-  const page = Number(searchParams.get("page") ?? "1");
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const debouncedSearch = useDebouncedValue(search.trim());
+
+  const { data: apiPrograms } = useAdminProgramsQuery({
+    page,
+    per_page: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+    faculty_id: faculty || undefined,
+    branch: branch || undefined,
+    status: status || undefined,
+  });
+  const { data: facultyList } = useAdminFacultiesQuery();
 
   const programs: AdminProgram[] = useMemo(() => {
-    const list = Array.isArray(apiPrograms) ? apiPrograms : [];
+    const list = apiPrograms?.items ?? [];
     if (list.length === 0) return [];
 
     return list.map((item) => {
@@ -72,7 +74,14 @@ export function AdminProgramsPage() {
       return {
         id: String(p.id),
         title: String(p.name_ar || p.name || p.title || "برنامج أكاديمي"),
-        faculty: String(p.faculty_name || p.faculty || "الكلية"),
+        faculty: String(
+          p.faculty_name ||
+            (p.faculty && typeof p.faculty === "object"
+              ? (p.faculty as { name_ar?: string; name_en?: string }).name_ar ||
+                (p.faculty as { name_en?: string }).name_en
+              : p.faculty) ||
+            "الكلية"
+        ),
         degree: String(p.degree || "Bachelor"),
         duration: `${p.duration_years || 4} سنوات`,
         status: (p.is_active === false ? "inactive" : "active") as AdminProgramStatus,
@@ -91,41 +100,24 @@ export function AdminProgramsPage() {
   }, [apiPrograms]);
 
   const faculties = useMemo(() => {
-    return Array.from(new Set(programs.map((program) => program.faculty)));
-  }, [programs]);
-
-  const filteredPrograms = useMemo(() => {
-    return programs.filter((program) => {
-      const searchValue = normalizeSearchText(search);
-
-      const searchableText = normalizeSearchText(
-        [
-          program.title,
-          program.faculty,
-          program.degree,
-          program.duration,
-        ].join(" ")
-      );
-
-      const matchesSearch = !searchValue || searchableText.includes(searchValue);
-      const matchesFaculty = !faculty || program.faculty === faculty;
-      const matchesStatus = !status || program.status === (status as AdminProgramStatus);
-      const matchesBranch = !branch || program.branches.includes(branch as AcademicBranch);
-
-      return matchesSearch && matchesFaculty && matchesStatus && matchesBranch;
+    const list = Array.isArray(facultyList) ? facultyList : [];
+    return list.map((item) => {
+      const f = item as Record<string, unknown>;
+      return {
+        value: String(f.id),
+        label: String(f.name_ar || f.name_en || f.name || f.id),
+      };
     });
-  }, [programs, search, faculty, status, branch]);
+  }, [facultyList]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredPrograms.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const paginatedPrograms = filteredPrograms.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const from = filteredPrograms.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filteredPrograms.length);
+  const meta = apiPrograms?.meta;
+  const totalPrograms = meta?.total ?? programs.length;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const safePage = meta?.current_page ?? page;
+  const perPage = meta?.per_page ?? PAGE_SIZE;
+  const from = totalPrograms === 0 ? 0 : (safePage - 1) * perPage + 1;
+  const to = Math.min(safePage * perPage, totalPrograms);
+  const hasActiveFilters = Boolean(search || faculty || status || branch);
 
   function pushParams(updates: Record<string, string | number | null>) {
     const query = updateSearchParams(searchParams, updates);
@@ -226,7 +218,7 @@ export function AdminProgramsPage() {
       <div className="flex flex-col gap-8">
         <AdminProgramsHeader onAddProgram={handleOpenCreate} />
 
-        {programs.length === 0 ? (
+        {programs.length === 0 && !hasActiveFilters && apiPrograms ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
               لا توجد بيانات من الخادم حالياً
@@ -251,8 +243,8 @@ export function AdminProgramsPage() {
             />
 
             <AdminProgramsTable
-              programs={paginatedPrograms}
-              totalPrograms={filteredPrograms.length}
+              programs={programs}
+              totalPrograms={totalPrograms}
               currentPage={safePage}
               totalPages={totalPages}
               from={from}

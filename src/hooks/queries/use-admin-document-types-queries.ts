@@ -1,24 +1,26 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import {
   createAdminDocumentType,
   deleteAdminDocumentType,
-  getAdminDocumentTypes,
+  getAdminDocumentTypesPage,
+  type AdminCatalogListParams,
   updateAdminDocumentType,
   type AdminDocumentTypePayload,
 } from "@/services/admin.service";
 import { userRoles } from "@/constants/roles";
 import { useStaffQueryGuard } from "./use-admin-queries";
 
-export function useAdminDocumentTypesQuery() {
+export function useAdminDocumentTypesQuery(params?: AdminCatalogListParams) {
   const isEnabled = useStaffQueryGuard([userRoles.admin]);
 
   return useQuery({
-    queryKey: queryKeys.admin.documentTypes(),
-    queryFn: getAdminDocumentTypes,
+    queryKey: queryKeys.admin.documentTypesPage(params),
+    queryFn: () => getAdminDocumentTypesPage(params),
     enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

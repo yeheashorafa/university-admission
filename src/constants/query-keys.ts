@@ -57,17 +57,25 @@ export const queryKeys = {
     deanDashboard: ["admin", "dean-dashboard"] as const,
     applications: (params?: unknown) =>
       ["admin", "applications", params] as const,
+    applicationsPage: (params?: unknown) =>
+      ["admin", "applications", "page", params] as const,
     applicationDetails: (applicationId: string | number) =>
       ["admin", "applications", String(applicationId)] as const,
     programs: (params?: unknown) => ["admin", "programs", params] as const,
     users: (params?: unknown) => ["admin", "users", params] as const,
     faculties: () => ["admin", "faculties"] as const,
+    facultiesPage: (params?: unknown) => ["admin", "faculties", "page", params] as const,
     documentTypes: () => ["admin", "documentTypes"] as const,
+    documentTypesPage: (params?: unknown) => ["admin", "documentTypes", "page", params] as const,
     applicationTypes: () => ["admin", "applicationTypes"] as const,
+    applicationTypesPage: (params?: unknown) => ["admin", "applicationTypes", "page", params] as const,
+    branchesPage: (params?: unknown) => ["admin", "branches", "page", params] as const,
+    programsPage: (params?: unknown) => ["admin", "programs", "page", params] as const,
   },
 
   employee: {
     applications: (params?: unknown) => ["employee", "applications", params] as const,
+    applicationsPage: (params?: unknown) => ["employee", "applications", "page", params] as const,
     applicationDetail: (id: string | number) => ["employee", "applications", String(id)] as const,
     manualReview: (params?: unknown) => ["employee", "manual-review", params] as const,
     notifications: ["employee", "notifications"] as const,
@@ -75,6 +83,7 @@ export const queryKeys = {
 
   departmentHead: {
     applications: (params?: unknown) => ["departmentHead", "applications", params] as const,
+    applicationsPage: (params?: unknown) => ["departmentHead", "applications", "page", params] as const,
     applicationDetail: (id: string | number) => ["departmentHead", "applications", String(id)] as const,
     notifications: ["departmentHead", "notifications"] as const,
   },

@@ -235,38 +235,6 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
 
       </div>
 
-      {application.forwardReason ? (
-        <div
-          data-testid="forward-reason-box"
-          className="mt-5 rounded-[18px] border border-sky-500/30 bg-sky-500/10 p-5 shadow-sm"
-        >
-          <div className="flex items-center gap-2.5 text-sky-800 dark:text-sky-300">
-            <FileText className="size-5 shrink-0" />
-            <p className="text-base font-bold">
-              {messagesT("admin.applicationDetails.page.p1")}
-            </p>
-          </div>
-          <p
-            data-testid="forward-reason-text"
-            className="mt-3 text-sm leading-relaxed font-semibold text-foreground bg-background/60 rounded-xl p-3.5 border border-sky-500/20"
-          >
-            {application.forwardReason}
-          </p>
-        </div>
-      ) : application.isForwardNoteMissing ? (
-        <div
-          data-testid="forward-reason-missing-box"
-          className="mt-5 rounded-[18px] border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-300"
-        >
-          <p className="font-bold">
-            {messagesT("admin.applicationDetails.page.p2")}
-          </p>
-          <p className="mt-1">
-            {messagesT("admin.applicationDetails.page.p3")}
-          </p>
-        </div>
-      ) : null}
-
       {(application.rejectionNote || application.missingDocumentsNote) && (
         <div
           data-testid="rejection-note-box"

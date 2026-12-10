@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Eye, FileSearch, Search } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
@@ -13,6 +12,8 @@ import {
 import type { WorkflowApplication } from "../data/applications-workflow.data";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
+import { ServerPagination } from "@/components/admin/server-pagination";
+import type { PageMeta } from "@/lib/api/pagination";
 import { userRoles } from "@/constants/roles";
 
 type ApplicationsWorkflowTableProps = {
@@ -21,17 +22,9 @@ type ApplicationsWorkflowTableProps = {
   onSearchChange: (value: string) => void;
   status: string;
   onStatusChange: (value: string) => void;
+  meta?: PageMeta;
+  onPageChange: (page: number) => void;
 };
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
 
 export function ApplicationsWorkflowTable({
   applications,
@@ -39,41 +32,13 @@ export function ApplicationsWorkflowTable({
   onSearchChange,
   status,
   onStatusChange,
+  meta,
+  onPageChange,
 }: ApplicationsWorkflowTableProps) {
   const locale = useLocale();
   const t = useTranslations("admin.applications");
   const workflowT = useTranslations("admin.applicationWorkflow");
   const { role } = useCurrentAuth();
-
-  const filteredApplications = useMemo(() => {
-    let result = applications;
-    
-    // Apply client-side status filtering if backend doesn't support it or for consistency
-    if (status !== "all") {
-      result = result.filter(app => app.currentStatus === status);
-    }
-
-    const searchValue = normalizeSearchText(search);
-
-    if (!searchValue) return result;
-
-    return result.filter((application) => {
-      const searchableText = normalizeSearchText(
-        [
-          application.applicationNo,
-          application.studentName,
-          application.nationalId,
-          application.selectedProgram,
-          application.faculty,
-          application.average,
-          application.currentStatus,
-          workflowT(`statuses.${application.currentStatus}`),
-        ].join(" "),
-      );
-
-      return searchableText.includes(searchValue);
-    });
-  }, [applications, search, status, workflowT]);
 
   return (
     <section className="rounded-[28px] border border-border bg-card p-5 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
@@ -164,7 +129,7 @@ export function ApplicationsWorkflowTable({
             </thead>
 
             <tbody>
-              {filteredApplications.map((application) => (
+              {applications.map((application) => (
                 <tr
                   key={application.id}
                   className="border-b border-border last:border-b-0 hover:bg-muted/40"
@@ -234,7 +199,7 @@ export function ApplicationsWorkflowTable({
                 </tr>
               ))}
 
-              {filteredApplications.length === 0 && (
+              {applications.length === 0 && (
                 <tr>
                   <td
                     colSpan={6}
@@ -247,6 +212,18 @@ export function ApplicationsWorkflowTable({
             </tbody>
           </table>
         </div>
+        {meta && (
+          <ServerPagination
+            currentPage={meta.current_page}
+            lastPage={meta.last_page}
+            total={meta.total}
+            perPage={meta.per_page}
+            infoLabel={(range) => t("paginationInfo", range)}
+            previousLabel={t("previousPage")}
+            nextLabel={t("nextPage")}
+            onPageChange={onPageChange}
+          />
+        )}
       </div>
     </section>
   );

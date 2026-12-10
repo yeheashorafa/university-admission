@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { AdminLayout } from "@/components/layouts/admin-layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/constants/routes";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { DocumentTypesHeader } from "./components/document-types-header";
 import { DocumentTypesStats } from "./components/document-types-stats";
@@ -26,17 +27,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-const PAGE_SIZE = 8;
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
+const PAGE_SIZE = 20;
 
 export function DocumentTypesPage() {
   const router = useRouter();
@@ -44,9 +35,6 @@ export function DocumentTypesPage() {
   const searchParams = useSearchParams();
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
-
-  const { data: apiDocumentTypes, isPending, isError, isFetching, refetch } =
-    useAdminDocumentTypesQuery();
 
   const createMutation = useCreateAdminDocumentTypeMutation();
   const updateMutation = useUpdateAdminDocumentTypeMutation();
@@ -59,10 +47,19 @@ export function DocumentTypesPage() {
 
   const search = searchParams.get("search") ?? "";
   const required = searchParams.get("required") ?? "";
-  const page = Number(searchParams.get("page") ?? "1");
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const debouncedSearch = useDebouncedValue(search.trim());
+
+  const { data: apiDocumentTypes, isPending, isError, isFetching, refetch } =
+    useAdminDocumentTypesQuery({
+      page,
+      per_page: PAGE_SIZE,
+      search: debouncedSearch || undefined,
+      required: required || undefined,
+    });
 
   const documentTypes: DocumentType[] = useMemo(() => {
-    const list = Array.isArray(apiDocumentTypes) ? apiDocumentTypes : [];
+    const list = apiDocumentTypes?.items ?? [];
     return list.map((item) => {
       const d = item as Record<string, unknown>;
       return {
@@ -76,41 +73,14 @@ export function DocumentTypesPage() {
     });
   }, [apiDocumentTypes]);
 
-  const filteredDocumentTypes = useMemo(() => {
-    const searchValue = normalizeSearchText(search);
-    return documentTypes.filter((documentType) => {
-      const searchableText = normalizeSearchText(
-        [
-          documentType.name,
-          documentType.display_name_en,
-          documentType.display_name_ar,
-        ].join(" ")
-      );
-      const matchesSearch =
-        !searchValue || searchableText.includes(searchValue);
-      const matchesRequired =
-        !required ||
-        (required === "required"
-          ? documentType.is_required
-          : !documentType.is_required);
-      return matchesSearch && matchesRequired;
-    });
-  }, [documentTypes, search, required]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredDocumentTypes.length / PAGE_SIZE)
-  );
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const paginatedDocumentTypes = filteredDocumentTypes.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const from =
-    filteredDocumentTypes.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filteredDocumentTypes.length);
+  const meta = apiDocumentTypes?.meta;
+  const totalDocumentTypes = meta?.total ?? documentTypes.length;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const safePage = meta?.current_page ?? page;
+  const perPage = meta?.per_page ?? PAGE_SIZE;
+  const from = totalDocumentTypes === 0 ? 0 : (safePage - 1) * perPage + 1;
+  const to = Math.min(safePage * perPage, totalDocumentTypes);
+  const hasActiveFilters = Boolean(search || required);
 
   function pushParams(updates: Record<string, string | number | null>) {
     const query = updateSearchParams(searchParams, updates);
@@ -213,7 +183,7 @@ export function DocumentTypesPage() {
               {t("documentTypes.retry")}
             </button>
           </div>
-        ) : documentTypes.length === 0 ? (
+        ) : documentTypes.length === 0 && !hasActiveFilters ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
               {t("documentTypes.noResultsTitle")}
@@ -232,8 +202,8 @@ export function DocumentTypesPage() {
             />
 
             <DocumentTypesTable
-              documentTypes={paginatedDocumentTypes}
-              totalDocumentTypes={filteredDocumentTypes.length}
+              documentTypes={documentTypes}
+              totalDocumentTypes={totalDocumentTypes}
               currentPage={safePage}
               totalPages={totalPages}
               from={from}

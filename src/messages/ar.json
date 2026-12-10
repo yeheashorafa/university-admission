@@ -3263,7 +3263,10 @@
       "active": "نشط",
       "inactive": "غير نشط",
       "searchPlaceholder": "ابحث في الفروع...",
-      "noResults": "لم يتم العثور على فروع"
+      "noResults": "لم يتم العثور على فروع",
+      "paginationInfo": "عرض {from} إلى {to} من {total} الفروع",
+      "previous": "السابق",
+      "next": "التالي"
     },
     "faculties": {
       "academicStructure": "الهيكل الأكاديمي",

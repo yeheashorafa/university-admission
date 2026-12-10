@@ -10,7 +10,7 @@ type AdminProgramsFilterBarProps = {
   faculty: string;
   status: string;
   branch: string;
-  faculties: string[];
+  faculties: { value: string; label: string }[];
   onSearchChange: (value: string) => void;
   onFilterChange: (key: string, value: string) => void;
   onReset: () => void;
@@ -62,10 +62,7 @@ export function AdminProgramsFilterBar({
           onChange={(value) => onFilterChange("faculty", value)}
           options={[
             { value: "all", label: t("programs.allFaculties") },
-            ...faculties.map((facultyItem) => ({
-              value: facultyItem,
-              label: facultyItem,
-            })),
+            ...faculties,
           ]}
           className="lg:col-span-3"
         />
@@ -92,7 +89,7 @@ export function AdminProgramsFilterBar({
           options={[
             { value: "all", label: t("programs.allBranches") },
             ...branchList.map((branch) => ({
-              value: String(branch.id),
+              value: String(branch.code ?? branch.id),
               label:
                 locale === "ar"
                   ? branch.name_ar || branch.name_en || String(branch.id)

@@ -24,18 +24,9 @@ import { resetStaffPassword, type AdminUserPayload } from "@/services/admin-user
 import { useQueryClient } from "@tanstack/react-query";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { userRoles } from "@/constants/roles";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
-const PAGE_SIZE = 4;
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
+const PAGE_SIZE = 20;
 
 function DepartmentHeadUsersPendingView() {
   const t = useTranslations("admin");
@@ -92,7 +83,8 @@ function SuperAdminUsersContent() {
 
   const search = searchParams.get("search") ?? "";
   const role = (searchParams.get("role") || undefined) as UserRole | undefined;
-  const page = Number(searchParams.get("page") ?? "1");
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const debouncedSearch = useDebouncedValue(search.trim());
 
   const {
     data: apiUsers,
@@ -100,7 +92,12 @@ function SuperAdminUsersContent() {
     isError,
     error,
     refetch,
-  } = useAdminUsersQuery({ search, role });
+  } = useAdminUsersQuery({
+    search: debouncedSearch || undefined,
+    role,
+    page,
+    per_page: PAGE_SIZE,
+  });
   const createMutation = useCreateAdminUserMutation();
   const updateMutation = useUpdateAdminUserMutation();
   const queryClient = useQueryClient();
@@ -146,32 +143,13 @@ function SuperAdminUsersContent() {
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
   const [editingUser, setEditingUser] = useState<AuthUser | null>(null);
 
-  const users: AuthUser[] = useMemo(() => {
-    return Array.isArray(apiUsers) ? apiUsers : [];
-  }, [apiUsers]);
-
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const searchValue = normalizeSearchText(search);
-      const searchableText = normalizeSearchText(
-        [user.name, user.email, user.role, user.phone].join(" ")
-      );
-      const matchesSearch = !searchValue || searchableText.includes(searchValue);
-      const matchesRole = !role || user.role === role;
-      return matchesSearch && matchesRole;
-    });
-  }, [users, search, role]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const paginatedUsers = filteredUsers.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const from = filteredUsers.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filteredUsers.length);
+  const users: AuthUser[] = useMemo(() => apiUsers?.items ?? [], [apiUsers]);
+  const meta = apiUsers?.meta;
+  const totalUsers = meta?.total ?? users.length;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const safePage = meta?.current_page ?? page;
+  const from = totalUsers === 0 ? 0 : (safePage - 1) * (meta?.per_page ?? PAGE_SIZE) + 1;
+  const to = Math.min(safePage * (meta?.per_page ?? PAGE_SIZE), totalUsers);
 
   function pushParams(updates: Record<string, string | number | null>) {
     const query = updateSearchParams(searchParams, updates);
@@ -291,8 +269,8 @@ function SuperAdminUsersContent() {
           </div>
         ) : (
           <UsersTable
-            users={paginatedUsers}
-            totalUsers={filteredUsers.length}
+            users={users}
+            totalUsers={totalUsers}
             currentPage={safePage}
             totalPages={totalPages}
             from={from}

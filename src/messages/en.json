@@ -3263,7 +3263,10 @@
       "active": "Active",
       "inactive": "Inactive",
       "searchPlaceholder": "Search branches...",
-      "noResults": "No branches found"
+      "noResults": "No branches found",
+      "paginationInfo": "Showing {from} to {to} of {total} branches",
+      "previous": "Previous",
+      "next": "Next"
     },
     "faculties": {
       "academicStructure": "Academic Structure",

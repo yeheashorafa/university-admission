@@ -1,8 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/constants/query-keys";
 import {
   getAdminFaculties,
+  getAdminFacultiesPage,
+  type AdminCatalogListParams,
   createAdminFaculty,
   updateAdminFaculty,
   deleteAdminFaculty,
@@ -27,6 +30,18 @@ export function useAdminFacultiesQuery() {
     queryKey: ["admin", "faculties"],
     queryFn: getAdminFaculties,
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useAdminFacultiesPageQuery(params?: AdminCatalogListParams) {
+  const isEnabled = useAdminCatalogGuard();
+
+  return useQuery({
+    queryKey: queryKeys.admin.facultiesPage(params),
+    queryFn: () => getAdminFacultiesPage(params),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

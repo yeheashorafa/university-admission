@@ -834,23 +834,7 @@ export function ApplicationWizard() {
         }
 
         const unsatisfiedRequired = checklist.filter((item) => {
-          if (!item.isRequired || item.satisfied) return false;
-
-          const rawItem = item as Record<string, unknown>;
-          const canPledge = Boolean(
-            item.canPledge || rawItem.can_pledge || rawItem.pledge_allowed,
-          );
-          if (canPledge) {
-            const targetDocTypeId = item.documentTypeId ?? item.id;
-            const isPledgedLocally = state.documents.documents.some(
-              (d) =>
-                String(d.documentTypeId) === String(targetDocTypeId) &&
-                d.pledge,
-            );
-            if (isPledgedLocally) return false;
-          }
-
-          return true;
+          return item.isRequired && !item.satisfied;
         });
 
         if (unsatisfiedRequired.length > 0) {

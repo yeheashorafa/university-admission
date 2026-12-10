@@ -166,7 +166,6 @@ export type ApplicationDocumentChecklistItem = {
   satisfied: boolean;
   documentId?: string | number;
   aiStatus?: "pending" | "verified" | "failed";
-  canPledge?: boolean;
 };
 
 export function mapDocumentChecklistItem(item: Record<string, unknown>): ApplicationDocumentChecklistItem {
@@ -181,7 +180,6 @@ export function mapDocumentChecklistItem(item: Record<string, unknown>): Applica
     isUploaded: isSatisfied,
     satisfied: isSatisfied,
     documentId: (item.document_id ?? item.documentId) as string | number | undefined,
-    canPledge: Boolean(item.can_pledge ?? item.pledge_allowed ?? item.canPledge ?? false),
   };
 }
 

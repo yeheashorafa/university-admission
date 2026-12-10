@@ -20,7 +20,6 @@ import { routes, withLocale } from "@/constants/routes";
 import { useHeadApplicationsQuery } from "@/hooks/queries/use-admin-queries";
 import { useHeadNotificationsQuery } from "@/hooks/queries/use-head-notifications-queries";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { formatDateTime } from "@/lib/utils/application-formatters";
 import { cn } from "@/lib/utils";
 import { isForwardedToHead, type HeadApplication } from "@/services/department-head.service";
 
@@ -224,9 +223,6 @@ export function DepartmentHeadOperationalDashboard() {
                     {messagesT("studentStatusWorkflow.program")}
                   </th>
                   <th className="px-4 py-3 text-start">
-                    {messagesT("admin.dashboard.departmentHeadOperationalDashboard.th2")}
-                  </th>
-                  <th className="px-4 py-3 text-start">
                     {messagesT("common.status")}
                   </th>
                   <th className="px-4 py-3 text-start">
@@ -248,9 +244,6 @@ export function DepartmentHeadOperationalDashboard() {
                     </td>
                     <td className="px-4 py-3.5 text-muted-foreground">
                       {app.program || "—"}
-                    </td>
-                    <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                      {app.forwardedAt ? formatDateTime(app.forwardedAt, locale) : "—"}
                     </td>
                     <td className="px-4 py-3.5">
                       <StatusBadge status={app.status || "forwarded_to_department_head"} />

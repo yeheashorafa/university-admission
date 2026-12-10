@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import type { UserRole } from "@/services/auth.service";
 import {
@@ -15,9 +15,10 @@ import { isSuperAdmin } from "@/constants/roles";
 
 type AdminUsersParams = {
   page?: number;
+  per_page?: number;
   search?: string;
   role?: UserRole;
-  status?: string;
+  status?: "active" | "inactive";
 };
 
 export function useAdminUsersQuery(params?: AdminUsersParams) {
@@ -30,6 +31,7 @@ export function useAdminUsersQuery(params?: AdminUsersParams) {
     queryFn: () => getAdminUsers(params),
     enabled: isEnabled,
     retry: false,
+    placeholderData: keepPreviousData,
   });
 }
 

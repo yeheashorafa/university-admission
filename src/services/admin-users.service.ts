@@ -1,5 +1,6 @@
-import { apiClient, extractArray, extractResource } from "@/lib/api/client";
+import { apiClient, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import { cleanQueryParams, extractPaginated, type PageParams, type Paginated } from "@/lib/api/pagination";
 import { normalizeAuthUser, type AuthUser, type UserRole } from "./auth.service";
 
 export type AdminUserPayload = {
@@ -12,18 +13,19 @@ export type AdminUserPayload = {
   roles?: UserRole[];
 };
 
-export async function getAdminUsers(params?: {
-  page?: number;
+export type AdminUserListParams = PageParams & {
   search?: string;
   role?: UserRole;
-  status?: string;
-}): Promise<AuthUser[]> {
+  status?: "active" | "inactive";
+};
+
+export async function getAdminUsers(params?: AdminUserListParams): Promise<Paginated<AuthUser>> {
   const response = await apiClient.get<AuthUser[] | { data: AuthUser[] }>(
     ENDPOINTS.admin.users,
-    { params }
+    { params: cleanQueryParams(params) }
   );
-  const rawUsers = extractArray<Record<string, unknown>>(response.data);
-  return rawUsers.map((u) => normalizeAuthUser(u));
+  const page = extractPaginated<Record<string, unknown>>(response.data);
+  return { ...page, items: page.items.map((u) => normalizeAuthUser(u)) };
 }
 
 export async function createAdminUser(payload: AdminUserPayload): Promise<AuthUser> {

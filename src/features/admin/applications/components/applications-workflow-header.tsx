@@ -9,11 +9,14 @@ import { applicationStatuses } from "@/constants/application-workflow";
 
 type ApplicationsWorkflowHeaderProps = {
   applications?: WorkflowApplication[];
+  /** Server-side total across all pages; the other cards count the current page only. */
+  total?: number;
   isLoading?: boolean;
 };
 
 export function ApplicationsWorkflowHeader({
   applications = [],
+  total: serverTotal,
   isLoading = false,
 }: ApplicationsWorkflowHeaderProps) {
   const t = useTranslations("admin.applications");
@@ -28,7 +31,7 @@ export function ApplicationsWorkflowHeader({
       };
     }
 
-    const total = applications.length;
+    const total = serverTotal ?? applications.length;
     const pendingHeadReview = applications.filter(
       (app) =>
         app.currentStatus === applicationStatuses.headReview ||
@@ -53,7 +56,7 @@ export function ApplicationsWorkflowHeader({
       rejected,
       cancelled,
     };
-  }, [applications, isLoading]);
+  }, [applications, isLoading, serverTotal]);
 
   return (
     <section className="relative overflow-hidden rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.08)] md:p-8">

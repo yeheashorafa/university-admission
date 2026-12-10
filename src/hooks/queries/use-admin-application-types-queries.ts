@@ -1,17 +1,18 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import {
   deleteAdminApplicationType,
-  getAdminApplicationTypes,
+  getAdminApplicationTypesPage,
+  type AdminCatalogListParams,
   updateAdminApplicationType,
   type AdminApplicationTypePayload,
 } from "@/services/admin.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
-export function useAdminApplicationTypesQuery() {
+export function useAdminApplicationTypesQuery(params?: AdminCatalogListParams) {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const role = useAuthStore((state) => state.role);
@@ -20,9 +21,10 @@ export function useAdminApplicationTypesQuery() {
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));
 
   return useQuery({
-    queryKey: queryKeys.admin.applicationTypes(),
-    queryFn: getAdminApplicationTypes,
+    queryKey: queryKeys.admin.applicationTypesPage(params),
+    queryFn: () => getAdminApplicationTypesPage(params),
     enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

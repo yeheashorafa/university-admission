@@ -1,5 +1,12 @@
-import { apiClient, extractArray, extractApplicationsArray, extractResource } from "@/lib/api/client";
+import { apiClient, extractArray, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import {
+  cleanQueryParams,
+  extractPaginated,
+  fetchAllPages,
+  type PageParams,
+  type Paginated,
+} from "@/lib/api/pagination";
 import type { BackendApplicationStatus } from "@/lib/adapters/status-adapter";
 
 export type AdminApplicationStatus = BackendApplicationStatus;
@@ -15,16 +22,26 @@ export type AdminApplication = {
   assignedReviewerId?: string | number;
 };
 
-export async function getAdminApplications(params?: {
-  page?: number;
+export type AdminApplicationListParams = PageParams & {
   status?: string;
   search?: string;
-}): Promise<AdminApplication[]> {
+};
+
+export async function getAdminApplicationsPage(
+  params?: AdminApplicationListParams
+): Promise<Paginated<AdminApplication>> {
   const response = await apiClient.get<AdminApplication[] | { data: AdminApplication[] }>(
     ENDPOINTS.admin.applications,
-    { params }
+    { params: cleanQueryParams(params) }
   );
-  return extractApplicationsArray<AdminApplication>(response.data);
+  return extractPaginated<AdminApplication>(response.data);
+}
+
+/** Every page of the (optionally filtered) list, for dashboards and reports that need the full set. */
+export async function getAdminApplications(
+  params?: Omit<AdminApplicationListParams, keyof PageParams>
+): Promise<AdminApplication[]> {
+  return fetchAllPages((page, per_page) => getAdminApplicationsPage({ ...params, page, per_page }));
 }
 
 export async function getAdminApplicationById(
@@ -78,14 +95,30 @@ export type AdminFaculty = {
   is_active?: boolean;
 };
 
-export async function getAdminFaculties(): Promise<AdminFaculty[]> {
-  const response = await apiClient.get(ENDPOINTS.admin.faculties);
-  return extractArray<AdminFaculty>(response.data);
+export type AdminCatalogListParams = PageParams & {
+  search?: string;
+  status?: string;
+  required?: string;
+};
+
+export async function getAdminFacultiesPage(
+  params?: AdminCatalogListParams
+): Promise<Paginated<AdminFaculty>> {
+  const response = await apiClient.get(ENDPOINTS.admin.faculties, { params: cleanQueryParams(params) });
+  return extractPaginated<AdminFaculty>(response.data);
 }
 
+/** All faculties, for dropdown options. */
+export async function getAdminFaculties(): Promise<AdminFaculty[]> {
+  return fetchAllPages((page, per_page) => getAdminFacultiesPage({ page, per_page }));
+}
+
+/** All programs (dropdown / lookup use). The programs table pages through `getAdminProgramsPage`. */
 export async function getAdminMasterCatalogPrograms() {
-  const response = await apiClient.get(ENDPOINTS.admin.programs);
-  return extractArray(response.data);
+  return fetchAllPages(async (page, per_page) => {
+    const result = await apiClient.get(ENDPOINTS.admin.programs, { params: { page, per_page } });
+    return extractPaginated<unknown>(result.data);
+  });
 }
 
 export async function getAdminAdmissionCycles() {
@@ -95,14 +128,18 @@ export async function getAdminAdmissionCycles() {
   return extractArray(response.data);
 }
 
-export async function getAdminDocumentTypes() {
-  const response = await apiClient.get(ENDPOINTS.admin.documentTypes);
-  return extractArray(response.data);
+export async function getAdminDocumentTypesPage(
+  params?: AdminCatalogListParams
+): Promise<Paginated<Record<string, unknown>>> {
+  const response = await apiClient.get(ENDPOINTS.admin.documentTypes, { params: cleanQueryParams(params) });
+  return extractPaginated<Record<string, unknown>>(response.data);
 }
 
-export async function getAdminApplicationTypes() {
-  const response = await apiClient.get(ENDPOINTS.admin.applicationTypes);
-  return extractArray(response.data);
+export async function getAdminApplicationTypesPage(
+  params?: AdminCatalogListParams
+): Promise<Paginated<Record<string, unknown>>> {
+  const response = await apiClient.get(ENDPOINTS.admin.applicationTypes, { params: cleanQueryParams(params) });
+  return extractPaginated<Record<string, unknown>>(response.data);
 }
 
 // ---------- Faculties CRUD ----------

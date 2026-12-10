@@ -5,7 +5,6 @@ import {
 } from "@/constants/application-workflow";
 import { extractStudentName } from "@/lib/utils/application-formatters";
 import { normalizeStatus } from "@/lib/adapters/status-adapter";
-import { isForwardedToHead } from "@/services/department-head.service";
 
 export type WorkflowApplication = {
   id: string;
@@ -32,9 +31,6 @@ export type WorkflowApplication = {
   employeeDecisionBy?: string;
   departmentHeadDecisionBy?: string;
   rejectionNote?: string;
-  forwardReason?: string;
-  isForwardNoteMissing?: boolean;
-  employeeNotes?: string;
   decisionReason?: string;
   missingDocumentsNote?: string;
   universityNumber?: string;
@@ -394,7 +390,11 @@ export function mapBackendApplicationToWorkflowApplication(
     (app.secondary_school_record && typeof app.secondary_school_record === "object" ? app.secondary_school_record : null);
 
   let studentSchoolId = "—";
-  if (secRecord && typeof secRecord === "object") {
+  if (typeof app.student_school_id === "string" && app.student_school_id.trim()) {
+    studentSchoolId = app.student_school_id.trim();
+  } else if (typeof app.student_school_id === "number") {
+    studentSchoolId = String(app.student_school_id);
+  } else if (secRecord && typeof secRecord === "object") {
     const sr = secRecord as Record<string, unknown>;
     if (typeof sr.student_school_id === "string" && sr.student_school_id.trim()) {
       studentSchoolId = sr.student_school_id.trim();
@@ -456,7 +456,15 @@ export function mapBackendApplicationToWorkflowApplication(
       typeof rawAverage === "number" ? rawAverage : typeof rawAverage === "string" && rawAverage.trim() ? Number(rawAverage) : NaN;
     if (Number.isFinite(parsedAverage)) secondaryAverage = `${parsedAverage}%`;
   }
+
+  // The list endpoint returns `average` as a decimal string ("91.25"); display it as a percentage.
+  const listAverage =
+    typeof app.average === "string" && app.average.trim() !== "" && Number.isFinite(Number(app.average))
+      ? `${Number(app.average)}%`
+      : undefined;
+
   const average =
+    listAverage ||
     (typeof app.average === "string" && app.average) ||
     (typeof app.average === "number" ? `${app.average}%` : undefined) ||
     (typeof app.highSchoolPercentage === "string" && app.highSchoolPercentage) ||
@@ -481,7 +489,6 @@ export function mapBackendApplicationToWorkflowApplication(
 
   const currentStatus = (rawStatus ? normalizeStatus(rawStatus) : "submitted") as ApplicationStatus;
 
-  const isForwarded = isForwardedToHead(currentStatus) || isForwardedToHead(rawStatus);
   const isRejected =
     currentStatus === "rejected" ||
     rawStatus === "rejected" ||
@@ -493,25 +500,6 @@ export function mapBackendApplicationToWorkflowApplication(
     (typeof app.decisionReason === "string" && app.decisionReason.trim()) ||
     (typeof app.decision_reason === "string" && app.decision_reason.trim()) ||
     undefined;
-
-  const rawEmployeeNotes =
-    (typeof app.employeeNotes === "string" && app.employeeNotes.trim()) ||
-    (typeof app.employee_notes === "string" && app.employee_notes.trim()) ||
-    (typeof app.notes === "string" && app.notes.trim()) ||
-    undefined;
-
-  const explicitForwardReason =
-    (typeof app.forwardReason === "string" && app.forwardReason.trim()) ||
-    (typeof app.forward_reason === "string" && app.forward_reason.trim()) ||
-    (typeof app.forward_note === "string" && app.forward_note.trim()) ||
-    (typeof app.forwardNote === "string" && app.forwardNote.trim()) ||
-    undefined;
-
-  const forwardReason = isForwarded
-    ? explicitForwardReason || rawDecisionReason || rawEmployeeNotes
-    : undefined;
-
-  const isForwardNoteMissing = isForwarded && !forwardReason;
 
   const rejectionNote =
     (typeof app.rejectionNote === "string" && app.rejectionNote.trim()) ||
@@ -531,7 +519,6 @@ export function mapBackendApplicationToWorkflowApplication(
     (typeof app.submitted_at === "string" && app.submitted_at) ||
     (typeof app.createdAt === "string" && app.createdAt) ||
     (typeof app.created_at === "string" && app.created_at) ||
-    (typeof app.forwardedAt === "string" && app.forwardedAt) ||
     "اليوم";
 
   const workflowLogs = Array.isArray(app.workflowLogs)
@@ -554,9 +541,6 @@ export function mapBackendApplicationToWorkflowApplication(
     average,
     currentStatus,
     rejectionNote,
-    forwardReason,
-    isForwardNoteMissing,
-    employeeNotes: rawEmployeeNotes,
     decisionReason: rawDecisionReason,
     aiConfidence,
     aiStatus: typeof app.aiStatus === "string" ? app.aiStatus : typeof app.ai_status === "string" ? app.ai_status : undefined,

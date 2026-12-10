@@ -378,7 +378,6 @@ test("3. Head list mapping with nested applicant and selected_program objects", 
   assert.equal(normalized.faculty, "كلية تكنولوجيا المعلومات");
   assert.equal(normalized.reviewerName, "د. أحمد مراجع");
   assert.equal(normalized.reviewerId, 4);
-  assert.equal(normalized.forwardedAt, "2026-10-11T09:30:00Z");
 });
 
 test("4. Applications with incomplete/missing relationships do not crash or invent a faculty", () => {
@@ -603,216 +602,44 @@ test("8. Head dashboard counts and displays only eligible forwarded applications
   );
 });
 
-test("9. Forward note survives API normalization and reaches the details UI (End-to-End Component Test)", () => {
+test("9. Forward-reason handling is gone; rejection notes still render in the details UI", () => {
   type RawInput = Parameters<typeof mapBackendApplicationToWorkflowApplication>[0];
 
-  // Case A: Forwarded with employee_notes
-  const rawWithEmployeeNotes = {
+  const forwarded = normalizeHeadApplication({
     id: 501,
     application_number: "ADM-2026-5001",
     status: "forwarded_to_department_head",
     applicant: { full_name: "خالد عبد الرحيم", national_id: "409876543" },
-    selected_program: { name_ar: "هندسة أمن المعلومات" },
-    employee_notes: "يرجى التحقق من استيفاء مساق الكيمياء قبل اعتماد الطلب.",
-  };
+    employee_notes: "should be ignored",
+    forward_reason: "should be ignored",
+  });
+  assert.equal("forwardReason" in forwarded, false);
+  assert.equal("isForwardNoteMissing" in forwarded, false);
+  assert.equal("employeeNotes" in forwarded, false);
 
-  const headNormalizedA = normalizeHeadApplication(rawWithEmployeeNotes);
-  assert.equal(headNormalizedA.forwardReason, "يرجى التحقق من استيفاء مساق الكيمياء قبل اعتماد الطلب.");
-  assert.equal(headNormalizedA.isForwardNoteMissing, false);
-
-  const workflowAppA = mapBackendApplicationToWorkflowApplication(headNormalizedA as unknown as RawInput);
-  assert.equal(workflowAppA.forwardReason, "يرجى التحقق من استيفاء مساق الكيمياء قبل اعتماد الطلب.");
-
-  // Mount React Component directly!
-  const markupA = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppA })
+  const workflowForwarded = mapBackendApplicationToWorkflowApplication(forwarded as unknown as RawInput);
+  const forwardedMarkup = renderWithProviders(
+    React.createElement(ApplicationSummaryCard, { application: workflowForwarded })
   );
+  assert.equal(forwardedMarkup.includes("forward-reason-box"), false);
+  assert.equal(forwardedMarkup.includes("forward-reason-missing-box"), false);
+  assert.equal(forwardedMarkup.includes("سبب التحويل من موظف القبول"), false);
 
-  assert.ok(
-    markupA.includes("سبب التحويل من موظف القبول"),
-    "UI must render dedicated label: 'سبب التحويل من موظف القبول'"
-  );
-  assert.ok(
-    markupA.includes("يرجى التحقق من استيفاء مساق الكيمياء قبل اعتماد الطلب."),
-    "UI must render the exact forward note text"
-  );
-  assert.ok(
-    markupA.includes("data-testid=\"forward-reason-box\""),
-    "UI must contain forward reason box testid"
-  );
-
-  // Case B: Forwarded with decision_reason
-  const rawWithDecisionReason = {
-    id: 502,
-    application_number: "ADM-2026-5002",
-    status: "head_review",
-    applicant: { full_name: "سارة إبراهيم", national_id: "401234567" },
-    decision_reason: "الطالب محول من جامعة أخرى وبحاجة لمعادلة 18 ساعة معتمدة.",
-  };
-
-  const headNormalizedB = normalizeHeadApplication(rawWithDecisionReason);
-  assert.equal(headNormalizedB.forwardReason, "الطالب محول من جامعة أخرى وبحاجة لمعادلة 18 ساعة معتمدة.");
-
-  const workflowAppB = mapBackendApplicationToWorkflowApplication(headNormalizedB as unknown as RawInput);
-  assert.equal(workflowAppB.forwardReason, "الطالب محول من جامعة أخرى وبحاجة لمعادلة 18 ساعة معتمدة.");
-
-  const markupB = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppB })
-  );
-  assert.ok(markupB.includes("سبب التحويل من موظف القبول"));
-  assert.ok(markupB.includes("الطالب محول من جامعة أخرى وبحاجة لمعادلة 18 ساعة معتمدة."));
-
-  // Case C: Rejection reason must NOT be confused with forwarding reason
-  const rawRejected = {
+  const rejected = normalizeHeadApplication({
     id: 503,
     application_number: "ADM-2026-5003",
     status: "rejected",
     applicant: { full_name: "طارق سليم", national_id: "405556667" },
     decision_reason: "المعدل التراكمي لا يفي بالحد الأدنى للقبول في البرنامج.",
-  };
+  });
+  const workflowRejected = mapBackendApplicationToWorkflowApplication(rejected as unknown as RawInput);
+  assert.equal(workflowRejected.rejectionNote, "المعدل التراكمي لا يفي بالحد الأدنى للقبول في البرنامج.");
 
-  const headNormalizedC = normalizeHeadApplication(rawRejected);
-  assert.equal(headNormalizedC.forwardReason, undefined, "Rejected app must NOT set forwardReason from decision_reason");
-
-  const workflowAppC = mapBackendApplicationToWorkflowApplication(headNormalizedC as unknown as RawInput);
-  assert.equal(workflowAppC.forwardReason, undefined);
-  assert.equal(workflowAppC.rejectionNote, "المعدل التراكمي لا يفي بالحد الأدنى للقبول في البرنامج.");
-
-  const markupC = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppC })
+  const rejectedMarkup = renderWithProviders(
+    React.createElement(ApplicationSummaryCard, { application: workflowRejected })
   );
-  assert.equal(
-    markupC.includes("سبب التحويل من موظف القبول"),
-    false,
-    "Rejection note must NOT be labeled as forward note"
-  );
-  assert.ok(markupC.includes("الملاحظات وتفاصيل القرار"));
-  assert.ok(markupC.includes("المعدل التراكمي لا يفي بالحد الأدنى للقبول في البرنامج."));
-
-  // Case D: Forwarded application where backend omitted the note field
-  const rawOmittedNote = {
-    id: 504,
-    application_number: "ADM-2026-5004",
-    status: "forwarded_to_department_head",
-    applicant: { full_name: "ميساء كمال", national_id: "407778889" },
-  };
-
-  const headNormalizedD = normalizeHeadApplication(rawOmittedNote);
-  assert.equal(headNormalizedD.forwardReason, undefined);
-  assert.equal(headNormalizedD.isForwardNoteMissing, true, "isForwardNoteMissing must be true when note is omitted");
-
-  const workflowAppD = mapBackendApplicationToWorkflowApplication(headNormalizedD as unknown as RawInput);
-  assert.equal(workflowAppD.isForwardNoteMissing, true);
-
-  const markupD = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppD })
-  );
-  assert.ok(
-    markupD.includes("سبب التحويل غير متوفر في استجابة الخادم") ||
-    markupD.includes("Forwarding reason is not available"),
-    "UI must report that forward reason is not available in server response"
-  );
-
-  // Case E: Rejected application with employee_notes must NOT set forwardReason
-  const rawRejectedWithEmployeeNotes = {
-    id: 505,
-    application_number: "ADM-2026-5005",
-    status: "rejected",
-    applicant: { full_name: "سامي فؤاد", national_id: "408889990" },
-    employee_notes: "ملاحظة تدقيق الموظف: المستندات غير مكتملة.",
-  };
-
-  const headNormalizedE = normalizeHeadApplication(rawRejectedWithEmployeeNotes);
-  assert.equal(
-    headNormalizedE.forwardReason,
-    undefined,
-    "Rejected app must NOT set forwardReason even if employee_notes are present"
-  );
-  assert.equal(headNormalizedE.employeeNotes, "ملاحظة تدقيق الموظف: المستندات غير مكتملة.");
-  assert.equal(headNormalizedE.isForwardNoteMissing, false);
-
-  const workflowAppE = mapBackendApplicationToWorkflowApplication(headNormalizedE as unknown as RawInput);
-  assert.equal(workflowAppE.forwardReason, undefined);
-  assert.equal(workflowAppE.employeeNotes, "ملاحظة تدقيق الموظف: المستندات غير مكتملة.");
-
-  const markupE = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppE })
-  );
-  assert.equal(
-    markupE.includes("سبب التحويل من موظف القبول"),
-    false,
-    "Rejected app must NEVER render forward reason label"
-  );
-
-  // Case F: Under review application with employee_notes must NOT set forwardReason
-  const rawUnderReviewWithNotes = {
-    id: 506,
-    application_number: "ADM-2026-5006",
-    status: "under_review",
-    applicant: { full_name: "رنا يوسف", national_id: "401112223" },
-    employee_notes: "بانتظار نتائج الثانوية العامة.",
-  };
-
-  const headNormalizedF = normalizeHeadApplication(rawUnderReviewWithNotes);
-  assert.equal(
-    headNormalizedF.forwardReason,
-    undefined,
-    "Under-review app must NOT set forwardReason from employee_notes"
-  );
-  assert.equal(headNormalizedF.employeeNotes, "بانتظار نتائج الثانوية العامة.");
-  assert.equal(headNormalizedF.isForwardNoteMissing, false);
-
-  const workflowAppF = mapBackendApplicationToWorkflowApplication(headNormalizedF as unknown as RawInput);
-  assert.equal(workflowAppF.forwardReason, undefined);
-  assert.equal(workflowAppF.employeeNotes, "بانتظار نتائج الثانوية العامة.");
-
-  const markupF = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppF })
-  );
-  assert.equal(
-    markupF.includes("سبب التحويل من موظف القبول"),
-    false,
-    "Under-review app must NEVER render forward reason label"
-  );
-
-  // Case G: Forwarded application with both decision_reason and employee_notes prioritizes decision_reason
-  const rawPriorityApp = {
-    id: 507,
-    application_number: "ADM-2026-5007",
-    status: "forwarded_to_department_head",
-    applicant: { full_name: "أمير سمير", national_id: "403334445" },
-    decision_reason: "يتطلب اعتماد رئيس القسم على معادلة 12 ساعة معتمدة.",
-    employee_notes: "تم مراجعة الشهادة الثانوية وتدقيق البيانات الأساسية.",
-  };
-
-  const headNormalizedG = normalizeHeadApplication(rawPriorityApp);
-  assert.equal(
-    headNormalizedG.forwardReason,
-    "يتطلب اعتماد رئيس القسم على معادلة 12 ساعة معتمدة.",
-    "Confirmed decision_reason must take precedence over generic employee_notes"
-  );
-  assert.equal(headNormalizedG.employeeNotes, "تم مراجعة الشهادة الثانوية وتدقيق البيانات الأساسية.");
-
-  const workflowAppG = mapBackendApplicationToWorkflowApplication(headNormalizedG as unknown as RawInput);
-  assert.equal(
-    workflowAppG.forwardReason,
-    "يتطلب اعتماد رئيس القسم على معادلة 12 ساعة معتمدة."
-  );
-  assert.equal(
-    workflowAppG.employeeNotes,
-    "تم مراجعة الشهادة الثانوية وتدقيق البيانات الأساسية."
-  );
-
-  const markupG = renderWithProviders(
-    React.createElement(ApplicationSummaryCard, { application: workflowAppG })
-  );
-  assert.ok(
-    markupG.includes("يتطلب اعتماد رئيس القسم على معادلة 12 ساعة معتمدة."),
-    "UI must render the confirmed decision reason"
-  );
-  assert.ok(
-    markupG.includes("data-testid=\"forward-reason-box\"")
-  );
+  assert.ok(rejectedMarkup.includes("الملاحظات وتفاصيل القرار"));
+  assert.ok(rejectedMarkup.includes("المعدل التراكمي لا يفي بالحد الأدنى للقبول في البرنامج."));
 });
 
 test("11. User management mutation safeguards prevent non-superadmin execution", () => {
@@ -1194,7 +1021,10 @@ test("document types show a loading skeleton before the initial result and empty
   assert.match(pending, /aria-label="Loading data\.\.\."/);
   assert.doesNotMatch(pending, /No document types found/);
 
-  client.setQueryData(queryKeys.admin.documentTypes(), []);
+  client.setQueryData(
+    queryKeys.admin.documentTypesPage({ page: 1, per_page: 20, search: undefined, required: undefined }),
+    { items: [], meta: { current_page: 1, last_page: 1, total: 0, per_page: 20 } },
+  );
   const empty = renderPage();
   assert.match(empty, /No document types found/);
   assert.doesNotMatch(empty, /aria-label="Loading data\.\.\."/);

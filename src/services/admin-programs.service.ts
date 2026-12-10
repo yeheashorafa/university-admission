@@ -1,5 +1,6 @@
-import { apiClient, extractArray, extractResource } from "@/lib/api/client";
+import { apiClient, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import { cleanQueryParams, extractPaginated, type PageParams, type Paginated } from "@/lib/api/pagination";
 import type { Program } from "./programs.service";
 
 import { parseAdminProgramsPage } from "@/features/admin/programs/data/programs-list-response";
@@ -54,17 +55,23 @@ export type AdminProgramPayload = {
   is_active: boolean;
 };
 
-export async function getAdminPrograms(params?: {
-  page?: number;
+export type AdminProgramListParams = PageParams & {
   search?: string;
-  faculty?: string;
+  /** Faculty ID. */
+  faculty_id?: string | number;
+  /** Branch code accepted by the program. */
+  branch?: string;
   status?: string;
-}): Promise<Program[]> {
+};
+
+export async function getAdminProgramsPage(
+  params?: AdminProgramListParams
+): Promise<Paginated<Program>> {
   const response = await apiClient.get<Program[] | { data: Program[] }>(
     ENDPOINTS.admin.programs,
-    { params }
+    { params: cleanQueryParams(params) }
   );
-  return extractArray<Program>(response.data);
+  return extractPaginated<Program>(response.data);
 }
 
 export async function createAdminProgram(payload: AdminProgramPayload): Promise<Program> {

@@ -8,10 +8,12 @@ import { routes } from "@/constants/routes";
 import { userRoles } from "@/constants/roles";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
-  useAdminApplicationsQuery,
-  useEmployeeApplicationsQuery,
-  useHeadApplicationsQuery,
+  useAdminApplicationsPageQuery,
+  useEmployeeApplicationsPageQuery,
+  useHeadApplicationsPageQuery,
 } from "@/hooks/queries/use-admin-queries";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { DEFAULT_PAGE_SIZE } from "@/lib/api/pagination";
 import { ApplicationsWorkflowHeader } from "./components/applications-workflow-header";
 import { ApplicationsWorkflowTable } from "./components/applications-workflow-table";
 import {
@@ -23,21 +25,38 @@ export function AdminApplicationsPage() {
   const { role } = useCurrentAuth();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("all");
+  const [page, setPage] = useState(1);
 
   const isEmployee = role === userRoles.admissionEmployee;
   const isHead = role === userRoles.departmentHead;
 
-  const queryStatus = status !== "all" ? status : undefined;
-  const empQuery = useEmployeeApplicationsQuery({ search, status: queryStatus });
-  const headQuery = useHeadApplicationsQuery({ search, status: queryStatus });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const adminQuery = useAdminApplicationsQuery({ search, status: queryStatus as any });
+  const debouncedSearch = useDebouncedValue(search.trim());
+  const listParams = {
+    page,
+    per_page: DEFAULT_PAGE_SIZE,
+    search: debouncedSearch || undefined,
+    status: status !== "all" ? status : undefined,
+  };
+  const empQuery = useEmployeeApplicationsPageQuery(listParams);
+  const headQuery = useHeadApplicationsPageQuery(listParams);
+  const adminQuery = useAdminApplicationsPageQuery(listParams);
 
   const activeQuery = isEmployee ? empQuery : isHead ? headQuery : adminQuery;
-  const rawApps = activeQuery.data;
+  const rawApps = activeQuery.data?.items;
+  const meta = activeQuery.data?.meta;
   const isLoading = activeQuery.isLoading;
   const isError = activeQuery.isError;
   const error = activeQuery.error;
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleStatusChange(value: string) {
+    setStatus(value);
+    setPage(1);
+  }
 
   const applications: WorkflowApplication[] = useMemo(() => {
     const list = Array.isArray(rawApps) ? rawApps : [];
@@ -57,19 +76,20 @@ export function AdminApplicationsPage() {
           applicationNo: normalized[0].applicationNo,
           status: normalized[0].currentStatus,
         } : null,
-        filters: { search },
+        filters: { search: debouncedSearch },
         visibleCount: normalized.length
       });
     }
 
     return normalized;
-  }, [rawApps, isEmployee, isHead, search, role]);
+  }, [rawApps, isEmployee, isHead, debouncedSearch, role]);
 
   return (
     <AdminLayout activePath={routes.adminApplications}>
       <div className="flex flex-col gap-6">
         <ApplicationsWorkflowHeader
           applications={applications}
+          total={meta?.total}
           isLoading={isLoading}
         />
 
@@ -94,9 +114,11 @@ export function AdminApplicationsPage() {
           <ApplicationsWorkflowTable
             applications={applications}
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={handleSearchChange}
             status={status}
-            onStatusChange={setStatus}
+            onStatusChange={handleStatusChange}
+            meta={meta}
+            onPageChange={setPage}
           />
         )}
       </div>

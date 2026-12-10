@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes } from "@/constants/routes";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { FacultiesHeader } from "./components/faculties-header";
 import { FacultiesStats } from "./components/faculties-stats";
@@ -13,7 +14,7 @@ import { FacultyFormModal } from "./components/faculty-form-modal";
 import type { Faculty, FacultyFormValues } from "./data/faculties.data";
 import { FacultiesFilterBar } from "./components/faculties-filter-bar";
 import {
-  useAdminFacultiesQuery,
+  useAdminFacultiesPageQuery,
   useCreateAdminFacultyMutation,
   useUpdateAdminFacultyMutation,
   useDeleteAdminFacultyMutation,
@@ -22,25 +23,13 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-const PAGE_SIZE = 8;
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
+const PAGE_SIZE = 20;
 
 export function FacultiesPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("admin");
-
-  const { data: apiFaculties } = useAdminFacultiesQuery();
 
   const createMutation = useCreateAdminFacultyMutation();
   const updateMutation = useUpdateAdminFacultyMutation();
@@ -52,10 +41,18 @@ export function FacultiesPage() {
 
   const search = searchParams.get("search") ?? "";
   const status = searchParams.get("status") ?? "";
-  const page = Number(searchParams.get("page") ?? "1");
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const debouncedSearch = useDebouncedValue(search.trim());
+
+  const { data: apiFaculties } = useAdminFacultiesPageQuery({
+    page,
+    per_page: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+  });
 
   const faculties: Faculty[] = useMemo(() => {
-    const list = Array.isArray(apiFaculties) ? apiFaculties : [];
+    const list = apiFaculties?.items ?? [];
     return list.map((item) => {
       const f = item as Record<string, unknown>;
       return {
@@ -69,31 +66,14 @@ export function FacultiesPage() {
     });
   }, [apiFaculties]);
 
-  const filteredFaculties = useMemo(() => {
-    const searchValue = normalizeSearchText(search);
-    return faculties.filter((faculty) => {
-      const searchableText = normalizeSearchText(
-        [faculty.name_en, faculty.name_ar].join(" ")
-      );
-      const matchesSearch = !searchValue || searchableText.includes(searchValue);
-      const matchesStatus =
-        !status ||
-        (status === "active" ? faculty.is_active : !faculty.is_active);
-      return matchesSearch && matchesStatus;
-    });
-  }, [faculties, search, status]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredFaculties.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const paginatedFaculties = filteredFaculties.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const from =
-    filteredFaculties.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filteredFaculties.length);
+  const meta = apiFaculties?.meta;
+  const totalFaculties = meta?.total ?? faculties.length;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const safePage = meta?.current_page ?? page;
+  const perPage = meta?.per_page ?? PAGE_SIZE;
+  const from = totalFaculties === 0 ? 0 : (safePage - 1) * perPage + 1;
+  const to = Math.min(safePage * perPage, totalFaculties);
+  const hasActiveFilters = Boolean(search || status);
 
   function pushParams(updates: Record<string, string | number | null>) {
     const query = updateSearchParams(searchParams, updates);
@@ -200,7 +180,7 @@ export function FacultiesPage() {
       <div className="flex flex-col gap-8">
         <FacultiesHeader onAddFaculty={handleOpenCreate} />
 
-        {faculties.length === 0 ? (
+        {faculties.length === 0 && !hasActiveFilters && apiFaculties ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
               لا توجد بيانات من الخادم حالياً
@@ -222,8 +202,8 @@ export function FacultiesPage() {
             />
 
             <FacultiesTable
-              faculties={paginatedFaculties}
-              totalFaculties={filteredFaculties.length}
+              faculties={faculties}
+              totalFaculties={totalFaculties}
               currentPage={safePage}
               totalPages={totalPages}
               from={from}

@@ -1,5 +1,12 @@
-import { apiClient, extractApplicationsArray, extractResource } from "@/lib/api/client";
+import { apiClient, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import {
+  cleanQueryParams,
+  extractPaginated,
+  fetchAllPages,
+  type PageParams,
+  type Paginated,
+} from "@/lib/api/pagination";
 import type { BackendApplicationStatus } from "@/lib/adapters/status-adapter";
 import { normalizeStatus } from "@/lib/adapters/status-adapter";
 import { extractStudentName } from "@/lib/utils/application-formatters";
@@ -15,15 +22,11 @@ export type HeadApplication = {
   program: string;
   faculty: string;
   status: BackendApplicationStatus;
-  forwardedAt?: string;
   submittedAt?: string;
   createdAt?: string;
   reviewerName?: string;
   reviewerId?: string | number;
-  employeeNotes?: string;
   decisionReason?: string;
-  forwardReason?: string;
-  isForwardNoteMissing?: boolean;
   raw?: Record<string, unknown>;
 };
 
@@ -148,12 +151,7 @@ export function normalizeHeadApplication(
   // 7. Status & Workflow
   const status = normalizeStatus(raw.status as string);
 
-  // 8. Timestamps (strictly require explicit forwarding timestamp; never fallback to updated_at)
-  const forwardedAt =
-    (typeof raw.forwarded_at === "string" && raw.forwarded_at) ||
-    (typeof raw.forwardedAt === "string" && raw.forwardedAt) ||
-    undefined;
-
+  // 8. Timestamps
   const submittedAt =
     (typeof raw.submitted_at === "string" && raw.submitted_at) ||
     (typeof raw.submittedAt === "string" && raw.submittedAt) ||
@@ -183,36 +181,10 @@ export function normalizeHeadApplication(
     (raw.assignedReviewerId as string | number) ||
     undefined;
 
-  const employeeNotes =
-    (typeof raw.employee_notes === "string" && raw.employee_notes.trim()) ||
-    (typeof raw.employeeNotes === "string" && raw.employeeNotes.trim()) ||
-    (typeof raw.notes === "string" && raw.notes.trim()) ||
-    undefined;
-
   const decisionReason =
     (typeof raw.decision_reason === "string" && raw.decision_reason.trim()) ||
     (typeof raw.decisionReason === "string" && raw.decisionReason.trim()) ||
     undefined;
-
-  const explicitForwardReason =
-    (typeof raw.forward_reason === "string" && raw.forward_reason.trim()) ||
-    (typeof raw.forwardReason === "string" && raw.forwardReason.trim()) ||
-    (typeof raw.forward_note === "string" && raw.forward_note.trim()) ||
-    (typeof raw.forwardNote === "string" && raw.forwardNote.trim()) ||
-    undefined;
-
-  const isForwarded = isForwardedToHead(status);
-  const forwardReason = isForwarded
-    ? explicitForwardReason || decisionReason || employeeNotes
-    : undefined;
-
-  // If application is forwarded to head but no note field was provided in response, report the missing field
-  const isForwardNoteMissing = isForwarded && !forwardReason;
-  if (isForwardNoteMissing && typeof console !== "undefined") {
-    console.warn(
-      `[DepartmentHeadService] Forwarded application #${raw.id ?? applicationNo}: سبب التحويل غير متوفر في استجابة الخادم.`
-    );
-  }
 
   return {
     id: (raw.id as string | number) ?? "—",
@@ -225,30 +197,36 @@ export function normalizeHeadApplication(
     program,
     faculty,
     status,
-    forwardedAt,
     submittedAt,
     createdAt,
     reviewerName,
     reviewerId,
-    employeeNotes,
     decisionReason,
-    forwardReason,
-    isForwardNoteMissing,
     raw,
   };
 }
 
-export async function getHeadApplications(params?: {
-  page?: number;
+export type HeadApplicationListParams = PageParams & {
   status?: string;
   search?: string;
-}): Promise<HeadApplication[]> {
+};
+
+export async function getHeadApplicationsPage(
+  params?: HeadApplicationListParams
+): Promise<Paginated<HeadApplication>> {
   const response = await apiClient.get<HeadApplication[] | { data: HeadApplication[] }>(
     ENDPOINTS.departmentHead.applications,
-    { params }
+    { params: cleanQueryParams(params) }
   );
-  const rawList = extractApplicationsArray<Record<string, unknown>>(response.data);
-  return rawList.map((item) => normalizeHeadApplication(item));
+  const page = extractPaginated<Record<string, unknown>>(response.data);
+  return { ...page, items: page.items.map((item) => normalizeHeadApplication(item)) };
+}
+
+/** Every page of the (optionally filtered) list, for dashboards and queues that need the full set. */
+export async function getHeadApplications(
+  params?: Omit<HeadApplicationListParams, keyof PageParams>
+): Promise<HeadApplication[]> {
+  return fetchAllPages((page, per_page) => getHeadApplicationsPage({ ...params, page, per_page }));
 }
 
 export async function getHeadApplicationById(

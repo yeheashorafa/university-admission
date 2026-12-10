@@ -1,7 +1,15 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAdminBranches, createAdminBranch, updateAdminBranch, deleteAdminBranch } from "@/services/admin-branches.service";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/constants/query-keys";
+import {
+  getAdminBranches,
+  getAdminBranchesPage,
+  createAdminBranch,
+  updateAdminBranch,
+  deleteAdminBranch,
+  type AdminBranchListParams,
+} from "@/services/admin-branches.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
@@ -17,6 +25,23 @@ export function useAdminBranchesQuery() {
     queryKey: ["admin", "branches"],
     queryFn: getAdminBranches,
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useAdminBranchesPageQuery(params?: AdminBranchListParams) {
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
+  const role = useAuthStore((state) => state.role);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));
+
+  return useQuery({
+    queryKey: queryKeys.admin.branchesPage(params),
+    queryFn: () => getAdminBranchesPage(params),
+    enabled: isEnabled,
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

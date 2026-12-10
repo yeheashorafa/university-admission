@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes } from "@/constants/routes";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { ApplicationTypesHeader } from "./components/application-types-header";
 import { ApplicationTypesStats } from "./components/application-types-stats";
@@ -24,25 +25,13 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-const PAGE_SIZE = 8;
-
-function normalizeSearchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْ]/g, "");
-}
+const PAGE_SIZE = 20;
 
 export function ApplicationTypesPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("admin");
-
-  const { data: apiApplicationTypes } = useAdminApplicationTypesQuery();
 
   const updateMutation = useUpdateAdminApplicationTypeMutation();
   const deleteMutation = useDeleteAdminApplicationTypeMutation();
@@ -54,10 +43,18 @@ export function ApplicationTypesPage() {
 
   const search = searchParams.get("search") ?? "";
   const status = searchParams.get("status") ?? "";
-  const page = Number(searchParams.get("page") ?? "1");
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const debouncedSearch = useDebouncedValue(search.trim());
+
+  const { data: apiApplicationTypes } = useAdminApplicationTypesQuery({
+    page,
+    per_page: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+  });
 
   const applicationTypes: ApplicationType[] = useMemo(() => {
-    const list = Array.isArray(apiApplicationTypes) ? apiApplicationTypes : [];
+    const list = apiApplicationTypes?.items ?? [];
     return list.map((item) => {
       const d = item as Record<string, unknown>;
       return {
@@ -73,41 +70,14 @@ export function ApplicationTypesPage() {
     });
   }, [apiApplicationTypes]);
 
-  const filteredApplicationTypes = useMemo(() => {
-    const searchValue = normalizeSearchText(search);
-    return applicationTypes.filter((applicationType) => {
-      const searchableText = normalizeSearchText(
-        [
-          applicationType.code,
-          applicationType.name_en,
-          applicationType.name_ar,
-        ].join(" ")
-      );
-      const matchesSearch =
-        !searchValue || searchableText.includes(searchValue);
-      const matchesStatus =
-        !status ||
-        (status === "active"
-          ? applicationType.is_active
-          : !applicationType.is_active);
-      return matchesSearch && matchesStatus;
-    });
-  }, [applicationTypes, search, status]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredApplicationTypes.length / PAGE_SIZE)
-  );
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-
-  const paginatedApplicationTypes = filteredApplicationTypes.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
-
-  const from =
-    filteredApplicationTypes.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const to = Math.min(safePage * PAGE_SIZE, filteredApplicationTypes.length);
+  const meta = apiApplicationTypes?.meta;
+  const totalApplicationTypes = meta?.total ?? applicationTypes.length;
+  const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const safePage = meta?.current_page ?? page;
+  const perPage = meta?.per_page ?? PAGE_SIZE;
+  const from = totalApplicationTypes === 0 ? 0 : (safePage - 1) * perPage + 1;
+  const to = Math.min(safePage * perPage, totalApplicationTypes);
+  const hasActiveFilters = Boolean(search || status);
 
   function pushParams(updates: Record<string, string | number | null>) {
     const query = updateSearchParams(searchParams, updates);
@@ -210,7 +180,7 @@ export function ApplicationTypesPage() {
       <div className="flex flex-col gap-8">
         <ApplicationTypesHeader />
 
-        {applicationTypes.length === 0 ? (
+        {applicationTypes.length === 0 && !hasActiveFilters && apiApplicationTypes ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
               لا توجد بيانات من الخادم حالياً
@@ -232,8 +202,8 @@ export function ApplicationTypesPage() {
             />
 
             <ApplicationTypesTable
-              applicationTypes={paginatedApplicationTypes}
-              totalApplicationTypes={filteredApplicationTypes.length}
+              applicationTypes={applicationTypes}
+              totalApplicationTypes={totalApplicationTypes}
               currentPage={safePage}
               totalPages={totalPages}
               from={from}

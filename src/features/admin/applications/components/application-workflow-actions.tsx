@@ -112,15 +112,6 @@ export function ApplicationWorkflowActions({
   }
 
   async function handleEmployeeForward() {
-    if (!note.trim() || note.trim().length < 5) {
-      await Swal.fire({
-        title: "تنبيه",
-        text: "يرجى كتابة سبب التحويل قبل إرسال الطلب لرئيس الكلية (5 أحرف على الأقل)",
-        icon: "warning",
-      });
-      return;
-    }
-
     const res = await Swal.fire({
       title: "تأكيد التحويل",
       text: "هل أنت متأكد من تحويل الطلب لرئيس الكلية؟",
@@ -133,8 +124,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await forwardMutation.mutateAsync({ id: applicationId, note: note.trim() });
-      setNote("");
+      await forwardMutation.mutateAsync({ id: applicationId });
       await Swal.fire({ title: t("successTitle"), text: "تم تحويل الطلب لرئيس الكلية بنجاح", icon: "success" });
       onSuccessAction?.();
     } catch (err) {
