@@ -3,11 +3,15 @@
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import type { FacultyViewModel, ProgramViewModel } from "../types";
+import { CardsGridSkeleton } from "@/components/common/loading/cards-grid-skeleton";
 import { ProgramsGrid } from "./programs-grid";
 
 type ProgramsContentProps = {
   activeFaculty: FacultyViewModel | null;
   programs: ProgramViewModel[];
+  /** True until the active faculty's programs have arrived (also while the previous faculty's list is kept as a placeholder). */
+  isLoading: boolean;
+  isFetching?: boolean;
   search: string;
   locale: string;
   onSearchChange: (value: string) => void;
@@ -16,11 +20,14 @@ type ProgramsContentProps = {
 export function ProgramsContent({
   activeFaculty,
   programs,
+  isLoading,
+  isFetching = false,
   search,
   locale,
   onSearchChange,
 }: ProgramsContentProps) {
   const t = useTranslations("programsPage");
+  const commonT = useTranslations("common");
   const safePrograms = Array.isArray(programs) ? programs : [];
 
   return (
@@ -62,9 +69,17 @@ export function ProgramsContent({
           </div>
         </div>
 
-        <ProgramsGrid programs={safePrograms} locale={locale} />
+        {isLoading ? (
+          <div role="status" aria-label={commonT("loadingData")} data-testid="programs-loading">
+            <CardsGridSkeleton count={4} />
+          </div>
+        ) : (
+          <div aria-busy={isFetching}>
+            <ProgramsGrid programs={safePrograms} locale={locale} />
+          </div>
+        )}
 
-        {safePrograms.length === 0 && (
+        {!isLoading && safePrograms.length === 0 && (
           <div className="mt-6 rounded-[20px] border border-dashed border-border bg-muted/40 p-8 text-center">
             <p className="font-bold text-foreground">{t("emptyTitle")}</p>
 

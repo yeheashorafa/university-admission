@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import {
   getAdmissionCycles,
@@ -25,13 +25,21 @@ export function usePublicFacultiesQuery() {
   });
 }
 
-export function useFacultyProgramsQuery(facultyId?: string | number) {
+/**
+ * Programs of one faculty. With `keepPreviousData` the previous faculty's list stays in `data` while the next
+ * one loads; callers must then treat `isPlaceholderData` as "still loading".
+ */
+export function useFacultyProgramsQuery(
+  facultyId?: string | number,
+  options?: { keepPreviousData?: boolean },
+) {
   return useQuery({
     queryKey: queryKeys.publicCatalog.facultyPrograms(facultyId),
     queryFn: () => facultyId ? getFacultyPrograms(facultyId) : Promise.resolve([]),
     enabled: Boolean(facultyId),
     staleTime: CATALOG_STALE_TIME,
     gcTime: CATALOG_GC_TIME,
+    placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
   });
 }
 

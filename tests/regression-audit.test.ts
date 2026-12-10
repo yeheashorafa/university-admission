@@ -7,7 +7,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryObserver, keepPreviousData } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
 import { AxiosError } from "axios";
@@ -53,6 +53,7 @@ import { ProgramInfoCards } from "../src/features/programs/details/components/pr
 import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
+import { ProgramsContent } from "../src/features/programs/components/programs-content";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
 import { extractLastPage } from "../src/lib/api/response";
 import { ApiError } from "../src/lib/api/api-error";
@@ -1126,6 +1127,57 @@ test("admin dashboard trend shows a zero-valued 30-day axis, not an error, when 
     assert.equal((markup.match(/<circle[^>]*r="6"/g) ?? []).length, 30, "one point per day");
     assert.equal((markup.match(/No data to show yet\.|لا توجد بيانات لعرضها بعد\./g) ?? []).length, 3, "only the other three sections are empty");
   }
+});
+
+const emptyProgramsText: Record<string, string> = { en: "No matching programs", ar: "لا توجد برامج مطابقة" };
+
+test("programs content shows the loading skeleton, not the empty state, while a faculty's programs load", () => {
+  for (const locale of ["en", "ar"]) {
+    const render = (isLoading: boolean) =>
+      renderWithProviders(
+        React.createElement(ProgramsContent, {
+          activeFaculty: { id: "2", name: "Faculty", description: "", isActive: true },
+          programs: [],
+          isLoading,
+          search: "",
+          locale,
+          onSearchChange: () => undefined,
+        }),
+        { locale },
+      );
+
+    const loading = render(true);
+    assert.match(loading, /data-testid="programs-loading"/);
+    assert.equal(loading.includes(emptyProgramsText[locale]), false, `${locale}: no empty state while loading`);
+
+    const loaded = render(false);
+    assert.equal(loaded.includes('data-testid="programs-loading"'), false);
+    assert.ok(loaded.includes(emptyProgramsText[locale]), `${locale}: empty state once loaded and empty`);
+  }
+});
+
+test("after switching faculty the previous list is only a placeholder, which the page treats as loading", async () => {
+  const client = new QueryClient();
+  const key = (id: number) => ["public-catalog", "faculty-programs", id];
+  client.setQueryData(key(1), [{ id: 1 }]);
+
+  const options = (id: number) => ({
+    queryKey: key(id),
+    queryFn: () => (id === 1 ? Promise.resolve([{ id: 1 }]) : new Promise<{ id: number }[]>(() => undefined)),
+    placeholderData: keepPreviousData,
+  });
+  const observer = new QueryObserver(client, options(1));
+  const unsubscribe = observer.subscribe(() => undefined);
+  observer.setOptions(options(2));
+  const result = observer.getCurrentResult();
+
+  assert.equal(result.isPlaceholderData, true, "previous faculty's data is flagged as placeholder");
+  assert.equal(result.isLoading, false, "isLoading alone would hide the skeleton; the page also checks isPlaceholderData");
+  assert.deepEqual(result.data, [{ id: 1 }]);
+  assert.equal(result.isLoading || result.isPlaceholderData, true);
+
+  unsubscribe();
+  client.clear();
 });
 
 function renderEnglishPage(element: React.ReactElement) {

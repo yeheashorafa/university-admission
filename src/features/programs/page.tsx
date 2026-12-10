@@ -74,9 +74,16 @@ export function ProgramsPage() {
   const {
     data: facultyProgramsData,
     isError: isErrorPrograms,
+    isLoading: isLoadingProgramsQuery,
+    isFetching: isFetchingPrograms,
+    isPlaceholderData: isPlaceholderPrograms,
 
     refetch: refetchPrograms,
-  } = useFacultyProgramsQuery(activeFaculty?.id);
+  } = useFacultyProgramsQuery(activeFaculty?.id, { keepPreviousData: true });
+
+  // While the next faculty loads, `data` still holds the previous faculty's programs (keepPreviousData);
+  // show the skeleton instead of them so the grid never shows another faculty's list or an empty state.
+  const isLoadingPrograms = isLoadingProgramsQuery || isPlaceholderPrograms;
 
   const mappedPrograms: ProgramViewModel[] = useMemo(() => {
     const safePrograms = Array.isArray(facultyProgramsData)
@@ -173,6 +180,8 @@ export function ProgramsPage() {
             <ProgramsContent
               activeFaculty={activeFaculty}
               programs={filteredPrograms}
+              isLoading={isLoadingPrograms}
+              isFetching={isFetchingPrograms}
               search={programSearch}
               locale={locale}
               onSearchChange={setProgramSearch}
