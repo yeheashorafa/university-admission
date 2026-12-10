@@ -129,23 +129,19 @@ export async function getAdmissionCycles(): Promise<PublicAdmissionCycle[]> {
 }
 
 export async function getPublicFaculties(): Promise<PublicFaculty[]> {
-  const response = await apiClient.get(ENDPOINTS.public.faculties);
+  const response = await apiClient.get(ENDPOINTS.public.faculties, { params: { per_page: 100 } });
   return extractArray<PublicFaculty>(response.data);
 }
 
+/** Programs per request. One request per faculty; the largest faculty has far fewer than this. */
+const FACULTY_PROGRAMS_PER_PAGE = 100;
+
+/** The active programs of a faculty, in a single request (no sequential page loop). */
 export async function getFacultyPrograms(facultyId: string | number): Promise<PublicProgram[]> {
-  const programs: PublicProgram[] = [];
-  let page = 1;
-  let lastPage = 1;
-
-  do {
-    const { data } = await apiClient.get(ENDPOINTS.public.facultyPrograms(facultyId), { params: { page, per_page: 50 } });
-    programs.push(...extractArray<PublicProgram>(data));
-    lastPage = extractLastPage(data);
-    page++;
-  } while (page <= lastPage);
-
-  return programs;
+  const { data } = await apiClient.get(ENDPOINTS.public.facultyPrograms(facultyId), {
+    params: { page: 1, per_page: FACULTY_PROGRAMS_PER_PAGE },
+  });
+  return extractArray<PublicProgram>(data);
 }
 
 export async function getDocumentTypes(): Promise<PublicDocumentType[]> {

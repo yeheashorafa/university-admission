@@ -14,5 +14,7 @@ export function useProgramDetailsQuery(programId: string | number) {
     enabled: Boolean(programId),
     staleTime: CATALOG_STALE_TIME,
     gcTime: CATALOG_GC_TIME,
+    retry: 1,
+    retryDelay: 500,
   });
 }

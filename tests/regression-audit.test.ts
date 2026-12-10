@@ -53,6 +53,7 @@ import { ProgramInfoCards } from "../src/features/programs/details/components/pr
 import { SocialResearchUnavailableState } from "../src/features/social-research/page";
 import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
 import { apiClient } from "../src/lib/api/client";
+import { getFacultyPrograms } from "../src/services/public-catalog.service";
 import { ProgramsContent } from "../src/features/programs/components/programs-content";
 import { ENDPOINTS } from "../src/lib/api/endpoints";
 import { extractLastPage } from "../src/lib/api/response";
@@ -1178,6 +1179,32 @@ test("after switching faculty the previous list is only a placeholder, which the
 
   unsubscribe();
   client.clear();
+});
+
+test("faculty programs are requested once (no sequential page loop) with a 10 s public timeout", async () => {
+  const originalAdapter = apiClient.defaults.adapter;
+  const calls: Array<{ url?: string; timeout?: number; params?: Record<string, unknown> }> = [];
+  apiClient.defaults.adapter = async (config) => {
+    calls.push({ url: config.url, timeout: config.timeout, params: config.params as Record<string, unknown> });
+    return {
+      data: { success: true, data: { data: [{ id: 1 }, { id: 2 }], meta: { current_page: 1, last_page: 4, total: 200, per_page: 100 } } },
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+    };
+  };
+
+  try {
+    const programs = await getFacultyPrograms(7);
+    assert.equal(programs.length, 2);
+    assert.equal(calls.length, 1, "a single request even though the response reports more pages");
+    assert.equal(calls[0].url, "/public/faculties/7/programs");
+    assert.equal(calls[0].timeout, 10000);
+    assert.deepEqual(calls[0].params, { page: 1, per_page: 100 });
+  } finally {
+    apiClient.defaults.adapter = originalAdapter;
+  }
 });
 
 function renderEnglishPage(element: React.ReactElement) {

@@ -125,8 +125,14 @@ export function isProtectedRoute(pathname: string): boolean {
 }
 
 
+/** Public catalog calls fail fast; everything else keeps the default 30 s timeout. */
+export const PUBLIC_REQUEST_TIMEOUT_MS = 10000;
+
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    if (config.url?.startsWith("/public/")) {
+      config.timeout = PUBLIC_REQUEST_TIMEOUT_MS;
+    }
     if (typeof window !== "undefined") {
       const token = getAccessToken();
       if (token) {

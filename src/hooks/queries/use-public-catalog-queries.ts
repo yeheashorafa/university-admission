@@ -13,6 +13,9 @@ import {
 const CATALOG_STALE_TIME = 12 * 60 * 60 * 1000; // 12 hours
 const CATALOG_GC_TIME = 24 * 60 * 60 * 1000;    // 24 hours
 
+/** Public catalog calls: fail fast (10 s timeout on the client) and retry once after a short pause. */
+const PUBLIC_CATALOG_RETRY = { retry: 1, retryDelay: 500 } as const;
+
 export function usePublicFacultiesQuery() {
   return useQuery({
     queryKey: queryKeys.publicCatalog.faculties,
@@ -22,12 +25,13 @@ export function usePublicFacultiesQuery() {
     },
     staleTime: CATALOG_STALE_TIME,
     gcTime: CATALOG_GC_TIME,
+    ...PUBLIC_CATALOG_RETRY,
   });
 }
 
 /**
- * Programs of one faculty. With `keepPreviousData` the previous faculty's list stays in `data` while the next
- * one loads; callers must then treat `isPlaceholderData` as "still loading".
+ * Programs of one faculty (a single page). With `keepPreviousData` the previous faculty's list stays in `data`
+ * while the next one loads; callers must then treat `isPlaceholderData` as "still loading".
  */
 export function useFacultyProgramsQuery(
   facultyId?: string | number,
@@ -40,6 +44,7 @@ export function useFacultyProgramsQuery(
     staleTime: CATALOG_STALE_TIME,
     gcTime: CATALOG_GC_TIME,
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
+    ...PUBLIC_CATALOG_RETRY,
   });
 }
 
