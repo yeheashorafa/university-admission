@@ -9,6 +9,7 @@ import { StudentStatusHeader } from "./components/student-status-header";
 import { StudentStatusSummary } from "./components/student-status-summary";
 import { StudentWorkflowTimeline } from "./components/student-workflow-timeline";
 import { StudentRequiredAction } from "./components/student-required-action";
+import { StatusEmptyState } from "./components/status-empty-state";
 import { PortalNavbar } from "@/components/layouts/portal-navbar";
 import { routes } from "@/constants/routes";
 import { APP_TIME_ZONE } from "@/lib/datetime";
@@ -109,9 +110,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             </button>
           </div>
         ) : !formattedApp ? (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-sm text-muted-foreground">
-            {t("noApplications")}
-          </div>
+          <StatusEmptyState />
         ) : (
           <>
             <StudentStatusHeader application={formattedApp} locale={locale} />

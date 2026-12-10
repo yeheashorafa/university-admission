@@ -1848,6 +1848,8 @@
     "loadErrorDescription": "Could not connect to the server. Please try again.",
     "retry": "Retry",
     "noApplications": "No submitted applications found.",
+    "noApplicationsDescription": "You have not submitted an admission application yet. Once you submit one, you can follow every stage of its review here.",
+    "startApplication": "Start an application",
     "returnedTitle": "Application Returned for Revision",
     "returnedDescription": "Your application was returned by the admission office. Please review feedback and update details or attachments.",
     "editApplication": "Edit Application Details",

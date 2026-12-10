@@ -32,6 +32,8 @@ import { ApplicationTypesHeader } from "../src/features/admin/application-types/
 import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
 import { splitEligiblePreferences } from "../src/features/application/utils/eligible-preferences";
+import { StatusEmptyState } from "../src/features/status/components/status-empty-state";
+import { StatusPage } from "../src/features/status/page";
 import { ApplicationChangeProgram } from "../src/features/admin/applications/components/application-change-program";
 import { changeApplicationProgramByAdmin } from "../src/services/admin.service";
 import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
@@ -1967,4 +1969,33 @@ test("hidden-programs notice is a visible alert in Arabic and English and keeps 
     assert.match(withRemoved, locale === "ar" ? /تمت إزالة 2 من البرامج من تفضيلاتك/ : /2 programs were removed from your preferences/);
     queryClient.clear();
   }
+});
+
+test("tracking page empty state explains itself and links to starting an application", () => {
+  for (const locale of ["ar", "en"]) {
+    const messages = (locale === "ar" ? arMessages : enMessages).studentStatusWorkflow;
+    const html = renderWithProviders(React.createElement(StatusEmptyState), { locale });
+    assert.ok(html.includes(messages.noApplications));
+    assert.ok(html.includes(messages.noApplicationsDescription));
+    assert.ok(html.includes(messages.startApplication));
+    assert.ok(html.includes(`href="/${locale}${routes.newApplication}"`), `${locale}: missing start link`);
+  }
+});
+
+test("tracking page renders the empty state instead of a blank page when the student has no applications", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.student.applications, []);
+  const html = renderWithProviders(
+    React.createElement(
+      SearchParamsContext.Provider,
+      { value: new URLSearchParams() as never },
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(StatusPage, {}),
+      ),
+    ),
+    { locale: "en", auth: consentAuth },
+  );
+  assert.ok(html.includes(enMessages.studentStatusWorkflow.noApplications));
+  assert.ok(html.includes(enMessages.studentStatusWorkflow.startApplication));
+  queryClient.clear();
 });
