@@ -1110,6 +1110,20 @@ test("program details localize a recognized degree in both locales", () => {
   }
 });
 
+test("program details hero badge reads naturally in each language and values carry their own direction", () => {
+  const program = mapProgramToViewModel({ id: 1, degree: "bachelor", name_en: "Software", name_ar: "برمجيات" }, "en");
+
+  const en = renderWithProviders(React.createElement(ProgramDetailsHero, { program }), { locale: "en" });
+  assert.match(en, /Bachelor Program/);
+
+  const ar = renderWithProviders(React.createElement(ProgramDetailsHero, { program }), { locale: "ar" });
+  assert.match(ar, /برنامج بكالوريوس/);
+  assert.doesNotMatch(ar, /بكالوريوس برنامج/);
+
+  const cards = renderWithProviders(React.createElement(ProgramInfoCards, { program: { ...program, branches: ["علمي"] } }), { locale: "ar" });
+  assert.match(cards, /<p dir="auto"[^>]*>علمي<\/p>/);
+});
+
 test("program details omit an absent degree and display unknown degrees as provided", () => {
   for (const Component of [ProgramDetailsHero, ProgramInfoCards]) {
     const program = mapProgramToViewModel({ id: 1 }, "en");

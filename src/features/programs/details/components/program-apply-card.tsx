@@ -91,7 +91,7 @@ function SummaryItem({ icon: Icon, label, value }: SummaryItemProps) {
 
       <div>
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="font-semibold text-foreground">{value}</p>
+        <p dir="auto" className="font-semibold text-foreground">{value}</p>
       </div>
     </div>
   );

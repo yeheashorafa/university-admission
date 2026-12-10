@@ -24,7 +24,7 @@ export function ProgramDetailsHero({ program }: ProgramDetailsHeroProps) {
         {degreeLabel?.trim() && (
           <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-bold text-primary">
             <GraduationCap className="size-5" />
-            {degreeLabel} {t("program")}
+            <span dir="auto">{t("degreeProgram", { degree: degreeLabel })}</span>
           </div>
         )}
 

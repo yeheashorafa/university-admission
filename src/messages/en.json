@@ -1176,6 +1176,7 @@
     "retry": "Retry"
   },
   "programsDetails": {
+    "degreeProgram": "{degree} Program",
     "whyStudy": "Why study this program?",
     "arabicOnlyNotice": "Some content is only available in Arabic.",
     "branch": "Branch",
@@ -1207,7 +1208,6 @@
     "learningOutcomes": "Learning Outcomes",
     "careerOpportunities": "Career Opportunities",
     "studyPlanOverview": "Study Plan Overview",
-    "program": "Program",
     "language": "Language",
     "tuition": "Tuition",
     "duration": "Duration",

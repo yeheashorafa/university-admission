@@ -1176,6 +1176,7 @@
     "retry": "إعادة المحاولة"
   },
   "programsDetails": {
+    "degreeProgram": "برنامج {degree}",
     "whyStudy": "لماذا تدرس هذا البرنامج؟",
     "arabicOnlyNotice": "بعض المحتوى متوفر بالعربية فقط.",
     "branch": "الفرع",
@@ -1207,7 +1208,6 @@
     "learningOutcomes": "مخرجات التعلم",
     "careerOpportunities": "الفرص الوظيفية",
     "studyPlanOverview": "نظرة عامة على الخطة الدراسية",
-    "program": "برنامج",
     "language": "لغة الدراسة",
     "tuition": "الرسوم",
     "duration": "المدة",

@@ -70,7 +70,7 @@ export function ProgramInfoCards({ program }: ProgramInfoCardsProps) {
               {card.label}
             </p>
 
-            <p className="mt-1 text-lg font-bold text-foreground">
+            <p dir="auto" className="mt-1 text-lg font-bold text-foreground">
               {card.value}
             </p>
           </div>
