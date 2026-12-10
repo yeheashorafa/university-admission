@@ -1108,6 +1108,26 @@ test("admin dashboard shows empty states when there is no data", () => {
   assert.ok((markup.match(/No data to show yet\./g) ?? []).length >= 4);
 });
 
+test("admin dashboard trend shows a zero-valued 30-day axis, not an error, when no applications were submitted", () => {
+  const zeros: AdminDashboardData = {
+    cards: adminDashboardFixture.cards,
+    charts: {
+      by_status: [],
+      by_faculty: [],
+      submissions_last_30_days: adminDashboardFixture.charts.submissions_last_30_days.map((day) => ({ ...day, count: 0 })),
+    },
+    recent_activity: [],
+  };
+
+  for (const [locale, note] of [["en", "No applications in this period"], ["ar", "لا طلبات خلال هذه الفترة"]] as const) {
+    const markup = renderAdminDashboard(zeros, locale);
+    assert.ok(markup.includes(note), "zero note is shown");
+    assert.match(markup, /<polyline/, "the axis and line are still drawn");
+    assert.equal((markup.match(/<circle[^>]*r="6"/g) ?? []).length, 30, "one point per day");
+    assert.equal((markup.match(/No data to show yet\.|لا توجد بيانات لعرضها بعد\./g) ?? []).length, 3, "only the other three sections are empty");
+  }
+});
+
 function renderEnglishPage(element: React.ReactElement) {
   return renderToStaticMarkup(
     React.createElement(

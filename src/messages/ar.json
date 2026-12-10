@@ -3521,7 +3521,8 @@
           "trend": "الطلبات المقدَّمة خلال 30 يومًا",
           "trendDescription": "عدد الطلبات المقدَّمة يوميًا",
           "trendPeak": "الذروة: {value} في اليوم",
-          "trendTotal": "الإجمالي: {value}"
+          "trendTotal": "الإجمالي: {value}",
+          "trendEmpty": "لا طلبات خلال هذه الفترة"
         },
         "activity": {
           "title": "آخر النشاطات",

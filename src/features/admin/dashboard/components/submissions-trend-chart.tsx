@@ -29,7 +29,8 @@ export function SubmissionsTrendChart({ data, isLoading, isError, onRetry }: Sub
 
   const days = data ?? [];
   const total = days.reduce((sum, day) => sum + day.count, 0);
-  const max = Math.max(1, ...days.map((day) => day.count));
+  const peak = Math.max(0, ...days.map((day) => day.count));
+  const max = Math.max(1, peak);
   const innerHeight = HEIGHT - PAD_TOP - PAD_BOTTOM;
   const stepX = days.length > 1 ? WIDTH / (days.length - 1) : 0;
 
@@ -50,14 +51,14 @@ export function SubmissionsTrendChart({ data, isLoading, isError, onRetry }: Sub
       description={t("charts.trendDescription")}
       isLoading={isLoading}
       isError={isError}
-      isEmpty={total === 0}
+      isEmpty={days.length === 0}
       onRetry={onRetry}
       skeletonClassName="h-52"
     >
       {/* Time always runs left to right, also in RTL locales. */}
       <div dir="ltr">
         <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{t("charts.trendPeak", { value: numberFormat.format(max) })}</span>
+          <span>{t("charts.trendPeak", { value: numberFormat.format(peak) })}</span>
           <span>{t("charts.trendTotal", { value: numberFormat.format(total) })}</span>
         </div>
 
@@ -99,6 +100,10 @@ export function SubmissionsTrendChart({ data, isLoading, isError, onRetry }: Sub
             </circle>
           ))}
         </svg>
+
+        {total === 0 ? (
+          <p className="mt-3 text-center text-xs text-muted-foreground">{t("charts.trendEmpty")}</p>
+        ) : null}
 
         <div className="mt-1 flex justify-between text-xs text-muted-foreground">
           <span>{days[0] ? formatDay(days[0].date) : ""}</span>

@@ -3521,7 +3521,8 @@
           "trend": "Submissions, last 30 days",
           "trendDescription": "Applications submitted per day",
           "trendPeak": "Peak: {value} a day",
-          "trendTotal": "Total: {value}"
+          "trendTotal": "Total: {value}",
+          "trendEmpty": "No applications in this period"
         },
         "activity": {
           "title": "Latest activity",
