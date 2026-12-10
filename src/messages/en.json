@@ -2430,6 +2430,7 @@
       "assignReviewerConfirmDescription": "Are you sure you want to assign this reviewer to the application?",
       "cancelApplication": "Cancel Application",
       "cancelReasonPlaceholder": "Reason for cancellation...",
+      "cancelReasonRequired": "A cancellation reason is required.",
       "cancelApplicationTitle": "Cancel Application",
       "cancelApplicationConfirm": "Confirm Cancellation",
       "cancelApplicationSuccess": "Application cancelled successfully.",

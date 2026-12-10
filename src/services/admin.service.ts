@@ -48,10 +48,12 @@ export async function assignReviewerToApplication(
 }
 
 export async function cancelApplicationByAdmin(
-  applicationId: string | number
+  applicationId: string | number,
+  cancelReason: string
 ): Promise<AdminApplication> {
   const response = await apiClient.post<AdminApplication | { data: AdminApplication }>(
-    ENDPOINTS.admin.cancelApplication(applicationId)
+    ENDPOINTS.admin.cancelApplication(applicationId),
+    { cancel_reason: cancelReason }
   );
   return extractResource<AdminApplication>(response.data);
 }

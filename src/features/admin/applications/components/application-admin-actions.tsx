@@ -14,6 +14,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 
+const CANCEL_REASON_MAX_LENGTH = 1000;
+
+const CANCELLABLE_STATUSES = new Set([
+  "draft",
+  "under_review",
+  "returned_for_revision",
+  "forwarded_to_department_head",
+  "accepted",
+  "rejected",
+]);
+
 type ApplicationAdminActionsProps = {
   applicationId: string | number;
   status: string;
@@ -36,7 +47,7 @@ export function ApplicationAdminActions({
 
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const canCancel = status !== "cancelled" && status !== "completed";
+  const canCancel = CANCELLABLE_STATUSES.has(status);
 
   async function handleAssignReviewer() {
     if (!reviewerId.trim()) {
@@ -79,23 +90,27 @@ export function ApplicationAdminActions({
   async function handleCancelApplication() {
     const res = await Swal.fire({
       title: t("cancelApplicationTitle"),
-      html: `<textarea id="swal-cancel-reason" class="swal2-textarea" placeholder="${t("cancelReasonPlaceholder")}"></textarea>`,
+      html: `<textarea id="swal-cancel-reason" class="swal2-textarea" maxlength="${CANCEL_REASON_MAX_LENGTH}" placeholder="${t("cancelReasonPlaceholder")}"></textarea>`,
       focusConfirm: false,
       showCancelButton: true,
       confirmButtonText: t("cancelApplicationConfirm"),
       cancelButtonText: t("cancel"),
       preConfirm: () => {
         const el = document.getElementById("swal-cancel-reason") as HTMLTextAreaElement | null;
-        return el ? el.value : "";
+        const value = el ? el.value.trim() : "";
+        if (!value) {
+          Swal.showValidationMessage(t("cancelReasonRequired"));
+          return false;
+        }
+        return value;
       },
     });
     if (!res.isConfirmed) return;
 
-    const reason = (res.value as string) ?? "";
-    void reason;
+    const reason = (res.value as string).slice(0, CANCEL_REASON_MAX_LENGTH);
     setIsCancelling(true);
     try {
-      await cancelApplicationByAdmin(applicationId);
+      await cancelApplicationByAdmin(applicationId, reason);
       await queryClient.invalidateQueries({
         queryKey: queryKeys.admin.applicationDetails(applicationId),
       });

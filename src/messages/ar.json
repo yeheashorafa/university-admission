@@ -2430,6 +2430,7 @@
       "assignReviewerConfirmDescription": "هل أنت متأكد من تعيين هذا المراجع للطلب؟",
       "cancelApplication": "إلغاء الطلب",
       "cancelReasonPlaceholder": "سبب الإلغاء...",
+      "cancelReasonRequired": "سبب الإلغاء مطلوب.",
       "cancelApplicationTitle": "إلغاء الطلب",
       "cancelApplicationConfirm": "تأكيد الإلغاء",
       "cancelApplicationSuccess": "تم إلغاء الطلب بنجاح.",
