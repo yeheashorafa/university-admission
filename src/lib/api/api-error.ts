@@ -1,4 +1,5 @@
 import { AxiosError } from "axios";
+import { getReasonCodeMessage, readReasonCode } from "./reason-code-messages";
 
 export type ValidationErrors = Record<string, string[]>;
 
@@ -6,16 +7,23 @@ export class ApiError extends Error {
   public status?: number;
   public errors?: ValidationErrors;
   public data?: unknown;
+  public reasonCode?: string;
 
   constructor(
     message: string,
-    options?: { status?: number; errors?: ValidationErrors; data?: unknown }
+    options?: {
+      status?: number;
+      errors?: ValidationErrors;
+      data?: unknown;
+      reasonCode?: string;
+    }
   ) {
     super(message);
     this.name = "ApiError";
     this.status = options?.status;
     this.errors = options?.errors;
     this.data = options?.data;
+    this.reasonCode = options?.reasonCode;
 
     // Restore prototype chain
     Object.setPrototypeOf(this, ApiError.prototype);
@@ -36,6 +44,8 @@ export function extractApiError(error: unknown): ApiError {
     const responseData = error.response?.data as
       | { message?: string; errors?: ValidationErrors }
       | undefined;
+
+    const reasonCode = readReasonCode(responseData?.errors);
 
     let message =
       responseData?.message ||
@@ -72,10 +82,15 @@ export function extractApiError(error: unknown): ApiError {
         "Too many requests. Please wait a moment and try again.";
     }
 
+    // A known reason_code wins over the generic status-based message; an unknown
+    // code keeps the original backend message computed above.
+    message = getReasonCodeMessage(reasonCode) ?? message;
+
     return new ApiError(message, {
       status,
       errors: responseData?.errors,
       data: error.response?.data,
+      reasonCode,
     });
   }
 
