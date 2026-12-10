@@ -21,6 +21,7 @@ import {
   type WorkflowApplication,
 } from "../applications/data/applications-workflow.data";
 import { ApplicationWorkflowActions } from "../applications/components/application-workflow-actions";
+import { ApplicationChangeProgram } from "../applications/components/application-change-program";
 import { ApplicationEmployeeActions } from "../applications/components/application-employee-actions";
 import { ApplicationAdminActions } from "../applications/components/application-admin-actions";
 import { userRoles } from "@/constants/roles";
@@ -101,6 +102,13 @@ export function AdminApplicationDetailsPage({
                 applicationId={applicationId}
                 status={initialApplication.currentStatus}
                 comments={employeeComments}
+              />
+            )}
+
+            {role === userRoles.admin && (
+              <ApplicationChangeProgram
+                applicationId={applicationId}
+                status={initialApplication.currentStatus}
               />
             )}
 

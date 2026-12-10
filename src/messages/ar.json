@@ -2429,6 +2429,18 @@
       "cancelApplicationTitle": "إلغاء الطلب",
       "cancelApplicationConfirm": "تأكيد الإلغاء",
       "cancelApplicationSuccess": "تم إلغاء الطلب بنجاح.",
+      "changeProgramTitle": "تغيير البرنامج",
+      "changeProgramDescription": "انقل هذا الطلب إلى برنامج فعّال آخر. يُسجَّل سبب التغيير في سجل النشاط.",
+      "changeProgramSelectLabel": "البرنامج الجديد",
+      "changeProgramSelectPlaceholder": "اختر برنامجًا",
+      "changeProgramLoading": "جاري تحميل البرامج...",
+      "changeProgramReasonLabel": "سبب التغيير",
+      "changeProgramReasonPlaceholder": "اشرح سبب تغيير البرنامج...",
+      "changeProgramButton": "تغيير البرنامج",
+      "changeProgramRequired": "اختر برنامجًا واكتب سبب التغيير.",
+      "changeProgramConfirmTitle": "تغيير البرنامج",
+      "changeProgramConfirmDescription": "هل أنت متأكد من تغيير برنامج هذا الطلب؟",
+      "changeProgramSuccess": "تم تغيير برنامج الطلب بنجاح.",
       "errorTitle": "خطأ"
     },
     "applicationDetails": {

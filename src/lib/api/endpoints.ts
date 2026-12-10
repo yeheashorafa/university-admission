@@ -109,6 +109,8 @@ export const ENDPOINTS = {
     assignReviewer: (id: string | number) =>
       `/admin/applications/${id}/assign-reviewer`,
     cancelApplication: (id: string | number) => `/admin/applications/${id}/cancel`,
+    changeApplicationProgram: (id: string | number) =>
+      `/admin/applications/${id}/program`,
     users: "/admin/users",
     userDetail: (id: string | number) => `/admin/users/${id}`,
     faculties: "/admin/faculties",

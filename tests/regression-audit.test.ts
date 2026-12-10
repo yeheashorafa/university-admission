@@ -26,6 +26,8 @@ import {
 } from "../src/constants/roles";
 import { canAccessRoute, getDashboardRouteByRole } from "../src/constants/role-navigation";
 import { routes } from "../src/constants/routes";
+import { ApplicationChangeProgram } from "../src/features/admin/applications/components/application-change-program";
+import { changeApplicationProgramByAdmin } from "../src/services/admin.service";
 import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
 import {
   acceptApplicationByHead,
@@ -1831,5 +1833,61 @@ test("department head accept is disabled with a message while the reason is empt
     // The accept button is the first action button and must carry the disabled attribute.
     assert.match(markup, /<button[^>]*disabled=""[^>]*>[^<]*<\/button>/);
     assert.match(markup, /maxLength="1000"|maxlength="1000"/);
+  }
+});
+
+test("admin change-program PATCHes program_id and change_reason", async () => {
+  const original = apiClient.defaults.adapter;
+  const requests: Array<[string | undefined, string | undefined, unknown]> = [];
+  apiClient.defaults.adapter = async (config) => {
+    requests.push([config.method, config.url, config.data]);
+    return { data: { data: { id: 9 } }, status: 200, statusText: "OK", headers: {}, config };
+  };
+
+  try {
+    await changeApplicationProgramByAdmin(9, "3", "Student requested a transfer");
+    assert.deepEqual(requests, [
+      ["patch", "/admin/applications/9/program", '{"program_id":3,"change_reason":"Student requested a transfer"}'],
+    ]);
+  } finally {
+    apiClient.defaults.adapter = original;
+  }
+});
+
+test("change-program form shows for editable statuses and is hidden for rejected and cancelled", () => {
+  const adminAuth: CurrentAuthState = {
+    isHydrated: true,
+    user: { id: 1, name: "Admin", email: "admin@example.test", role: "admin" },
+    token: "test-token",
+    isAuthenticated: true,
+    role: "admin",
+  };
+  const render = (status: string, locale = "ar") => {
+    const client = new QueryClient();
+    try {
+      return renderWithProviders(
+        React.createElement(
+          QueryClientProvider,
+          { client },
+          React.createElement(ApplicationChangeProgram, { applicationId: 9, status })
+        ),
+        { locale, auth: adminAuth }
+      );
+    } finally {
+      // The catalog query has a 24h gcTime timer that would otherwise keep the process alive.
+      client.clear();
+    }
+  };
+
+  for (const locale of ["ar", "en"]) {
+    const title = (locale === "ar" ? arMessages : enMessages).admin.applicationWorkflow.changeProgramTitle;
+    for (const status of ["draft", "submitted", "under_review", "returned_for_revision", "forwarded_to_department_head", "accepted"]) {
+      const markup = render(status, locale);
+      assert.ok(markup.includes(title), `${locale}/${status}: expected the form`);
+      assert.match(markup, /maxLength="1000"|maxlength="1000"/);
+    }
+    for (const status of ["rejected", "cancelled"]) {
+      assert.equal(render(status, locale), "", `${locale}/${status}: expected no form`);
+    }
   }
 });

@@ -2429,6 +2429,18 @@
       "cancelApplicationTitle": "Cancel Application",
       "cancelApplicationConfirm": "Confirm Cancellation",
       "cancelApplicationSuccess": "Application cancelled successfully.",
+      "changeProgramTitle": "Change Program",
+      "changeProgramDescription": "Move this application to a different active program. The reason is recorded in the activity log.",
+      "changeProgramSelectLabel": "New program",
+      "changeProgramSelectPlaceholder": "Select a program",
+      "changeProgramLoading": "Loading programs...",
+      "changeProgramReasonLabel": "Reason for the change",
+      "changeProgramReasonPlaceholder": "Explain why the program is being changed...",
+      "changeProgramButton": "Change Program",
+      "changeProgramRequired": "Select a program and enter a reason for the change.",
+      "changeProgramConfirmTitle": "Change Program",
+      "changeProgramConfirmDescription": "Are you sure you want to change the program of this application?",
+      "changeProgramSuccess": "The application program was changed successfully.",
       "errorTitle": "Error"
     },
     "applicationDetails": {

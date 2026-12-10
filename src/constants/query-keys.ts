@@ -36,6 +36,7 @@ export const queryKeys = {
   publicCatalog: {
     faculties: ["publicCatalog", "faculties"] as const,
     facultyPrograms: (facultyId?: string | number) => ["publicCatalog", "facultyPrograms", facultyId] as const,
+    allPrograms: ["publicCatalog", "allPrograms"] as const,
     documentTypes: ["publicCatalog", "documentTypes"] as const,
     applicationTypes: ["publicCatalog", "applicationTypes"] as const,
     admissionCycles: ["publicCatalog", "admissionCycles"] as const,

@@ -35,6 +35,23 @@ export function useFacultyProgramsQuery(facultyId?: string | number) {
   });
 }
 
+/** Active programs across every faculty (the public catalog is only exposed per faculty). */
+export function useAllPublicProgramsQuery(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: queryKeys.publicCatalog.allPrograms,
+    queryFn: async () => {
+      const faculties = await getPublicFaculties();
+      const lists = await Promise.all(
+        (Array.isArray(faculties) ? faculties : []).map((faculty) => getFacultyPrograms(faculty.id))
+      );
+      return lists.flat();
+    },
+    enabled: options?.enabled ?? true,
+    staleTime: CATALOG_STALE_TIME,
+    gcTime: CATALOG_GC_TIME,
+  });
+}
+
 export function useDocumentTypesQuery() {
   return useQuery({
     queryKey: queryKeys.publicCatalog.documentTypes,

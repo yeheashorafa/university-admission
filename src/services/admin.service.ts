@@ -58,6 +58,18 @@ export async function cancelApplicationByAdmin(
   return extractResource<AdminApplication>(response.data);
 }
 
+export async function changeApplicationProgramByAdmin(
+  applicationId: string | number,
+  programId: string | number,
+  changeReason: string
+): Promise<AdminApplication> {
+  const response = await apiClient.patch<AdminApplication | { data: AdminApplication }>(
+    ENDPOINTS.admin.changeApplicationProgram(applicationId),
+    { program_id: Number(programId), change_reason: changeReason }
+  );
+  return extractResource<AdminApplication>(response.data);
+}
+
 export type AdminFaculty = {
   id: string | number;
   name?: string;
