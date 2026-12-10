@@ -26,7 +26,9 @@ import {
 } from "../src/constants/roles";
 import { canAccessRoute, getDashboardRouteByRole } from "../src/constants/role-navigation";
 import { routes } from "../src/constants/routes";
+import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
 import {
+  acceptApplicationByHead,
   normalizeHeadApplication,
   isForwardedToHead,
 } from "../src/services/department-head.service";
@@ -1783,4 +1785,51 @@ test("admission cycle status is derived from the active flag and date window", a
   assert.equal(getAdmissionCycleStatus(base, "2026-08-31"), "upcoming");
   assert.equal(getAdmissionCycleStatus(base, "2026-11-01"), "closed");
   assert.equal(getAdmissionCycleStatus({ ...base, is_active: false }, "2026-09-15"), "inactive");
+});
+
+test("department head accept sends the required decision_reason", async () => {
+  const original = apiClient.defaults.adapter;
+  const requests: Array<[string | undefined, string | undefined, unknown]> = [];
+  apiClient.defaults.adapter = async (config) => {
+    requests.push([config.method, config.url, config.data]);
+    return { data: { data: { id: 7, status: "accepted" } }, status: 200, statusText: "OK", headers: {}, config };
+  };
+
+  try {
+    await acceptApplicationByHead(7, "Meets every requirement");
+    assert.deepEqual(requests, [
+      ["post", ENDPOINTS.departmentHead.accept(7), '{"decision_reason":"Meets every requirement"}'],
+    ]);
+  } finally {
+    apiClient.defaults.adapter = original;
+  }
+});
+
+test("department head accept is disabled with a message while the reason is empty", () => {
+  const application = {
+    id: "7",
+    currentStatus: "forwarded_to_department_head",
+  } as unknown as Parameters<typeof ApplicationWorkflowActions>[0]["application"];
+
+  for (const locale of ["ar", "en"]) {
+    const markup = renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(ApplicationWorkflowActions, {
+          application,
+          role: userRoles.departmentHead,
+        })
+      ),
+      { locale }
+    );
+    const messages = locale === "ar" ? arMessages : enMessages;
+    const hint = messages.admin.applicationWorkflow.acceptReasonRequired;
+
+    assert.ok(hint.trim());
+    assert.ok(markup.includes(hint), `${locale}: missing reason hint`);
+    // The accept button is the first action button and must carry the disabled attribute.
+    assert.match(markup, /<button[^>]*disabled=""[^>]*>[^<]*<\/button>/);
+    assert.match(markup, /maxLength="1000"|maxlength="1000"/);
+  }
 });

@@ -243,8 +243,8 @@ export function useHeadWorkflowMutations() {
   };
 
   const acceptMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) =>
-      acceptApplicationByHead(id),
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      acceptApplicationByHead(id, reason),
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 

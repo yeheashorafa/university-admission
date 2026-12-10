@@ -13,6 +13,8 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import type { WorkflowApplication } from "../data/applications-workflow.data";
 import type { AuthUser } from "@/services/auth.service";
 
+const DECISION_REASON_MAX_LENGTH = 1000;
+
 type ApplicationWorkflowActionsProps = {
   application: WorkflowApplication;
   role?: string | null;
@@ -173,6 +175,11 @@ export function ApplicationWorkflowActions({
   }
 
   async function handleHeadAccept() {
+    const reason = note.trim().slice(0, DECISION_REASON_MAX_LENGTH);
+    if (!reason) {
+      await Swal.fire({ text: t("acceptReasonRequired"), icon: "warning" });
+      return;
+    }
     const res = await Swal.fire({
       title: "تأكيد القبول",
       text: "هل أنت متأكد من قبول هذا الطلب؟",
@@ -185,7 +192,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await headAcceptMutation.mutateAsync({ id: applicationId });
+      await headAcceptMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
       await Swal.fire({ title: t("successTitle"), text: "تم قبول الطلب بنجاح", icon: "success" });
       onSuccessAction?.();
@@ -243,10 +250,16 @@ export function ApplicationWorkflowActions({
         value={note}
         onChange={(event) => setNote(event.target.value)}
         placeholder={t("notePlaceholder")}
-        maxLength={1000}
+        maxLength={DECISION_REASON_MAX_LENGTH}
         disabled={isSubmitting}
         className="mt-5 min-h-[120px] w-full rounded-[18px] border border-input bg-background p-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
       />
+
+      {showDepartmentHeadActions && !note.trim() && (
+        <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+          {t("acceptReasonRequired")}
+        </p>
+      )}
 
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {showEmployeeActions && (
@@ -284,7 +297,7 @@ export function ApplicationWorkflowActions({
           <>
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !note.trim()}
               onClick={handleHeadAccept}
               className="h-11 rounded-[16px] bg-secondary text-sm font-bold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50"
             >

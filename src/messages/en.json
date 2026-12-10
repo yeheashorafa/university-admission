@@ -2335,6 +2335,7 @@
     },
     "applicationWorkflow": {
       "decisionReasonRequired": "Enter a reason for the decision before continuing.",
+      "acceptReasonRequired": "A reason is required to accept this application.",
       "timelineTitle": "Application Review Workflow",
       "timelineDescription": "This timeline shows all application stages from submission to final admission.",
       "currentStatus": "Current Status",

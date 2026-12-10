@@ -262,10 +262,12 @@ export async function getHeadApplicationById(
 }
 
 export async function acceptApplicationByHead(
-  id: string | number
+  id: string | number,
+  reason: string
 ): Promise<HeadApplication> {
   const response = await apiClient.post<Record<string, unknown> | { data: Record<string, unknown> }>(
-    ENDPOINTS.departmentHead.accept(id)
+    ENDPOINTS.departmentHead.accept(id),
+    { decision_reason: reason }
   );
   const raw = extractResource<Record<string, unknown>>(response.data);
   return normalizeHeadApplication(raw);
