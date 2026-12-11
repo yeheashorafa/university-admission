@@ -4,15 +4,19 @@ import { useTranslations } from "next-intl";
 import { Edit2, Trash2 } from "lucide-react";
 import type { AdminBranch } from "@/services/admin-branches.service";
 import { cn } from "@/lib/utils";
+import { DataState } from "@/components/common/data-state";
+import { TableSkeleton } from "@/components/common/loading/table-skeleton";
 
 type Props = {
   branches: AdminBranch[];
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   onEdit: (branch: AdminBranch) => void;
   onDelete: (branch: AdminBranch) => void;
 };
 
-export function AdminBranchesTable({ branches, isLoading, onEdit, onDelete }: Props) {
+export function AdminBranchesTable({ branches, isLoading, isError, onRetry, onEdit, onDelete }: Props) {
   const t = useTranslations("admin.branches");
 
   return (
@@ -23,6 +27,14 @@ export function AdminBranchesTable({ branches, isLoading, onEdit, onDelete }: Pr
         </h2>
       </div>
 
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        data={branches}
+        onRetry={onRetry}
+        emptyTitle={t("noResults")}
+        loadingFallback={<TableSkeleton columns={4} rows={5} />}
+      >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-start">
           <thead className="border-b border-border bg-card text-sm text-muted-foreground">
@@ -34,22 +46,7 @@ export function AdminBranchesTable({ branches, isLoading, onEdit, onDelete }: Pr
             </tr>
           </thead>
           <tbody className="text-sm">
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="border-b border-border">
-                  <td className="px-5 py-4"><div className="h-4 w-[150px] animate-pulse rounded bg-muted" /></td>
-                  <td className="px-5 py-4"><div className="h-4 w-[150px] animate-pulse rounded bg-muted" /></td>
-                  <td className="px-5 py-4"><div className="h-5 w-[80px] animate-pulse rounded-full bg-muted" /></td>
-                  <td className="px-5 py-4"><div className="h-8 w-16 animate-pulse rounded bg-muted" /></td>
-                </tr>
-              ))
-            ) : branches.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="px-5 py-10 text-center text-muted-foreground">
-                  {t("noResults")}
-                </td>
-              </tr>
-            ) : (
+            {
               branches.map((branch) => (
                 <tr key={branch.id} className="border-b border-border last:border-0 hover:bg-muted/30">
                   <td className="px-5 py-4 font-medium">{branch.name_ar}</td>
@@ -86,10 +83,11 @@ export function AdminBranchesTable({ branches, isLoading, onEdit, onDelete }: Pr
                   </td>
                 </tr>
               ))
-            )}
+            }
           </tbody>
         </table>
       </div>
+      </DataState>
     </section>
   );
 }

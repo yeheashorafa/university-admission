@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import Swal from "sweetalert2";
 import { useTranslations } from "next-intl";
+import { DataState } from "@/components/common/data-state";
+import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
   useAdminNotificationsQuery,
@@ -39,11 +41,10 @@ export function AdminNotificationsPage() {
   const deleteAdminNotif = useDeleteAdminNotificationMutation();
   const deleteStaffNotif = useDeleteStaffNotificationMutation();
 
-  const isLoading = isAdmin
-    ? adminQuery.isLoading
-    : isStaff
-    ? staffQuery.isLoading
-    : false;
+  // isPending (not isLoading) so the skeleton also covers the moment before the query is enabled.
+  const activeQuery = isAdmin ? adminQuery : isStaff ? staffQuery : null;
+  const isLoading = activeQuery?.isPending ?? false;
+  const isError = activeQuery?.isError ?? false;
 
   const notifications = useMemo<AdminNotification[]>(() => {
     if (isAdmin) {
@@ -141,17 +142,20 @@ export function AdminNotificationsPage() {
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           <section className="xl:col-span-12">
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center bg-card rounded-[28px] border border-border shadow-sm">
-                <h3 className="text-xl font-bold text-muted-foreground mb-2">جاري التحميل...</h3>
-              </div>
-            ) : (
+            <DataState
+              isLoading={isLoading}
+              isError={isError}
+              data={notifications}
+              onRetry={() => void activeQuery?.refetch()}
+              emptyTitle={t("notifications.noNotificationsFound")}
+              loadingFallback={<ListSkeleton items={4} />}
+            >
               <NotificationsList
                 notifications={notifications}
                 onChangeStatus={handleChangeStatus}
                 onDeleteNotification={handleDeleteNotification}
               />
-            )}
+            </DataState>
           </section>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Edit, Power, PowerOff, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DataState } from "@/components/common/data-state";
 import type {
   ApplicationType,
   ApplicationTypeStatus,
@@ -19,6 +20,9 @@ type ApplicationTypesTableProps = {
   onEditApplicationType: (applicationType: ApplicationType) => void;
   onDeleteApplicationType: (applicationTypeId: string | number) => void;
   onToggleStatus: (applicationType: ApplicationType) => void;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
 };
 
 const statusConfig: Record<
@@ -46,6 +50,9 @@ export function ApplicationTypesTable({
   onEditApplicationType,
   onDeleteApplicationType,
   onToggleStatus,
+  isLoading,
+  isError,
+  onRetry,
 }: ApplicationTypesTableProps) {
   const t = useTranslations("admin");
 
@@ -57,7 +64,14 @@ export function ApplicationTypesTable({
         </h2>
       </div>
 
-      {applicationTypes.length > 0 ? (
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        data={applicationTypes}
+        onRetry={onRetry}
+        emptyTitle={t("applicationTypes.noResultsTitle")}
+        emptyDescription={t("applicationTypes.noResultsDescription")}
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
@@ -190,16 +204,7 @@ export function ApplicationTypesTable({
             </tbody>
           </table>
         </div>
-      ) : (
-        <div className="p-10 text-center">
-          <h2 className="text-xl font-bold text-primary">
-            {t("applicationTypes.noResultsTitle")}
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            {t("applicationTypes.noResultsDescription")}
-          </p>
-        </div>
-      )}
+      </DataState>
 
       <div className="flex flex-col justify-between gap-4 border-t border-border bg-muted px-5 py-4 sm:flex-row sm:items-center">
         <span className="text-sm text-muted-foreground">

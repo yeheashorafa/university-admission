@@ -16,7 +16,7 @@ export function AdminBranchesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(searchQuery.trim());
-  const { data, isLoading } = useAdminBranchesPageQuery({
+  const { data, isPending, isError, refetch } = useAdminBranchesPageQuery({
     page,
     per_page: 20,
     search: debouncedSearch || undefined,
@@ -45,7 +45,9 @@ export function AdminBranchesPage() {
       
       <AdminBranchesTable
         branches={branches}
-        isLoading={isLoading}
+        isLoading={isPending}
+        isError={isError}
+        onRetry={() => void refetch()}
         onEdit={(branch) => {
           setSelectedBranch(branch);
           setIsFormOpen(true);

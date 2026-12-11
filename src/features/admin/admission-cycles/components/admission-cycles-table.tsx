@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Edit2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DataState } from "@/components/common/data-state";
+import { TableSkeleton } from "@/components/common/loading/table-skeleton";
 import type { AdminAdmissionCycle } from "@/services/admin.service";
 import type { AdmissionCycleStatus } from "../data/admission-cycles.data";
 
@@ -15,6 +17,8 @@ export type AdmissionCycleRow = {
 type Props = {
   rows: AdmissionCycleRow[];
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   onEdit: (cycle: AdminAdmissionCycle) => void;
   onDelete: (cycle: AdminAdmissionCycle) => void;
 };
@@ -26,7 +30,7 @@ const statusClassName: Record<AdmissionCycleStatus, string> = {
   inactive: "bg-muted text-muted-foreground",
 };
 
-export function AdmissionCyclesTable({ rows, isLoading, onEdit, onDelete }: Props) {
+export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit, onDelete }: Props) {
   const t = useTranslations("admin.admissionCycles");
 
   return (
@@ -35,6 +39,14 @@ export function AdmissionCyclesTable({ rows, isLoading, onEdit, onDelete }: Prop
         <h2 className="text-xl font-bold text-primary">{t("cyclesList")}</h2>
       </div>
 
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        data={rows}
+        onRetry={onRetry}
+        emptyTitle={t("noResults")}
+        loadingFallback={<TableSkeleton columns={8} rows={5} />}
+      >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-start">
           <thead className="border-b border-border bg-card text-sm text-muted-foreground">
@@ -50,23 +62,7 @@ export function AdmissionCyclesTable({ rows, isLoading, onEdit, onDelete }: Prop
             </tr>
           </thead>
           <tbody className="text-sm">
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="border-b border-border">
-                  {Array.from({ length: 8 }).map((__, j) => (
-                    <td key={j} className="px-5 py-4">
-                      <div className="h-4 w-20 animate-pulse rounded bg-muted" />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : rows.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-5 py-10 text-center text-muted-foreground">
-                  {t("noResults")}
-                </td>
-              </tr>
-            ) : (
+            {
               rows.map(({ cycle, status, applicationsCount }) => (
                 <tr key={cycle.id} className="border-b border-border last:border-0 hover:bg-muted/30">
                   <td className="px-5 py-4 font-medium">
@@ -112,10 +108,11 @@ export function AdmissionCyclesTable({ rows, isLoading, onEdit, onDelete }: Prop
                   </td>
                 </tr>
               ))
-            )}
+            }
           </tbody>
         </table>
       </div>
+      </DataState>
     </section>
   );
 }

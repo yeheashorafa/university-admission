@@ -53,7 +53,7 @@ export function AdminProgramsPage() {
   const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
   const debouncedSearch = useDebouncedValue(search.trim());
 
-  const { data: apiPrograms } = useAdminProgramsQuery({
+  const { data: apiPrograms, isPending, isError, refetch } = useAdminProgramsQuery({
     page,
     per_page: PAGE_SIZE,
     search: debouncedSearch || undefined,
@@ -251,6 +251,9 @@ export function AdminProgramsPage() {
               onEditProgram={handleOpenEdit}
               onDeleteProgram={handleDeleteProgram}
               onToggleStatus={handleToggleStatus}
+              isLoading={isPending}
+              isError={isError}
+              onRetry={() => void refetch()}
             />
           </>
         )}

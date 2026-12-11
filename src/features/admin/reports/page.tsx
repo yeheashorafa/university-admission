@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DataState } from "@/components/common/data-state";
+import { DashboardSkeleton } from "@/components/common/loading/dashboard-skeleton";
+import { useTranslations } from "next-intl";
 import { useAdminApplicationsQuery } from "@/hooks/queries/use-admin-queries";
 import { useAdminReportsQuery } from "@/hooks/queries/use-admin-reports-queries";
 import {
@@ -21,7 +24,8 @@ export function AdminReportsPage() {
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
 
   const { data: apiApps } = useAdminApplicationsQuery();
-  const { data: reports } = useAdminReportsQuery(range);
+  const t = useTranslations("common.dataState");
+  const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(range);
 
   const applications: WorkflowApplication[] = useMemo(() => {
     const list = Array.isArray(apiApps) ? apiApps : [];
@@ -46,7 +50,15 @@ export function AdminReportsPage() {
         <ReportsFilterBar onApply={setRange} />
         <AcceptanceRateTile audience="admin" range={range} report={reports?.acceptanceRate} />
         
-        {reports ? (
+        <DataState
+          isLoading={isPending}
+          isError={isError}
+          data={reports}
+          isEmpty={() => false}
+          onRetry={() => void refetch()}
+          emptyTitle={t("empty")}
+          loadingFallback={<DashboardSkeleton />}
+        >
           <>
             <ReportsStats analytics={analytics} />
 
@@ -63,11 +75,7 @@ export function AdminReportsPage() {
               <ProgramReportTable data={analytics.programDistribution} />
             </div>
           </>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20 text-center bg-card rounded-[28px] border border-border shadow-sm">
-            <h3 className="text-xl font-bold text-muted-foreground mb-2">جاري التحميل...</h3>
-          </div>
-        )}
+        </DataState>
       </div>
     </>
   );

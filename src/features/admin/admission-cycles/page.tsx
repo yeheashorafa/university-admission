@@ -21,7 +21,7 @@ import {
 
 export function AdminAdmissionCyclesPage() {
   const t = useTranslations("admin.admissionCycles");
-  const { data, isLoading } = useAdminAdmissionCyclesQuery();
+  const { data, isPending, isError, refetch } = useAdminAdmissionCyclesQuery();
 
   const [search, setSearch] = useState("");
   const [semesterFilter, setSemesterFilter] = useState("");
@@ -107,7 +107,9 @@ export function AdminAdmissionCyclesPage() {
 
         <AdmissionCyclesTable
           rows={filteredRows}
-          isLoading={isLoading}
+          isLoading={isPending}
+          isError={isError}
+          onRetry={() => void refetch()}
           onEdit={(cycle) => {
             setSelectedCycle(cycle);
             setIsFormOpen(true);

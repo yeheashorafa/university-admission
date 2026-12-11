@@ -42,7 +42,7 @@ export function FacultiesPage() {
   const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
   const debouncedSearch = useDebouncedValue(search.trim());
 
-  const { data: apiFaculties } = useAdminFacultiesPageQuery({
+  const { data: apiFaculties, isPending, isError, refetch } = useAdminFacultiesPageQuery({
     page,
     per_page: PAGE_SIZE,
     search: debouncedSearch || undefined,
@@ -210,6 +210,9 @@ export function FacultiesPage() {
               onEditFaculty={handleOpenEdit}
               onDeleteFaculty={handleDeleteFaculty}
               onToggleStatus={handleToggleStatus}
+              isLoading={isPending}
+              isError={isError}
+              onRetry={() => void refetch()}
             />
           </>
         )}

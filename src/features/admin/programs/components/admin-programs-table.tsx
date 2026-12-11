@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { AdminProgram } from "../data/admin-programs.data";
 import { AdminProgramsTableRow } from "./admin-programs-table-row";
 import { cn } from "@/lib/utils";
+import { DataState } from "@/components/common/data-state";
 
 type AdminProgramsTableProps = {
   programs: AdminProgram[];
@@ -16,6 +17,9 @@ type AdminProgramsTableProps = {
   onEditProgram: (program: AdminProgram) => void;
   onDeleteProgram: (programId: string) => void;
   onToggleStatus: (program: AdminProgram) => void;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
 };
 
 export function AdminProgramsTable({
@@ -29,6 +33,9 @@ export function AdminProgramsTable({
   onEditProgram,
   onDeleteProgram,
   onToggleStatus,
+  isLoading,
+  isError,
+  onRetry,
 }: AdminProgramsTableProps) {
   const t = useTranslations("admin");
 
@@ -44,7 +51,14 @@ export function AdminProgramsTable({
         </p>
       </div>
 
-      {programs.length > 0 ? (
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        data={programs}
+        onRetry={onRetry}
+        emptyTitle={t("programs.noResultsTitle")}
+        emptyDescription={t("programs.noResultsDescription")}
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1050px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
@@ -89,16 +103,7 @@ export function AdminProgramsTable({
             </tbody>
           </table>
         </div>
-      ) : (
-        <div className="p-10 text-center">
-          <h2 className="text-xl font-bold text-primary">
-            {t("programs.noResultsTitle")}
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            {t("programs.noResultsDescription")}
-          </p>
-        </div>
-      )}
+      </DataState>
 
       <div className="flex flex-col justify-between gap-4 border-t border-border bg-muted px-5 py-4 sm:flex-row sm:items-center">
         <span className="text-sm text-muted-foreground">

@@ -96,6 +96,7 @@
   },
   "common": {
     "dataState": {
+      "empty": "No data to show",
       "loading": "Loading data",
       "errorTitle": "We could not load this data",
       "errorDescription": "Check your connection and try again.",

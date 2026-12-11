@@ -52,6 +52,13 @@ import {
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
+import { FacultiesTable } from "../src/features/admin/faculties/components/faculties-table";
+import { AdminProgramsTable } from "../src/features/admin/programs/components/admin-programs-table";
+import { ApplicationTypesTable } from "../src/features/admin/application-types/components/application-types-table";
+import { AdminBranchesTable } from "../src/features/admin/branches/components/admin-branches-table";
+import { AdmissionCyclesTable } from "../src/features/admin/admission-cycles/components/admission-cycles-table";
+import { AdminReportsPage } from "../src/features/admin/reports/page";
+import { AdminNotificationsPage } from "../src/features/admin/notifications/page";
 import { DataState } from "../src/components/common/data-state";
 import { StudentGuard } from "../src/components/auth/student-guard";
 import { StudentLayout } from "../src/components/layouts/student-layout";
@@ -2450,4 +2457,51 @@ test("DataState renders its children when there is data, even if a refresh faile
   const stale = renderDataState({ data: [1], isError: true });
   assert.match(stale, /THE_DATA/);
   assert.doesNotMatch(stale, /role="alert"/);
+});
+
+
+test("admin tables start in loading, show an error with retry on failure, and say 'no results' only when loaded and empty", () => {
+  const page = { totalPages: 1, currentPage: 1, from: 0, to: 0, onPageChange: () => {}, onEdit: () => {}, onDelete: () => {}, onEditFaculty: () => {}, onDeleteFaculty: () => {}, onToggleStatus: () => {}, onEditProgram: () => {}, onDeleteProgram: () => {}, onEditApplicationType: () => {}, onDeleteApplicationType: () => {} };
+  const tables: Array<[string, React.ComponentType<never>, Record<string, unknown>, RegExp]> = [
+    ["faculties", FacultiesTable as never, { ...page, faculties: [], totalFaculties: 0 }, /No faculties found|No results/i],
+    ["programs", AdminProgramsTable as never, { ...page, programs: [], totalPrograms: 0 }, /No programs found|No results/i],
+    ["application types", ApplicationTypesTable as never, { ...page, applicationTypes: [], totalApplicationTypes: 0 }, /No application types found|No results/i],
+    ["branches", AdminBranchesTable as never, { branches: [], onEdit: () => {}, onDelete: () => {} }, /No results|No branches/i],
+    ["admission cycles", AdmissionCyclesTable as never, { rows: [], onEdit: () => {}, onDelete: () => {} }, /No results|No admission cycles/i],
+  ];
+  for (const [name, Table, props, emptyText] of tables) {
+    const render = (state: { isLoading: boolean; isError: boolean }) =>
+      renderWithProviders(React.createElement(Table as React.ComponentType<Record<string, unknown>>, { ...props, ...state, onRetry: () => {} }), { locale: "en" });
+
+    const loading = render({ isLoading: true, isError: false });
+    assert.match(loading, /aria-busy="true"/, `${name}: loading skeleton`);
+    assert.doesNotMatch(loading, emptyText, `${name}: loading must not say no results`);
+
+    const failed = render({ isLoading: false, isError: true });
+    assert.match(failed, /We could not load this data/, `${name}: error message`);
+    assert.match(failed, /Try again/, `${name}: retry button`);
+    assert.doesNotMatch(failed, emptyText, `${name}: failure must not say no results`);
+
+    const empty = render({ isLoading: false, isError: false });
+    assert.match(empty, emptyText, `${name}: empty after loading`);
+    assert.doesNotMatch(empty, /aria-busy|role="alert"/, `${name}: no skeleton or error when empty`);
+  }
+});
+
+test("admin reports and notifications pages start in loading instead of empty numbers or 'no results'", () => {
+  const queryClient = new QueryClient();
+  const auth = { user: null, token: null, role: "admin", isAuthenticated: true, isHydrated: true } as unknown as CurrentAuthState;
+  const wrap = (el: React.ReactElement) =>
+    renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient }, el),
+      { locale: "en", auth },
+    );
+
+  const reports = wrap(React.createElement(AdminReportsPage));
+  assert.match(reports, /aria-busy="true"/);
+  assert.doesNotMatch(reports, /جاري التحميل/);
+
+  const notifications = wrap(React.createElement(AdminNotificationsPage));
+  assert.match(notifications, /aria-busy="true"/);
+  assert.doesNotMatch(notifications, /جاري التحميل|No notifications found/i);
 });

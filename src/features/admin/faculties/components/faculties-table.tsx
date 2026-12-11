@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Edit, Power, PowerOff, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DataState } from "@/components/common/data-state";
 import type { Faculty, FacultyStatus } from "../data/faculties.data";
 
 type FacultiesTableProps = {
@@ -16,6 +17,9 @@ type FacultiesTableProps = {
   onEditFaculty: (faculty: Faculty) => void;
   onDeleteFaculty: (facultyId: string | number) => void;
   onToggleStatus: (faculty: Faculty) => void;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
 };
 
 const statusConfig: Record<
@@ -40,6 +44,9 @@ export function FacultiesTable({
   onEditFaculty,
   onDeleteFaculty,
   onToggleStatus,
+  isLoading,
+  isError,
+  onRetry,
 }: FacultiesTableProps) {
   const t = useTranslations("admin");
 
@@ -51,7 +58,14 @@ export function FacultiesTable({
         </h2>
       </div>
 
-      {faculties.length > 0 ? (
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        data={faculties}
+        onRetry={onRetry}
+        emptyTitle={t("faculties.noResultsTitle")}
+        emptyDescription={t("faculties.noResultsDescription")}
+      >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
@@ -150,16 +164,7 @@ export function FacultiesTable({
             </tbody>
           </table>
         </div>
-      ) : (
-        <div className="p-10 text-center">
-          <h2 className="text-xl font-bold text-primary">
-            {t("faculties.noResultsTitle")}
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            {t("faculties.noResultsDescription")}
-          </p>
-        </div>
-      )}
+      </DataState>
 
       <div className="flex flex-col justify-between gap-4 border-t border-border bg-muted px-5 py-4 sm:flex-row sm:items-center">
         <span className="text-sm text-muted-foreground">
