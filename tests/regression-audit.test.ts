@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
@@ -2846,4 +2847,54 @@ test("admin error page is translated in both locales and wizard banners use them
     assert.doesNotMatch(source, /(bg|border)-red-(50|200)|text-red-(600|800)/, `${file}: banner uses theme tokens`);
     assert.match(source, /border-destructive\/40/, file);
   }
+});
+
+
+function messageShape(value: unknown, prefix = ""): string[] {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return Object.entries(value).flatMap(([key, child]) => messageShape(child, `${prefix}${key}.`));
+  }
+  return [`${prefix.slice(0, -1)}:${Array.isArray(value) ? "array" : typeof value}`];
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = `${dir}/${name}`;
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+function lookupMessage(messages: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), messages);
+}
+
+test("en.json and ar.json have identical structure", () => {
+  assert.deepEqual(messageShape(arMessages).sort(), messageShape(enMessages).sort());
+});
+
+test("every static translation key used in admin and programs code exists in en.json and ar.json", () => {
+  const root = fileURLToPath(new URL("../src", import.meta.url));
+  const files = [
+    ...sourceFiles(`${root}/features/admin`),
+    ...sourceFiles(`${root}/features/programs`),
+    ...sourceFiles(`${root}/app/[locale]/admin`),
+  ];
+  let checked = 0;
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const translators = [...source.matchAll(/\b(?:const|let)\s+(\w+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\(\s*(?:"([^"]*)")?\s*\)/g)];
+    for (const [, name, namespace] of translators) {
+      const calls = source.matchAll(new RegExp(`\\b${name}(?:\\.rich|\\.raw|\\.markup)?\\(\\s*"([^"]+)"`, "g"));
+      for (const [, key] of calls) {
+        const fullKey = namespace ? `${namespace}.${key}` : key;
+        for (const [locale, messages] of [["en", enMessages], ["ar", arMessages]] as const) {
+          const value = lookupMessage(messages, fullKey);
+          assert.equal(typeof value, "string", `${locale}: ${fullKey} used in ${file.replace(root, "src")}`);
+        }
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked > 100, `expected to check many keys, checked ${checked}`);
 });

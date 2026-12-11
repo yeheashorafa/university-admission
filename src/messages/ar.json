@@ -3578,6 +3578,98 @@
         "p5": "دقيقة",
         "p6": "متوسط بقاء الطلب في مرحلة التدقيق"
       }
+    },
+    "states": {
+      "common": {
+        "errorTitle": "خطأ",
+        "processing": "جاري المعالجة...",
+        "noData": "لا توجد بيانات",
+        "noDataFromServer": "لا توجد بيانات من الخادم حالياً",
+        "noDataFromServerHint": "لم يُرجع الخادم أي بيانات في الوقت الحالي.",
+        "today": "اليوم",
+        "demoBadge": "عرض تجريبي / بانتظار واجهة الخادم",
+        "retry": "إعادة المحاولة"
+      },
+      "notifications": {
+        "systemNotifications": "إشعارات النظام",
+        "adminSystem": "النظام الإداري",
+        "adminNotificationFallback": "إشعار أدمن",
+        "statusUpdated": "تم تحديث حالة الإشعار",
+        "loading": "جاري تحميل الإشعارات من الخادم..."
+      },
+      "applications": {
+        "loadErrorTitle": "تعذر تحميل طلبات الالتحاق",
+        "loadErrorDescription": "حدث خطأ أثناء استرجاع الطلبات من الخادم."
+      },
+      "manualReview": {
+        "loading": "جاري تحميل طلبات المراجعة من الخادم...",
+        "loadErrorTitle": "تعذر تحميل طلبات المراجعة اليدوية",
+        "loadErrorDescription": "حدث خطأ أثناء استرجاع قائمة المراجعة من الخادم."
+      },
+      "documentVerification": {
+        "loading": "جاري تحميل قائمة تدقيق المستندات من الخادم...",
+        "loadErrorTitle": "تعذر تحميل قائمة تدقيق المستندات",
+        "loadErrorDescription": "حدث خطأ أثناء استرجاع وثائق الطلبات من الخادم.",
+        "missingIds": "تعذر تحديد رقم المستند أو الطلب من الخادم",
+        "verifyErrorTitle": "خطأ في التدقيق",
+        "aiDetailsUnavailable": "تفاصيل ورأي التدقيق الآلي ومستوى المخاطر غير متوفرة من الخادم لهذا المستند حالياً.",
+        "extractedUnavailable": "بيانات المستند المستخرجة آلياً غير متوفرة من الخادم حالياً",
+        "previewUnavailable": "معاينة الملف غير متاحة من الخادم"
+      },
+      "users": {
+        "departmentStaffTitle": "إدارة موظفي القسم",
+        "departmentStaffDescription": "متابعة وتكليف موظفي القبول المعنيين بمراجعة طلبات الكلية",
+        "pendingBadge": "في انتظار توفير نقطة النهاية من الخادم (Backend Endpoint Pending)",
+        "pendingTitle": "واجهة موظفي القسم قيد التطوير في الخادم",
+        "pendingBody": "تم الاحتفاظ بالصلاحية الوظيفية لرئيس الكلية في بنية النظام والواجهة. نظراً لأن مسار <code>/api/v1/admin/users</code> مقصور حصرياً على مشرف النظام (Super Admin) ويرفض صلاحيات رئيس الكلية (403 Forbidden)، تتطلب هذه الشاشة توفير نقطة نهاية مخصصة ومحددة النطاق من الخادم (مثل <code>/api/v1/department_head/users</code>).",
+        "pendingNote": "تم حجب أدوات التعديل والإضافة والحذف في هذه الواجهة حتى تفعيل نقطة النهاية المخصصة لضمان أمن وسلامة الصلاحيات وعدم تنفيذ أي استدعاءات غير مصرح بها.",
+        "loading": "جاري تحميل قائمة المستخدمين من الخادم...",
+        "loadErrorTitle": "تعذر تحميل بيانات المستخدمين",
+        "loadErrorDescription": "حدث خطأ أثناء استرجاع المستخدمين من الخادم."
+      },
+      "applicationDetails": {
+        "loading": "جاري تحميل تفاصيل الطلب...",
+        "notFoundTitle": "عفواً، تعذر العثور على الطلب المطلوب",
+        "notFoundDescription": "الطلب رقم ({id}) غير موجود أو لا تملك الصلاحية الكافية لعرض تفاصيله."
+      },
+      "reports": {
+        "programLoadError": "تعذر تحميل تقرير البرامج من الخادم",
+        "facultyLoadError": "تعذر تحميل تقرير الكليات من الخادم",
+        "statusLoadError": "تعذر تحميل تقرير الحالات من الخادم"
+      },
+      "programs": {
+        "fallbackName": "برنامج أكاديمي",
+        "fallbackFaculty": "الكلية",
+        "durationYears": "{years} سنوات",
+        "loadError": "تعذر تحميل التخصص",
+        "saveDetailsFailed": "تم إنشاء التخصص الأساسي، لكن تعذر حفظ التفاصيل. أعد الحفظ للمحاولة. {message}"
+      },
+      "workflow": {
+        "confirmAcceptTitle": "تأكيد القبول",
+        "confirmAcceptText": "هل أنت متأكد من قبول هذا الطلب؟",
+        "confirmAcceptButton": "تأكيد القبول",
+        "acceptButton": "قبول",
+        "acceptedSuccess": "تم قبول الطلب بنجاح",
+        "acceptForbidden": "لا يمكنك قبول هذا الطلب لأنه غير معيّن لك أو حالته لا تسمح بالقبول.",
+        "confirmForwardTitle": "تأكيد التحويل",
+        "confirmForwardText": "هل أنت متأكد من تحويل الطلب لرئيس الكلية؟",
+        "forwardButton": "تحويل",
+        "forwardedSuccess": "تم تحويل الطلب لرئيس الكلية بنجاح",
+        "revisionRequestedSuccess": "تم طلب التعديل من الطالب بنجاح",
+        "rejectReasonRequiredTitle": "سبب الرفض مطلوب",
+        "rejectReasonRequiredText": "يرجى كتابة سبب رفض الطلب",
+        "confirmRejectTitle": "تأكيد الرفض",
+        "confirmRejectText": "هل أنت متأكد من رفض هذا الطلب؟",
+        "rejectButton": "رفض",
+        "rejectedSuccess": "تم رفض الطلب بنجاح",
+        "employeeGuidance": "راجع الطلب والمستندات. يمكنك قبول الطلب مباشرة إذا كان مكتملًا، أو تحويله لرئيس الكلية مع ملاحظة إذا كان يحتاج مراجعة أكاديمية.",
+        "acceptApplication": "قبول الطلب",
+        "forwardToHead": "تحويل لرئيس الكلية",
+        "requestRevision": "طلب إعادة الرفع / تعديل",
+        "rejectApplication": "رفض الطلب",
+        "reviewerAlreadyAssigned": "تم تعيين مراجع لهذا الطلب بالفعل",
+        "reviewerNewOnly": "لا يمكن تعيين مراجع إلا للطلبات الجديدة غير المعيّنة (في حالة «مقدم»)"
+      }
     }
   },
   "applicationSubmitted": {

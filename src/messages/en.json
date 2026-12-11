@@ -3578,6 +3578,98 @@
         "p5": "mins",
         "p6": "Average time in verification stage"
       }
+    },
+    "states": {
+      "common": {
+        "errorTitle": "Error",
+        "processing": "Processing...",
+        "noData": "No data",
+        "noDataFromServer": "No data from the server right now",
+        "noDataFromServerHint": "No data is currently available from the server.",
+        "today": "Today",
+        "demoBadge": "Demo / Pending Backend API",
+        "retry": "Retry"
+      },
+      "notifications": {
+        "systemNotifications": "System notifications",
+        "adminSystem": "Admin system",
+        "adminNotificationFallback": "Admin notification",
+        "statusUpdated": "Notification status updated",
+        "loading": "Loading notifications from the server..."
+      },
+      "applications": {
+        "loadErrorTitle": "Could not load admission applications",
+        "loadErrorDescription": "An error occurred while retrieving applications from the server."
+      },
+      "manualReview": {
+        "loading": "Loading review requests from the server...",
+        "loadErrorTitle": "Could not load manual review requests",
+        "loadErrorDescription": "An error occurred while retrieving the review list from the server."
+      },
+      "documentVerification": {
+        "loading": "Loading the document verification list from the server...",
+        "loadErrorTitle": "Could not load the document verification list",
+        "loadErrorDescription": "An error occurred while retrieving application documents from the server.",
+        "missingIds": "Could not determine the document or application ID from the server",
+        "verifyErrorTitle": "Verification error",
+        "aiDetailsUnavailable": "The automated verification details, opinion and risk level are not currently available from the server for this document.",
+        "extractedUnavailable": "Automatically extracted document data is not currently available from the server",
+        "previewUnavailable": "File preview is not available from the server"
+      },
+      "users": {
+        "departmentStaffTitle": "Department staff management",
+        "departmentStaffDescription": "Follow up and assign the admission employees who review the faculty's applications",
+        "pendingBadge": "Waiting for the server endpoint (Backend Endpoint Pending)",
+        "pendingTitle": "The department staff interface is under development on the server",
+        "pendingBody": "The faculty head role is kept in the system and the interface. Because the <code>/api/v1/admin/users</code> route is restricted to the Super Admin and rejects faculty head permissions (403 Forbidden), this screen requires a dedicated, scoped endpoint from the server (such as <code>/api/v1/department_head/users</code>).",
+        "pendingNote": "Edit, add and delete tools are blocked in this interface until the dedicated endpoint is enabled, to keep permissions secure and avoid any unauthorized calls.",
+        "loading": "Loading the users list from the server...",
+        "loadErrorTitle": "Could not load users data",
+        "loadErrorDescription": "An error occurred while retrieving users from the server."
+      },
+      "applicationDetails": {
+        "loading": "Loading application details...",
+        "notFoundTitle": "Sorry, the requested application could not be found",
+        "notFoundDescription": "Application ({id}) does not exist or you do not have permission to view its details."
+      },
+      "reports": {
+        "programLoadError": "Could not load the programs report from the server",
+        "facultyLoadError": "Could not load the faculties report from the server",
+        "statusLoadError": "Could not load the statuses report from the server"
+      },
+      "programs": {
+        "fallbackName": "Academic program",
+        "fallbackFaculty": "Faculty",
+        "durationYears": "{years} years",
+        "loadError": "Could not load the program",
+        "saveDetailsFailed": "The program was created, but its details failed to save. Save again to retry. {message}"
+      },
+      "workflow": {
+        "confirmAcceptTitle": "Confirm acceptance",
+        "confirmAcceptText": "Are you sure you want to accept this application?",
+        "confirmAcceptButton": "Confirm acceptance",
+        "acceptButton": "Accept",
+        "acceptedSuccess": "The application was accepted successfully",
+        "acceptForbidden": "You cannot accept this application because it is not assigned to you or its status does not allow acceptance.",
+        "confirmForwardTitle": "Confirm forwarding",
+        "confirmForwardText": "Are you sure you want to forward the application to the faculty head?",
+        "forwardButton": "Forward",
+        "forwardedSuccess": "The application was forwarded to the faculty head successfully",
+        "revisionRequestedSuccess": "A revision was requested from the student successfully",
+        "rejectReasonRequiredTitle": "A rejection reason is required",
+        "rejectReasonRequiredText": "Please write the reason for rejecting the application",
+        "confirmRejectTitle": "Confirm rejection",
+        "confirmRejectText": "Are you sure you want to reject this application?",
+        "rejectButton": "Reject",
+        "rejectedSuccess": "The application was rejected successfully",
+        "employeeGuidance": "Review the application and documents. You can accept it directly if it is complete, or forward it to the faculty head with a note if it needs academic review.",
+        "acceptApplication": "Accept application",
+        "forwardToHead": "Forward to faculty head",
+        "requestRevision": "Request re-upload / revision",
+        "rejectApplication": "Reject application",
+        "reviewerAlreadyAssigned": "A reviewer has already been assigned to this application",
+        "reviewerNewOnly": "A reviewer can only be assigned to new, unassigned applications (in the “Submitted” status)"
+      }
     }
   },
   "applicationSubmitted": {
