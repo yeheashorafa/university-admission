@@ -57,15 +57,18 @@ export function DataState<T>({
 
   if (isError && !hasContent) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 p-10 text-center">
+      <div
+        role="alert"
+        className="m-4 flex flex-col items-center gap-3 rounded-2xl border border-destructive/40 bg-card p-10 text-center shadow-[0px_4px_20px_rgba(0,77,64,0.05)]"
+      >
         <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
-        <h2 className="text-lg font-bold text-destructive">{t("errorTitle")}</h2>
+        <h2 className="text-lg font-bold text-foreground">{t("errorTitle")}</h2>
         <p className="max-w-md text-sm text-muted-foreground">{t("errorDescription")}</p>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+            className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow-md transition hover:bg-primary/90 active:scale-95"
           >
             {t("retry")}
           </button>
