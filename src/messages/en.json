@@ -175,7 +175,12 @@
     "submittedTitle": "Application Submitted",
     "submittedDescription": "Your application has been submitted successfully and is now under review.",
     "universityName": "Islamic University of Gaza",
-    "savedJustNow": "Saved just now",
+    "saveStatus": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "error": "Save failed",
+      "retry": "Retry"
+    },
     "closeApplication": "Close application",
     "highSchoolInformation": "High School Information",
     "highSchoolBranch": "High School Branch",
@@ -3749,6 +3754,7 @@
   },
   "applicationsPage": {
     "page": {
+      "continue": "Continue application",
       "p1": "Manage and track all your admission applications at IUG",
       "h31": "Failed to load applications",
       "h32": "Failed to load applications",

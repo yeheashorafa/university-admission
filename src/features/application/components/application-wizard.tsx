@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -36,13 +36,16 @@ import {
   updateApplicationPreferences,
   getStudentApplicationById,
   getStudentApplications,
+  updateStudentApplication,
   type StudentApplicationDetail,
 } from "@/services/application.service";
 import { attachDocumentToApplication } from "@/services/documents.service";
 import {
   useStudentApplicationDetailsQuery,
+  useStudentApplicationsQuery,
   useStudentEligibilityQuery,
 } from "@/hooks/queries/use-application-queries";
+import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
 import {
   usePublicAdmissionCyclesQuery,
   useDocumentTypesQuery,
@@ -64,6 +67,9 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { resetQualificationData } from "../utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../utils/preferences-errors";
+import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
+import { hydrateWizardState } from "../utils/wizard-hydration";
+import { useWizardSaveStore } from "../stores/wizard-save-status.store";
 import { splitEligiblePreferences } from "../utils/eligible-preferences";
 import { applicationSteps } from "../data/application.data";
 import { getGovernorateId } from "../data/palestine-addresses.data";
@@ -127,7 +133,15 @@ export function ApplicationWizard() {
   const { data: existingApplication } = useStudentApplicationDetailsQuery(
     applicationId ?? undefined,
   );
-  const [targetId, setTargetId] = useState<string | null>(applicationId);
+  // The id in the URL wins; a draft created in this session is used until the URL catches up.
+  const [createdDraftId, setCreatedDraftId] = useState<string | null>(null);
+  const targetId = applicationId ?? createdDraftId;
+  const { data: secondarySchoolRecord } = useMySecondarySchoolRecordQuery();
+  const { data: myApplications } = useStudentApplicationsQuery();
+  // Names of the chosen programs, kept from the moment they are picked so the
+  // selected list never depends on the currently displayed faculty.
+  const [preferenceNames, setPreferenceNames] = useState<Record<string, string>>({});
+  const { markSaving, markSaved, markError, reset: resetSaveStatus } = useWizardSaveStore.getState();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadedProfile, setLoadedProfile] = useState<StudentProfile | null>(
     null,
@@ -187,7 +201,9 @@ export function ApplicationWizard() {
     confirmation: { confirmData: false, agreeTerms: false },
   });
 
-  const eligibilityCycleId = applicationId ? existingApplication?.admissionCycleId : activeCycleId;
+  const eligibilityCycleId = applicationId
+    ? (existingApplication?.admissionCycleId ?? activeCycleId)
+    : activeCycleId;
   const { data: eligibility, isError: eligibilityError } = useStudentEligibilityQuery(eligibilityCycleId);
 
   // Programs the student is not (or no longer) eligible for are derived out of the
@@ -202,6 +218,43 @@ export function ApplicationWizard() {
   );
 
   const userIsUnverified = isUnverified || isUserVerified(user) === false;
+
+  // Fill the steps from the saved application and the imported secondary school
+  // record (once each), so a reload or ?id= shows what is already on the backend.
+  const hydratedApplicationId = useRef<string | null>(null);
+  const hydratedRecord = useRef(false);
+  useEffect(() => {
+    const applicationReady = existingApplication && hydratedApplicationId.current !== String(existingApplication.id);
+    const recordReady = secondarySchoolRecord && !hydratedRecord.current;
+    if (!applicationReady && !recordReady) return;
+
+    if (applicationReady) hydratedApplicationId.current = String(existingApplication.id);
+    if (recordReady) hydratedRecord.current = true;
+
+    const hydrated = hydrateWizardState(state, {
+      record: recordReady ? secondarySchoolRecord : null,
+      application: applicationReady ? existingApplication : null,
+    });
+    setState(hydrated.state);
+    if (Object.keys(hydrated.preferenceNames).length > 0) {
+      setPreferenceNames((curr) => ({ ...hydrated.preferenceNames, ...curr }));
+    }
+    // `state` is intentionally read once per hydration, not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existingApplication, secondarySchoolRecord]);
+
+  // A reload without ?id= resumes the draft already saved for the open cycle
+  // instead of trying to create a second one.
+  useEffect(() => {
+    if (applicationId || targetId || !activeCycleId || !Array.isArray(myApplications)) return;
+    const draft = myApplications.find(
+      (app) => app.status === "draft" && String(app.admissionCycleId) === String(activeCycleId),
+    );
+    if (!draft) return;
+    router.replace(`${withLocale(locale, routes.application)}?id=${draft.id}`);
+  }, [applicationId, targetId, activeCycleId, myApplications, router, locale]);
+
+  useEffect(() => resetSaveStatus, [resetSaveStatus]);
 
   useEffect(() => {
     if (userIsUnverified) {
@@ -667,122 +720,114 @@ export function ApplicationWizard() {
   };
 
   const totalSteps = applicationSteps.length;
+  // The draft is created at the first step, so the application type is needed there.
   const requiresApplicationType =
-    (currentStep === 7 && !targetId) || currentStep === totalSteps;
+    (currentStep === 1 && !targetId) || currentStep === totalSteps;
   const applicationTypeBlocked =
     requiresApplicationType &&
     (applicationTypesQuery.isPending || Boolean(applicationTypeError));
+
+  const socialPayloads: Record<4 | 5 | 6, () => Parameters<typeof updateSocialInformation>[0]> = {
+    4: () => ({
+      birth_place: state.basicData.birthPlace as BirthPlace,
+      birth_date: state.basicData.birthDate,
+      first_name_en: state.basicData.firstNameEn,
+      father_name_en: state.basicData.fatherNameEn,
+      grandfather_name_en: state.basicData.grandfatherNameEn,
+      family_name_en: state.basicData.lastNameEn,
+    }),
+    5: () => ({
+      guardian_name: state.guardian.guardianName,
+      guardian_national_id: state.guardian.guardianNationalId,
+      guardian_relationship: state.guardian
+        .guardianRelationship as GuardianRelationship,
+      guardian_profession: state.guardian.guardianJob as GuardianProfession,
+      guardian_workplace: state.guardian
+        .guardianWorkplace as GuardianWorkplace,
+      guardian_phone: state.guardian.guardianPhone,
+      father_status: state.guardian.fatherStatus as FatherStatus,
+      father_is_working: state.guardian.fatherWorks === "yes",
+      mother_is_working: state.guardian.motherWorks === "yes",
+    }),
+    6: () => ({
+      governorate: state.contact.governorate,
+      city: state.contact.city,
+      neighborhood: state.contact.neighborhood,
+      street: state.contact.street,
+      phone_landline: state.contact.phone,
+    }),
+  };
+
+  // Saves one step on the backend (creating the draft on first use). Steps 1 and 3
+  // hold only the imported, read-only Tawjihi record; nothing of it is written.
+  const saveStep = (step: number) =>
+    persistWizardStep({
+      step,
+      draftId: targetId,
+      admissionCycleId: activeCycleId ?? existingApplication?.admissionCycleId,
+      applicationTypeId: activeAppTypeId,
+      preferences: effectivePreferences,
+      onDraftCreated: (draft) => {
+        const id = String(draft.id);
+        setCreatedDraftId(id);
+        queryClient.setQueryData(queryKeys.student.applicationDetail(id), draft);
+        queryClient.setQueryData(
+          queryKeys.student.applications,
+          (old: StudentApplicationDetail[] | undefined) => {
+            const prev = Array.isArray(old) ? old : [];
+            if (prev.some((a) => String(a.id) === id)) return prev;
+            return [draft as StudentApplicationDetail, ...prev];
+          },
+        );
+        // Keep the draft id in the URL so a reload resumes it.
+        router.replace(`${withLocale(locale, routes.application)}?id=${id}`);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.student.dashboard });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.application.myApplication });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.application.status });
+      },
+      deps: {
+        createDraft: createStudentApplication,
+        updateApplication: updateStudentApplication,
+        updatePreferences: updateApplicationPreferences,
+        saveSocialStep: (socialStep) => updateSocialInformation(socialPayloads[socialStep]()),
+      },
+    });
+
+  const handleNextRef = useRef<() => Promise<void>>(async () => {});
 
   const handleNext = async () => {
     if (applicationTypeBlocked) return;
     if (!validateStep(currentStep)) return;
 
-    try {
-      if (currentStep === 1) {
-        // Qualification data stays in the frontend draft until the backend supports these admission fields.
-        // Currently qualificationData remains in frontend draft state only.
-      } else if (currentStep === 3) {
-        // Do not call PUT /student/profile here. Secondary school fields are stored in local state only.
-      } else if (currentStep === 4) {
-        await updateSocialInformation({
-          birth_place: state.basicData.birthPlace as BirthPlace,
-          birth_date: state.basicData.birthDate,
-          first_name_en: state.basicData.firstNameEn,
-          father_name_en: state.basicData.fatherNameEn,
-          grandfather_name_en: state.basicData.grandfatherNameEn,
-          family_name_en: state.basicData.lastNameEn,
-        });
-      } else if (currentStep === 5) {
-        await updateSocialInformation({
-          guardian_name: state.guardian.guardianName,
-          guardian_national_id: state.guardian.guardianNationalId,
-          guardian_relationship: state.guardian
-            .guardianRelationship as GuardianRelationship,
-          guardian_profession: state.guardian.guardianJob as GuardianProfession,
-          guardian_workplace: state.guardian
-            .guardianWorkplace as GuardianWorkplace,
-          guardian_phone: state.guardian.guardianPhone,
-          father_status: state.guardian.fatherStatus as FatherStatus,
-          father_is_working: state.guardian.fatherWorks === "yes",
-          mother_is_working: state.guardian.motherWorks === "yes",
-        });
-      } else if (currentStep === 6) {
-        await updateSocialInformation({
-          governorate: state.contact.governorate,
-          city: state.contact.city,
-          neighborhood: state.contact.neighborhood,
-          street: state.contact.street,
-          phone_landline: state.contact.phone,
-        });
-        // Do not update the student profile here with a partial PUT payload to avoid 422 errors.
-        // if (state.contact.mobile) {
-        //   await updateMyProfile({ phone: state.contact.mobile });
-        // }
-      } else if (currentStep === 7) {
-        if (!activeCycleId) {
+    if (currentStep <= 7) {
+      markSaving();
+      try {
+        await saveStep(currentStep);
+        markSaved();
+      } catch (error) {
+        markError(() => void handleNextRef.current());
+        if (error instanceof MissingAdmissionCycleError) {
+          toast.error(messagesT("common.applicationWizard.text1"));
+          return;
+        }
+        const apiError = extractApiError(error);
+        if (isPreferencesEligibilityError(error)) {
+          await refreshEligibility();
+          toast.error(t("preferences.eligibilityRejected"));
+          return;
+        }
+        if (apiError.status === 422) {
           toast.error(
-            messagesT("common.applicationWizard.text1"),
+            messagesT("common.applicationWizard.text2"),
           );
           return;
         }
-
-        let activeId = targetId;
-        if (!activeId) {
-          if (!activeAppTypeId) return;
-          const firstProgramId = effectivePreferences[0];
-          const draft = await createStudentApplication({
-            program_id: firstProgramId,
-            application_type_id: activeAppTypeId,
-            admission_cycle_id: activeCycleId,
-          });
-          activeId = String(draft.id);
-          setTargetId(activeId);
-
-          // Update React Query cache immediately
-          queryClient.setQueryData(
-            queryKeys.student.applications,
-            (old: StudentApplicationDetail[] | undefined) => {
-              const prev = Array.isArray(old) ? old : [];
-              if (prev.some((a) => String(a.id) === String(draft.id)))
-                return prev;
-              return [draft, ...prev];
-            },
-          );
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.student.applications,
-          });
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.student.dashboard,
-          });
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.application.myApplication,
-          });
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.application.status,
-          });
-        }
-        if (effectivePreferences.length > 0) {
-          await updateApplicationPreferences(activeId, effectivePreferences);
-        }
-      }
-    } catch (error) {
-      const apiError = extractApiError(error);
-      if (isPreferencesEligibilityError(error)) {
-        await refreshEligibility();
-        toast.error(t("preferences.eligibilityRejected"));
-        return;
-      }
-      if (apiError.status === 422) {
         toast.error(
-          messagesT("common.applicationWizard.text2"),
+          apiError.message ||
+            (messagesT("common.applicationWizard.text3")),
         );
         return;
       }
-      toast.error(
-        apiError.message ||
-          (messagesT("common.applicationWizard.text3")),
-      );
-      return;
     }
 
     if (currentStep < totalSteps) {
@@ -792,32 +837,8 @@ export function ApplicationWizard() {
       // Final Submit via Backend API
       setIsSubmitting(true);
       try {
-        let activeId = targetId;
-        if (!activeId) {
-          if (!activeCycleId) {
-            toast.error(
-              messagesT("common.applicationWizard.text4"),
-            );
-            setIsSubmitting(false);
-            return;
-          }
-          const firstProgramId = effectivePreferences[0];
-          if (!activeAppTypeId) {
-            setIsSubmitting(false);
-            return;
-          }
-          const draft = await createStudentApplication({
-            program_id: firstProgramId,
-            application_type_id: activeAppTypeId,
-            admission_cycle_id: activeCycleId,
-          });
-          activeId = String(draft.id);
-          setTargetId(activeId);
-        }
-
-        if (effectivePreferences.length > 0) {
-          await updateApplicationPreferences(activeId, effectivePreferences);
-        }
+        // The draft already exists from the first step; this only recovers if it does not.
+        const activeId = targetId ?? (await saveStep(currentStep));
 
         // Real checklist gate: verify required documents via backend checklist
         let checklist;
@@ -961,6 +982,10 @@ export function ApplicationWizard() {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    handleNextRef.current = handleNext;
+  });
 
   const handleBack = () => {
     if (currentStep > 1) {
@@ -1159,9 +1184,11 @@ export function ApplicationWizard() {
             removedCount={removedPreferences.length}
             admissionCycleId={eligibilityCycleId}
             desiredStudyLevel={state.qualificationData.desired_study_level}
-            onChange={(updatedIds) =>
-              updateSection("preferences", { preferences: updatedIds })
-            }
+            programNames={preferenceNames}
+            onChange={(updatedIds, names) => {
+              updateSection("preferences", { preferences: updatedIds });
+              if (names) setPreferenceNames((curr) => ({ ...curr, ...names }));
+            }}
           />
         )}
         {currentStep === 8 && (

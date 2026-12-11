@@ -31,6 +31,11 @@ import { AdminProgramsHeader } from "../src/features/admin/programs/components/a
 import { ApplicationTypesHeader } from "../src/features/admin/application-types/components/application-types-header";
 import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
+import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
+import { hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
+import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
+import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
+import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
 import { splitEligiblePreferences } from "../src/features/application/utils/eligible-preferences";
 import { StatusEmptyState } from "../src/features/status/components/status-empty-state";
 import { StatusPage } from "../src/features/status/page";
@@ -2042,4 +2047,158 @@ test("address is shown in the language the student entered, never mixing the gov
   assert.equal(getAddressLanguage(["Gaza", "غزة"], "en"), "en");
   assert.deepEqual(getAddressParts({ governorate: "rafah" }, "ar"), ["رفح"]);
   assert.deepEqual(getAddressParts({ governorate: "rafah" }, "en"), ["Rafah"]);
+});
+
+
+function makePersistenceDeps() {
+  const calls: string[] = [];
+  return {
+    calls,
+    deps: {
+      createDraft: async (payload: { admission_cycle_id: string | number; application_type_id?: string | number }) => {
+        calls.push(`create:${payload.admission_cycle_id}:${payload.application_type_id}`);
+        return { id: 55 };
+      },
+      updateApplication: async (id: string | number, payload: { application_type_id: string | number }) => {
+        calls.push(`update:${id}:${payload.application_type_id}`);
+      },
+      updatePreferences: async (id: string | number, ids: (string | number)[]) => {
+        calls.push(`preferences:${id}:${ids.join(",")}`);
+      },
+      saveSocialStep: async (step: number) => {
+        calls.push(`social:${step}`);
+      },
+    },
+  };
+}
+
+test("moving on from step 1 creates the draft on the backend and keeps its id", async () => {
+  const { calls, deps } = makePersistenceDeps();
+  let created: unknown = null;
+  const id = await persistWizardStep({
+    step: 1,
+    draftId: null,
+    admissionCycleId: 7,
+    applicationTypeId: 3,
+    preferences: [],
+    deps,
+    onDraftCreated: (draft) => {
+      created = draft;
+    },
+  });
+  assert.equal(id, "55");
+  assert.deepEqual(calls, ["create:7:3"]);
+  assert.deepEqual(created, { id: 55 });
+});
+
+test("later steps reuse the draft and save only their own data", async () => {
+  const { calls, deps } = makePersistenceDeps();
+  const base = { draftId: "55", admissionCycleId: 7, applicationTypeId: 3, preferences: [9, 4], deps };
+  await persistWizardStep({ ...base, step: 2 });
+  await persistWizardStep({ ...base, step: 3 });
+  await persistWizardStep({ ...base, step: 5 });
+  await persistWizardStep({ ...base, step: 7 });
+  assert.deepEqual(calls, ["update:55:3", "social:5", "preferences:55:9,4"]);
+});
+
+test("the preferences step never creates the draft when one exists, and creates it only as a fallback", async () => {
+  const withDraft = makePersistenceDeps();
+  await persistWizardStep({ step: 7, draftId: "55", admissionCycleId: 7, applicationTypeId: 3, preferences: [1], deps: withDraft.deps });
+  assert.ok(!withDraft.calls.some((call) => call.startsWith("create")));
+
+  const withoutCycle = makePersistenceDeps();
+  await assert.rejects(
+    persistWizardStep({ step: 1, draftId: null, preferences: [], deps: withoutCycle.deps }),
+    /No active admission cycle/,
+  );
+  assert.deepEqual(withoutCycle.calls, []);
+});
+
+test("reopening with ?id= fills step 1 and the preferences from the backend", () => {
+  const base = {
+    qualificationData: { ...DEFAULT_QUALIFICATION_DATA },
+    tawjihi: { lastCertificate: "tawjihi", studyProgram: "", studyYear: "", seatNumber: "", totalMarks: "", percentage: "", nationalId: "" },
+    preferences: { preferences: [] as (string | number)[] },
+  } as unknown as Parameters<typeof hydrateWizardState>[0];
+
+  const { state, preferenceNames } = hydrateWizardState(base, {
+    record: { id: 1, student_school_id: "S-100", graduation_year: 2024, average: 91.5 },
+    application: {
+      id: 55,
+      applicationNo: "APP-1",
+      status: "draft",
+      preferences: [
+        { programId: 8, programName: "Second", order: 2 },
+        { programId: 3, programName: "First", order: 1 },
+      ],
+    },
+  });
+
+  assert.equal(state.qualificationData.qualification_year, "2024");
+  assert.equal(state.qualificationData.seat_number, "S-100");
+  assert.equal(state.qualificationData.tawjihi_percentage, 91.5);
+  assert.equal(state.tawjihi.percentage, "91.5");
+  assert.deepEqual(state.preferences.preferences, [3, 8]);
+  assert.deepEqual(preferenceNames, { "3": "First", "8": "Second" });
+
+  const typed = hydrateWizardState(
+    { ...base, qualificationData: { ...base.qualificationData, qualification_year: "2023" }, preferences: { preferences: [8] } },
+    { record: { graduation_year: 2024 }, application: { id: 55, applicationNo: "A", status: "draft", preferences: [{ programId: 3, order: 1 }] } },
+  );
+  assert.equal(typed.state.qualificationData.qualification_year, "2023");
+  assert.deepEqual(typed.state.preferences.preferences, [8]);
+});
+
+test("the application header shows saved only after a successful save", () => {
+  const render = (status: "idle" | "saving" | "saved" | "error", retry: (() => void) | null = null) =>
+    renderWithProviders(React.createElement(ApplicationSaveStatus, { status, retry }), { locale: "en" });
+
+  assert.doesNotMatch(render("idle"), /Saved|Saving|Save failed/);
+  assert.match(render("saving"), /Saving/);
+  assert.doesNotMatch(render("saving"), /Saved|Save failed/);
+  assert.match(render("saved"), />Saved</);
+  const failed = render("error", () => {});
+  assert.match(failed, /Save failed/);
+  assert.match(failed, /Retry/);
+  assert.doesNotMatch(failed, />Saved</);
+
+  const arabic = renderWithProviders(React.createElement(ApplicationSaveStatus, { status: "saved", retry: null }), { locale: "ar" });
+  assert.match(arabic, /محفوظ/);
+});
+
+test("the wizard store moves idle -> saving -> saved and keeps retry only on error", () => {
+  const store = useWizardSaveStore.getState();
+  store.reset();
+  assert.equal(useWizardSaveStore.getState().status, "idle");
+  store.markSaving();
+  assert.equal(useWizardSaveStore.getState().status, "saving");
+  const retry = () => {};
+  store.markError(retry);
+  assert.equal(useWizardSaveStore.getState().status, "error");
+  assert.equal(useWizardSaveStore.getState().retry, retry);
+  store.markSaved();
+  assert.equal(useWizardSaveStore.getState().status, "saved");
+  assert.equal(useWizardSaveStore.getState().retry, null);
+  store.reset();
+});
+
+test("a chosen program keeps its name when the displayed faculty does not list it", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
+  queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [{ id: 1, name_en: "Other faculty program" }]);
+  queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1] });
+  const render = (programNames?: Record<string, string>) =>
+    renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [42], programNames, onChange: () => {} }),
+      ),
+      { locale: "en" },
+    );
+
+  assert.match(render(), /Program ID 42/);
+  const named = render({ "42": "Software Engineering" });
+  assert.match(named, /Software Engineering/);
+  assert.doesNotMatch(named, /Program ID 42/);
 });

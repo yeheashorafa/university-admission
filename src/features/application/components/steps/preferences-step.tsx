@@ -20,7 +20,10 @@ import { DESIRED_STUDY_LEVELS } from "../../constants/qualification.constants";
 
 type PreferencesStepProps = {
   selectedIds: (string | number)[];
-  onChange: (updatedIds: (string | number)[]) => void;
+  /** `names` carries the name of a program added by this change, so it can be shown after the faculty list changes. */
+  onChange: (updatedIds: (string | number)[], names?: Record<string, string>) => void;
+  /** Names of the already chosen programs, by program id. */
+  programNames?: Record<string, string>;
   desiredStudyLevel?: string;
   admissionCycleId?: string | number;
   /** Selected programs dropped because the student is no longer eligible for them. */
@@ -33,6 +36,7 @@ export function PreferencesStep({
   desiredStudyLevel,
   admissionCycleId,
   removedCount = 0,
+  programNames = {},
 }: PreferencesStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
@@ -70,7 +74,8 @@ export function PreferencesStep({
   const handleAdd = (programId: string) => {
     if (normalizedSelectedIds.includes(String(programId))) return;
     if (normalizedSelectedIds.length >= 3) return;
-    onChange([...safeSelectedIds, programId]);
+    const name = availablePrograms.find((p) => String(p.id) === String(programId))?.name;
+    onChange([...safeSelectedIds, programId], name ? { [String(programId)]: name } : undefined);
   };
 
   const handleRemove = (programId: string | number) => {
@@ -296,7 +301,9 @@ export function PreferencesStep({
                       </div>
                       <div className="min-w-0">
                         <h5 className="font-bold text-xs text-foreground truncate">
-                          {availablePrograms.find((p) => String(p.id) === String(id))?.name || t("preferences.programFallback", { id })}
+                          {programNames[String(id)] ||
+                            availablePrograms.find((p) => String(p.id) === String(id))?.name ||
+                            t("preferences.programFallback", { id })}
                         </h5>
                       </div>
                     </div>

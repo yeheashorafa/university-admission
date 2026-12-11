@@ -409,6 +409,15 @@ export function StudentApplicationsPage() {
 
                       {/* Footer Actions */}
                       <div className="flex items-center justify-end gap-3 pt-2 border-t border-border/40">
+                        {app.currentStatus === "draft" && (
+                          <Link
+                            href={`${withLocale(locale, routes.application)}?id=${app.id}`}
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition"
+                          >
+                            <span>{messagesT("applicationsPage.page.continue")}</span>
+                            <ChevronRight className="size-4 rtl:rotate-180" />
+                          </Link>
+                        )}
                         <Link
                           href={withLocale(locale, `/status/${app.id}`)}
                           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground hover:bg-muted transition"
