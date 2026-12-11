@@ -12,7 +12,7 @@ import { AdditionalDocumentsSection } from "./components/additional-documents-se
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { isVerificationError } from "@/lib/api/api-error";
-import { isAccountVerificationBypassed } from "@/lib/auth-verification";
+import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
 export function DocumentsPage() {
   const messagesT = useTranslations();
@@ -49,7 +49,7 @@ export function DocumentsPage() {
       let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
 
       if (status === 403) {
-        if (isVerification && isAccountVerificationBypassed()) {
+        if (isVerification) {
           errorMsg = messagesT("documents.additionalDocumentsSection.text8");
         } else {
           errorMsg = messagesT("documents.additionalDocumentsSection.text9");
@@ -77,6 +77,7 @@ export function DocumentsPage() {
   }
 
   const safeDocTypes = Array.isArray(docTypes) ? docTypes : [];
+  const needsVerification = useStudentNeedsVerification(docsErr);
   const safeMyDocs = Array.isArray(myDocs) ? myDocs : [];
 
   return (
@@ -84,25 +85,10 @@ export function DocumentsPage() {
       <main className="app-container flex flex-1 flex-col gap-8 py-10">
         <DocumentsHeader />
 
-        {loadingDocs || loadingTypes ? (
+        {needsVerification ? (
+          <VerificationRequired />
+        ) : loadingDocs || loadingTypes ? (
           <ListSkeleton items={5} />
-        ) : docsError && isVerificationError(docsErr) && isAccountVerificationBypassed() ? (
-          <div className="rounded-2xl border border-amber-300/50 bg-amber-50 p-6 text-center space-y-3 dark:border-amber-900/30 dark:bg-amber-950/20">
-            <AlertTriangle className="size-8 text-amber-500 mx-auto" />
-            <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
-              {messagesT("documents.page.h31")}
-            </h3>
-            <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-              {messagesT("profile.backendVerificationBypass")}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
-            >
-              {messagesT("adminAiProviders.retry")}
-            </button>
-          </div>
         ) : docsError ? (
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />

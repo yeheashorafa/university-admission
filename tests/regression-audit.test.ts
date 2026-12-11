@@ -2670,3 +2670,50 @@ test("ErrorState calls onRetry when the button is pressed", () => {
   assert.equal(calls, 2);
   assert.equal(findButton(ErrorStateView({ title: "T", retryLabel: "R" })), null);
 });
+
+import { StudentApplicationsPage } from "../src/features/applications/page";
+import { DocumentsPage } from "../src/features/documents/page";
+
+test("account verification notice is shown on applications, documents and notifications for is_verified=false and for the verification 403", () => {
+  const unverifiedUser = { ...(consentAuth.user as object), is_verified: false };
+  const unverified = { ...consentAuth, user: unverifiedUser } as unknown as CurrentAuthState;
+  const verification403 = new ApiError("Please verify your account first.", { status: 403 });
+  const pages: Array<[string, React.ReactElement, readonly unknown[]]> = [
+    ["applications", React.createElement(StudentApplicationsPage), queryKeys.student.applications],
+    ["documents", React.createElement(DocumentsPage), queryKeys.documents.myDocuments],
+    ["notifications", React.createElement(StudentNotificationsList), queryKeys.notifications.myNotifications({ type: undefined, status: undefined })],
+  ];
+  for (const locale of ["en", "ar"]) {
+    const title = (locale === "ar" ? arMessages : enMessages).common.dataState.verificationTitle;
+    for (const [name, element, key] of pages) {
+      // Case 1: backend marks the user unverified (queries are disabled, so nothing would load).
+      const byFlag = renderStudent(element, () => {}, unverified, locale);
+      assert.ok(byFlag.includes(title), `${locale} ${name}: unverified user sees the notice`);
+      assert.doesNotMatch(byFlag, /aria-busy="true"/, `${locale} ${name}: no endless skeleton`);
+
+      // Case 2: user payload is silent but the API answered with the verification 403.
+      const by403 = renderStudent(element, (qc) => failQuery(qc, key, verification403), noTokenAuth, locale);
+      assert.ok(by403.includes(title), `${locale} ${name}: 403 verification shows the notice`);
+    }
+  }
+  // A plain server error is not reported as a verification problem.
+  const serverError = renderStudent(
+    React.createElement(StudentApplicationsPage),
+    (qc) => failQuery(qc, queryKeys.student.applications, new ApiError("boom", { status: 500 })),
+    noTokenAuth,
+  );
+  assert.doesNotMatch(serverError, /Account verification required/);
+});
+
+test("verification display code no longer depends on the env bypass flag", () => {
+  const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  for (const file of [
+    "features/applications/page.tsx",
+    "features/documents/page.tsx",
+    "features/documents/components/additional-documents-section.tsx",
+    "features/student/dashboard/components/dashboard-verification-warning.tsx",
+    "features/notifications/components/notifications-list.tsx",
+  ]) {
+    assert.doesNotMatch(read(file), /isAccountVerificationBypassed|ACCOUNT_VERIFICATION_BYPASS/, file);
+  }
+});

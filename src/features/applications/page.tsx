@@ -24,8 +24,7 @@ import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-que
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { localizedValue } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { isVerificationError } from "@/lib/api/api-error";
-import { isAccountVerificationBypassed } from "@/lib/auth-verification";
+import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
 type FilterTab = "all" | "in_progress" | "action_required" | "draft" | "completed";
 
@@ -35,6 +34,7 @@ export function StudentApplicationsPage() {
   const isAr = locale === "ar";
 
   const { data: apiApps, isLoading, isFetching, isError, error, refetch } = useStudentApplicationsQuery();
+  const needsVerification = useStudentNeedsVerification(error);
 
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -128,25 +128,10 @@ export function StudentApplicationsPage() {
           </div>
         </div>
 
-        {isLoading ? (
+        {needsVerification ? (
+          <VerificationRequired />
+        ) : isLoading ? (
           <ListSkeleton items={4} />
-        ) : isError && isVerificationError(error) && isAccountVerificationBypassed() ? (
-          <div className="rounded-2xl border border-amber-300/50 bg-amber-50 p-6 text-center space-y-3 dark:border-amber-900/30 dark:bg-amber-950/20">
-            <AlertTriangle className="size-8 text-amber-500 mx-auto" />
-            <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
-              {messagesT("applicationsPage.page.h31")}
-            </h3>
-            <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-              {messagesT("profile.backendVerificationBypass")}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
-            >
-              {messagesT("adminAiProviders.retry")}
-            </button>
-          </div>
         ) : isError ? (
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />

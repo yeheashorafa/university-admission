@@ -16,7 +16,6 @@ import Swal from "sweetalert2";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { isVerificationError } from "@/lib/api/api-error";
-import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 
 export function AdditionalDocumentsSection() {
   const messagesT = useTranslations();
@@ -71,7 +70,7 @@ export function AdditionalDocumentsSection() {
       let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
 
       if (status === 403) {
-        if (isVerification && isAccountVerificationBypassed()) {
+        if (isVerification) {
           errorMsg = messagesT("documents.additionalDocumentsSection.text8");
         } else {
           errorMsg = messagesT("documents.additionalDocumentsSection.text9");
