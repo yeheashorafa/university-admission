@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Local tooling
 /.claude/
+
+# local reports
+reports/
