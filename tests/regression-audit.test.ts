@@ -52,6 +52,8 @@ import {
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
+import { StudentGuard } from "../src/components/auth/student-guard";
+import { StudentLayout } from "../src/components/layouts/student-layout";
 import { DocumentTypesPage } from "../src/features/admin/document-types/page";
 import { useAdminDocumentTypesQuery } from "../src/hooks/queries/use-admin-document-types-queries";
 import { ProgramContentSections } from "../src/features/programs/details/components/program-content-sections";
@@ -2329,4 +2331,58 @@ test("the active sidebar and navbar item is derived from the URL", () => {
   assert.equal(getStudentActivePath("/ar/social-research"), routes.socialResearch);
   assert.equal(getStudentActivePath("/ar/application/submitted"), routes.application);
   assert.equal(getStudentActivePath("/ar/documents"), routes.documents);
+});
+
+
+test("the student navbar and footer are not rendered before the guard passes", () => {
+  const layout = readFileSync("src/app/[locale]/(student)/layout.tsx", "utf8");
+  assert.match(layout, /<StudentGuard>\s*<StudentLayout>\{children\}<\/StudentLayout>\s*<\/StudentGuard>/);
+
+  const shell = () =>
+    React.createElement(
+      SearchParamsContext.Provider,
+      { value: new URLSearchParams() },
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(
+          StudentGuard,
+          null,
+          React.createElement(StudentLayout, null, React.createElement("p", null, "STUDENT_PAGE_CONTENT")),
+        ),
+      ),
+    );
+  const auth = (overrides: Partial<CurrentAuthState>): CurrentAuthState => ({
+    user: null,
+    token: null,
+    role: null,
+    isAuthenticated: false,
+    isHydrated: true,
+    ...overrides,
+  });
+
+  // Visitor (not signed in): the guard shows its checking screen, with no navbar, footer or page.
+  // Redirecting to /login is the guard's own effect, covered by the RoleGuard test above;
+  // effects do not run in server rendering, so it cannot be exercised here.
+  const visitor = renderWithProviders(shell(), { auth: auth({}) });
+  // Before hydration the guard shows only its loading state.
+  const checking = renderWithProviders(shell(), { auth: auth({ isHydrated: false }) });
+  // A signed-in non-student (admin) is also kept out of the student shell.
+  const admin = renderWithProviders(shell(), {
+    auth: auth({ isAuthenticated: true, role: userRoles.admin, token: "t" }),
+  });
+
+  // Control: the same shell does render its navbar and page for a signed-in student,
+  // so the assertions below are not passing on empty output.
+  const student = renderWithProviders(shell(), {
+    auth: auth({ isAuthenticated: true, role: userRoles.student, token: "t", user: { id: 1, name: "S", email: "s@x.io", role: "student" } as CurrentAuthState["user"] }),
+  });
+  assert.match(student, /STUDENT_PAGE_CONTENT/);
+  assert.match(student, /<nav|<header/);
+
+  for (const markup of [visitor, checking, admin]) {
+    assert.ok(markup.length > 0);
+    assert.doesNotMatch(markup, /STUDENT_PAGE_CONTENT/);
+    assert.doesNotMatch(markup, /<nav|<footer|<header/);
+  }
 });
