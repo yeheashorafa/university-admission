@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
 
@@ -13,6 +13,7 @@ type ErrorPageProps = {
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   const locale = useLocale();
+  const t = useTranslations("errorPage");
 
   useEffect(() => {
     console.error(error);
@@ -26,21 +27,20 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         </div>
 
         <p className="mb-3 text-sm font-bold uppercase tracking-[0.3em] text-destructive">
-          Something went wrong
+          {t("badge")}
         </p>
 
         <h1 className="text-3xl font-bold text-primary md:text-4xl">
-          We could not load this page
+          {t("title")}
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground">
-          An unexpected error occurred while loading the page. You can try again
-          or return to the homepage.
+          {t("description")}
         </p>
 
         {error.digest && (
           <p className="mt-4 rounded-lg border border-border bg-muted px-4 py-3 font-mono text-xs text-muted-foreground">
-            Error ID: {error.digest}
+            {t("errorId")}: {error.digest}
           </p>
         )}
 
@@ -51,7 +51,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
             <RefreshCcw className="size-5" />
-            Try Again
+            {t("retry")}
           </button>
 
           <Link
@@ -59,7 +59,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border px-6 text-sm font-bold text-foreground transition hover:bg-muted"
           >
             <Home className="size-5" />
-            Back to Home
+            {t("home")}
           </Link>
         </div>
       </section>
