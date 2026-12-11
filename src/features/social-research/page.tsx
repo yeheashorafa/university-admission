@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { PortalFooter } from "@/components/layouts/portal-footer";
-import { PortalNavbar } from "@/components/layouts/portal-navbar";
 import { routes, withLocale } from "@/constants/routes";
 
 type SocialResearchPageProps = {
@@ -36,14 +34,10 @@ export function SocialResearchPage({ applicationId }: SocialResearchPageProps) {
   void applicationId;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <PortalNavbar activePath={routes.socialResearch} />
-
+    <main className="flex-1">
       <div className="app-container flex flex-1 items-center justify-center py-12 md:py-20">
         <SocialResearchUnavailableState />
       </div>
-
-      <PortalFooter />
     </main>
   );
 }

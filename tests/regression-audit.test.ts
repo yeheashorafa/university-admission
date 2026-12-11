@@ -36,6 +36,8 @@ import { hydrateWizardState } from "../src/features/application/utils/wizard-hyd
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
+import { getAdminActivePath, getStudentActivePath, stripLocale } from "../src/components/layouts/active-path";
+import { readdirSync } from "node:fs";
 import { splitEligiblePreferences } from "../src/features/application/utils/eligible-preferences";
 import { StatusEmptyState } from "../src/features/status/components/status-empty-state";
 import { StatusPage } from "../src/features/status/page";
@@ -2274,4 +2276,57 @@ test("decision buttons are disabled with a reason when the application has no pr
     application: { id: "7", currentStatus: "draft", assignedReviewerId: 5, hasProgram: false },
   });
   assert.doesNotMatch(draft, /<button/);
+});
+
+
+function sourceFilesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = `${dir}/${entry.name}`;
+    return entry.isDirectory() ? sourceFilesUnder(path) : /\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+}
+
+test("the admin sidebar and student navbar are mounted by their role layouts, not by each page", () => {
+  // Pages that mount the shell themselves remount it on every navigation.
+  for (const file of sourceFilesUnder("src/features/admin")) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /<AdminLayout|AdminSidebar/, `${file} mounts the admin shell`);
+  }
+  const studentPages = [
+    "student/dashboard", "applications", "documents", "profile", "notifications",
+    "status", "social-research", "application-submitted",
+  ];
+  for (const page of studentPages) {
+    assert.doesNotMatch(readFileSync(`src/features/${page}/page.tsx`, "utf8"), /<PortalNavbar|<PortalFooter/, `${page} mounts the student shell`);
+  }
+
+  const adminLayout = readFileSync("src/app/[locale]/admin/layout.tsx", "utf8");
+  assert.equal((adminLayout.match(/<AdminLayout>/g) ?? []).length, 1);
+  assert.match(adminLayout, /<RoleGuard allowedRoles=\{adminRoles\}>/);
+
+  const studentLayout = readFileSync("src/app/[locale]/(student)/layout.tsx", "utf8");
+  assert.equal((studentLayout.match(/<StudentLayout>/g) ?? []).length, 1);
+  assert.equal((readFileSync("src/components/layouts/student-layout.tsx", "utf8").match(/<PortalNavbar/g) ?? []).length, 1);
+
+  // The wizard keeps its own header, so it stays outside the student layout.
+  assert.ok(existsSync("src/app/[locale]/application/page.tsx"));
+  assert.ok(!existsSync("src/app/[locale]/(student)/application/page.tsx"));
+});
+
+test("the active sidebar and navbar item is derived from the URL", () => {
+  assert.equal(stripLocale("/ar/admin/users"), "/admin/users");
+  assert.equal(stripLocale("/en"), "/");
+
+  assert.equal(getAdminActivePath("/ar/admin/programs/3/edit", userRoles.admin), routes.adminPrograms + "/3/edit");
+  assert.equal(getAdminActivePath("/en/admin/applications/9", userRoles.admin), "/admin/applications/9");
+  assert.equal(getAdminActivePath("/en/admin/applications/9", userRoles.admissionEmployee), routes.adminManualReview);
+  assert.equal(getAdminActivePath("/en/admin/applications", userRoles.admissionEmployee), routes.adminApplications);
+
+  assert.equal(getStudentActivePath("/ar/dashboard"), routes.dashboard);
+  assert.equal(getStudentActivePath("/ar/applications"), routes.applications);
+  assert.equal(getStudentActivePath("/ar/applications/5/status"), routes.status);
+  assert.equal(getStudentActivePath("/ar/applications/5/social-research"), routes.socialResearch);
+  assert.equal(getStudentActivePath("/ar/status/5"), routes.status);
+  assert.equal(getStudentActivePath("/ar/social-research"), routes.socialResearch);
+  assert.equal(getStudentActivePath("/ar/application/submitted"), routes.application);
+  assert.equal(getStudentActivePath("/ar/documents"), routes.documents);
 });

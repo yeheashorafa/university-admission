@@ -4,14 +4,11 @@ import { useLocale , useTranslations} from "next-intl";
 import { Loader2, AlertTriangle, FileText, Upload, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { routes } from "@/constants/routes";
 import { DocumentsHeader } from "./components/documents-header";
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
-import { PortalNavbar } from "../../components/layouts/portal-navbar";
 import { UploadGuidelinesCard } from "./components/upload-guidelines-card";
 import { DocumentsSubmitCard } from "./components/documents-submit-card";
 import { AdditionalDocumentsSection } from "./components/additional-documents-section";
-import { PortalFooter } from "../../components/layouts/portal-footer";
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { isVerificationError } from "@/lib/api/api-error";
@@ -83,9 +80,7 @@ export function DocumentsPage() {
   const safeMyDocs = Array.isArray(myDocs) ? myDocs : [];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PortalNavbar activePath={routes.documents} />
-
+    <div className="flex flex-1 flex-col">
       <main className="app-container flex flex-1 flex-col gap-8 py-10">
         <DocumentsHeader />
 
@@ -248,8 +243,6 @@ export function DocumentsPage() {
 
         <AdditionalDocumentsSection />
       </main>
-
-      <PortalFooter />
     </div>
   );
 }

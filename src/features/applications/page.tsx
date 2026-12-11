@@ -19,8 +19,6 @@ import {
 } from "lucide-react";
 
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
-import { PortalNavbar } from "@/components/layouts/portal-navbar";
-import { PortalFooter } from "@/components/layouts/portal-footer";
 import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
@@ -101,9 +99,7 @@ export function StudentApplicationsPage() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PortalNavbar activePath={routes.applications} />
-
+    <div className="flex flex-1 flex-col">
       <main className="app-container flex flex-1 flex-col gap-8 py-8 md:py-12">
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
@@ -434,8 +430,6 @@ export function StudentApplicationsPage() {
           </>
         )}
       </main>
-
-      <PortalFooter />
     </div>
   );
 }

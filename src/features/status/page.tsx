@@ -10,10 +10,7 @@ import { StudentStatusSummary } from "./components/student-status-summary";
 import { StudentWorkflowTimeline } from "./components/student-workflow-timeline";
 import { StudentRequiredAction } from "./components/student-required-action";
 import { StatusEmptyState } from "./components/status-empty-state";
-import { PortalNavbar } from "@/components/layouts/portal-navbar";
-import { routes } from "@/constants/routes";
 import { APP_TIME_ZONE } from "@/lib/datetime";
-import { PortalFooter } from "@/components/layouts/portal-footer";
 import { useStudentApplicationsQuery, useStudentApplicationDetailsQuery } from "@/hooks/queries/use-application-queries";
 import type { WorkflowApplication } from "@/features/admin/applications/data/applications-workflow.data";
 import { isStatusApplicationVisible, selectVisibleStatusApplication } from "./utils/student-status-workflow";
@@ -71,8 +68,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
     : null;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <PortalNavbar activePath={routes.status} />
+    <main className="flex-1">
       <div className="app-container space-y-6 py-8 md:py-12">
         {isLoading ? (
           <div className="space-y-6">
@@ -128,7 +124,6 @@ export function StatusPage({ applicationId }: StatusPageProps) {
           </>
         )}
       </div>
-      <PortalFooter />
     </main>
   );
 }
