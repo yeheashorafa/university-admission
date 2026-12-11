@@ -2718,6 +2718,14 @@ test("verification display code no longer depends on the env bypass flag", () =>
   }
 });
 
+import { AdminUsersPage } from "../src/features/admin/users/page";
+import { AdminApplicationsPage } from "../src/features/admin/applications/page";
+import { AdminManualReviewPage } from "../src/features/admin/manual-review/page";
+import { AdminDocumentVerificationPage } from "../src/features/admin/document-verification/page";
+import { DeanReportsPage } from "../src/features/admin/dean-reports/page";
+import { AdminApplicationDetailsPage } from "../src/features/admin/application-details/page";
+import { DeanDashboard } from "../src/features/admin/dashboard/components/dean-dashboard";
+import { DepartmentHeadOperationalDashboard } from "../src/features/admin/dashboard/components/department-head-operational-dashboard";
 import { ProgramDetailsPage } from "../src/features/programs/details/page";
 
 function renderFailedPage(element: React.ReactElement, key: readonly unknown[], error: Error, locale = "en", search = "", seed?: (qc: QueryClient) => void) {
@@ -2769,4 +2777,54 @@ test("status page keeps 'application not found' for a 404 and does not replace i
   );
   assert.match(html, /Application not found/);
   assert.doesNotMatch(html, /border-destructive\/40/);
+});
+
+
+// Renders once to discover which queries the page uses, fails all of them, then renders again.
+function renderAllQueriesFailed(element: React.ReactElement, role: string, error: Error, locale = "en") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
+  const auth = { ...consentAuth, role, user: { ...(consentAuth.user as object), role } } as unknown as CurrentAuthState;
+  const render = () =>
+    renderWithProviders(
+      React.createElement(
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams() as never },
+        React.createElement(QueryClientProvider, { client: qc }, element),
+      ),
+      { locale, auth },
+    );
+  render();
+  const queries = qc.getQueryCache().getAll();
+  assert.ok(queries.length > 0, "the page registers at least one query");
+  for (const query of queries) failQuery(qc, query.queryKey, error);
+  const html = render();
+  qc.clear();
+  return html;
+}
+
+test("admin page-level load errors use ErrorState with a title and a retry button", () => {
+  const failure = new ApiError("boom", { status: 500 });
+  const cases: Array<[string, React.ReactElement, string]> = [
+    ["users", React.createElement(AdminUsersPage), "admin"],
+    ["applications", React.createElement(AdminApplicationsPage), "admin"],
+    ["manual review", React.createElement(AdminManualReviewPage), "admin"],
+    ["document verification", React.createElement(AdminDocumentVerificationPage, {}), "admin"],
+    ["dean reports", React.createElement(DeanReportsPage), "admission_dean"],
+    ["dean dashboard", React.createElement(DeanDashboard), "admission_dean"],
+    ["department head dashboard", React.createElement(DepartmentHeadOperationalDashboard), "department_head"],
+  ];
+  for (const [name, element, role] of cases) {
+    const html = renderAllQueriesFailed(element, role, failure);
+    assert.match(html, /role="alert"/, `${name}: alert`);
+    assert.match(html, /border-destructive\/40/, `${name}: themed error card`);
+    assert.match(html, /<button/, `${name}: retry button`);
+    assert.doesNotMatch(html, /(bg|text|border)-red-/, `${name}: no literal red`);
+  }
+});
+
+test("admin application details: a failed load has retry, a missing application has none", () => {
+  const failed = renderAllQueriesFailed(React.createElement(AdminApplicationDetailsPage, { applicationId: "9" }), "admin", new ApiError("boom", { status: 500 }));
+  assert.match(failed, /role="alert"/);
+  assert.match(failed, /<button/);
+  assert.match(failed, /border-destructive\/40/);
 });

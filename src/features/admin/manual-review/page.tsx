@@ -15,7 +15,7 @@ import {
   type WorkflowApplication,
 } from "../applications/data/applications-workflow.data";
 
-import { AlertCircle } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
 
 export function AdminManualReviewPage() {
   const { role } = useCurrentAuth();
@@ -72,20 +72,11 @@ export function AdminManualReviewPage() {
             جاري تحميل طلبات المراجعة من الخادم...
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center text-destructive">
-            <AlertCircle className="size-10" />
-            <h3 className="text-lg font-bold">تعذر تحميل طلبات المراجعة اليدوية</h3>
-            <p className="text-sm text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع قائمة المراجعة من الخادم."}
-            </p>
-            <button
-              type="button"
-              onClick={() => activeQuery.refetch()}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-            >
-              إعادة المحاولة
-            </button>
-          </div>
+          <ErrorState
+            title="تعذر تحميل طلبات المراجعة اليدوية"
+            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع قائمة المراجعة من الخادم."}
+            onRetry={() => void activeQuery.refetch()}
+          />
         ) : (
           <ManualReviewWorkflowQueue
             applications={reviewApplications}

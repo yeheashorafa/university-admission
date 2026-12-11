@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import { DocumentVerificationHeader } from "./components/document-verification-header";
 import { VerificationQueue } from "./components/verification-queue";
@@ -20,6 +19,7 @@ import {
   useEmployeeWorkflowMutations,
 } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { ErrorState } from "@/components/common/error-state";
 
 type AdminDocumentVerificationPageProps = {
   applicationId?: string;
@@ -199,20 +199,11 @@ export function AdminDocumentVerificationPage({
             جاري تحميل قائمة تدقيق المستندات من الخادم...
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center text-destructive">
-            <AlertCircle className="size-10" />
-            <h3 className="text-lg font-bold">تعذر تحميل قائمة تدقيق المستندات</h3>
-            <p className="text-sm text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع وثائق الطلبات من الخادم."}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-            >
-              إعادة المحاولة
-            </button>
-          </div>
+          <ErrorState
+            title="تعذر تحميل قائمة تدقيق المستندات"
+            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع وثائق الطلبات من الخادم."}
+            onRetry={() => void refetch()}
+          />
         ) : (
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <aside className="xl:col-span-4">

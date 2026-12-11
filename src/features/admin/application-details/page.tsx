@@ -7,7 +7,6 @@ import {
   FileText,
   User,
   Loader2,
-  AlertCircle,
   IdCard,
   GraduationCap,
   Percent,
@@ -25,6 +24,7 @@ import { ApplicationAdminActions } from "../applications/components/application-
 import { userRoles } from "@/constants/roles";
 import { useAdminApplicationDetailsQuery } from "@/hooks/queries/use-admin-queries";
 import type { EmployeeApplication } from "@/services/employee.service";
+import { ErrorState } from "@/components/common/error-state";
 
 type AdminApplicationDetailsPageProps = {
   applicationId: string;
@@ -34,7 +34,7 @@ export function AdminApplicationDetailsPage({
   applicationId,
 }: AdminApplicationDetailsPageProps) {
   const { role, user } = useCurrentAuth();
-  const { data: apiApp, isLoading, isError } = useAdminApplicationDetailsQuery(applicationId);
+  const { data: apiApp, isLoading, isError, refetch } = useAdminApplicationDetailsQuery(applicationId);
 
   const employeeComments =
     role === userRoles.admissionEmployee && apiApp
@@ -60,13 +60,11 @@ export function AdminApplicationDetailsPage({
   if (isError || !initialApplication) {
     return (
       <>
-        <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center">
-          <AlertCircle className="size-10 text-destructive" />
-          <h2 className="text-lg font-bold text-destructive">عفواً، تعذر العثور على الطلب المطلوب</h2>
-          <p className="max-w-md text-sm text-muted-foreground">
-            الطلب رقم ({applicationId}) غير موجود أو لا تملك الصلاحية الكافية لعرض تفاصيله.
-          </p>
-        </div>
+        <ErrorState
+          title="عفواً، تعذر العثور على الطلب المطلوب"
+          description={`الطلب رقم (${applicationId}) غير موجود أو لا تملك الصلاحية الكافية لعرض تفاصيله.`}
+          onRetry={isError ? () => void refetch() : undefined}
+        />
       </>
     );
   }

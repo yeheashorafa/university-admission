@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertCircle } from "lucide-react";
 import { TableSkeleton } from "@/components/common/loading/table-skeleton";
 import { userRoles } from "@/constants/roles";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
@@ -18,6 +17,7 @@ import {
   mapBackendApplicationToWorkflowApplication,
   type WorkflowApplication,
 } from "./data/applications-workflow.data";
+import { ErrorState } from "@/components/common/error-state";
 
 export function AdminApplicationsPage() {
   const { role } = useCurrentAuth();
@@ -94,20 +94,11 @@ export function AdminApplicationsPage() {
         {isLoading ? (
           <TableSkeleton columns={5} rows={6} />
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center text-destructive">
-            <AlertCircle className="size-10" />
-            <h3 className="text-lg font-bold">تعذر تحميل طلبات الالتحاق</h3>
-            <p className="text-sm text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع الطلبات من الخادم."}
-            </p>
-            <button
-              type="button"
-              onClick={() => activeQuery.refetch()}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-            >
-              إعادة المحاولة
-            </button>
-          </div>
+          <ErrorState
+            title="تعذر تحميل طلبات الالتحاق"
+            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع الطلبات من الخادم."}
+            onRetry={() => void activeQuery.refetch()}
+          />
         ) : (
           <ApplicationsWorkflowTable
             applications={applications}

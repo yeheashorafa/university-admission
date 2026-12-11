@@ -10,13 +10,14 @@ import { ApplicationStatusReport } from "@/features/admin/reports/components/app
 import { FacultyReportTable } from "@/features/admin/reports/components/faculty-report-table";
 import { ProgramReportTable } from "@/features/admin/reports/components/program-report-table";
 import type { ReportsChartItem } from "@/features/admin/reports/utils/admin-reports-analytics";
-import { BarChart3, Clock, FileText, Loader2, AlertCircle } from "lucide-react";
+import { BarChart3, Clock, FileText, Loader2 } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
 
 export function DeanReportsPage() {
   const messagesT = useTranslations();
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
 
-  const { data: reports, isLoading, isError, error } = useDeanReportsQuery(range);
+  const { data: reports, isLoading, isError, error, refetch } = useDeanReportsQuery(range);
 
   const statusDistribution: ReportsChartItem[] | null = reports?.byStatus
     ? reports.byStatus.map((item) => ({
@@ -85,15 +86,11 @@ export function DeanReportsPage() {
             </p>
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center text-destructive">
-            <AlertCircle className="size-10" />
-            <h3 className="text-lg font-bold">
-              {messagesT("admin.deanReports.page.h31")}
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              {error instanceof Error ? error.message : String(error)}
-            </p>
-          </div>
+          <ErrorState
+            title={messagesT("admin.deanReports.page.h31")}
+            description={error instanceof Error ? error.message : String(error)}
+            onRetry={() => void refetch()}
+          />
         ) : reports ? (
           <>
             {/* KPI Cards */}

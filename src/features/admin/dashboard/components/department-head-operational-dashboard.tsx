@@ -22,6 +22,7 @@ import { useHeadNotificationsQuery } from "@/hooks/queries/use-head-notification
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
 import { isForwardedToHead, type HeadApplication } from "@/services/department-head.service";
+import { ErrorState } from "@/components/common/error-state";
 
 export function DepartmentHeadOperationalDashboard() {
   const messagesT = useTranslations();
@@ -34,6 +35,7 @@ export function DepartmentHeadOperationalDashboard() {
     isLoading: isAppsLoading,
     isError: isAppsError,
     error: appsError,
+    refetch: refetchApps,
   } = useHeadApplicationsQuery();
 
   const {
@@ -106,10 +108,11 @@ export function DepartmentHeadOperationalDashboard() {
               ? (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p2"))
               : (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p3"))}
           </p>
-          <div className="mt-4 flex items-center gap-1 text-xs font-bold text-primary">
-            <span>{messagesT("admin.dashboard.departmentHeadOperationalDashboard.span2")}</span>
-            <ArrowIcon className="size-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-          </div>
+          <ErrorState
+            title={messagesT("admin.dashboard.departmentHeadOperationalDashboard.p8")}
+            description={appsError instanceof Error ? appsError.message : String(appsError)}
+            onRetry={() => void refetchApps()}
+          />
         </Link>
 
         {/* Notifications Card */}

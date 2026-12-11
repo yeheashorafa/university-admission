@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { AdminDashboardHeader } from "./admin-dashboard-header";
 import { DeanKpiCard, type DeanKpiCard as DeanKpiCardType } from "./dean-kpi-card";
 import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
+import { ErrorState } from "@/components/common/error-state";
 
 export function DeanDashboard() {
   const t = useTranslations("admin");
-  const { data, isLoading, isError } = useDeanDashboardQuery();
+  const { data, isLoading, isError, refetch } = useDeanDashboardQuery();
 
   const cards = useMemo<DeanKpiCardType[]>(() => {
     if (!data?.statistics) return [];
@@ -75,9 +76,7 @@ export function DeanDashboard() {
           {t("deanDashboard.loading")}
         </div>
       ) : isError ? (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center text-destructive font-semibold">
-          {t("deanDashboard.error")}
-        </div>
+        <ErrorState title={t("deanDashboard.error")} onRetry={() => void refetch()} />
       ) : (
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {cards.map((card) => (
