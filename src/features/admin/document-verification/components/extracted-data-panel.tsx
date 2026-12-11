@@ -27,7 +27,7 @@ export function ExtractedDataPanel({ fields = [] }: ExtractedDataPanelProps) {
               PENDING_AI_DETAILS
             </span>
             <p className="text-sm font-semibold">
-              بيانات المستند المستخرجة آلياً غير متوفرة من الخادم حالياً
+              {t("states.documentVerification.extractedUnavailable")}
             </p>
           </div>
         ) : (

@@ -9,6 +9,7 @@ type ProgramReportTableProps = {
 
 export function ProgramReportTable({ data }: ProgramReportTableProps) {
   const t = useTranslations("reports");
+  const tStates = useTranslations("admin.states");
 
   const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
@@ -45,14 +46,14 @@ export function ProgramReportTable({ data }: ProgramReportTableProps) {
               <tr>
                 <td colSpan={3} className="px-5 py-8 text-center">
                   <p className="text-sm font-bold text-destructive">
-                    تعذر تحميل تقرير البرامج من الخادم
+                    {tStates("reports.programLoadError")}
                   </p>
                 </td>
               </tr>
             ) : data.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-5 py-8 text-center">
-                  <p className="text-sm text-muted-foreground">لا توجد بيانات</p>
+                  <p className="text-sm text-muted-foreground">{tStates("common.noData")}</p>
                 </td>
               </tr>
             ) : (

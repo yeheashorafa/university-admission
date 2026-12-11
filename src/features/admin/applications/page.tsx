@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { TableSkeleton } from "@/components/common/loading/table-skeleton";
 import { userRoles } from "@/constants/roles";
+import { useTranslations } from "next-intl";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
   useAdminApplicationsPageQuery,
@@ -20,6 +21,7 @@ import {
 import { ErrorState } from "@/components/common/error-state";
 
 export function AdminApplicationsPage() {
+  const tStates = useTranslations("admin.states");
   const { role } = useCurrentAuth();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("all");
@@ -95,8 +97,8 @@ export function AdminApplicationsPage() {
           <TableSkeleton columns={5} rows={6} />
         ) : isError ? (
           <ErrorState
-            title="تعذر تحميل طلبات الالتحاق"
-            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع الطلبات من الخادم."}
+            title={tStates("applications.loadErrorTitle")}
+            description={error instanceof Error ? error.message : tStates("applications.loadErrorDescription")}
             onRetry={() => void activeQuery.refetch()}
           />
         ) : (

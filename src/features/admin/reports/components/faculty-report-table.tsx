@@ -9,6 +9,7 @@ type FacultyReportTableProps = {
 
 export function FacultyReportTable({ data }: FacultyReportTableProps) {
   const t = useTranslations("reports");
+  const tStates = useTranslations("admin.states");
 
   const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
@@ -45,14 +46,14 @@ export function FacultyReportTable({ data }: FacultyReportTableProps) {
               <tr>
                 <td colSpan={3} className="px-5 py-8 text-center">
                   <p className="text-sm font-bold text-destructive">
-                    تعذر تحميل تقرير الكليات من الخادم
+                    {tStates("reports.facultyLoadError")}
                   </p>
                 </td>
               </tr>
             ) : data.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-5 py-8 text-center">
-                  <p className="text-sm text-muted-foreground">لا توجد بيانات</p>
+                  <p className="text-sm text-muted-foreground">{tStates("common.noData")}</p>
                 </td>
               </tr>
             ) : (

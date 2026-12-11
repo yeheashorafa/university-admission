@@ -32,7 +32,7 @@ export function DocumentViewer({ item }: DocumentViewerProps) {
       ) : (
         <div className="relative flex min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-6 text-center">
           <FileText className="mb-4 size-10 text-muted-foreground" />
-          <p className="text-sm font-bold text-foreground">معاينة الملف غير متاحة من الخادم</p>
+          <p className="text-sm font-bold text-foreground">{t("states.documentVerification.previewUnavailable")}</p>
         </div>
       )}
     </div>

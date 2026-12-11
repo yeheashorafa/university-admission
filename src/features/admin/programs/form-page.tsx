@@ -92,7 +92,7 @@ export function AdminProgramFormPage({
       const message = getApiErrorMessage(error);
       toast.error(
         pendingDetails || createdThisAttempt
-          ? `تم إنشاء التخصص الأساسي، لكن تعذر حفظ التفاصيل. أعد الحفظ للمحاولة. / The program was created, but its details failed to save. Save again to retry. ${message}`
+          ? t("states.programs.saveDetailsFailed", { message })
           : message,
       );
     }
@@ -116,13 +116,13 @@ export function AdminProgramFormPage({
           </div>
         ) : mode === "edit" && (hasProgramLoadError || !program) ? (
           <div className="rounded-2xl border border-destructive/20 bg-card py-12 text-center">
-            <p className="font-bold text-destructive">تعذر تحميل التخصص / Could not load program</p>
+            <p className="font-bold text-destructive">{t("states.programs.loadError")}</p>
             <button
               type="button"
               onClick={() => programQuery.refetch()}
               className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
             >
-              إعادة المحاولة / Retry
+              {t("states.common.retry")}
             </button>
           </div>
         ) : (

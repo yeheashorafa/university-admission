@@ -18,7 +18,7 @@ export function AdminProgramsHeader({ onAddProgram }: AdminProgramsHeaderProps) 
             {t("programs.academicStructure")}
           </p>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-800 border border-amber-300">
-            Demo / Pending Backend API
+            {t("states.common.demoBadge")}
           </span>
         </div>
 

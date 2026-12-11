@@ -29,6 +29,7 @@ export function ApplicationWorkflowActions({
   onSuccessAction,
 }: ApplicationWorkflowActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
+  const tStates = useTranslations("admin.states");
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,11 +71,11 @@ export function ApplicationWorkflowActions({
     }
 
     const res = await Swal.fire({
-      title: "تأكيد القبول",
-      text: "هل أنت متأكد من قبول هذا الطلب؟",
+      title: tStates("workflow.confirmAcceptTitle"),
+      text: tStates("workflow.confirmAcceptText"),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "تأكيد القبول",
+      confirmButtonText: tStates("workflow.confirmAcceptButton"),
       cancelButtonText: t("cancel"),
     });
     if (!res.isConfirmed) return;
@@ -84,7 +85,7 @@ export function ApplicationWorkflowActions({
       await employeeAcceptMutation.mutateAsync({ id: applicationId, reason });
       await Swal.fire({
         title: t("successTitle"),
-        text: "تم قبول الطلب بنجاح",
+        text: tStates("workflow.acceptedSuccess"),
         icon: "success",
       });
       onSuccessAction?.();
@@ -92,19 +93,19 @@ export function ApplicationWorkflowActions({
       const status = (err as { response?: { status?: number } })?.response?.status;
       if (status === 403) {
         await Swal.fire({
-          title: "خطأ",
-          text: "لا يمكنك قبول هذا الطلب لأنه غير معيّن لك أو حالته لا تسمح بالقبول.",
+          title: tStates("common.errorTitle"),
+          text: tStates("workflow.acceptForbidden"),
           icon: "error",
         });
       } else if (status === 404) {
         await Swal.fire({
-          title: "خطأ",
+          title: tStates("common.errorTitle"),
           text: "BACKEND_ENDPOINT_NOT_DEPLOYED_OR_ROUTE_MISMATCH",
           icon: "error",
         });
       } else {
         await Swal.fire({
-          title: "خطأ",
+          title: tStates("common.errorTitle"),
           text: getApiErrorMessage(err),
           icon: "error",
         });
@@ -116,11 +117,11 @@ export function ApplicationWorkflowActions({
 
   async function handleEmployeeForward() {
     const res = await Swal.fire({
-      title: "تأكيد التحويل",
-      text: "هل أنت متأكد من تحويل الطلب لرئيس الكلية؟",
+      title: tStates("workflow.confirmForwardTitle"),
+      text: tStates("workflow.confirmForwardText"),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "تحويل",
+      confirmButtonText: tStates("workflow.forwardButton"),
       cancelButtonText: t("cancel"),
     });
     if (!res.isConfirmed) return;
@@ -128,10 +129,10 @@ export function ApplicationWorkflowActions({
     setIsSubmitting(true);
     try {
       await forwardMutation.mutateAsync({ id: applicationId });
-      await Swal.fire({ title: t("successTitle"), text: "تم تحويل الطلب لرئيس الكلية بنجاح", icon: "success" });
+      await Swal.fire({ title: t("successTitle"), text: tStates("workflow.forwardedSuccess"), icon: "success" });
       onSuccessAction?.();
     } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
+      await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -158,10 +159,10 @@ export function ApplicationWorkflowActions({
     try {
       await requestRevisionMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
-      await Swal.fire({ title: t("successTitle"), text: "تم طلب التعديل من الطالب بنجاح", icon: "success" });
+      await Swal.fire({ title: t("successTitle"), text: tStates("workflow.revisionRequestedSuccess"), icon: "success" });
       onSuccessAction?.();
     } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
+      await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -174,11 +175,11 @@ export function ApplicationWorkflowActions({
       return;
     }
     const res = await Swal.fire({
-      title: "تأكيد القبول",
-      text: "هل أنت متأكد من قبول هذا الطلب؟",
+      title: tStates("workflow.confirmAcceptTitle"),
+      text: tStates("workflow.confirmAcceptText"),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "قبول",
+      confirmButtonText: tStates("workflow.acceptButton"),
       cancelButtonText: t("cancel"),
     });
     if (!res.isConfirmed) return;
@@ -187,10 +188,10 @@ export function ApplicationWorkflowActions({
     try {
       await headAcceptMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
-      await Swal.fire({ title: t("successTitle"), text: "تم قبول الطلب بنجاح", icon: "success" });
+      await Swal.fire({ title: t("successTitle"), text: tStates("workflow.acceptedSuccess"), icon: "success" });
       onSuccessAction?.();
     } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
+      await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -199,15 +200,15 @@ export function ApplicationWorkflowActions({
   async function handleHeadReject() {
     const reason = note.trim();
     if (!reason) {
-      await Swal.fire({ title: "سبب الرفض مطلوب", text: "يرجى كتابة سبب رفض الطلب", icon: "warning" });
+      await Swal.fire({ title: tStates("workflow.rejectReasonRequiredTitle"), text: tStates("workflow.rejectReasonRequiredText"), icon: "warning" });
       return;
     }
     const res = await Swal.fire({
-      title: "تأكيد الرفض",
-      text: "هل أنت متأكد من رفض هذا الطلب؟",
+      title: tStates("workflow.confirmRejectTitle"),
+      text: tStates("workflow.confirmRejectText"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "رفض",
+      confirmButtonText: tStates("workflow.rejectButton"),
       cancelButtonText: t("cancel"),
     });
     if (!res.isConfirmed) return;
@@ -216,10 +217,10 @@ export function ApplicationWorkflowActions({
     try {
       await headRejectMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
-      await Swal.fire({ title: t("successTitle"), text: "تم رفض الطلب بنجاح", icon: "success" });
+      await Swal.fire({ title: t("successTitle"), text: tStates("workflow.rejectedSuccess"), icon: "success" });
       onSuccessAction?.();
     } catch (err) {
-      await Swal.fire({ title: "خطأ", text: getApiErrorMessage(err), icon: "error" });
+      await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -235,7 +236,7 @@ export function ApplicationWorkflowActions({
 
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
         {showEmployeeActions
-          ? "راجع الطلب والمستندات. يمكنك قبول الطلب مباشرة إذا كان مكتملًا، أو تحويله لرئيس الكلية مع ملاحظة إذا كان يحتاج مراجعة أكاديمية."
+          ? tStates("workflow.employeeGuidance")
           : t("headActionsDescription")}
       </p>
 
@@ -269,7 +270,7 @@ export function ApplicationWorkflowActions({
               onClick={handleEmployeeAccept}
               className="h-11 rounded-[16px] border border-primary/40 bg-primary/10 text-sm font-bold text-primary transition hover:bg-primary/15 disabled:opacity-50"
             >
-              {isSubmitting ? "جاري المعالجة..." : "قبول الطلب"}
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.acceptApplication")}
             </button>
             
             <button
@@ -278,7 +279,7 @@ export function ApplicationWorkflowActions({
               onClick={handleEmployeeForward}
               className="h-11 rounded-[16px] border border-secondary/40 bg-secondary/10 text-sm font-bold text-secondary transition hover:bg-secondary/15 disabled:opacity-50"
             >
-              {isSubmitting ? "جاري المعالجة..." : "تحويل لرئيس الكلية"}
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.forwardToHead")}
             </button>
 
             <button
@@ -287,7 +288,7 @@ export function ApplicationWorkflowActions({
               onClick={handleEmployeeRequestRevision}
               className="h-11 rounded-[16px] border border-warning/40 bg-warning/10 text-sm font-bold text-warning transition hover:bg-warning/15 disabled:opacity-50"
             >
-              {isSubmitting ? "جاري المعالجة..." : "طلب إعادة الرفع / تعديل"}
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.requestRevision")}
             </button>
           </>
         )}
@@ -300,7 +301,7 @@ export function ApplicationWorkflowActions({
               onClick={handleHeadAccept}
               className="h-11 rounded-[16px] bg-secondary text-sm font-bold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50"
             >
-              {isSubmitting ? "جاري المعالجة..." : "قبول الطلب"}
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.acceptApplication")}
             </button>
 
             <button
@@ -309,7 +310,7 @@ export function ApplicationWorkflowActions({
               onClick={handleHeadReject}
               className="h-11 rounded-[16px] bg-destructive text-sm font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:opacity-50"
             >
-              {isSubmitting ? "جاري المعالجة..." : "رفض الطلب"}
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.rejectApplication")}
             </button>
           </>
         )}

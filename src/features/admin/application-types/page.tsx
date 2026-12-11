@@ -181,10 +181,10 @@ export function ApplicationTypesPage() {
         {applicationTypes.length === 0 && !hasActiveFilters && apiApplicationTypes ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
-              لا توجد بيانات من الخادم حالياً
+              {t("states.common.noDataFromServer")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              No data is currently available from the server.
+              {t("states.common.noDataFromServerHint")}
             </p>
           </div>
         ) : (

@@ -102,8 +102,8 @@ export function AdminDocumentVerificationPage({
 
       if (!docId || !appId) {
         await Swal.fire({
-          title: "خطأ",
-          text: "تعذر تحديد رقم المستند أو الطلب من الخادم",
+          title: t("states.common.errorTitle"),
+          text: t("states.documentVerification.missingIds"),
           icon: "error",
         });
         return;
@@ -136,7 +136,7 @@ export function AdminDocumentVerificationPage({
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ في التدقيق",
+        title: t("states.documentVerification.verifyErrorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });
@@ -164,8 +164,8 @@ export function AdminDocumentVerificationPage({
       const appId = activeItem.applicationId;
       if (!appId) {
         await Swal.fire({
-          title: "خطأ",
-          text: "تعذر تحديد رقم المستند أو الطلب من الخادم",
+          title: t("states.common.errorTitle"),
+          text: t("states.documentVerification.missingIds"),
           icon: "error",
         });
         return;
@@ -180,7 +180,7 @@ export function AdminDocumentVerificationPage({
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });
@@ -196,12 +196,12 @@ export function AdminDocumentVerificationPage({
 
         {isLoading ? (
           <div className="rounded-[28px] border border-border bg-card p-12 text-center text-muted-foreground">
-            جاري تحميل قائمة تدقيق المستندات من الخادم...
+            {t("states.documentVerification.loading")}
           </div>
         ) : isError ? (
           <ErrorState
-            title="تعذر تحميل قائمة تدقيق المستندات"
-            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع وثائق الطلبات من الخادم."}
+            title={t("states.documentVerification.loadErrorTitle")}
+            description={error instanceof Error ? error.message : t("states.documentVerification.loadErrorDescription")}
             onRetry={() => void refetch()}
           />
         ) : (

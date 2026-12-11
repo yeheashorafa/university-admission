@@ -71,17 +71,17 @@ export function AdminProgramsPage() {
       const p = item as Record<string, unknown>;
       return {
         id: String(p.id),
-        title: String(p.name_ar || p.name || p.title || "برنامج أكاديمي"),
+        title: String(p.name_ar || p.name || p.title || t("states.programs.fallbackName")),
         faculty: String(
           p.faculty_name ||
             (p.faculty && typeof p.faculty === "object"
               ? (p.faculty as { name_ar?: string; name_en?: string }).name_ar ||
                 (p.faculty as { name_en?: string }).name_en
               : p.faculty) ||
-            "الكلية"
+            t("states.programs.fallbackFaculty")
         ),
         degree: String(p.degree || "Bachelor"),
-        duration: `${p.duration_years || 4} سنوات`,
+        duration: t("states.programs.durationYears", { years: Number(p.duration_years || 4) }),
         status: (p.is_active === false ? "inactive" : "active") as AdminProgramStatus,
         minimumRate: Number(p.minimum_average || p.min_rate || 70),
         capacity: Number(p.capacity || 100),
@@ -95,7 +95,7 @@ export function AdminProgramsPage() {
           : [],
       };
     });
-  }, [apiPrograms]);
+  }, [apiPrograms, t]);
 
   const faculties = useMemo(() => {
     const list = Array.isArray(facultyList) ? facultyList : [];
@@ -219,10 +219,10 @@ export function AdminProgramsPage() {
         {programs.length === 0 && !hasActiveFilters && apiPrograms ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-20 text-center">
             <p className="text-lg font-bold text-muted-foreground">
-              لا توجد بيانات من الخادم حالياً
+              {t("states.common.noDataFromServer")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              No data is currently available from the server.
+              {t("states.common.noDataFromServerHint")}
             </p>
           </div>
         ) : (

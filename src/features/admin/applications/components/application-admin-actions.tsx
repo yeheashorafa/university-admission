@@ -37,6 +37,7 @@ export function ApplicationAdminActions({
   assignedReviewerId,
 }: ApplicationAdminActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
+  const tStates = useTranslations("admin.states");
   const { role } = useCurrentAuth();
   const queryClient = useQueryClient();
 
@@ -162,8 +163,8 @@ export function ApplicationAdminActions({
         <div className="mt-5 rounded-[14px] border border-border bg-muted/40 p-4">
           <p className="text-sm font-medium text-muted-foreground text-center">
             {assignedReviewerId 
-              ? "تم تعيين مراجع لهذا الطلب بالفعل" 
-              : "لا يمكن تعيين مراجع إلا للطلبات الجديدة غير المعيّنة (في حالة 'مقدم')"}
+              ? tStates("workflow.reviewerAlreadyAssigned") 
+              : tStates("workflow.reviewerNewOnly")}
           </p>
         </div>
       )}

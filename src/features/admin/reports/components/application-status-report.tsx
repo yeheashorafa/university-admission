@@ -9,6 +9,7 @@ type ApplicationStatusReportProps = {
 
 export function ApplicationStatusReport({ data }: ApplicationStatusReportProps) {
   const t = useTranslations("reports");
+  const tStates = useTranslations("admin.states");
 
   const maxValue = data ? Math.max(1, ...data.map((item) => item.value)) : 1;
 
@@ -27,7 +28,7 @@ export function ApplicationStatusReport({ data }: ApplicationStatusReportProps) 
       <div className="space-y-5">
         {!data ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <p className="text-sm font-bold text-destructive">تعذر تحميل تقرير الحالات من الخادم</p>
+            <p className="text-sm font-bold text-destructive">{tStates("reports.statusLoadError")}</p>
           </div>
         ) : (
           data.map((item) => {

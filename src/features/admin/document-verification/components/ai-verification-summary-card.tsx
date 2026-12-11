@@ -65,7 +65,7 @@ export function AiVerificationSummaryCard({
           <div>
             <p className="font-bold">PENDING_AI_DETAILS</p>
             <p className="mt-1 text-xs">
-              تفاصيل ورأي التدقيق الآلي ومستوى المخاطر غير متوفرة من الخادم لهذا المستند حالياً.
+              {t("states.documentVerification.aiDetailsUnavailable")}
             </p>
           </div>
         </div>

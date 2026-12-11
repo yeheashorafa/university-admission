@@ -40,10 +40,10 @@ function DepartmentHeadUsersPendingView() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-                {t("users.managementTitle")} - إدارة موظفي القسم
+                {t("users.managementTitle")} - {t("states.users.departmentStaffTitle")}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                متابعة وتكليف موظفي القبول المعنيين بمراجعة طلبات الكلية
+                {t("states.users.departmentStaffDescription")}
               </p>
             </div>
           </div>
@@ -55,16 +55,16 @@ function DepartmentHeadUsersPendingView() {
           </div>
           <div className="max-w-xl space-y-3">
             <span className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
-              في انتظار توفير نقطة النهاية من الخادم (Backend Endpoint Pending)
+              {t("states.users.pendingBadge")}
             </span>
             <h3 className="text-xl font-bold text-foreground">
-              واجهة موظفي القسم قيد التطوير في الخادم
+              {t("states.users.pendingTitle")}
             </h3>
             <p className="text-sm leading-6 text-muted-foreground">
-              تم الاحتفاظ بالصلاحية الوظيفية لرئيس الكلية في بنية النظام والواجهة. نظراً لأن مسار <code>/api/v1/admin/users</code> مقصور حصرياً على مشرف النظام (Super Admin) ويرفض صلاحيات رئيس الكلية (403 Forbidden)، تتطلب هذه الشاشة توفير نقطة نهاية مخصصة ومحددة النطاق من الخادم (مثل <code>/api/v1/department_head/users</code>).
+              {t.rich("states.users.pendingBody", { code: (chunks) => <code>{chunks}</code> })}
             </p>
             <p className="text-xs text-muted-foreground">
-              تم حجب أدوات التعديل والإضافة والحذف في هذه الواجهة حتى تفعيل نقطة النهاية المخصصة لضمان أمن وسلامة الصلاحيات وعدم تنفيذ أي استدعاءات غير مصرح بها.
+              {t("states.users.pendingNote")}
             </p>
           </div>
         </div>
@@ -225,7 +225,7 @@ function SuperAdminUsersContent() {
       }
 
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: errorMsg,
         icon: "error",
       });
@@ -249,12 +249,12 @@ function SuperAdminUsersContent() {
 
         {isLoading ? (
           <div className="rounded-[28px] border border-border bg-card p-12 text-center text-muted-foreground">
-            جاري تحميل قائمة المستخدمين من الخادم...
+            {t("states.users.loading")}
           </div>
         ) : isError ? (
           <ErrorState
-            title="تعذر تحميل بيانات المستخدمين"
-            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع المستخدمين من الخادم."}
+            title={t("states.users.loadErrorTitle")}
+            description={error instanceof Error ? error.message : t("states.users.loadErrorDescription")}
             onRetry={() => void refetch()}
           />
         ) : (

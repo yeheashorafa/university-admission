@@ -33,27 +33,27 @@ export function EmployeeNotificationsPage() {
       title: getNotificationTitle(n as NotificationItem, true),
       message: n.message || "",
       type: (n.type as NotificationType) || "general",
-      audience: "إشعارات النظام",
+      audience: t("states.notifications.systemNotifications"),
       status: n.readAt || n.read_at ? "read" : "unread",
-      sentAt: n.createdAt || n.created_at || "اليوم",
+      sentAt: n.createdAt || n.created_at || t("states.common.today"),
       data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
       readAt: n.readAt || n.read_at || null,
     }));
-  }, [query.data]);
+  }, [query.data, t]);
 
   async function handleChangeStatus(notificationId: string) {
     try {
       await markRead.mutateAsync(notificationId);
       await Swal.fire({
         title: t("notifications.successTitle"),
-        text: "تم تحديث حالة الإشعار",
+        text: t("states.notifications.statusUpdated"),
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });
@@ -83,7 +83,7 @@ export function EmployeeNotificationsPage() {
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });
@@ -101,7 +101,7 @@ export function EmployeeNotificationsPage() {
           <section className="xl:col-span-12">
             {isLoading ? (
               <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground font-semibold">
-                جاري تحميل الإشعارات من الخادم...
+                {t("states.notifications.loading")}
               </div>
             ) : (
               <NotificationsList

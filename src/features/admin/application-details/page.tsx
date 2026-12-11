@@ -34,6 +34,7 @@ export function AdminApplicationDetailsPage({
   applicationId,
 }: AdminApplicationDetailsPageProps) {
   const { role, user } = useCurrentAuth();
+  const tStates = useTranslations("admin.states");
   const { data: apiApp, isLoading, isError, refetch } = useAdminApplicationDetailsQuery(applicationId);
 
   const employeeComments =
@@ -51,7 +52,7 @@ export function AdminApplicationDetailsPage({
       <>
         <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center">
           <Loader2 className="size-8 animate-spin text-primary" />
-          <p className="text-sm font-bold text-muted-foreground">جاري تحميل تفاصيل الطلب...</p>
+          <p className="text-sm font-bold text-muted-foreground">{tStates("applicationDetails.loading")}</p>
         </div>
       </>
     );
@@ -61,8 +62,8 @@ export function AdminApplicationDetailsPage({
     return (
       <>
         <ErrorState
-          title="عفواً، تعذر العثور على الطلب المطلوب"
-          description={`الطلب رقم (${applicationId}) غير موجود أو لا تملك الصلاحية الكافية لعرض تفاصيله.`}
+          title={tStates("applicationDetails.notFoundTitle")}
+          description={tStates("applicationDetails.notFoundDescription", { id: applicationId })}
           onRetry={isError ? () => void refetch() : undefined}
         />
       </>
@@ -123,6 +124,7 @@ export type ApplicationCardProps = {
 
 function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
   const t = useTranslations("admin.applicationWorkflow");
+  const tStates = useTranslations("admin.states");
   const isMock = application.id.startsWith("app-") || application.id.startsWith("APP-");
 
   return (
@@ -138,7 +140,7 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
             </p>
             {isMock && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-800 border border-amber-300">
-                Demo / Pending Backend API
+                {tStates("common.demoBadge")}
               </span>
             )}
           </div>

@@ -51,12 +51,12 @@ export function AdminNotificationsPage() {
       const list = Array.isArray(adminQuery.data) ? adminQuery.data : [];
       return list.map((n) => ({
         id: String(n.id),
-        title: n.title || (n.type === "secondary_school_record_import" ? t("tawjihiImportTitle") : "إشعار أدمن"),
+        title: n.title || (n.type === "secondary_school_record_import" ? t("tawjihiImportTitle") : t("states.notifications.adminNotificationFallback")),
         message: n.message || "",
         type: (n.type as NotificationType) || "general",
-        audience: "النظام الإداري",
+        audience: t("states.notifications.adminSystem"),
         status: n.read_at || n.readAt ? "read" : "unread",
-        sentAt: n.created_at || n.createdAt || "اليوم",
+        sentAt: n.created_at || n.createdAt || t("states.common.today"),
         data: n.data || null,
         readAt: n.read_at || n.readAt || null,
       }));
@@ -67,9 +67,9 @@ export function AdminNotificationsPage() {
         title: getNotificationTitle(n, true),
         message: n.message,
         type: (n.type as NotificationType) || "general",
-        audience: "إشعارات النظام",
+        audience: t("states.notifications.systemNotifications"),
         status: n.readAt || n.read_at ? "read" : "unread",
-        sentAt: n.createdAt || n.created_at || "اليوم",
+        sentAt: n.createdAt || n.created_at || t("states.common.today"),
         data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
       }));
     }
@@ -85,14 +85,14 @@ export function AdminNotificationsPage() {
       }
       await Swal.fire({
         title: t("notifications.successTitle"),
-        text: "تم تحديث حالة الإشعار",
+        text: t("states.notifications.statusUpdated"),
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });
@@ -126,7 +126,7 @@ export function AdminNotificationsPage() {
       });
     } catch (err) {
       await Swal.fire({
-        title: "خطأ",
+        title: t("states.common.errorTitle"),
         text: getApiErrorMessage(err),
         icon: "error",
       });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { userRoles } from "@/constants/roles";
 import {
@@ -18,6 +19,7 @@ import {
 import { ErrorState } from "@/components/common/error-state";
 
 export function AdminManualReviewPage() {
+  const tStates = useTranslations("admin.states");
   const { role } = useCurrentAuth();
   const [search, setSearch] = useState("");
 
@@ -69,12 +71,12 @@ export function AdminManualReviewPage() {
 
         {isLoading ? (
           <div className="rounded-[28px] border border-border bg-card p-12 text-center text-muted-foreground">
-            جاري تحميل طلبات المراجعة من الخادم...
+            {tStates("manualReview.loading")}
           </div>
         ) : isError ? (
           <ErrorState
-            title="تعذر تحميل طلبات المراجعة اليدوية"
-            description={error instanceof Error ? error.message : "حدث خطأ أثناء استرجاع قائمة المراجعة من الخادم."}
+            title={tStates("manualReview.loadErrorTitle")}
+            description={error instanceof Error ? error.message : tStates("manualReview.loadErrorDescription")}
             onRetry={() => void activeQuery.refetch()}
           />
         ) : (
