@@ -151,9 +151,9 @@ export function ProgramsPage() {
             <CardsGridSkeleton count={6} />
           </div>
         ) : isError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
-            <AlertTriangle className="size-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-red-800">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/40 bg-card p-6 text-center">
+            <AlertTriangle className="size-8 text-destructive" />
+            <h3 className="text-base font-bold text-foreground">
               {t("loadError")}
             </h3>
             <button
@@ -162,7 +162,7 @@ export function ProgramsPage() {
                 refetchFaculties();
                 refetchPrograms();
               }}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90"
             >
               {t("retry")}
             </button>
