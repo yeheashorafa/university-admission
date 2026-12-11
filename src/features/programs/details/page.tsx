@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
 import { routes } from "@/constants/routes";
 import { ProgramDetailsHero } from "./components/program-details-hero";
 import { PortalNavbar } from "@/components/layouts/portal-navbar";
@@ -75,22 +75,12 @@ export function ProgramDetailsPage({ programId }: ProgramDetailsPageProps) {
             </div>
           </div>
         ) : isError || !program || !rawProgram ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50/50 p-8 text-center space-y-3 my-auto max-w-lg mx-auto">
-            <AlertTriangle className="size-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-red-800">
-              {t("loadError")}
-            </h3>
-            <p className="text-xs text-red-600">
-              {t("loadErrorDescription")}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
-            >
-              {t("retry")}
-            </button>
-          </div>
+          <ErrorState
+            title={t("loadError")}
+            description={t("loadErrorDescription")}
+            onRetry={() => void refetch()}
+            retryLabel={t("retry")}
+          />
         ) : (
           <>
             <ProgramDetailsHero program={program} />

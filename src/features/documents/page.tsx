@@ -1,11 +1,12 @@
 "use client";
 
 import { useLocale , useTranslations} from "next-intl";
-import { Loader2, AlertTriangle, FileText, Upload, Check, Trash2 } from "lucide-react";
+import { Loader2, FileText, Upload, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DocumentsHeader } from "./components/documents-header";
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
+import { ErrorState } from "@/components/common/error-state";
 import { UploadGuidelinesCard } from "./components/upload-guidelines-card";
 import { DocumentsSubmitCard } from "./components/documents-submit-card";
 import { AdditionalDocumentsSection } from "./components/additional-documents-section";
@@ -90,22 +91,12 @@ export function DocumentsPage() {
         ) : loadingDocs || loadingTypes ? (
           <ListSkeleton items={5} />
         ) : docsError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
-            <AlertTriangle className="size-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-red-800">
-              {messagesT("documents.page.h32")}
-            </h3>
-            <p className="text-xs text-red-600">
-              {(docsErr as Error)?.message || (messagesT("applicationsPage.page.p2"))}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
-            >
-              {messagesT("adminAiProviders.retry")}
-            </button>
-          </div>
+          <ErrorState
+            title={messagesT("documents.page.h32")}
+            description={(docsErr as Error)?.message || messagesT("applicationsPage.page.p2")}
+            onRetry={() => void refetch()}
+            retryLabel={messagesT("adminAiProviders.retry")}
+          />
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <section className="flex flex-col gap-6 lg:col-span-8">

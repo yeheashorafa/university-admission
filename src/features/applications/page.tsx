@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
+import { ErrorState } from "@/components/common/error-state";
 import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
@@ -133,22 +134,12 @@ export function StudentApplicationsPage() {
         ) : isLoading ? (
           <ListSkeleton items={4} />
         ) : isError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
-            <AlertTriangle className="size-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-red-800">
-              {messagesT("applicationsPage.page.h32")}
-            </h3>
-            <p className="text-xs text-red-600">
-              {(error as Error)?.message || (messagesT("applicationsPage.page.p2"))}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
-            >
-              {messagesT("adminAiProviders.retry")}
-            </button>
-          </div>
+          <ErrorState
+            title={messagesT("applicationsPage.page.h32")}
+            description={(error as Error)?.message || messagesT("applicationsPage.page.p2")}
+            onRetry={() => void refetch()}
+            retryLabel={messagesT("adminAiProviders.retry")}
+          />
         ) : (
           <>
             {/* Metrics Summary Row */}

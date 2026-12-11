@@ -2717,3 +2717,56 @@ test("verification display code no longer depends on the env bypass flag", () =>
     assert.doesNotMatch(read(file), /isAccountVerificationBypassed|ACCOUNT_VERIFICATION_BYPASS/, file);
   }
 });
+
+import { ProgramDetailsPage } from "../src/features/programs/details/page";
+
+function renderFailedPage(element: React.ReactElement, key: readonly unknown[], error: Error, locale = "en", search = "", seed?: (qc: QueryClient) => void) {
+  // retryOnMount off so an enabled query keeps the cached error instead of refetching during SSR.
+  const qc = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
+  failQuery(qc, key, error);
+  seed?.(qc);
+  const html = renderWithProviders(
+    React.createElement(
+      SearchParamsContext.Provider,
+      { value: new URLSearchParams(search) as never },
+      React.createElement(QueryClientProvider, { client: qc }, element),
+    ),
+    { locale, auth: consentAuth },
+  );
+  qc.clear();
+  return html;
+}
+
+test("student page-level load errors use ErrorState with a title and a retry button, in both locales", () => {
+  const failure = new ApiError("boom", { status: 500 });
+  const cases: Array<[string, React.ReactElement, readonly unknown[], (m: typeof enMessages) => string, string]> = [
+    ["applications", React.createElement(StudentApplicationsPage), queryKeys.student.applications, (m) => m.applicationsPage.page.h32, ""],
+    ["documents", React.createElement(DocumentsPage), queryKeys.documents.myDocuments, (m) => m.documents.page.h32, ""],
+    ["status", React.createElement(StatusPage, {}), queryKeys.student.applications, (m) => m.studentStatusWorkflow.loadErrorTitle, ""],
+    ["program details", React.createElement(ProgramDetailsPage, { programId: "7" }), queryKeys.programs.details("7"), (m) => m.programsDetails.loadError, ""],
+  ];
+  for (const locale of ["en", "ar"]) {
+    const msgs = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
+    for (const [name, element, key, title, search] of cases) {
+      const html = renderFailedPage(element, key, failure, locale, search, (qc) => qc.setQueryData(queryKeys.publicCatalog.documentTypes, []));
+      assert.match(html, /role="alert"/, `${locale} ${name}: alert`);
+      const expected = title(msgs);
+      if (expected) assert.ok(html.includes(expected), `${locale} ${name}: title "${expected}"`);
+      assert.match(html, /<button/, `${locale} ${name}: retry button`);
+      assert.doesNotMatch(html, /(bg|text|border)-red-/, `${locale} ${name}: no literal red`);
+      assert.match(html, /border-destructive\/40/, `${locale} ${name}: themed error card`);
+    }
+  }
+});
+
+test("status page keeps 'application not found' for a 404 and does not replace it with the generic error", () => {
+  const html = renderFailedPage(
+    React.createElement(StatusPage, {}),
+    queryKeys.student.applicationDetail("42"),
+    new ApiError("missing", { status: 404 }),
+    "en",
+    "id=42",
+  );
+  assert.match(html, /Application not found/);
+  assert.doesNotMatch(html, /border-destructive\/40/);
+});

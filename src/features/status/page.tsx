@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
 import { StudentWorkflowProgress } from "./components/student-workflow-progress";
 import { StudentStatusHeader } from "./components/student-status-header";
 import { StudentStatusSummary } from "./components/student-status-summary";
@@ -106,22 +106,12 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             <p className="text-sm text-muted-foreground">{t("notFoundDescription")}</p>
           </div>
         ) : isError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
-            <AlertTriangle className="size-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-red-800">
-              {t("loadErrorTitle")}
-            </h3>
-            <p className="text-xs text-red-600">
-              {t("loadErrorDescription")}
-            </p>
-            <button
-              type="button"
-              onClick={refetch}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
-            >
-              {t("retry")}
-            </button>
-          </div>
+          <ErrorState
+            title={t("loadErrorTitle")}
+            description={t("loadErrorDescription")}
+            onRetry={refetch}
+            retryLabel={t("retry")}
+          />
         ) : !formattedApp ? (
           <StatusEmptyState />
         ) : (
