@@ -1772,6 +1772,14 @@
       "button2": "Delete document"
     }
   },
+  "adminErrorPage": {
+    "badge": "Admin Error",
+    "title": "We could not load this admin page",
+    "description": "An unexpected error occurred while loading admin data. Please try again or return to the admin dashboard.",
+    "errorId": "Error ID",
+    "retry": "Try Again",
+    "dashboard": "Admin Dashboard"
+  },
   "errorPage": {
     "badge": "Something went wrong",
     "title": "We could not load this page",

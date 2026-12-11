@@ -1025,8 +1025,8 @@ export function ApplicationWizard() {
   return (
     <div className="space-y-8">
       {noOpenCycle && (
-        <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm font-bold shadow-sm">
-          <AlertCircle className="size-5 shrink-0 text-red-600" />
+        <div className="flex items-center gap-3 p-4 rounded-xl border border-destructive/40 bg-destructive/5 text-foreground text-sm font-bold shadow-sm">
+          <AlertCircle className="size-5 shrink-0 text-destructive" />
           <span>{t("wizard.noOpenCycle")}</span>
         </div>
       )}
@@ -1034,9 +1034,9 @@ export function ApplicationWizard() {
       {applicationTypeError && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800 shadow-sm"
+          className="flex items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm font-bold text-foreground shadow-sm"
         >
-          <AlertCircle className="size-5 shrink-0 text-red-600" />
+          <AlertCircle className="size-5 shrink-0 text-destructive" />
           <span>{applicationTypeError}</span>
           {applicationTypesQuery.isError && (
             <button

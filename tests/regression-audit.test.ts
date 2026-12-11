@@ -64,6 +64,7 @@ import { NotificationsCard } from "../src/features/student/dashboard/components/
 import { AdmissionTimeline } from "../src/features/student/dashboard/components/admission-timeline";
 import { VerificationRequired } from "../src/components/common/verification-required";
 import ErrorPage from "../src/app/[locale]/error";
+import AdminErrorPage from "../src/app/[locale]/admin/error";
 import { ErrorState, ErrorStateView } from "../src/components/common/error-state";
 import { DataState } from "../src/components/common/data-state";
 import { StudentGuard } from "../src/components/auth/student-guard";
@@ -2827,4 +2828,22 @@ test("admin application details: a failed load has retry, a missing application 
   assert.match(failed, /role="alert"/);
   assert.match(failed, /<button/);
   assert.match(failed, /border-destructive\/40/);
+});
+
+
+test("admin error page is translated in both locales and wizard banners use theme tokens", () => {
+  for (const locale of ["en", "ar"]) {
+    const msgs = (locale === "ar" ? arMessages : enMessages).adminErrorPage;
+    const html = renderWithProviders(
+      React.createElement(AdminErrorPage, { error: Object.assign(new Error("x"), { digest: "d1" }), reset: () => {} }),
+      { locale },
+    );
+    for (const key of ["badge", "title", "retry", "dashboard"] as const) assert.ok(html.includes(msgs[key]), `${locale}: ${key}`);
+    assert.ok(html.includes(`${msgs.errorId}: d1`));
+  }
+  for (const file of ["features/application/components/application-wizard.tsx", "features/application/components/steps/photo-step.tsx"]) {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /(bg|border)-red-(50|200)|text-red-(600|800)/, `${file}: banner uses theme tokens`);
+    assert.match(source, /border-destructive\/40/, file);
+  }
 });

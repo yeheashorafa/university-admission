@@ -91,8 +91,8 @@ export function PhotoStep({
       </div>
 
       {!photoDocType && (
-        <div className="flex items-center gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-xs font-bold shadow-sm">
-          <AlertCircle className="size-5 shrink-0 text-red-600" />
+        <div className="flex items-center gap-3 p-4 rounded-xl border border-destructive/40 bg-destructive/5 text-foreground text-xs font-bold shadow-sm">
+          <AlertCircle className="size-5 shrink-0 text-destructive" />
           <span>{t("steps.photo.documentTypeUnavailable")}</span>
         </div>
       )}
