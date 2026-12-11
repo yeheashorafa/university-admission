@@ -157,7 +157,9 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            {application.selectedProgram} · {application.faculty}
+            {application.hasProgram === false
+              ? t("noProgramYet")
+              : `${application.selectedProgram} · ${application.faculty}`}
           </p>
         </div>
 
@@ -206,13 +208,13 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
         <SummaryItem
           icon={GraduationCap}
           label={messagesT("admin.applicationDetails.page.div2")}
-          value={application.selectedProgram}
+          value={application.hasProgram === false ? messagesT("admin.applicationWorkflow.noProgramYet") : application.selectedProgram}
         />
 
         <SummaryItem
           icon={FileText}
           label={messagesT("programsDetails.faculty")}
-          value={application.faculty}
+          value={application.hasProgram === false ? "—" : application.faculty}
         />
 
         <SummaryItem

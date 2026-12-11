@@ -2341,6 +2341,8 @@
       "resetFilters": "إلغاء التصفيات"
     },
     "applicationWorkflow": {
+      "noProgramYet": "لم يُختر برنامج بعد",
+      "decisionBlockedNoProgram": "لا يمكن اتخاذ قرار على الطلب قبل أن يختار الطالب برنامجاً.",
       "decisionReasonRequired": "اكتب سبب القرار قبل المتابعة.",
       "acceptReasonRequired": "سبب القبول مطلوب لقبول هذا الطلب.",
       "timelineTitle": "مسار تدقيق الطلب",

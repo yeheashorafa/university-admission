@@ -51,6 +51,9 @@ export function ApplicationWorkflowActions({
   const isAssignedToCurrentUser =
     String(application.assignedReviewerId) === String(currentUser?.id);
 
+  // A decision needs the student's program; a draft without one cannot be decided on.
+  const hasProgram = application.hasProgram !== false;
+
   const showEmployeeActions =
     isEmployee &&
     (status === "under_review" || status === "returned_to_employee") &&
@@ -245,7 +248,13 @@ export function ApplicationWorkflowActions({
         className="mt-5 min-h-[120px] w-full rounded-[18px] border border-input bg-background p-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
       />
 
-      {showDepartmentHeadActions && !note.trim() && (
+      {!hasProgram && (
+        <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+          {t("decisionBlockedNoProgram")}
+        </p>
+      )}
+
+      {showDepartmentHeadActions && hasProgram && !note.trim() && (
         <p role="alert" className="mt-2 text-xs font-medium text-destructive">
           {t("acceptReasonRequired")}
         </p>
@@ -256,7 +265,7 @@ export function ApplicationWorkflowActions({
           <>
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !hasProgram}
               onClick={handleEmployeeAccept}
               className="h-11 rounded-[16px] border border-primary/40 bg-primary/10 text-sm font-bold text-primary transition hover:bg-primary/15 disabled:opacity-50"
             >
@@ -265,7 +274,7 @@ export function ApplicationWorkflowActions({
             
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !hasProgram}
               onClick={handleEmployeeForward}
               className="h-11 rounded-[16px] border border-secondary/40 bg-secondary/10 text-sm font-bold text-secondary transition hover:bg-secondary/15 disabled:opacity-50"
             >
@@ -274,7 +283,7 @@ export function ApplicationWorkflowActions({
 
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !hasProgram}
               onClick={handleEmployeeRequestRevision}
               className="h-11 rounded-[16px] border border-warning/40 bg-warning/10 text-sm font-bold text-warning transition hover:bg-warning/15 disabled:opacity-50"
             >
@@ -287,7 +296,7 @@ export function ApplicationWorkflowActions({
           <>
             <button
               type="button"
-              disabled={isSubmitting || !note.trim()}
+              disabled={isSubmitting || !hasProgram || !note.trim()}
               onClick={handleHeadAccept}
               className="h-11 rounded-[16px] bg-secondary text-sm font-bold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50"
             >
@@ -296,7 +305,7 @@ export function ApplicationWorkflowActions({
 
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !hasProgram}
               onClick={handleHeadReject}
               className="h-11 rounded-[16px] bg-destructive text-sm font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:opacity-50"
             >

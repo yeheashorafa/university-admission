@@ -2202,3 +2202,76 @@ test("a chosen program keeps its name when the displayed faculty does not list i
   assert.match(named, /Software Engineering/);
   assert.doesNotMatch(named, /Program ID 42/);
 });
+
+test("a draft without a program shows 'no program selected yet' instead of empty values or a crash", () => {
+  const draft = mapBackendApplicationToWorkflowApplication({
+    id: 90,
+    application_number: "APP-00000090",
+    status: "draft",
+    program: null,
+    selected_program: null,
+    program_id: null,
+    preferences: [],
+    applicant: { name: "Draft Student" },
+  } as unknown as Parameters<typeof mapBackendApplicationToWorkflowApplication>[0]);
+
+  assert.equal(draft.hasProgram, false);
+
+  const ar = renderWithProviders(React.createElement(ApplicationSummaryCard, { application: draft }), { locale: "ar" });
+  assert.ok(ar.includes("لم يُختر برنامج بعد"));
+  assert.doesNotMatch(ar, /— · —/);
+
+  const en = renderWithProviders(React.createElement(ApplicationSummaryCard, { application: draft }), { locale: "en" });
+  assert.ok(en.includes("No program selected yet"));
+
+  const withProgram = mapBackendApplicationToWorkflowApplication({
+    id: 91,
+    status: "under_review",
+    program: { id: 1, name_ar: "الحوسبة", name_en: "Computing" },
+  } as unknown as Parameters<typeof mapBackendApplicationToWorkflowApplication>[0]);
+  assert.equal(withProgram.hasProgram, true);
+});
+
+test("decision buttons are disabled with a reason when the application has no program", () => {
+  const render = (props: Record<string, unknown>) =>
+    renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(ApplicationWorkflowActions, props as unknown as Parameters<typeof ApplicationWorkflowActions>[0]),
+      ),
+      { locale: "en" },
+    );
+  const noProgram = enMessages.admin.applicationWorkflow.decisionBlockedNoProgram;
+
+  const cases = [
+    { role: userRoles.admissionEmployee, status: "under_review", currentUser: { id: 5 }, assignedReviewerId: 5 },
+    { role: userRoles.departmentHead, status: "forwarded_to_department_head", currentUser: { id: 5 }, assignedReviewerId: 5 },
+  ];
+  for (const c of cases) {
+    const markup = render({
+      role: c.role,
+      currentUser: c.currentUser,
+      application: { id: "7", currentStatus: c.status, assignedReviewerId: c.assignedReviewerId, hasProgram: false },
+    });
+    const buttons = markup.match(/<button[^>]*>/g) ?? [];
+    assert.ok(buttons.length >= 2, `${c.role}: decision buttons rendered`);
+    assert.ok(buttons.every((b) => b.includes('disabled=""')), `${c.role}: every decision button is disabled`);
+    assert.ok(markup.includes(noProgram));
+
+    const enabled = render({
+      role: c.role,
+      currentUser: c.currentUser,
+      application: { id: "7", currentStatus: c.status, assignedReviewerId: c.assignedReviewerId, hasProgram: true },
+    });
+    assert.ok(!enabled.includes(noProgram));
+  }
+
+  // A draft never shows decision buttons at all.
+  const draft = render({
+    role: userRoles.admissionEmployee,
+    currentUser: { id: 5 },
+    application: { id: "7", currentStatus: "draft", assignedReviewerId: 5, hasProgram: false },
+  });
+  assert.doesNotMatch(draft, /<button/);
+});

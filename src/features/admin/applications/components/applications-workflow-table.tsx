@@ -154,12 +154,20 @@ export function ApplicationsWorkflowTable({
                   </td>
 
                   <td className="px-4 py-4">
-                    <p className="font-bold text-foreground">
-                      {application.selectedProgram}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {application.faculty}
-                    </p>
+                    {application.hasProgram === false ? (
+                      <p className="text-sm font-medium text-muted-foreground">
+                        {workflowT("noProgramYet")}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="font-bold text-foreground">
+                          {application.selectedProgram}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {application.faculty}
+                        </p>
+                      </>
+                    )}
                   </td>
 
                   <td className="px-4 py-4 font-bold text-foreground">

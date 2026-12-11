@@ -135,7 +135,9 @@ function ManualReviewApplicationCard({
           </h3>
 
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            {application.selectedProgram} · {application.faculty}
+            {application.hasProgram === false
+              ? workflowT("noProgramYet")
+              : `${application.selectedProgram} · ${application.faculty}`}
           </p>
         </div>
       </div>
@@ -202,4 +204,4 @@ function InfoItem({ icon: Icon, label, value }: InfoItemProps) {
     </div>
   );
 }
-
+

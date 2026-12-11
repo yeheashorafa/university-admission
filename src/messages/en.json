@@ -2341,6 +2341,8 @@
       "resetFilters": "Reset Filters"
     },
     "applicationWorkflow": {
+      "noProgramYet": "No program selected yet",
+      "decisionBlockedNoProgram": "A decision cannot be made until the student has selected a program.",
       "decisionReasonRequired": "Enter a reason for the decision before continuing.",
       "acceptReasonRequired": "A reason is required to accept this application.",
       "timelineTitle": "Application Review Workflow",

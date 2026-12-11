@@ -15,6 +15,8 @@ export type WorkflowApplication = {
   nationalId: string;
   studentSchoolId?: string;
   selectedProgram: string;
+  /** False for a draft whose student has not chosen a program yet (program_id is null). */
+  hasProgram?: boolean;
   admissionCycle?: string;
   faculty: string;
   average: string;
@@ -320,6 +322,7 @@ export function mapBackendApplicationToWorkflowApplication(
       studentPhone: "—",
       nationalId: "—",
       selectedProgram: "—",
+      hasProgram: false,
       admissionCycle: "—",
       faculty: "—",
       average: "—",
@@ -536,6 +539,7 @@ export function mapBackendApplicationToWorkflowApplication(
     nationalId,
     studentSchoolId,
     selectedProgram,
+    hasProgram: selectedProgram !== "—",
     admissionCycle,
     faculty,
     average,
