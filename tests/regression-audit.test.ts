@@ -52,6 +52,7 @@ import {
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 import { ApplicationSummaryCard } from "../src/features/admin/application-details/page";
 import { RoleGuard } from "../src/components/auth/role-guard";
+import { DataState } from "../src/components/common/data-state";
 import { StudentGuard } from "../src/components/auth/student-guard";
 import { StudentLayout } from "../src/components/layouts/student-layout";
 import { DocumentTypesPage } from "../src/features/admin/document-types/page";
@@ -2385,4 +2386,68 @@ test("the student navbar and footer are not rendered before the guard passes", (
     assert.doesNotMatch(markup, /STUDENT_PAGE_CONTENT/);
     assert.doesNotMatch(markup, /<nav|<footer|<header/);
   }
+});
+
+
+function renderDataState(props: Partial<React.ComponentProps<typeof DataState<unknown[]>>>, locale = "en") {
+  return renderWithProviders(
+    React.createElement(
+      DataState<unknown[]>,
+      {
+        isLoading: false,
+        isError: false,
+        data: undefined,
+        emptyTitle: "NOTHING_HERE",
+        emptyDescription: "EMPTY_DESCRIPTION",
+        ...props,
+      },
+      React.createElement("p", null, "THE_DATA"),
+    ),
+    { locale },
+  );
+}
+
+test("DataState shows a skeleton while loading, never the empty state", () => {
+  const html = renderDataState({ isLoading: true, data: undefined });
+  assert.match(html, /aria-busy="true"/);
+  assert.doesNotMatch(html, /NOTHING_HERE|THE_DATA|We could not load/);
+  // A page that derives its list with `?? []` passes an empty array while loading: still a skeleton.
+  const derived = renderDataState({ isLoading: true, data: [] as unknown[] });
+  assert.match(derived, /aria-busy="true"/);
+  assert.doesNotMatch(derived, /NOTHING_HERE/);
+  // With rows already on screen, a background refresh keeps them instead of showing a skeleton.
+  const refreshing = renderDataState({ isLoading: true, data: [1] });
+  assert.match(refreshing, /THE_DATA/);
+  assert.doesNotMatch(refreshing, /aria-busy/);
+});
+
+test("DataState shows an error with a retry button when the request failed", () => {
+  const en = renderDataState({ isError: true, data: undefined, onRetry: () => {} });
+  assert.match(en, /role="alert"/);
+  // An empty derived list on error is still an error, not "no results".
+  assert.match(renderDataState({ isError: true, data: [] as unknown[], onRetry: () => {} }), /We could not load this data/);
+  assert.match(en, /We could not load this data/);
+  assert.match(en, /Try again/);
+  assert.doesNotMatch(en, /NOTHING_HERE/);
+  assert.match(renderDataState({ isError: true, data: undefined, onRetry: () => {} }, "ar"), /إعادة المحاولة/);
+  // No retry button when no handler is given.
+  assert.doesNotMatch(renderDataState({ isError: true, data: undefined }), /<button/);
+});
+
+test("DataState shows empty only after loading finished without an error", () => {
+  const empty = renderDataState({ data: [] });
+  assert.match(empty, /NOTHING_HERE/);
+  assert.match(empty, /EMPTY_DESCRIPTION/);
+  assert.doesNotMatch(empty, /aria-busy|role="alert"/);
+
+  assert.match(renderDataState({ data: undefined }), /NOTHING_HERE/);
+  const custom = renderDataState({ data: [1], isEmpty: () => true });
+  assert.match(custom, /NOTHING_HERE/);
+});
+
+test("DataState renders its children when there is data, even if a refresh failed", () => {
+  assert.match(renderDataState({ data: [1, 2] }), /THE_DATA/);
+  const stale = renderDataState({ data: [1], isError: true });
+  assert.match(stale, /THE_DATA/);
+  assert.doesNotMatch(stale, /role="alert"/);
 });

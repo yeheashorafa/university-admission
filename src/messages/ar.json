@@ -95,6 +95,12 @@
     "saveError": "تعذّر تحديث الموافقة. يرجى المحاولة مجدداً."
   },
   "common": {
+    "dataState": {
+      "loading": "جارٍ تحميل البيانات",
+      "errorTitle": "تعذّر تحميل هذه البيانات",
+      "errorDescription": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+      "retry": "إعادة المحاولة"
+    },
     "account": "الحساب",
     "createStudentAccount": "إنشاء حساب طالب",
     "invalidCredentials": "بيانات الدخول غير صحيحة",

@@ -95,6 +95,12 @@
     "saveError": "Could not update your consent. Please try again."
   },
   "common": {
+    "dataState": {
+      "loading": "Loading data",
+      "errorTitle": "We could not load this data",
+      "errorDescription": "Check your connection and try again.",
+      "retry": "Try again"
+    },
     "account": "Account",
     "createStudentAccount": "Create Student Account",
     "invalidCredentials": "Invalid login credentials",
