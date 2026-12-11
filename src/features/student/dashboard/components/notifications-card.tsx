@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { routes, withLocale } from "@/constants/routes";
+import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
+import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 
 export function NotificationsCard() {
@@ -11,7 +13,9 @@ export function NotificationsCard() {
   const t = useTranslations("dashboard");
   const locale = useLocale();
 
-  const { data: notifications } = useMyNotificationsQuery();
+  const { data: notifications, isPending, isError, error, refetch } = useMyNotificationsQuery();
+  const dataT = useTranslations("common.dataState");
+  const needsVerification = useStudentNeedsVerification(error);
   const list = notifications?.slice(0, 3) || [];
   const unreadCount = notifications?.filter((n) => !n.readAt && !n.read_at).length || 0;
 
@@ -30,7 +34,20 @@ export function NotificationsCard() {
         )}
       </div>
 
-      {list.length === 0 ? (
+      {needsVerification ? (
+        <VerificationRequired />
+      ) : isPending ? (
+        <div role="status" aria-busy="true">
+          <ListSkeleton items={3} />
+        </div>
+      ) : isError ? (
+        <div role="alert" className="space-y-2 rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+          <p>{dataT("errorTitle")}</p>
+          <button type="button" onClick={() => void refetch()} className="font-bold text-primary underline">
+            {dataT("retry")}
+          </button>
+        </div>
+      ) : list.length === 0 ? (
         <div className="p-4 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
           {messagesT("dashboard.notificationsCard.div1")}
         </div>

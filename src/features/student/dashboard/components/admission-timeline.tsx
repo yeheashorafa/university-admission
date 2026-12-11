@@ -4,13 +4,17 @@ import { useTranslations } from "next-intl";
 import { GitCommitHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
+import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
+import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { BACKEND_STATUS_MAP } from "@/lib/adapters/status-adapter";
 
 export function AdmissionTimeline() {
   const messagesT = useTranslations();
   const t = useTranslations("dashboard");
 
-  const { data: applications } = useStudentApplicationsQuery();
+  const { data: applications, isPending, isError, error, refetch } = useStudentApplicationsQuery();
+  const dataT = useTranslations("common.dataState");
+  const needsVerification = useStudentNeedsVerification(error);
   const activeApp = applications?.[0];
   const currentStatus = activeApp?.status || "draft";
   const stepIndex = BACKEND_STATUS_MAP[currentStatus]?.stepIndex ?? 0;
@@ -29,6 +33,20 @@ export function AdmissionTimeline() {
         {t("admissionJourney")}
       </h2>
 
+      {needsVerification ? (
+        <VerificationRequired />
+      ) : isPending ? (
+        <div role="status" aria-busy="true">
+          <ListSkeleton items={4} />
+        </div>
+      ) : isError ? (
+        <div role="alert" className="space-y-2 text-center text-sm text-muted-foreground">
+          <p>{dataT("errorTitle")}</p>
+          <button type="button" onClick={() => void refetch()} className="font-bold text-primary underline">
+            {dataT("retry")}
+          </button>
+        </div>
+      ) : (
       <div className="relative ms-3 space-y-7 border-s-2 border-border ps-6">
         {timelineSteps.map((item) => (
           <div key={item.title} className="relative">
@@ -54,6 +72,7 @@ export function AdmissionTimeline() {
           </div>
         ))}
       </div>
+      )}
     </section>
   );
 }

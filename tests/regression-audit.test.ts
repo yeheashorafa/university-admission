@@ -59,6 +59,11 @@ import { AdminBranchesTable } from "../src/features/admin/branches/components/ad
 import { AdmissionCyclesTable } from "../src/features/admin/admission-cycles/components/admission-cycles-table";
 import { AdminReportsPage } from "../src/features/admin/reports/page";
 import { AdminNotificationsPage } from "../src/features/admin/notifications/page";
+import { NotificationsList as StudentNotificationsList } from "../src/features/notifications/components/notifications-list";
+import { NotificationsCard } from "../src/features/student/dashboard/components/notifications-card";
+import { AdmissionTimeline } from "../src/features/student/dashboard/components/admission-timeline";
+import { VerificationRequired } from "../src/components/common/verification-required";
+import ErrorPage from "../src/app/[locale]/error";
 import { DataState } from "../src/components/common/data-state";
 import { StudentGuard } from "../src/components/auth/student-guard";
 import { StudentLayout } from "../src/components/layouts/student-layout";
@@ -2504,4 +2509,125 @@ test("admin reports and notifications pages start in loading instead of empty nu
   const notifications = wrap(React.createElement(AdminNotificationsPage));
   assert.match(notifications, /aria-busy="true"/);
   assert.doesNotMatch(notifications, /جاري التحميل|No notifications found/i);
+});
+
+
+function renderStudent(el: React.ReactElement, setup: (qc: QueryClient) => void, auth: CurrentAuthState, locale = "en") {
+  const qc = new QueryClient();
+  setup(qc);
+  const html = renderWithProviders(
+    React.createElement(
+      SearchParamsContext.Provider,
+      { value: new URLSearchParams() as never },
+      React.createElement(QueryClientProvider, { client: qc }, el),
+    ),
+    { locale, auth },
+  );
+  qc.clear();
+  return html;
+}
+
+test("student notifications, dashboard cards and timeline start in loading, never empty", () => {
+  const none = () => {};
+  const list = renderStudent(React.createElement(StudentNotificationsList), none, consentAuth);
+  assert.match(list, /aria-busy="true"/);
+  assert.doesNotMatch(list, /No notifications found/);
+  const card = renderStudent(React.createElement(NotificationsCard), none, consentAuth);
+  assert.match(card, /aria-busy="true"/);
+  assert.doesNotMatch(card, new RegExp(enMessages.dashboard.notificationsCard.div1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  const timeline = renderStudent(React.createElement(AdmissionTimeline), none, consentAuth);
+  assert.match(timeline, /aria-busy="true"/);
+});
+
+test("student notifications show a verification message for an unverified account, not 'no notifications'", () => {
+  const unverified = { ...consentAuth, user: { ...(consentAuth.user as object), is_verified: false } } as unknown as CurrentAuthState;
+  for (const locale of ["en", "ar"]) {
+    const html = renderStudent(React.createElement(StudentNotificationsList), () => {}, unverified, locale);
+    const msgs = locale === "ar" ? arMessages : enMessages;
+    assert.ok(html.includes(msgs.common.dataState.verificationTitle), `${locale}: verification title`);
+    assert.ok(!html.includes(msgs.notifications.notificationsList.p1), `${locale}: no empty message`);
+  }
+  const status = renderStudent(React.createElement(StatusPage, {}), () => {}, unverified);
+  assert.match(status, /Account verification required/);
+  assert.doesNotMatch(status, new RegExp(enMessages.studentStatusWorkflow.noApplications));
+  assert.match(renderWithProviders(React.createElement(VerificationRequired), { locale: "en" }), /role="alert"/);
+});
+
+test("status page starts in loading for a specific application id, not 'not found' or empty", () => {
+  const qc = new QueryClient();
+  const html = renderWithProviders(
+    React.createElement(
+      SearchParamsContext.Provider,
+      { value: new URLSearchParams("id=42") as never },
+      React.createElement(QueryClientProvider, { client: qc }, React.createElement(StatusPage, {})),
+    ),
+    { locale: "en", auth: consentAuth },
+  );
+  qc.clear();
+  assert.doesNotMatch(html, /Application not found/);
+  assert.doesNotMatch(html, new RegExp(enMessages.studentStatusWorkflow.noApplications));
+});
+
+test("global error page is translated in both locales", () => {
+  for (const locale of ["en", "ar"]) {
+    const msgs = (locale === "ar" ? arMessages : enMessages).errorPage;
+    const html = renderWithProviders(
+      React.createElement(ErrorPage, { error: Object.assign(new Error("x"), { digest: "abc" }), reset: () => {} }),
+      { locale },
+    );
+    for (const key of ["badge", "title", "retry", "home"] as const) {
+      assert.ok(html.includes(msgs[key]), `${locale}: ${key}`);
+    }
+    assert.ok(html.includes(`${msgs.errorId}: abc`));
+  }
+});
+
+// Queries are disabled (no token) so the SSR render shows the cached error state instead of refetching on mount.
+const noTokenAuth = { ...consentAuth, token: null } as unknown as CurrentAuthState;
+
+function failQuery(qc: QueryClient, key: readonly unknown[], error: Error) {
+  qc.getQueryCache()
+    .build(qc, { queryKey: key })
+    .setState({ status: "error", error, fetchStatus: "idle", errorUpdateCount: 1, errorUpdatedAt: Date.now() } as never);
+}
+
+test("student notifications separate a failed request (error + retry) from an empty list", () => {
+  const failed = renderStudent(
+    React.createElement(StudentNotificationsList),
+    (qc) => failQuery(qc, queryKeys.notifications.myNotifications({ type: undefined, status: undefined }), new ApiError("boom", { status: 500 })),
+    noTokenAuth,
+  );
+  assert.match(failed, /We could not load this data/);
+  assert.match(failed, /Try again/);
+  assert.doesNotMatch(failed, /No notifications found/);
+
+  const empty = renderStudent(
+    React.createElement(StudentNotificationsList),
+    (qc) => qc.setQueryData(queryKeys.notifications.myNotifications({ type: undefined, status: undefined }), []),
+    consentAuth,
+  );
+  assert.match(empty, /No notifications found/);
+  assert.doesNotMatch(empty, /We could not load this data/);
+});
+
+test("a 404 for a specific application shows 'application not found', other failures show retry", () => {
+  const render = (status: number) => {
+    const qc = new QueryClient();
+    failQuery(qc, queryKeys.student.applicationDetail("42"), new ApiError("x", { status }));
+    const html = renderWithProviders(
+      React.createElement(
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams("id=42") as never },
+        React.createElement(QueryClientProvider, { client: qc }, React.createElement(StatusPage, {})),
+      ),
+      { locale: "en", auth: noTokenAuth },
+    );
+    qc.clear();
+    return html;
+  };
+  const notFound = render(404);
+  assert.match(notFound, /Application not found/);
+  assert.doesNotMatch(notFound, new RegExp(enMessages.studentStatusWorkflow.noApplications));
+  const serverError = render(500);
+  assert.doesNotMatch(serverError, /Application not found/);
 });

@@ -96,6 +96,8 @@
   },
   "common": {
     "dataState": {
+      "verificationTitle": "Account verification required",
+      "verificationDescription": "Verify your account first, then your applications and notifications will appear here.",
       "empty": "No data to show",
       "loading": "Loading data",
       "errorTitle": "We could not load this data",
@@ -1770,7 +1772,17 @@
       "button2": "Delete document"
     }
   },
+  "errorPage": {
+    "badge": "Something went wrong",
+    "title": "We could not load this page",
+    "description": "An unexpected error occurred while loading the page. You can try again or return to the homepage.",
+    "errorId": "Error ID",
+    "retry": "Try Again",
+    "home": "Back to Home"
+  },
   "studentStatusWorkflow": {
+    "notFoundTitle": "Application not found",
+    "notFoundDescription": "This application does not exist or does not belong to your account.",
     "badge": "Admission Application Tracking",
     "title": "Your Application Status",
     "description": "Follow the stages of your admission application from submission to the final decision.",

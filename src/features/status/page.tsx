@@ -10,6 +10,8 @@ import { StudentStatusSummary } from "./components/student-status-summary";
 import { StudentWorkflowTimeline } from "./components/student-workflow-timeline";
 import { StudentRequiredAction } from "./components/student-required-action";
 import { StatusEmptyState } from "./components/status-empty-state";
+import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
+import { extractApiError } from "@/lib/api/api-error";
 import { APP_TIME_ZONE } from "@/lib/datetime";
 import { useStudentApplicationsQuery, useStudentApplicationDetailsQuery } from "@/hooks/queries/use-application-queries";
 import type { WorkflowApplication } from "@/features/admin/applications/data/applications-workflow.data";
@@ -26,15 +28,23 @@ export function StatusPage({ applicationId }: StatusPageProps) {
   const searchParams = useSearchParams();
   const targetId = applicationId ?? searchParams?.get("id") ?? undefined;
 
-  const { data: detailApp, isLoading: loadingDetail } = useStudentApplicationDetailsQuery(targetId);
-  const { data: appsList, isLoading: loadingList, isError, refetch } = useStudentApplicationsQuery();
+  const detailQuery = useStudentApplicationDetailsQuery(targetId);
+  const listQuery = useStudentApplicationsQuery();
+  const detailApp = detailQuery.data;
+  const appsList = listQuery.data;
+  const activeQuery = targetId ? detailQuery : listQuery;
+  const needsVerification = useStudentNeedsVerification(activeQuery.error);
+  const isNotFound = Boolean(targetId) && detailQuery.isError && extractApiError(detailQuery.error).status === 404;
+  const isError = activeQuery.isError && !isNotFound;
+  const refetch = () => void activeQuery.refetch();
 
   const liveApp = targetId
     ? detailApp && isStatusApplicationVisible(detailApp.status)
       ? detailApp
       : null
     : selectVisibleStatusApplication(appsList);
-  const isLoading = loadingDetail || loadingList;
+  // isPending (not isLoading) so a not-yet-enabled query shows the skeleton, never the empty state.
+  const isLoading = activeQuery.isPending && !needsVerification;
 
   const notAvailable = t("notAvailable");
 
@@ -88,6 +98,13 @@ export function StatusPage({ applicationId }: StatusPageProps) {
               </div>
             </div>
           </div>
+        ) : needsVerification ? (
+          <VerificationRequired />
+        ) : isNotFound ? (
+          <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center space-y-2">
+            <h2 className="text-xl font-bold text-primary">{t("notFoundTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("notFoundDescription")}</p>
+          </div>
         ) : isError ? (
           <div className="rounded-2xl border border-red-200 bg-red-50/50 p-6 text-center space-y-3">
             <AlertTriangle className="size-8 text-red-500 mx-auto" />
@@ -99,7 +116,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             </p>
             <button
               type="button"
-              onClick={() => refetch()}
+              onClick={refetch}
               className="inline-flex h-9 items-center justify-center rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
             >
               {t("retry")}
