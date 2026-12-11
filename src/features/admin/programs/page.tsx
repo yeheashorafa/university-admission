@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { AdminProgramsHeader } from "./components/admin-programs-header";
 import { AdminProgramsStats } from "./components/admin-programs-stats";
@@ -214,7 +212,7 @@ export function AdminProgramsPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminPrograms}>
+    <>
       <div className="flex flex-col gap-8">
         <AdminProgramsHeader onAddProgram={handleOpenCreate} />
 
@@ -265,6 +263,6 @@ export function AdminProgramsPage() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmitProgram}
       />
-    </AdminLayout>
+    </>
   );
 }

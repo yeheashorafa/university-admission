@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useAdminAiProvidersQuery, useCreateAiProviderMutation, useUpdateAiProviderMutation } from "@/hooks/queries/use-admin-ai-providers-queries";
 import type { AiProvider } from "@/services/admin-ai-providers.service";
 import { AiProviderForm } from "./form";
@@ -24,7 +22,7 @@ export function AiProvidersPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminAiProviders}>
+    <>
       <div className="space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{t("title")}</h1>
@@ -61,6 +59,6 @@ export function AiProvidersPage() {
             renderActions={(item, active) => <AiProviderRowActions provider={item} active={active} />} />
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

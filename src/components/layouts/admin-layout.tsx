@@ -1,18 +1,26 @@
+"use client";
+
 import { AdminSidebar } from "@/components/layouts/admin-sidebar";
-import { routes } from "@/constants/routes";
+import { getAdminActivePath } from "@/components/layouts/active-path";
 import { CompleteProfileAlert } from "@/components/shared/complete-profile-alert";
+import { useCurrentAuth } from "@/hooks/use-current-auth";
+import { usePathname } from "@/i18n/navigation";
+
 type AdminLayoutProps = {
   children: React.ReactNode;
-  activePath?: string;
 };
 
-export function AdminLayout({
-  children,
-  activePath = routes.admin,
-}: AdminLayoutProps) {
+/**
+ * Shell for every admin page. It is rendered once by app/[locale]/admin/layout.tsx,
+ * so the sidebar stays mounted while navigating between admin pages.
+ */
+export function AdminLayout({ children }: AdminLayoutProps) {
+  const pathname = usePathname();
+  const { role } = useCurrentAuth();
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <AdminSidebar activePath={activePath} />
+      <AdminSidebar activePath={getAdminActivePath(pathname, role)} />
 
       <main className="min-h-screen w-full md:ps-72">
         <div className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-10 md:py-10">

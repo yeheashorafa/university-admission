@@ -3,8 +3,6 @@
 import { useMemo } from "react";
 import Swal from "sweetalert2";
 import { useTranslations } from "next-intl";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
   useAdminNotificationsQuery,
@@ -135,7 +133,7 @@ export function AdminNotificationsPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminNotifications}>
+    <>
       <div className="flex flex-col gap-8">
         <AdminNotificationsHeader />
 
@@ -157,6 +155,6 @@ export function AdminNotificationsPage() {
           </section>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

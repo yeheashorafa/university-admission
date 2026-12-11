@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { userRoles } from "@/constants/roles";
 import {
@@ -62,7 +60,7 @@ export function AdminManualReviewPage() {
   }, [rawApplications, isHead, isEmployee]);
 
   return (
-    <AdminLayout activePath={routes.adminManualReview}>
+    <>
       <div className="flex flex-col gap-6">
         <ManualReviewHeader
           totalApplications={reviewApplications.length}
@@ -96,6 +94,6 @@ export function AdminManualReviewPage() {
           />
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

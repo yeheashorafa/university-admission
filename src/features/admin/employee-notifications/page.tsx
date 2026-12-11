@@ -3,8 +3,6 @@
 import { useMemo } from "react";
 import Swal from "sweetalert2";
 import { useTranslations } from "next-intl";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import {
   useEmployeeNotificationsQuery,
   useMarkEmployeeNotificationAsReadMutation,
@@ -93,7 +91,7 @@ export function EmployeeNotificationsPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminEmployeeNotifications}>
+    <>
       <div className="flex flex-col gap-8">
         <AdminNotificationsHeader />
 
@@ -115,6 +113,6 @@ export function EmployeeNotificationsPage() {
           </section>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -5,8 +5,6 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Users } from "lucide-react";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { AdminUsersHeader } from "./components/admin-users-header";
 import { UsersStats } from "./components/users-stats";
@@ -32,7 +30,7 @@ function DepartmentHeadUsersPendingView() {
   const t = useTranslations("admin");
 
   return (
-    <AdminLayout activePath={routes.adminUsers}>
+    <>
       <div className="flex flex-col gap-8">
         <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-3">
@@ -70,7 +68,7 @@ function DepartmentHeadUsersPendingView() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }
 
@@ -234,7 +232,7 @@ function SuperAdminUsersContent() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminUsers}>
+    <>
       <div className="flex flex-col gap-8">
         <AdminUsersHeader onAddUser={handleOpenCreate} />
 
@@ -289,7 +287,7 @@ function SuperAdminUsersContent() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmitUser}
       />
-    </AdminLayout>
+    </>
   );
 }
 

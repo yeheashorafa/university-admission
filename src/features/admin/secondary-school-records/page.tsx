@@ -14,7 +14,6 @@ import {
   FileCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes, withLocale } from "@/constants/routes";
 import { useImportSecondarySchoolRecordsMutation } from "@/hooks/queries/use-admin-secondary-school-records-queries";
 import { extractApiError } from "@/lib/api/api-error";
@@ -126,7 +125,7 @@ export function AdminSecondarySchoolRecordsPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminSecondarySchoolRecords}>
+    <>
       <div className="mx-auto max-w-4xl space-y-8">
         {/* Header */}
         <div className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-[0px_10px_35px_rgba(0,77,64,0.05)]">
@@ -292,6 +291,6 @@ export function AdminSecondarySchoolRecordsPage() {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

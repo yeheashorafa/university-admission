@@ -37,8 +37,8 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  // Every admin page mounts its own layout, so the sidebar remounts on navigation.
-  // Persist the nav scroll position to keep it where the user left it.
+  // The sidebar lives in the admin layout and stays mounted across admin pages.
+  // Still persisted for full reloads and language switches, which do remount it.
   const navRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {

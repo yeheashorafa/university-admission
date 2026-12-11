@@ -3,9 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
 import { Skeleton } from "@/components/ui/skeleton";
-import { routes } from "@/constants/routes";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { DocumentTypesHeader } from "./components/document-types-header";
@@ -163,7 +161,7 @@ export function DocumentTypesPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminDocumentTypes}>
+    <>
       <div className="flex flex-col gap-8">
         <DocumentTypesHeader onAddDocumentType={handleOpenCreate} />
 
@@ -223,6 +221,6 @@ export function DocumentTypesPage() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmitDocumentType}
       />
-    </AdminLayout>
+    </>
   );
 }

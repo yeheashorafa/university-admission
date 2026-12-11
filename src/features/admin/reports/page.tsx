@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useAdminApplicationsQuery } from "@/hooks/queries/use-admin-queries";
 import { useAdminReportsQuery } from "@/hooks/queries/use-admin-reports-queries";
 import {
@@ -41,7 +39,7 @@ export function AdminReportsPage() {
   }, [applications, reports]);
 
   return (
-    <AdminLayout activePath={routes.adminReports}>
+    <>
       <div className="flex flex-col gap-8">
         <ReportsHeader />
         
@@ -71,6 +69,6 @@ export function AdminReportsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

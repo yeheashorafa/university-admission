@@ -12,8 +12,6 @@ import {
   GraduationCap,
   Percent,
 } from "lucide-react";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import {
@@ -36,11 +34,6 @@ export function AdminApplicationDetailsPage({
   applicationId,
 }: AdminApplicationDetailsPageProps) {
   const { role, user } = useCurrentAuth();
-  const activeSidebarPath =
-    role === userRoles.admissionEmployee
-      ? routes.adminManualReview
-      : routes.adminApplications;
-
   const { data: apiApp, isLoading, isError } = useAdminApplicationDetailsQuery(applicationId);
 
   const employeeComments =
@@ -55,18 +48,18 @@ export function AdminApplicationDetailsPage({
 
   if (isLoading) {
     return (
-      <AdminLayout activePath={activeSidebarPath}>
+      <>
         <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm font-bold text-muted-foreground">جاري تحميل تفاصيل الطلب...</p>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   if (isError || !initialApplication) {
     return (
-      <AdminLayout activePath={activeSidebarPath}>
+      <>
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center">
           <AlertCircle className="size-10 text-destructive" />
           <h2 className="text-lg font-bold text-destructive">عفواً، تعذر العثور على الطلب المطلوب</h2>
@@ -74,12 +67,12 @@ export function AdminApplicationDetailsPage({
             الطلب رقم ({applicationId}) غير موجود أو لا تملك الصلاحية الكافية لعرض تفاصيله.
           </p>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout activePath={activeSidebarPath}>
+    <>
       <div className="flex flex-col gap-6">
         <ApplicationDetailsHeader application={initialApplication} />
 
@@ -122,7 +115,7 @@ export function AdminApplicationDetailsPage({
           </aside>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }
 

@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useAdminAdmissionCyclesQuery } from "@/hooks/queries/use-admin-queries";
 import type { AdminAdmissionCycle } from "@/services/admin.service";
 import { AdmissionCyclesHeader } from "./components/admission-cycles-header";
@@ -58,7 +56,7 @@ export function AdminAdmissionCyclesPage() {
     "h-10 rounded-lg border border-border bg-background px-3 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
   return (
-    <AdminLayout activePath={routes.adminAdmissionCycles}>
+    <>
       <div className="flex flex-col gap-8">
         <AdmissionCyclesHeader
           onCreateCycle={() => {
@@ -132,6 +130,6 @@ export function AdminAdmissionCyclesPage() {
         cycle={cycleToDelete}
         onClose={() => setCycleToDelete(null)}
       />
-    </AdminLayout>
+    </>
   );
 }

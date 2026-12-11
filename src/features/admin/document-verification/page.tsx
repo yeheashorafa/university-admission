@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle } from "lucide-react";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { DocumentVerificationHeader } from "./components/document-verification-header";
 import { VerificationQueue } from "./components/verification-queue";
 import { DocumentComparisonPanel } from "./components/document-comparison-panel";
@@ -190,7 +188,7 @@ export function AdminDocumentVerificationPage({
   }
 
   return (
-    <AdminLayout activePath={routes.adminDocumentVerification}>
+    <>
       <div className="flex flex-col gap-8">
         <DocumentVerificationHeader />
 
@@ -237,7 +235,7 @@ export function AdminDocumentVerificationPage({
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }
 

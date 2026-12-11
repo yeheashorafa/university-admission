@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { TableSkeleton } from "@/components/common/loading/table-skeleton";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { userRoles } from "@/constants/roles";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
@@ -85,7 +83,7 @@ export function AdminApplicationsPage() {
   }, [rawApps, isEmployee, isHead, debouncedSearch, role]);
 
   return (
-    <AdminLayout activePath={routes.adminApplications}>
+    <>
       <div className="flex flex-col gap-6">
         <ApplicationsWorkflowHeader
           applications={applications}
@@ -122,6 +120,6 @@ export function AdminApplicationsPage() {
           />
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

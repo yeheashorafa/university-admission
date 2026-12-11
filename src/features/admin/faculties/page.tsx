@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { FacultiesHeader } from "./components/faculties-header";
@@ -176,7 +174,7 @@ export function FacultiesPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminFaculties}>
+    <>
       <div className="flex flex-col gap-8">
         <FacultiesHeader onAddFaculty={handleOpenCreate} />
 
@@ -224,6 +222,6 @@ export function FacultiesPage() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmitFaculty}
       />
-    </AdminLayout>
+    </>
   );
 }

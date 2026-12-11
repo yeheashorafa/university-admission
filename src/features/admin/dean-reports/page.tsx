@@ -3,8 +3,6 @@
 import { useTranslations } from "next-intl";
 
 import { useState } from "react";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
 import { ReportsFilterBar } from "@/features/admin/reports/components/reports-filter-bar";
 import { useDeanReportsQuery } from "@/hooks/queries/use-dean-reports-queries";
@@ -58,7 +56,7 @@ export function DeanReportsPage() {
   const avgMinutesInReview = reviewMinutes == null ? null : Math.round(reviewMinutes);
 
   return (
-    <AdminLayout activePath={routes.adminDeanReports}>
+    <>
       <div className="flex flex-col gap-8">
         <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-3">
@@ -174,6 +172,6 @@ export function DeanReportsPage() {
           </>
         ) : null}
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -10,8 +10,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ServerPagination } from "@/components/admin/server-pagination";
 import { useTranslations } from "next-intl";
 import type { AdminBranch } from "@/services/admin-branches.service";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 
 export function AdminBranchesPage() {
   const t = useTranslations("admin.branches");
@@ -31,7 +29,7 @@ export function AdminBranchesPage() {
   const [branchToDelete, setBranchToDelete] = useState<AdminBranch | null>(null);
 
   return (
-    <AdminLayout activePath={routes.adminBranches}>
+    <>
       <div className="space-y-6">
       <AdminBranchesHeader
         searchQuery={searchQuery}
@@ -83,6 +81,6 @@ export function AdminBranchesPage() {
         branch={branchToDelete}
       />
     </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
-import { AdminLayout } from "@/components/layouts/admin-layout";
-import { routes } from "@/constants/routes";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { ApplicationTypesHeader } from "./components/application-types-header";
@@ -176,7 +174,7 @@ export function ApplicationTypesPage() {
   }
 
   return (
-    <AdminLayout activePath={routes.adminApplicationTypes}>
+    <>
       <div className="flex flex-col gap-8">
         <ApplicationTypesHeader />
 
@@ -224,6 +222,6 @@ export function ApplicationTypesPage() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmitApplicationType}
       />
-    </AdminLayout>
+    </>
   );
 }

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AdminLayout } from "@/components/layouts/admin-layout";
 import { routes } from "@/constants/routes";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
@@ -109,7 +108,7 @@ export function AdminProgramFormPage({
     (programQuery.isAuthHydrated && !programQuery.isEnabled);
 
   return (
-    <AdminLayout activePath={routes.adminPrograms}>
+    <>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         {mode === "edit" && isLoadingProgram ? (
           <div className="rounded-2xl border border-border bg-card py-20 text-center text-muted-foreground">
@@ -136,6 +135,6 @@ export function AdminProgramFormPage({
           />
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }
