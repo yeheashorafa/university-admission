@@ -64,6 +64,7 @@ import { NotificationsCard } from "../src/features/student/dashboard/components/
 import { AdmissionTimeline } from "../src/features/student/dashboard/components/admission-timeline";
 import { VerificationRequired } from "../src/components/common/verification-required";
 import ErrorPage from "../src/app/[locale]/error";
+import { ErrorState, ErrorStateView } from "../src/components/common/error-state";
 import { DataState } from "../src/components/common/data-state";
 import { StudentGuard } from "../src/components/auth/student-guard";
 import { StudentLayout } from "../src/components/layouts/student-layout";
@@ -2630,4 +2631,42 @@ test("a 404 for a specific application shows 'application not found', other fail
   assert.doesNotMatch(notFound, new RegExp(enMessages.studentStatusWorkflow.noApplications));
   const serverError = render(500);
   assert.doesNotMatch(serverError, /Application not found/);
+});
+
+
+test("ErrorState renders its title, and a retry button only when onRetry is given", () => {
+  const withoutRetry = renderWithProviders(React.createElement(ErrorState, { title: "BOOM_TITLE", description: "BOOM_DESC" }), { locale: "en" });
+  assert.match(withoutRetry, /role="alert"/);
+  assert.match(withoutRetry, /BOOM_TITLE/);
+  assert.match(withoutRetry, /BOOM_DESC/);
+  assert.doesNotMatch(withoutRetry, /<button/);
+  assert.doesNotMatch(withoutRetry, /red-\d/);
+
+  const withRetry = renderWithProviders(React.createElement(ErrorState, { title: "BOOM_TITLE", onRetry: () => {} }), { locale: "ar" });
+  assert.match(withRetry, /<button/);
+  assert.match(withRetry, /إعادة المحاولة/);
+  const custom = renderWithProviders(React.createElement(ErrorState, { title: "T", onRetry: () => {}, retryLabel: "CUSTOM_LABEL" }), { locale: "en" });
+  assert.match(custom, /CUSTOM_LABEL/);
+});
+
+test("ErrorState calls onRetry when the button is pressed", () => {
+  let calls = 0;
+  const tree = ErrorStateView({ title: "T", retryLabel: "R", onRetry: () => { calls += 1; } });
+  const findButton = (node: unknown): { onClick?: () => void } | null => {
+    if (!node || typeof node !== "object") return null;
+    const el = node as { type?: unknown; props?: { children?: unknown; onClick?: () => void } };
+    if (el.type === "button") return el.props ?? null;
+    const children = el.props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = findButton(child);
+      if (found) return found;
+    }
+    return null;
+  };
+  const button = findButton(tree);
+  assert.ok(button?.onClick, "retry button is rendered with a click handler");
+  button.onClick();
+  button.onClick();
+  assert.equal(calls, 2);
+  assert.equal(findButton(ErrorStateView({ title: "T", retryLabel: "R" })), null);
 });
