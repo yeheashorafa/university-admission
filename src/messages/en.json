@@ -2158,7 +2158,18 @@
     },
     "deanDashboard": {
       "loading": "Loading dean dashboard...",
-      "error": "Failed to load dean dashboard."
+      "error": "Failed to load dean dashboard.",
+      "title": "Where applications are waiting",
+      "stagesScope": "All applications by their current status",
+      "stagesError": "Could not load the stage counts",
+      "overdue": "Applications stalled for over 7 days",
+      "overdueScope": "Under review or with the department head now",
+      "missing": "Not provided by the server",
+      "waiting": "Applications waiting for action",
+      "nothingWaiting": "No applications are waiting.",
+      "follow": "Follow up",
+      "totalScope": "Since the start, including drafts",
+      "sinceStart": "Since the start"
     },
     "reports": {
       "acceptanceTile": {

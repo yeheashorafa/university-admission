@@ -3964,3 +3964,57 @@ test("dean charts: no motion and no chart library", () => {
     assert.doesNotMatch(source, /transition-|animate-|duration-\d|recharts|chart\.js|d3-/, file);
   }
 });
+
+const renderDeanHome = (statistics: object | null, byStatus: object[] | null, locale = "ar") => {
+  const client = new QueryClient();
+  if (statistics) client.setQueryData(queryKeys.admin.deanDashboard, { statistics });
+  if (byStatus) client.setQueryData(["admissionDean", "byStatus", "2000-01-01"], byStatus);
+  return renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(DeanDashboard)),
+    {
+      locale,
+      auth: { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState,
+    },
+  );
+};
+const deanHomeStats = {
+  total_applications: 101, pending_applications: 102, under_review_applications: 103,
+  returned_for_revision_applications: 104, accepted_applications: 105, rejected_applications: 106,
+  total_programs: 107, total_faculties: 108, total_students: 109, total_users: 110,
+  pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 111, unknown: 0 },
+};
+const deanHomeStages = [
+  { label: "under_review", count: 9 },
+  { label: "forwarded_to_department_head", count: 4 },
+  { label: "accepted", count: 5 },
+];
+
+test("dean home: every dashboard figure is still shown, as sent", () => {
+  const html = renderDeanHome(deanHomeStats, deanHomeStages);
+  // Under review comes from the stage report, so the dashboard's copy of it is not repeated.
+  for (const value of [101, 102, 104, 105, 106, 107, 108, 109, 110, 111]) assert.ok(html.includes(`>${value}<`), String(value));
+  assert.ok(!html.includes(">103<"));
+  assert.ok(renderDeanHome(deanHomeStats, null).includes(">103<"));
+});
+
+test("dean home: what needs action comes first, with the pipeline and links to the follow-up screen", () => {
+  const html = renderDeanHome(deanHomeStats, deanHomeStages);
+  assert.ok(html.indexOf('data-zone="action"') < html.indexOf('data-zone="information"'));
+  assert.match(html, /data-stage="review" data-bottleneck="true"/);
+  assert.match(html, /text-7xl[^"]*text-destructive">111</);
+  const links = [...html.matchAll(/<a[^>]*href="\/ar\/admin\/dean-reports\/performance"[\s\S]*?<\/a>/g)].map(([link]) => link);
+  // Only stages that hold applications and wait on staff: not the empty one, not the final decision.
+  assert.equal(links.length, 2);
+  assert.ok(links[0].includes(arMessages.admin.deanReports.pipeline.head) && links[0].includes(">4<"));
+  assert.ok(links[1].includes(arMessages.admin.deanReports.pipeline.review) && links[1].includes(">9<"));
+  assert.equal((html.match(/<h2/g) ?? []).length, 1);
+  assert.doesNotMatch(html, / · |uppercase|shadow|animate-|transition|#[0-9a-fA-F]{6}/);
+});
+
+test("dean home: missing figures are not invented", () => {
+  const html = renderDeanHome({ total_applications: 3 }, []);
+  assert.match(html, /text-7xl[^"]*">—</);
+  assert.ok(html.includes(arMessages.admin.deanDashboard.missing));
+  assert.ok(html.includes(arMessages.admin.deanDashboard.nothingWaiting));
+  assert.ok(!html.includes(arMessages.admin.deanKpi.accepted));
+});
