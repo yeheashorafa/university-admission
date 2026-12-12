@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2, LogIn, Mail, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { routes, withLocale } from "@/constants/routes";
-import { extractApiError, getApiErrorMessage } from "@/lib/api/api-error";
+import { getLoginError, type LoginFieldErrors } from "../utils/login-error";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
@@ -27,6 +27,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
 
   function redirectByRole(role: string) {
     const targetRoute = getDashboardRouteByRole(role);
@@ -38,6 +39,7 @@ export function LoginForm() {
   async function handleSubmit(event: SubmitHandler) {
     event.preventDefault();
     setFormError(null);
+    setFieldErrors({});
 
     if (!email || !password) {
       const missingMsg = t("emailPasswordRequired");
@@ -63,12 +65,10 @@ export function LoginForm() {
 
       redirectByRole(user.role);
     } catch (error) {
-      const apiError = extractApiError(error);
-      const errorMessage =
-        apiError.status === 401
-          ? messagesT("common.invalidCredentials")
-          : getApiErrorMessage(error);
+      const { messageKey, fields } = getLoginError(error, { email, password });
+      const errorMessage = messagesT(messageKey);
 
+      setFieldErrors(fields);
       setFormError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -112,11 +112,22 @@ export function LoginForm() {
               id="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setFieldErrors((current) => ({ ...current, email: undefined }));
+              }}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
               placeholder="email address"
               className="h-12 w-full rounded-[16px] border border-input bg-card px-4 ps-10 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
+
+          {fieldErrors.email && (
+            <p id="email-error" className="mt-2 text-sm font-medium text-destructive">
+              {messagesT(fieldErrors.email)}
+            </p>
+          )}
         </div>
 
         <div>
@@ -143,7 +154,12 @@ export function LoginForm() {
               id="password"
               type={showPassword ? "text" : "password"}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setFieldErrors((current) => ({ ...current, password: undefined }));
+              }}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "password-error" : undefined}
               placeholder="Enter your password"
               className="h-12 w-full rounded-[16px] border border-input bg-card px-4 pe-11 ps-10 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
             />
@@ -161,6 +177,12 @@ export function LoginForm() {
               )}
             </button>
           </div>
+
+          {fieldErrors.password && (
+            <p id="password-error" className="mt-2 text-sm font-medium text-destructive">
+              {messagesT(fieldErrors.password)}
+            </p>
+          )}
         </div>
 
         <button

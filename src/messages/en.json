@@ -719,6 +719,15 @@
     "sending": "Sending...",
     "resetLinkSent": "If the account is eligible, a reset code has been sent.",
     "backToLogin": "Back to Login",
+    "loginErrors": {
+      "accountInactive": "Your account is inactive or disabled. Please contact the admissions office.",
+      "forbidden": "You are not allowed to sign in with this account.",
+      "invalidPassword": "Please check your password.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
+      "server": "A server error occurred. Please try again later.",
+      "network": "Could not connect to the server. Please check your internet connection.",
+      "unexpected": "An unexpected error occurred."
+    },
     "emailPasswordRequired": "Please enter both email and password.",
     "loggedInSuccessfully": "Logged in successfully.",
     "saveNewPassword": "Save New Password",

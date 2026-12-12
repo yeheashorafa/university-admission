@@ -3258,3 +3258,63 @@ test("contact step requires both email and mobile, marks them, and explains a mi
   assert.match(wizard, /if \(!email \|\| !mobile\) \{\s*toast\.error\(t\("steps\.contactData\.missingAccountContact"\)\);\s*return false;/, "a missing email or mobile blocks the step with the specific message");
   assert.match(wizard, /if \(!governorate \|\| !city \|\| !neighborhood\) \{\s*toast\.error\(t\("wizard\.requiredFields"\)\)/, "address fields keep the generic message");
 });
+
+test("login failures show translated, status-specific messages and never the server text", async () => {
+  const { getLoginError } = await import("../src/features/auth/login/utils/login-error");
+  const { ApiError, extractApiError } = await import("../src/lib/api/api-error");
+  const form = readFileSync(new URL("../src/features/auth/login/components/login-form.tsx", import.meta.url), "utf8");
+  const helper = readFileSync(new URL("../src/features/auth/login/utils/login-error.ts", import.meta.url), "utf8");
+
+  for (const status of [401, 403, 422, 429]) {
+    assert.match(helper, new RegExp(`status === ${status}\\b`), `${status} is handled`);
+  }
+  assert.match(helper, /status >= 500/);
+  assert.match(helper, /isNetworkError/);
+  assert.match(form, /getLoginError\(error, \{ email, password \}\)/);
+  assert.match(form, /fieldErrors\.email/);
+  assert.match(form, /fieldErrors\.password/);
+  assert.doesNotMatch(form, /getApiErrorMessage|\.message\b|console\./);
+
+  const values = { email: "a@b.co", password: "x" };
+  const cases: Array<[unknown, string]> = [
+    [new ApiError("raw", { status: 401 }), "common.invalidCredentials"],
+    [new ApiError("raw", { status: 403, data: { message: "Account inactive." } }), "auth.loginErrors.accountInactive"],
+    [new ApiError("raw", { status: 403 }), "auth.loginErrors.forbidden"],
+    [new ApiError("raw", { status: 429 }), "auth.loginErrors.tooManyAttempts"],
+    [new ApiError("raw", { status: 503 }), "auth.loginErrors.server"],
+    [new AxiosError("Network Error", "ERR_NETWORK"), "auth.loginErrors.network"],
+    [new AxiosError("timeout of 30000ms exceeded", "ECONNABORTED"), "auth.loginErrors.network"],
+    [new Error("boom"), "auth.loginErrors.unexpected"],
+    [new ApiError("raw", { status: 404 }), "auth.loginErrors.unexpected"],
+    [new ApiError("raw", { status: 422 }), "auth.loginErrors.unexpected"],
+  ];
+  for (const [error, key] of cases) {
+    assert.equal(getLoginError(error, values).messageKey, key);
+  }
+  assert.equal(extractApiError(new AxiosError("canceled", "ERR_CANCELED")).isNetworkError, false);
+
+  const invalid = new ApiError("Validation failed.", { status: 422, errors: { email: ["raw"], password: ["raw"] } });
+  assert.deepEqual(getLoginError(invalid, values).fields, {
+    email: "auth.invalidEmailFormat",
+    password: "auth.loginErrors.invalidPassword",
+  });
+  assert.deepEqual(getLoginError(invalid, { email: "", password: "" }).fields, {
+    email: "auth.emailRequired",
+    password: "auth.passwordRequired",
+  });
+
+  const keys = [
+    "common.invalidCredentials",
+    "auth.checkHighlightedFields",
+    "auth.invalidEmailFormat",
+    "auth.emailRequired",
+    "auth.passwordRequired",
+    ...["accountInactive", "forbidden", "invalidPassword", "tooManyAttempts", "server", "network", "unexpected"].map((name) => `auth.loginErrors.${name}`),
+  ];
+  for (const messages of [enMessages, arMessages]) {
+    for (const key of keys) {
+      const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
+      assert.ok(typeof value === "string" && value.length > 0, `missing translation: ${key}`);
+    }
+  }
+});

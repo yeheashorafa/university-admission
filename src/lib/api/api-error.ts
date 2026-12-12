@@ -8,6 +8,8 @@ export class ApiError extends Error {
   public errors?: ValidationErrors;
   public data?: unknown;
   public reasonCode?: string;
+  /** The request got no response at all: offline, DNS, CORS or timeout. */
+  public isNetworkError?: boolean;
 
   constructor(
     message: string,
@@ -16,6 +18,7 @@ export class ApiError extends Error {
       errors?: ValidationErrors;
       data?: unknown;
       reasonCode?: string;
+      isNetworkError?: boolean;
     }
   ) {
     super(message);
@@ -24,6 +27,7 @@ export class ApiError extends Error {
     this.errors = options?.errors;
     this.data = options?.data;
     this.reasonCode = options?.reasonCode;
+    this.isNetworkError = options?.isNetworkError;
 
     // Restore prototype chain
     Object.setPrototypeOf(this, ApiError.prototype);
@@ -91,6 +95,7 @@ export function extractApiError(error: unknown): ApiError {
       errors: responseData?.errors,
       data: error.response?.data,
       reasonCode,
+      isNetworkError: !error.response && error.code !== AxiosError.ERR_CANCELED,
     });
   }
 
