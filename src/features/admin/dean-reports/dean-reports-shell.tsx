@@ -51,7 +51,7 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
               href={`${withLocale(locale, tab.href)}${query}`}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap border-b-2 px-4 py-3 text-sm font-bold transition",
+                "whitespace-nowrap border-b-2 px-4 py-3 text-sm font-bold",
                 isActive
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-primary",

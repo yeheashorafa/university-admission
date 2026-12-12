@@ -3848,3 +3848,11 @@ test("dean overview: plain Arabic labels, no section titles, no uppercase or dot
   assert.ok(html.includes(">بانتظار رئيس القسم<"));
   assert.doesNotMatch(html, /forwarded_to_department_head|<h[2-6]|uppercase| · /);
 });
+
+test("dean overview: nothing animates and tab links switch without effects", async () => {
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.dean-overview \*::after \{\s+animation: none;\s+transition: none;\s+\}/);
+  const nav = (await renderShellAt("/ar/admin/dean-reports")).match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
+  assert.ok(nav.includes("<a "));
+  assert.doesNotMatch(nav, /transition|animate/);
+});

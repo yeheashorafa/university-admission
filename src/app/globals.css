@@ -293,3 +293,12 @@ main:has(.dean-overview) {
 .dean-overview :not(:focus-visible) {
   box-shadow: none;
 }
+
+/* No motion: nothing animates while the tab loads or changes. */
+.dean-overview,
+.dean-overview *,
+.dean-overview *::before,
+.dean-overview *::after {
+  animation: none;
+  transition: none;
+}
