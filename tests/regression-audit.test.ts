@@ -2941,3 +2941,38 @@ test("auth store derives role and auth flags through selectors instead of frozen
   assert.equal(selectRole(useAuthStore.getState()), null);
   assert.equal(selectIsAuthenticated(useAuthStore.getState()), false);
 });
+
+test("department head dashboard shows the forwarded-applications error only on failure, outside the card link", () => {
+  const role = "department_head";
+  const auth = { ...consentAuth, role, user: { ...(consentAuth.user as object), role } } as unknown as CurrentAuthState;
+  const renderWith = (qc: QueryClient) =>
+    renderWithProviders(
+      React.createElement(
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams() as never },
+        React.createElement(QueryClientProvider, { client: qc }, React.createElement(DepartmentHeadOperationalDashboard)),
+      ),
+      { locale: "en", auth },
+    );
+  const newClient = () => new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
+
+  // Healthy: every query the dashboard registers succeeds with an empty list.
+  const okClient = newClient();
+  renderWith(okClient);
+  for (const query of okClient.getQueryCache().getAll()) okClient.setQueryData(query.queryKey, []);
+  const ok = renderWith(okClient);
+  okClient.clear();
+  assert.match(ok, /data-testid="apps-count"/, "the zero count is shown");
+  assert.doesNotMatch(ok, /role="alert"/, "no ErrorState on success");
+  assert.doesNotMatch(ok, /Failed to load forwarded/i);
+  assert.doesNotMatch(ok, />\s*null\s*</, 'no literal "null" text');
+
+  // Failed: ErrorState with a retry button that is not nested inside any <a>.
+  const html = renderAllQueriesFailed(React.createElement(DepartmentHeadOperationalDashboard), role, new ApiError("boom", { status: 500 }));
+  assert.match(html, /role="alert"/);
+  assert.match(html, /<button/);
+  assert.doesNotMatch(html, />\s*null\s*</, 'no literal "null" text');
+  const alertStart = html.indexOf('role="alert"');
+  const before = html.slice(0, alertStart);
+  assert.ok(before.lastIndexOf("<a ") <= before.lastIndexOf("</a>"), "the ErrorState is not inside an <a>");
+});

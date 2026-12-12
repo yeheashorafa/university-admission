@@ -74,6 +74,7 @@ export function DepartmentHeadOperationalDashboard() {
       {/* Operational Task Queues Cards */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {/* Forwarded Applications Queue */}
+        <div className="flex flex-col gap-3">
         <Link
           href={withLocale(locale, routes.adminApplications)}
           className="group rounded-xl border border-border bg-card p-5 shadow-sm transition hover:border-primary hover:shadow-md"
@@ -108,12 +109,16 @@ export function DepartmentHeadOperationalDashboard() {
               ? (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p2"))
               : (messagesT("admin.dashboard.departmentHeadOperationalDashboard.p3"))}
           </p>
+        </Link>
+        {/* Outside the Link so pressing retry refetches instead of navigating. */}
+        {isAppsError && (
           <ErrorState
             title={messagesT("admin.dashboard.departmentHeadOperationalDashboard.p8")}
-            description={appsError instanceof Error ? appsError.message : String(appsError)}
+            description={messagesT("common.dataState.errorDescription")}
             onRetry={() => void refetchApps()}
           />
-        </Link>
+        )}
+        </div>
 
         {/* Notifications Card */}
         <Link
