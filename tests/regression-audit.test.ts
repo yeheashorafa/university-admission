@@ -3088,3 +3088,24 @@ test("the department head has no users page, link or placeholder; only the admin
     }
   }
 });
+
+test("dean footer links point at dean pages and home shortcuts follow the role's navigation map", () => {
+  for (const locale of ["ar", "en"]) {
+    const links = getFooterServicesByRole("admission_dean", locale).map((item) => item.href);
+    assert.ok(links.includes(routes.adminDeanReports), `${locale}: reports link goes to dean reports`);
+    assert.ok(!links.includes(routes.adminReports), `${locale}: no administrator reports link`);
+    assert.ok(!links.includes(routes.adminNotifications), `${locale}: no notifications link without a dean page`);
+    const allowed = new Set([routes.admin, ...getAdminNavigationItems("admission_dean").map((item) => item.href)]);
+    for (const href of links) assert.ok(allowed.has(href), `${locale}: dean may open ${href}`);
+  }
+  const deanHrefs = getAdminNavigationItems("admission_dean").map((item) => item.href);
+  const employeeHrefs = getAdminNavigationItems("admission_employee").map((item) => item.href);
+  for (const href of [routes.adminManualReview, routes.adminDocumentVerification]) {
+    assert.ok(!deanHrefs.includes(href), `the dean cannot open ${href}`);
+    assert.ok(employeeHrefs.includes(href), `the employee can open ${href}`);
+  }
+  const hero = readFileSync(new URL("../src/features/landing/components/landing-portal-hero.tsx", import.meta.url), "utf8");
+  for (const route of ["adminManualReview", "adminDocumentVerification"]) {
+    assert.match(hero, new RegExp(`allowedAdminHrefs\\.has\\(routes\\.${route}\\) &&`), `hero shortcut ${route} is role-filtered`);
+  }
+});

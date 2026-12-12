@@ -24,6 +24,7 @@ import {
 import { routes, withLocale } from "@/constants/routes";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { isAdminRole, isStudentRole } from "@/constants/roles";
+import { getAdminNavigationItems } from "@/constants/admin-navigation";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 
 const emptySubscribe = () => () => {};
@@ -56,6 +57,8 @@ export function LandingPortalHero() {
 
   const isStudent = mounted && isAuthenticated && isStudentRole(role);
   const isAdmin = mounted && isAuthenticated && isAdminRole(role);
+  // Shortcuts follow the role's navigation map, so a role never sees a page it cannot open.
+  const allowedAdminHrefs = new Set(getAdminNavigationItems(role).map((item) => item.href));
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#eaf7e7] via-[#d9efd4] to-[#f7fff5] dark:from-[#12360b] dark:via-[#0d2b08] dark:to-[#081e05] p-6 sm:p-10 lg:p-14 text-slate-900 dark:text-white shadow-2xl">
@@ -269,6 +272,7 @@ export function LandingPortalHero() {
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
                 </Link>
 
+                {allowedAdminHrefs.has(routes.adminManualReview) && (
                 <Link
                   href={withLocale(locale, routes.adminManualReview)}
                   className="flex items-center justify-between rounded-xl bg-white/60 dark:bg-white/5 p-3 border border-[#0d2b08]/10 dark:border-white/10 text-xs text-slate-800 dark:text-white hover:bg-white/90 dark:hover:bg-white/10 transition"
@@ -281,7 +285,9 @@ export function LandingPortalHero() {
                   </div>
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
                 </Link>
+                )}
 
+                {allowedAdminHrefs.has(routes.adminDocumentVerification) && (
                 <Link
                   href={withLocale(locale, routes.adminDocumentVerification)}
                   className="flex items-center justify-between rounded-xl bg-white/60 dark:bg-white/5 p-3 border border-[#0d2b08]/10 dark:border-white/10 text-xs text-slate-800 dark:text-white hover:bg-white/90 dark:hover:bg-white/10 transition"
@@ -294,6 +300,7 @@ export function LandingPortalHero() {
                   </div>
                   <ArrowRight className="size-4 rtl:rotate-180 text-slate-500 dark:text-slate-400" />
                 </Link>
+                )}
               </div>
 
               <div className="pt-2">

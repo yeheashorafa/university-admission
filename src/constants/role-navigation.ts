@@ -304,8 +304,7 @@ export function getFooterServicesByRole(
   if (isAdmissionDean(role)) {
     return [
       { label: isAr ? "لوحة العميد" : "Dean Dashboard", href: routes.admin },
-      { label: isAr ? "التقارير والإحصائيات" : "Reports & Statistics", href: routes.adminReports },
-      { label: isAr ? "الإشعارات" : "Notifications", href: routes.adminNotifications },
+      { label: isAr ? "التقارير والإحصائيات" : "Reports & Statistics", href: routes.adminDeanReports },
     ];
   }
 
