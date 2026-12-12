@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { APP_TIME_ZONE } from "@/lib/datetime";
 import {
   exportAcceptanceRateReport,
+  reportPeriod,
   type AcceptanceRateReport,
   type ReportDateRange,
 } from "@/services/admin-reports.service";
@@ -18,10 +19,13 @@ export function AcceptanceRateTile({
 }: {
   audience: "admin" | "admissionDean";
   range: ReportDateRange;
+  /** `undefined` while loading, `null` when the request failed. */
   report?: AcceptanceRateReport | null;
 }) {
   const t = useTranslations("admin.reports.acceptanceTile");
+  const periodT = useTranslations("admin.reports.period");
   const format = useFormatter();
+  const period = reportPeriod(range);
   const [exporting, setExporting] = useState(false);
   const totals = report?.rows.reduce(
     (sum, row) => ({
@@ -62,8 +66,16 @@ export function AcceptanceRateTile({
         <p className="mt-1 text-2xl font-bold text-primary">
           {totals?.decided
             ? format.number(totals.accepted / totals.decided, { style: "percent", maximumFractionDigits: 1 })
-            : t("unavailable")}
+            : report === undefined ? t("loading") : t("unavailable")}
         </p>
+        {report === null && (
+          <p role="alert" className="mt-1 text-sm text-destructive">{t("loadFailed")}</p>
+        )}
+        {report && !totals?.decided && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("noDecisions", { period: periodT(period.key, period.values) })}
+          </p>
+        )}
         {snapshot && generatedAt && Number.isFinite(generatedAt.getTime()) && (
           <p className="mt-1 text-sm text-muted-foreground">
             {t("snapshot", {

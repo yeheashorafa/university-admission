@@ -20,6 +20,20 @@ export type ReportAcceptanceRate = {
 
 export type ReportDateRange = { from?: string; to?: string };
 
+/**
+ * Message key under `admin.reports.period` for the dates the report endpoints cover.
+ * The backend fills a missing `from` with 30 days ago and a missing `to` with today.
+ */
+export function reportPeriod({ from, to }: ReportDateRange): {
+  key: "between" | "since" | "until" | "last30";
+  values: Record<string, string>;
+} {
+  if (from && to) return { key: "between", values: { from, to } };
+  if (from) return { key: "since", values: { from } };
+  if (to) return { key: "until", values: { to } };
+  return { key: "last30", values: {} };
+}
+
 function buildParams(range?: ReportDateRange) {
   const params: Record<string, string> = {};
   if (range?.from) params.from = range.from;

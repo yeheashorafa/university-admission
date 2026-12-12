@@ -2167,7 +2167,10 @@
         "export": "تنزيل Excel",
         "exporting": "جار التنزيل…",
         "exportFailed": "تعذر تنزيل تقرير نسبة القبول.",
-        "snapshot": "لقطة من {from} إلى {to}، أُنشئت في {generatedAt}"
+        "snapshot": "لقطة من {from} إلى {to}، أُنشئت في {generatedAt}",
+        "loading": "جارٍ التحميل…",
+        "loadFailed": "تعذر تحميل نسبة القبول من الخادم.",
+        "noDecisions": "لا توجد قرارات قبول أو رفض مسجَّلة خلال {period}، لذلك لا يمكن حساب النسبة."
       },
       "analyticsCenter": "مركز التحليلات",
       "adminReports": "تقارير الإدارة",
@@ -2246,7 +2249,13 @@
           "generatedBy": "منى صالح"
         }
       },
-      "percentage": "النسبة"
+      "percentage": "النسبة",
+      "period": {
+        "last30": "آخر 30 يومًا",
+        "between": "الفترة من {from} إلى {to}",
+        "since": "الفترة من {from} حتى اليوم",
+        "until": "الفترة من قبل 30 يومًا حتى {to}"
+      }
     },
     "roles": {
       "student": "طالب",

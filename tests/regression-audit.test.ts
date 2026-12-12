@@ -3438,3 +3438,25 @@ test("verification queue: asks for documents and names, and previews only throug
   assert.equal(toApiClientPath("https://other.test/file", "https://host.test/api/v1"), null);
   assert.equal(toApiClientPath("//other.test/file", "https://host.test/api/v1"), null);
 });
+
+test("reports: an unavailable acceptance rate says why, and a returned one is shown", async () => {
+  const { AcceptanceRateTile } = await import("../src/features/admin/reports/components/acceptance-rate-tile");
+  const row = (accepted: number, rejected: number) => ({
+    label: "CS", accepted, rejected, total: accepted + rejected, rate: null,
+    numerator: accepted, denominator: accepted + rejected,
+  });
+  const render = (props: Partial<Parameters<typeof AcceptanceRateTile>[0]>) =>
+    renderWithProviders(React.createElement(AcceptanceRateTile, { audience: "admin", range: {}, ...props }), { locale: "ar" });
+
+  const shown = render({ report: { rows: [row(3, 1)] } });
+  assert.match(shown, /75/);
+  assert.doesNotMatch(shown, /غير متوفرة|لا توجد قرارات/);
+
+  assert.match(render({ report: { rows: [row(0, 0)] } }), /لا توجد قرارات قبول أو رفض مسجَّلة خلال آخر 30 يومًا/);
+  assert.match(render({ report: { rows: [] }, range: { from: "2026-01-01", to: "2026-02-01" } }), /الفترة من 2026-01-01 إلى 2026-02-01/);
+  assert.match(render({ report: null }), /تعذر تحميل نسبة القبول/);
+  assert.doesNotMatch(render({ report: null }), /لا توجد قرارات/);
+  const loading = render({ report: undefined });
+  assert.match(loading, /جارٍ التحميل/);
+  assert.doesNotMatch(loading, /غير متوفرة/);
+});

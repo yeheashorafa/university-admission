@@ -2167,7 +2167,10 @@
         "export": "Download Excel",
         "exporting": "Downloading…",
         "exportFailed": "Could not download the acceptance rate report.",
-        "snapshot": "Snapshot for {from} to {to}, generated {generatedAt}"
+        "snapshot": "Snapshot for {from} to {to}, generated {generatedAt}",
+        "loading": "Loading…",
+        "loadFailed": "Could not load the acceptance rate from the server.",
+        "noDecisions": "No accept or reject decisions are recorded in {period}, so the rate cannot be calculated."
       },
       "analyticsCenter": "Analytics Center",
       "adminReports": "Admin Reports",
@@ -2246,7 +2249,13 @@
           "generatedBy": "Mona Saleh"
         }
       },
-      "percentage": "Percentage"
+      "percentage": "Percentage",
+      "period": {
+        "last30": "the last 30 days",
+        "between": "the period {from} to {to}",
+        "since": "the period from {from} to today",
+        "until": "the period from 30 days ago to {to}"
+      }
     },
     "roles": {
       "student": "Student",
