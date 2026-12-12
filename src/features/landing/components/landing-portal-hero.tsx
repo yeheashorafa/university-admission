@@ -121,7 +121,7 @@ export function LandingPortalHero() {
           </div>
 
           {/* Institutional Key Metrics */}
-          <div className="pt-4 border-t border-[#0d2b08]/15 dark:border-white/10 grid grid-cols-4 gap-2 text-center sm:text-start">
+          <div className="pt-4 border-t border-[#0d2b08]/15 dark:border-white/10 grid grid-cols-3 gap-2 text-center sm:text-start">
             <div>
               <p className="text-lg sm:text-xl font-black text-[#256b12] dark:text-[#76BC21]">
                 12+
@@ -136,14 +136,6 @@ export function LandingPortalHero() {
               </p>
               <p className="text-2xs text-slate-600 dark:text-slate-300">
                 {messagesT("landing.landingPortalHero.p3")}
-              </p>
-            </div>
-            <div>
-              <p className="text-lg sm:text-xl font-black text-[#256b12] dark:text-[#76BC21]">
-                98%
-              </p>
-              <p className="text-2xs text-slate-600 dark:text-slate-300">
-                {messagesT("landing.landingPortalHero.p4")}
               </p>
             </div>
             <div>

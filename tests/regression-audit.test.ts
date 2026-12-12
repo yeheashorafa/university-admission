@@ -3129,3 +3129,20 @@ test("notification page descriptions describe an inbox and promise no sending, s
     assert.match(source, /AdminNotificationsHeader/, `${file} shares the corrected header text`);
   }
 });
+
+test("landing page drops the unverified accuracy figure and fixes three Arabic typos", () => {
+  const hero = readFileSync(new URL("../src/features/landing/components/landing-portal-hero.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(hero, /98%/, "no 98% figure in the hero");
+  assert.doesNotMatch(hero, /landingPortalHero\.p4/, "the accuracy label is no longer rendered");
+  assert.match(hero, /grid-cols-3/, "the remaining three metrics fill the row");
+  assert.doesNotMatch(hero, /grid-cols-4 gap-2 text-center/, "no empty fourth column");
+  for (const messages of [enMessages, arMessages]) {
+    assert.equal("p4" in (messages.landing.landingPortalHero as Record<string, unknown>), false, "the accuracy label key is removed in both locales");
+  }
+  const ar = arMessages.landing;
+  assert.equal(ar.landingAiVerificationPreview.h21.includes("فورائي"), false);
+  assert.ok(ar.landingAiVerificationPreview.h21.includes("فوري"));
+  assert.equal(ar.quickServices.text10, "تحديث فوري");
+  assert.ok(ar.landingAdmissionWorkflow.text14.includes("مكتملاً") && !ar.landingAdmissionWorkflow.text14.includes("مكتظاً"));
+  assert.doesNotMatch(JSON.stringify(arMessages), /فورائي|مكتظاً/, "typos are gone everywhere in ar.json");
+});
