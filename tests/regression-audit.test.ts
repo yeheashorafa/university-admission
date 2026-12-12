@@ -3197,3 +3197,47 @@ test("the document verification note action is named as a revision request and e
   assert.match(note, /requestRevisionMutation\.mutateAsync\(\{ id: appId, reason:/, "behaviour unchanged: still calls request-revision");
   assert.match(page, /confirmReupload"\)\}\\n\$\{t\("documentVerification\.revisionNotice"\)/, "the re-upload confirmation carries the notice too");
 });
+
+// ---- SRC-06: never show or act on another application's documents ----
+import { resolveActiveItem } from "../src/features/admin/document-verification/utils/resolve-active-item";
+
+const verificationItem = (appId: string, docId: string) =>
+  ({ id: `${appId}:${docId}`, applicationId: appId, documentId: docId }) as unknown as Parameters<typeof resolveActiveItem>[0]["queue"][number];
+const verificationQueue = [verificationItem("A1", "d1"), verificationItem("A2", "d2"), verificationItem("A2", "d3")];
+
+test("resolveActiveItem: a route application with no pending items never falls back to another application", () => {
+  for (const selectedId of [null, "A1:d1", "nope"]) {
+    const result = resolveActiveItem({ queue: verificationQueue, selectedId, routeApplicationId: "A9" });
+    assert.equal(result.status, "no-pending-for-application");
+    assert.equal(result.item, null);
+  }
+  assert.equal(resolveActiveItem({ queue: [], routeApplicationId: "A9" }).status, "no-pending-for-application");
+});
+
+test("resolveActiveItem: a route application picks its own item, not the first of the queue", () => {
+  const result = resolveActiveItem({ queue: verificationQueue, selectedId: null, routeApplicationId: "A2" });
+  assert.equal(result.status, "ok");
+  assert.equal(result.item?.id, "A2:d2");
+  // A selection belonging to another application is ignored; one inside the application is honoured.
+  assert.equal(resolveActiveItem({ queue: verificationQueue, selectedId: "A1:d1", routeApplicationId: "A2" }).item?.id, "A2:d2");
+  assert.equal(resolveActiveItem({ queue: verificationQueue, selectedId: "A2:d3", routeApplicationId: "A2" }).item?.id, "A2:d3");
+});
+
+test("resolveActiveItem: the general queue keeps the old behaviour (selected item, else first, else empty)", () => {
+  assert.equal(resolveActiveItem({ queue: verificationQueue }).item?.id, "A1:d1");
+  assert.equal(resolveActiveItem({ queue: verificationQueue, selectedId: "A2:d3" }).item?.id, "A2:d3");
+  assert.equal(resolveActiveItem({ queue: verificationQueue, selectedId: "gone" }).item?.id, "A1:d1");
+  assert.deepEqual(resolveActiveItem({ queue: [] }), { item: null, status: "empty-queue" });
+});
+
+test("the document verification page no longer falls back to queue[0] and guards decisions per application", () => {
+  const page = readFileSync(new URL("../src/features/admin/document-verification/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /queue\[0\]/, "no direct queue[0] fallback");
+  assert.match(page, /resolveActiveItem\(\{/);
+  assert.match(page, /no-pending-for-application/);
+  assert.match(page, /t\("states\.noPendingForApplication"\)/);
+  const guards = page.match(/canActOn\(activeItem\)/g) ?? [];
+  assert.ok(guards.length >= 4, `decision handlers re-check ownership before and after confirmation (found ${guards.length})`);
+  assert.equal(enMessages.admin.states.noPendingForApplication, "No pending documents for this application");
+  assert.equal(arMessages.admin.states.noPendingForApplication, "لا توجد مستندات معلّقة لهذا الطلب");
+});

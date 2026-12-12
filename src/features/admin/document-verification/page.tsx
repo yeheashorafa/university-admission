@@ -20,6 +20,10 @@ import {
 } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { ErrorState } from "@/components/common/error-state";
+import {
+  itemBelongsToApplication,
+  resolveActiveItem,
+} from "./utils/resolve-active-item";
 
 type AdminDocumentVerificationPageProps = {
   applicationId?: string;
@@ -46,30 +50,28 @@ export function AdminDocumentVerificationPage({
     return flattenPendingDocumentQueue(list as RawBackendApplication[]);
   }, [apiApplications]);
 
-  // Derived active item ID: user selection > route match > first queue item > empty
-  const activeId = useMemo(() => {
-    if (userSelectedId && queue.some((i) => i.id === userSelectedId)) {
-      return userSelectedId;
-    }
-    if (applicationId) {
-      const match = queue.find(
-        (i) => i.id === applicationId || String(i.applicationId) === applicationId
-      );
-      if (match) return match.id;
-    }
-    return queue[0]?.id ?? "";
-  }, [queue, userSelectedId, applicationId]);
+  // With a route application only its own items are eligible; there is no fallback to another
+  // application's first item (see resolveActiveItem).
+  const { item: activeItem, status: activeStatus } = useMemo(
+    () => resolveActiveItem({ queue, selectedId: userSelectedId, routeApplicationId: applicationId }),
+    [queue, userSelectedId, applicationId],
+  );
+  const activeId = activeItem?.id ?? "";
+  const visibleQueue = useMemo(
+    () => (applicationId ? queue.filter((item) => itemBelongsToApplication(item, applicationId)) : queue),
+    [queue, applicationId],
+  );
 
-  const activeItem = useMemo(() => {
-    return queue.find((item) => item.id === activeId) ?? queue[0];
-  }, [queue, activeId]);
+  // Checked when the button is pressed and again once the confirmation closes.
+  const canActOn = (item: VerificationQueueItem | null) =>
+    Boolean(item) && (!applicationId || itemBelongsToApplication(item as VerificationQueueItem, applicationId));
 
   function handleSelectItem(itemId: string) {
     setUserSelectedId(itemId);
   }
 
   async function handleChangeStatus(status: VerificationStatus) {
-    if (!activeItem) return;
+    if (!activeItem || !canActOn(activeItem)) return;
 
     const confirmText =
       status === "approved"
@@ -94,7 +96,7 @@ export function AdminDocumentVerificationPage({
       cancelButtonText: t("documentVerification.cancel"),
     });
 
-    if (!result.isConfirmed) return;
+    if (!result.isConfirmed || !canActOn(activeItem)) return;
 
     try {
       const docId = activeItem.documentId;
@@ -144,7 +146,7 @@ export function AdminDocumentVerificationPage({
   }
 
   async function handleSendNote() {
-    if (!activeItem) return;
+    if (!activeItem || !canActOn(activeItem)) return;
 
     const result = await Swal.fire({
       title: t("documentVerification.sendNoteToStudent"),
@@ -159,7 +161,7 @@ export function AdminDocumentVerificationPage({
       cancelButtonText: t("documentVerification.cancel"),
     });
 
-    if (!result.isConfirmed || !result.value) return;
+    if (!result.isConfirmed || !result.value || !canActOn(activeItem)) return;
 
     try {
       const appId = activeItem.applicationId;
@@ -205,11 +207,19 @@ export function AdminDocumentVerificationPage({
             description={error instanceof Error ? error.message : t("states.documentVerification.loadErrorDescription")}
             onRetry={() => void refetch()}
           />
+        ) : activeStatus === "no-pending-for-application" ? (
+          <div
+            role="status"
+            data-testid="no-pending-for-application"
+            className="rounded-[28px] border border-dashed border-border bg-card p-12 text-center text-muted-foreground"
+          >
+            {t("states.noPendingForApplication")}
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <aside className="xl:col-span-4">
               <VerificationQueue
-                queue={queue}
+                queue={visibleQueue}
                 activeId={activeId}
                 onSelectItem={handleSelectItem}
               />
@@ -217,7 +227,7 @@ export function AdminDocumentVerificationPage({
 
             <section className="xl:col-span-8">
               <DocumentComparisonPanel
-                item={activeItem}
+                item={activeItem ?? undefined}
                 onApprove={() => handleChangeStatus("approved")}
                 onReject={() => handleChangeStatus("rejected")}
                 onRequestReupload={() => handleChangeStatus("reupload_requested")}

@@ -3583,6 +3583,7 @@
       }
     },
     "states": {
+      "noPendingForApplication": "لا توجد مستندات معلّقة لهذا الطلب",
       "reportsInvalidRange": "تاريخ النهاية يجب ألا يسبق تاريخ البداية",
       "common": {
         "errorTitle": "خطأ",
