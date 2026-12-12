@@ -366,7 +366,8 @@
         "landlineLabel": "Landline Phone",
         "mobileLabel": "Mobile Phone *",
         "accountFieldsNote": "Email and mobile come from your account data. To change them, update your profile.",
-        "profileLink": "Open profile"
+        "profileLink": "Open profile",
+        "missingAccountContact": "Your account is missing an email or mobile number, and both are required to continue. Add the missing one in your profile, then return to the application."
       },
       "photo": {
         "heading": "{number}. Student Personal Photo",

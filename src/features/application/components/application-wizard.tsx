@@ -660,7 +660,11 @@ export function ApplicationWizard() {
     // Step 6: Contact Data
     if (step === 6) {
       const { governorate, city, neighborhood, email, mobile } = state.contact;
-      if (!governorate || !city || !neighborhood || !email || !mobile) {
+      if (!email || !mobile) {
+        toast.error(t("steps.contactData.missingAccountContact"));
+        return false;
+      }
+      if (!governorate || !city || !neighborhood) {
         toast.error(t("wizard.requiredFields"));
         return false;
       }

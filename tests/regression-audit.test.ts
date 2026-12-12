@@ -3241,3 +3241,20 @@ test("the document verification page no longer falls back to queue[0] and guards
   assert.equal(enMessages.admin.states.noPendingForApplication, "No pending documents for this application");
   assert.equal(arMessages.admin.states.noPendingForApplication, "لا توجد مستندات معلّقة لهذا الطلب");
 });
+
+test("contact step requires both email and mobile, marks them, and explains a missing one in both languages", async () => {
+  const { ContactDataStep } = await import("../src/features/application/components/steps/contact-data-step");
+  const data = { governorate: "", city: "", neighborhood: "", street: "", email: "", phone: "", mobile: "" };
+  for (const locale of ["en", "ar"] as const) {
+    const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
+    const contact = messages.application.steps.contactData as Record<string, string>;
+    assert.match(contact.mobileLabel, /\*\s*$/, `${locale}: mobile label is starred`);
+    assert.ok(contact.missingAccountContact && contact.missingAccountContact.length > 20, `${locale}: missing-contact message exists`);
+    const html = renderWithProviders(React.createElement(ContactDataStep, { data, onChange: () => {} }), { locale });
+    assert.ok(html.includes(contact.mobileLabel), `${locale}: starred mobile label rendered`);
+    assert.match(html, /<label[^>]*>[^<]*\*\s*<\/label>[\s\S]*type="email"/, `${locale}: email label is starred`);
+  }
+  const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
+  assert.match(wizard, /if \(!email \|\| !mobile\) \{\s*toast\.error\(t\("steps\.contactData\.missingAccountContact"\)\);\s*return false;/, "a missing email or mobile blocks the step with the specific message");
+  assert.match(wizard, /if \(!governorate \|\| !city \|\| !neighborhood\) \{\s*toast\.error\(t\("wizard\.requiredFields"\)\)/, "address fields keep the generic message");
+});
