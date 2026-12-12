@@ -3838,3 +3838,13 @@ test("dean overview: its design applies to that tab only, with the agreed colour
     assert.doesNotMatch(source, /font-(bold|extrabold|medium)|shadow|text-red-/, file);
   }
 });
+
+test("dean overview: plain Arabic labels, no section titles, no uppercase or dotted eyebrows", async () => {
+  const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
+  const html =
+    renderWithProviders(React.createElement(StagePipeline, { rows: [{ label: "forwarded_to_department_head", count: 1 }], scope: "" }), { locale: "ar" }) +
+    (await renderOverviewFigures({}));
+  assert.ok(html.includes(">طلبات متوقفة أكثر من 7 أيام<"));
+  assert.ok(html.includes(">بانتظار رئيس القسم<"));
+  assert.doesNotMatch(html, /forwarded_to_department_head|<h[2-6]|uppercase| · /);
+});
