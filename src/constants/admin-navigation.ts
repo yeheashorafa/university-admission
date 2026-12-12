@@ -74,7 +74,7 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     labelKey: "users",
     href: routes.adminUsers,
     icon: Users,
-    allowedRoles: [userRoles.admin, userRoles.departmentHead],
+    allowedRoles: [userRoles.admin],
   },
   {
     labelKey: "notifications",

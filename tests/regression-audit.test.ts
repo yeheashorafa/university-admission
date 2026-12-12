@@ -25,7 +25,8 @@ import {
   isStudentRole,
   userRoles,
 } from "../src/constants/roles";
-import { canAccessRoute, getDashboardRouteByRole } from "../src/constants/role-navigation";
+import { canAccessRoute, getDashboardRouteByRole, getFooterServicesByRole } from "../src/constants/role-navigation";
+import { getAdminNavigationItems } from "../src/constants/admin-navigation";
 import { routes } from "../src/constants/routes";
 import { FacultiesHeader } from "../src/features/admin/faculties/components/faculties-header";
 import { AdminProgramsHeader } from "../src/features/admin/programs/components/admin-programs-header";
@@ -3066,4 +3067,24 @@ test("admin sidebar menu button has a translated accessible name in both locales
   const source = readFileSync(new URL("../src/components/layouts/admin-sidebar.tsx", import.meta.url), "utf8");
   const opener = source.slice(source.indexOf("onClick={() => setMobileOpen(true)}"), source.indexOf("<Menu"));
   assert.match(opener, /aria-label=\{tCommon\("accessibility\.openSidebar"\)\}/, "the Menu button is labelled");
+});
+
+test("the department head has no users page, link or placeholder; only the administrator manages users", () => {
+  const hrefsOf = (role: string) => getAdminNavigationItems(role).map((item) => item.href);
+  assert.ok(hrefsOf("admin").includes(routes.adminUsers), "the administrator keeps the users entry");
+  assert.ok(!hrefsOf("department_head").includes(routes.adminUsers), "the department head has no users entry");
+  for (const locale of ["ar", "en"]) {
+    const links = getFooterServicesByRole("department_head", locale).map((item) => item.href);
+    assert.ok(!links.includes(routes.adminUsers), `${locale}: no users link in the department head footer`);
+  }
+  const route = readFileSync(new URL("../src/app/[locale]/admin/users/page.tsx", import.meta.url), "utf8");
+  assert.match(route, /allowedRoles=\{\[userRoles\.admin\]\}/, "the users route is admin-only");
+  const page = readFileSync(new URL("../src/features/admin/users/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /DepartmentHeadUsersPendingView|states\.users\.pending/, "the placeholder view is gone");
+  for (const messages of [enMessages, arMessages]) {
+    const users = messages.admin.states.users as Record<string, string>;
+    for (const key of ["pendingBadge", "pendingTitle", "pendingBody", "pendingNote", "departmentStaffTitle", "departmentStaffDescription"]) {
+      assert.equal(key in users, false, `${key} removed`);
+    }
+  }
 });

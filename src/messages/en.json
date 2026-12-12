@@ -3619,12 +3619,6 @@
         "previewUnavailable": "File preview is not available from the server"
       },
       "users": {
-        "departmentStaffTitle": "Department staff management",
-        "departmentStaffDescription": "Follow up and assign the admission employees who review the faculty's applications",
-        "pendingBadge": "Waiting for the server endpoint (Backend Endpoint Pending)",
-        "pendingTitle": "The department staff interface is under development on the server",
-        "pendingBody": "The faculty head role is kept in the system and the interface. Because the <code>/api/v1/admin/users</code> route is restricted to the Super Admin and rejects faculty head permissions (403 Forbidden), this screen requires a dedicated, scoped endpoint from the server (such as <code>/api/v1/department_head/users</code>).",
-        "pendingNote": "Edit, add and delete tools are blocked in this interface until the dedicated endpoint is enabled, to keep permissions secure and avoid any unauthorized calls.",
         "loading": "Loading the users list from the server...",
         "loadErrorTitle": "Could not load users data",
         "loadErrorDescription": "An error occurred while retrieving users from the server."

@@ -298,7 +298,6 @@ export function getFooterServicesByRole(
     return [
       { label: isAr ? "لوحة رئيس الكلية" : "Faculty Head Dashboard", href: routes.admin },
       { label: isAr ? "مراجعة الطلبات" : "Application Review", href: routes.adminApplications },
-      { label: isAr ? "إدارة المستخدمين" : "User Management", href: routes.adminUsers },
     ];
   }
 

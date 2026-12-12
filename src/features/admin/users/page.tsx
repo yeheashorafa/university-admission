@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Users } from "lucide-react";
 import Swal from "sweetalert2";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { AdminUsersHeader } from "./components/admin-users-header";
@@ -20,58 +19,10 @@ import { extractApiError } from "@/lib/api/api-error";
 import type { AuthUser, UserRole } from "@/services/auth.service";
 import { resetStaffPassword, type AdminUserPayload } from "@/services/admin-users.service";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCurrentAuth } from "@/hooks/use-current-auth";
-import { userRoles } from "@/constants/roles";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ErrorState } from "@/components/common/error-state";
 
 const PAGE_SIZE = 20;
-
-function DepartmentHeadUsersPendingView() {
-  const t = useTranslations("admin");
-
-  return (
-    <>
-      <div className="flex flex-col gap-8">
-        <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Users className="size-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-                {t("users.managementTitle")} - {t("states.users.departmentStaffTitle")}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("states.users.departmentStaffDescription")}
-              </p>
-            </div>
-          </div>
-        </header>
-
-        <div className="flex flex-col items-center justify-center gap-4 rounded-[28px] border border-border bg-card p-12 text-center shadow-sm">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
-            <AlertCircle className="size-8" />
-          </div>
-          <div className="max-w-xl space-y-3">
-            <span className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
-              {t("states.users.pendingBadge")}
-            </span>
-            <h3 className="text-xl font-bold text-foreground">
-              {t("states.users.pendingTitle")}
-            </h3>
-            <p className="text-sm leading-6 text-muted-foreground">
-              {t.rich("states.users.pendingBody", { code: (chunks) => <code>{chunks}</code> })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("states.users.pendingNote")}
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
 
 function SuperAdminUsersContent() {
   const t = useTranslations("admin");
@@ -284,12 +235,5 @@ function SuperAdminUsersContent() {
 }
 
 export function AdminUsersPage() {
-  const { role: currentUserRole } = useCurrentAuth();
-  const isDeptHead = currentUserRole === userRoles.departmentHead;
-
-  if (isDeptHead) {
-    return <DepartmentHeadUsersPendingView />;
-  }
-
   return <SuperAdminUsersContent />;
 }
