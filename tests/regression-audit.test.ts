@@ -3109,3 +3109,23 @@ test("dean footer links point at dean pages and home shortcuts follow the role's
     assert.match(hero, new RegExp(`allowedAdminHrefs\\.has\\(routes\\.${route}\\) &&`), `hero shortcut ${route} is role-filtered`);
   }
 });
+
+test("notification page descriptions describe an inbox and promise no sending, scheduling or drafts", () => {
+  for (const [locale, messages, banned] of [
+    ["en", enMessages, /send|schedul|draft/i],
+    ["ar", arMessages, /أرسل|إرسال|جدول|مجدول|مسود/],
+  ] as const) {
+    const notifications = messages.admin.notifications as Record<string, unknown>;
+    for (const key of ["description", "historyDescription"]) {
+      const text = String(notifications[key]);
+      assert.ok(text.length > 0, `${locale}: ${key} exists`);
+      assert.doesNotMatch(text, banned, `${locale}: ${key} does not mention sending, scheduling or drafts`);
+    }
+    // The unused scheduling/draft keys are kept on purpose (not removed in this change).
+    assert.ok("schedule" in notifications && "saveDraft" in notifications, `${locale}: unused keys are kept`);
+  }
+  for (const file of ["head-notifications", "employee-notifications"]) {
+    const source = readFileSync(new URL(`../src/features/admin/${file}/page.tsx`, import.meta.url), "utf8");
+    assert.match(source, /AdminNotificationsHeader/, `${file} shares the corrected header text`);
+  }
+});

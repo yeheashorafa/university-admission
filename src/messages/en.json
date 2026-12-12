@@ -3158,7 +3158,7 @@
     "notifications": {
       "communicationCenter": "Communication Center",
       "title": "Notifications",
-      "description": "Send, schedule, and manage notifications for applicants throughout the admission process.",
+      "description": "View, search, read and delete your notifications about the admission process.",
       "headerNote": "Keep students updated with clear admission messages.",
       "composeNotification": "Compose Notification",
       "useTemplate": "Use Template",
@@ -3201,7 +3201,7 @@
         "unreadCount": "Unread"
       },
       "historyTitle": "Notification History",
-      "historyDescription": "Review recently sent, scheduled, and draft notifications.",
+      "historyDescription": "Review your latest notifications: search, mark as read, or delete.",
       "searchPlaceholder": "Search notifications...",
       "noNotificationsFound": "No notifications found.",
       "audienceLabel": "Audience",
