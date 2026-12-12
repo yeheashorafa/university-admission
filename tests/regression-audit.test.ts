@@ -2976,3 +2976,24 @@ test("department head dashboard shows the forwarded-applications error only on f
   const before = html.slice(0, alertStart);
   assert.ok(before.lastIndexOf("<a ") <= before.lastIndexOf("</a>"), "the ErrorState is not inside an <a>");
 });
+
+test("editing an employee comment sends the comment field, as creating does", async (context) => {
+  const { addEmployeeComment, updateEmployeeComment } = await import("../src/services/employee.service");
+  const previousAdapter = apiClient.defaults.adapter;
+  context.after(() => {
+    apiClient.defaults.adapter = previousAdapter;
+  });
+  const sent: Array<{ method?: string; url?: string; data: unknown }> = [];
+  apiClient.defaults.adapter = async (config) => {
+    sent.push({ method: config.method, url: config.url, data: config.data ? JSON.parse(config.data as string) : undefined });
+    return { config, status: 200, statusText: "", headers: {}, data: { data: { id: 5, comment: "x", created_at: "" } } };
+  };
+
+  await addEmployeeComment(7, "new text");
+  await updateEmployeeComment(7, 5, "edited text");
+
+  assert.deepEqual(sent[0].data, { comment: "new text" });
+  assert.equal(sent[1].method, "put");
+  assert.deepEqual(sent[1].data, { comment: "edited text" });
+  assert.equal("body" in (sent[1].data as object), false, "the update must not send a body field");
+});

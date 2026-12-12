@@ -121,7 +121,7 @@ export async function updateEmployeeComment(
 ): Promise<{ id: string | number; comment: string; created_at: string }> {
   const response = await apiClient.put<{ id: string | number; comment: string; created_at: string }>(
     ENDPOINTS.admissionEmployee.updateComment(applicationId, commentId),
-    { body: comment }
+    { comment }
   );
   return response.data;
 }
