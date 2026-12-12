@@ -32,19 +32,19 @@ export function DeanReportsPerformanceTab() {
                   icon={<BarChart3 className="size-5" />}
                   iconClassName="bg-secondary/10 text-secondary"
                   value={totalUploads ?? messagesT("profile.unavailable")}
-                  valueClassName="text-secondary"
+                  valueClassName="text-foreground"
                   caption={messagesT("admin.deanReports.page.p4")}
                 />
                 <KpiCard
                   title={messagesT("admin.deanReports.page.span2")}
                   icon={<Clock className="size-5" />}
-                  iconClassName="bg-amber-500/10 text-amber-600"
+                  iconClassName="bg-accent text-accent-foreground"
                   value={
                     avgMinutesInReview !== null
                       ? formatDurationMinutes(avgMinutesInReview, locale)
                       : messagesT("profile.unavailable")
                   }
-                  valueClassName="text-amber-600"
+                  valueClassName="text-foreground"
                   caption={messagesT("admin.deanReports.page.p6")}
                 />
               </section>

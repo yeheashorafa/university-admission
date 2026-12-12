@@ -3818,24 +3818,27 @@ function renderShellAt(path: string) {
   );
 }
 
-test("dean overview: its design applies to that tab only, with the agreed colours and scale", async () => {
-  assert.match(await renderShellAt("/ar/admin/dean-reports"), /^<div class="[^"]*dean-overview dark/);
-  for (const tab of ["/academics", "/performance"]) {
-    assert.doesNotMatch(await renderShellAt(`/ar/admin/dean-reports${tab}`), /dean-overview/);
+test("dean reports: every tab is coloured by the site's theme tokens only", async () => {
+  for (const tab of ["", "/academics", "/performance"]) {
+    assert.doesNotMatch(await renderShellAt(`/ar/admin/dean-reports${tab}`), /^<div class="[^"]*(dean-overview|dark)/);
   }
-
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const overview = css.slice(css.indexOf("/* Dean reports, overview tab only."));
-  for (const colour of ["#0f1a14", "#16241c", "#1f2f25", "#e8f0ea", "#8fa596"]) assert.ok(overview.includes(colour), colour);
-  assert.match(overview, /font-variant-numeric: tabular-nums;/);
-  assert.deepEqual([...new Set(overview.match(/font-size: \d+px/g))].sort(), ["font-size: 13px", "font-size: 16px", "font-size: 24px"]);
-  assert.deepEqual([...new Set(overview.match(/font-weight: \d+/g))].sort(), ["font-weight: 400", "font-weight: 600"]);
-  assert.deepEqual([...new Set(overview.match(/border-radius: \w+/g))].sort(), ["border-radius: 12px", "border-radius: 6px"]);
-
-  for (const file of ["stage-pipeline", "overview-figures", "overview-tab"]) {
-    const source = readFileSync(new URL(`../src/features/admin/dean-reports/${file}.tsx`, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /font-(bold|extrabold|medium)|shadow|text-red-/, file);
+  const folder = new URL("../src/features/admin/dean-reports/", import.meta.url);
+  for (const file of readdirSync(folder).filter((name) => name.endsWith(".tsx"))) {
+    const source = readFileSync(new URL(file, folder), "utf8");
+    assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b|--dean-|(text|bg|border)-(red|amber|orange|green)-\d/, file);
   }
+});
+
+test("dean overview: the bottleneck uses the primary token and overdue the destructive one", async () => {
+  const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
+  const html = renderWithProviders(
+    React.createElement(StagePipeline, { rows: [{ label: "under_review", count: 3 }], scope: "" }),
+    { locale: "ar" },
+  );
+  assert.match(html, /data-bottleneck="true" class="[^"]*border-primary/);
+  assert.match(html, /text-primary[^"]*">3</);
+  const figures = await renderOverviewFigures({ pending_review_age: { over_7_days: 2 } });
+  assert.match(figures, /text-destructive[^"]*">2</);
 });
 
 test("dean overview: plain Arabic labels, no section titles, no uppercase or dotted eyebrows", async () => {
@@ -3848,27 +3851,15 @@ test("dean overview: plain Arabic labels, no section titles, no uppercase or dot
   assert.doesNotMatch(html, /forwarded_to_department_head|<h[2-6]|uppercase| · /);
 });
 
-test("dean overview: nothing animates and tab links switch without effects", async () => {
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.dean-overview \*::after \{\s+animation: none;\s+transition: none;\s+\}/);
+test("dean overview: tab links switch without effects", async () => {
   const nav = (await renderShellAt("/ar/admin/dean-reports")).match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
   assert.ok(nav.includes("<a "));
   assert.doesNotMatch(nav, /transition|animate/);
 });
 
-test("dean theme: every rule it adds is scoped to the dean overview, none reaches :root", () => {
+test("dean theme: the overview's own stylesheet rules are gone", () => {
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  const marker = css.indexOf("/* Dean reports, overview tab only.");
-  assert.ok(marker > 0);
-  assert.doesNotMatch(css.slice(0, marker), /dean-|#0f1a14|#16241c|#1f2f25/);
-
-  const selectors = [...css.slice(marker).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].flatMap((rule) =>
-    rule[1].trim().split(/,(?![^()]*\))/).map((selector) => selector.trim()),
-  );
-  assert.ok(selectors.length > 10);
-  for (const selector of selectors) {
-    assert.match(selector, /^(\.dean-overview|main:has\(\.dean-overview\))/, selector);
-  }
+  assert.doesNotMatch(css, /dean-|#0f1a14|#16241c|#1f2f25/);
 });
 
 /** The labels and figures a chart writes, in the order it draws them. */

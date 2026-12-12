@@ -69,7 +69,7 @@ export function OverviewFigures({
       <Figure
         label={t("overdue")}
         value={overdue ?? DASH}
-        valueClassName={overdue ? "text-[#E0883A]" : undefined}
+        valueClassName={overdue ? "text-destructive" : undefined}
         scope={overdueScope}
       />
       <Figure
@@ -77,7 +77,6 @@ export function OverviewFigures({
         value={totals?.decided
           ? format.number(totals.accepted / totals.decided, { style: "percent", maximumFractionDigits: 1 })
           : DASH}
-        valueClassName={totals?.decided ? "text-[var(--dean-positive,var(--primary))]" : undefined}
         scope={periodText}
       >
         {!acceptanceRate && <p role="alert" className="mt-1 text-xs text-destructive">{tileT("loadFailed")}</p>}

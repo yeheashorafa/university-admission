@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 /*
- * Dean-only bar charts in plain HTML. Magnitude uses one hue; #5a9216 keeps 3:1 contrast on the
- * light and the dark card. Every value is written as text, and nothing here animates.
+ * Dean-only bar charts in plain HTML, filled with the theme's primary colour like the admin
+ * dashboard's bars. Every value is written as text, and nothing here animates.
  */
-const FILL = "bg-[#5a9216]";
+const FILL = "bg-primary";
 
 export type ChartDatum = {
   key: string;

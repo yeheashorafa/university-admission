@@ -56,14 +56,14 @@ export function StagePipeline({ rows, scope }: { rows: ReportLabelCount[] | null
               key={stage.key}
               data-stage={stage.key}
               data-bottleneck={isBottleneck || undefined}
-              className={cn("border-t-2 px-2 pt-4 sm:px-4", isBottleneck ? "border-[#E0883A]" : "border-border")}
+              className={cn("border-t-2 px-2 pt-4 sm:px-4", isBottleneck ? "border-primary" : "border-border")}
             >
               {/* Two lines on phones, so a wrapped label does not push its number below the others. */}
               <p className="min-h-10 text-xs text-muted-foreground sm:min-h-0">{t(stage.key)}</p>
-              <p className={cn("mt-2 text-5xl font-semibold tabular-nums", isBottleneck ? "text-[#E0883A]" : "text-foreground")}>
+              <p className={cn("mt-2 text-5xl font-semibold tabular-nums", isBottleneck ? "text-primary" : "text-foreground")}>
                 {stage.count}
               </p>
-              {isBottleneck ? <p className="mt-1 text-xs text-[#E0883A]">{t("bottleneck")}</p> : null}
+              {isBottleneck ? <p className="mt-1 text-xs font-semibold text-accent-foreground">{t("bottleneck")}</p> : null}
             </li>
           );
         })}
