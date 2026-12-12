@@ -1,14 +1,20 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FileText } from "lucide-react";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
 import { ApplicationStatusReport } from "@/features/admin/reports/components/application-status-report";
+import { reportPeriod } from "@/services/admin-reports.service";
 import { DeanReportsDataGate } from "./dean-reports-data";
 import { KpiCard } from "./kpi-card";
+import { parseReportRange } from "./report-range";
+import { StagePipeline } from "./stage-pipeline";
 
 export function DeanReportsOverviewTab() {
   const t = useTranslations();
+  const periodT = useTranslations("admin.reports.period");
+  const period = reportPeriod(parseReportRange(useSearchParams()));
 
   return (
     <DeanReportsDataGate
@@ -26,6 +32,10 @@ export function DeanReportsOverviewTab() {
 
         return (
           <>
+            <StagePipeline
+              rows={reports.byStatus}
+              scope={t("admin.deanReports.pipeline.scope", { period: periodT(period.key, period.values) })}
+            />
             <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <KpiCard
                 title={t("admin.totalApplications")}

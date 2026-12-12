@@ -1,0 +1,73 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import type { ReportLabelCount } from "@/services/admin-reports.service";
+
+/** Stages in reading order (right to left in Arabic). `open` stages can be the bottleneck. */
+export const PIPELINE_STAGES = [
+  { key: "submitted", statuses: ["submitted"], open: true },
+  { key: "head", statuses: ["forwarded_to_department_head"], open: true },
+  { key: "review", statuses: ["under_review"], open: true },
+  { key: "decision", statuses: ["accepted", "rejected"], open: false },
+] as const;
+
+export type PipelineStageKey = (typeof PIPELINE_STAGES)[number]["key"];
+
+/** The report only lists statuses that have applications, so a status it leaves out has none. */
+export function pipelineCounts(rows: ReportLabelCount[]) {
+  return PIPELINE_STAGES.map((stage) => ({
+    ...stage,
+    count: rows
+      .filter((row) => (stage.statuses as readonly string[]).includes(row.label))
+      .reduce((sum, row) => sum + row.count, 0),
+  }));
+}
+
+/** The open stage holding the most applications; on a tie the earlier one. None when all are empty. */
+export function findBottleneck(rows: ReportLabelCount[]): PipelineStageKey | null {
+  let bottleneck: { key: PipelineStageKey; count: number } | null = null;
+  for (const stage of pipelineCounts(rows)) {
+    if (stage.open && stage.count > (bottleneck?.count ?? 0)) bottleneck = stage;
+  }
+  return bottleneck?.key ?? null;
+}
+
+export function StagePipeline({ rows, scope }: { rows: ReportLabelCount[] | null; scope: string }) {
+  const t = useTranslations("admin.deanReports.pipeline");
+
+  if (!rows) {
+    return (
+      <p role="alert" className="rounded-xl border border-border bg-card p-5 text-sm font-semibold text-destructive">
+        {t("loadError")}
+      </p>
+    );
+  }
+
+  const bottleneck = findBottleneck(rows);
+
+  return (
+    <div>
+      <ol aria-label={t("label")} className="grid grid-cols-4">
+        {pipelineCounts(rows).map((stage) => {
+          const isBottleneck = stage.key === bottleneck;
+          return (
+            <li
+              key={stage.key}
+              data-stage={stage.key}
+              data-bottleneck={isBottleneck || undefined}
+              className={cn("border-t-2 px-2 pt-4 sm:px-4", isBottleneck ? "border-[#E0883A]" : "border-border")}
+            >
+              <p className="text-xs text-muted-foreground">{t(stage.key)}</p>
+              <p className={cn("mt-2 text-5xl font-semibold tabular-nums", isBottleneck ? "text-[#E0883A]" : "text-foreground")}>
+                {stage.count}
+              </p>
+              {isBottleneck ? <p className="mt-1 text-xs text-[#E0883A]">{t("bottleneck")}</p> : null}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 text-xs text-muted-foreground">{scope}</p>
+    </div>
+  );
+}

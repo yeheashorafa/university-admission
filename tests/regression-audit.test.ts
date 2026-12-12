@@ -3724,3 +3724,35 @@ test("faculty and program tables name the percentage once, with a full-width bar
     assert.match(html, /width:75%[\s\S]*?>75(<!-- -->)?%</);
   }
 });
+
+test("dean overview: the pipeline shows the four stages in order from the status report", async () => {
+  const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
+  const rows = [
+    { label: "accepted", count: 7 }, { label: "rejected", count: 2 }, { label: "under_review", count: 5 },
+    { label: "forwarded_to_department_head", count: 3 }, { label: "draft", count: 40 },
+  ];
+  const html = renderWithProviders(React.createElement(StagePipeline, { rows, scope: "SCOPE" }), { locale: "ar" });
+  assert.deepEqual([...html.matchAll(/data-stage="(\w+)"/g)].map((m) => m[1]), ["submitted", "head", "review", "decision"]);
+  assert.deepEqual([...html.matchAll(/text-5xl[^>]*>(\d+)</g)].map((m) => Number(m[1])), [0, 3, 5, 9]);
+  for (const label of ["مقدَّم", "بانتظار رئيس القسم", "قيد المراجعة", "قرار نهائي"]) assert.ok(html.includes(`>${label}<`), label);
+  assert.match(renderWithProviders(React.createElement(StagePipeline, { rows: null, scope: "" }), { locale: "ar" }), /role="alert"/);
+});
+
+test("dean overview: the bottleneck is the largest open stage, the earlier one on a tie", async () => {
+  const { findBottleneck, StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
+  const rows = (submitted: number, head: number, review: number, accepted = 0) => [
+    { label: "submitted", count: submitted }, { label: "forwarded_to_department_head", count: head },
+    { label: "under_review", count: review }, { label: "accepted", count: accepted },
+  ];
+  assert.equal(findBottleneck(rows(1, 2, 3)), "review");
+  // Ties go to the stage that comes first in the line.
+  assert.equal(findBottleneck(rows(4, 4, 1)), "submitted");
+  assert.equal(findBottleneck(rows(1, 4, 4)), "head");
+  // A final decision is not waiting on anyone, and empty stages are not a bottleneck.
+  assert.equal(findBottleneck(rows(0, 1, 0, 50)), "head");
+  assert.equal(findBottleneck(rows(0, 0, 0, 9)), null);
+
+  const html = renderWithProviders(React.createElement(StagePipeline, { rows: rows(1, 4, 4), scope: "" }), { locale: "ar" });
+  assert.equal((html.match(/data-bottleneck/g) ?? []).length, 1);
+  assert.match(html, /data-stage="head" data-bottleneck="true"/);
+});
