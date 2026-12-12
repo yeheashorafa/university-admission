@@ -3856,3 +3856,18 @@ test("dean overview: nothing animates and tab links switch without effects", asy
   assert.ok(nav.includes("<a "));
   assert.doesNotMatch(nav, /transition|animate/);
 });
+
+test("dean theme: every rule it adds is scoped to the dean overview, none reaches :root", () => {
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const marker = css.indexOf("/* Dean reports, overview tab only.");
+  assert.ok(marker > 0);
+  assert.doesNotMatch(css.slice(0, marker), /dean-|#0f1a14|#16241c|#1f2f25/);
+
+  const selectors = [...css.slice(marker).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].flatMap((rule) =>
+    rule[1].trim().split(/,(?![^()]*\))/).map((selector) => selector.trim()),
+  );
+  assert.ok(selectors.length > 10);
+  for (const selector of selectors) {
+    assert.match(selector, /^(\.dean-overview|main:has\(\.dean-overview\))/, selector);
+  }
+});
