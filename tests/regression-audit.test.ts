@@ -3557,3 +3557,12 @@ test("status distribution percentages are shares of all listed applications", as
   assert.deepEqual(render([15]).shown, [100]);
   assert.deepEqual(render([0, 0]).shown, [0, 0]);
 });
+
+test("dean reports: the program table takes the full page width and scrolls inside its card", async () => {
+  const page = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<div className="grid grid-cols-1 gap-6">\s+<ProgramReportTable /);
+  assert.doesNotMatch(page, /xl:grid-cols-2/);
+  const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
+  const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
+  assert.match(html, /<div class="overflow-x-auto"><table /);
+});
