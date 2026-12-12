@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useState } from "react";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
@@ -12,9 +12,11 @@ import { ProgramReportTable } from "@/features/admin/reports/components/program-
 import type { ReportsChartItem } from "@/features/admin/reports/utils/admin-reports-analytics";
 import { BarChart3, Clock, FileText, Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/error-state";
+import { formatDurationMinutes } from "@/lib/datetime";
 
 export function DeanReportsPage() {
   const messagesT = useTranslations();
+  const locale = useLocale();
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
 
   const { data: reports, isLoading, isError, error, refetch } = useDeanReportsQuery(range);
@@ -144,7 +146,7 @@ export function DeanReportsPage() {
                 </div>
                 <p className="mt-4 text-3xl font-extrabold text-amber-600">
                   {avgMinutesInReview !== null
-                    ? `${avgMinutesInReview} ${messagesT("admin.deanReports.page.p5")}`
+                    ? formatDurationMinutes(avgMinutesInReview, locale)
                     : (messagesT("profile.unavailable"))}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">

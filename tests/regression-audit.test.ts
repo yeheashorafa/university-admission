@@ -3566,3 +3566,16 @@ test("dean reports: the program table takes the full page width and scrolls insi
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
   assert.match(html, /<div class="overflow-x-auto"><table /);
 });
+
+test("dean reports: the review duration reads as days, hours and minutes", async () => {
+  const { formatDurationMinutes } = await import("../src/lib/datetime");
+  assert.equal(formatDurationMinutes(3455, "ar"), "يومان و9 ساعات و35 دقيقة");
+  assert.equal(formatDurationMinutes(3455, "en"), "2 days, 9 hours, and 35 minutes");
+  assert.equal(formatDurationMinutes(1440, "ar"), "يوم");
+  assert.equal(formatDurationMinutes(61, "ar"), "ساعة ودقيقة");
+  assert.equal(formatDurationMinutes(0, "ar"), "0 دقيقة");
+
+  const page = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /formatDurationMinutes\(avgMinutesInReview, locale\)/);
+  assert.match(page, /Math\.round\(reviewMinutes\)/);
+});
