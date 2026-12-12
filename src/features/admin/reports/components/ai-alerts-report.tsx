@@ -5,10 +5,11 @@ import { AlertTriangle } from "lucide-react";
 import type { ReportsChartItem } from "../utils/admin-reports-analytics";
 
 type AiAlertsReportProps = {
+  scope?: string;
   data: ReportsChartItem[];
 };
 
-export function AiAlertsReport({ data }: AiAlertsReportProps) {
+export function AiAlertsReport({ data, scope }: AiAlertsReportProps) {
   const t = useTranslations("reports");
 
   const maxValue = Math.max(1, ...data.map((item) => item.value));
@@ -23,6 +24,7 @@ export function AiAlertsReport({ data }: AiAlertsReportProps) {
       <p className="mb-5 text-sm leading-6 text-muted-foreground">
         {t("aiChart.description")}
       </p>
+      {scope ? <p className="mt-1 text-xs font-semibold text-muted-foreground">{scope}</p> : null}
 
       <div className="space-y-4">
         {data.map((item) => {

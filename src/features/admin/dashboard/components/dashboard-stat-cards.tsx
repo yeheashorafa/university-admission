@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
 
 type StatCard = {
-  id: keyof AdminDashboardCards;
+  id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days">;
   icon: LucideIcon;
   value: string;
   hint?: string;
@@ -148,6 +148,7 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
             <p className={cn("mt-1 text-3xl font-bold tabular-nums", toneClasses[item.tone].value)}>
               {item.value}
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">{t(`scope.${item.id}`)}</p>
             {item.hint ? <p className="mt-2 text-xs text-muted-foreground">{item.hint}</p> : null}
           </article>
         ),

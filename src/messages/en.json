@@ -2255,6 +2255,11 @@
         "between": "the period {from} to {to}",
         "since": "the period from {from} to today",
         "until": "the period from 30 days ago to {to}"
+      },
+      "scope": {
+        "report": "Applications created in {period}, drafts included",
+        "all": "All applications in every admission cycle, drafts included; the date filter does not apply",
+        "decisions": "From accept and reject decisions in {period}"
       }
     },
     "roles": {
@@ -3565,10 +3570,10 @@
         },
         "charts": {
           "byStatus": "Applications by status",
-          "byStatusDescription": "Drafts are not counted",
+          "byStatusDescription": "Drafts are not counted, all admission cycles",
           "total": "Total",
           "byFaculty": "Applications by faculty",
-          "byFacultyDescription": "Submitted applications per faculty",
+          "byFacultyDescription": "Submitted applications per faculty, all admission cycles",
           "others": "Other faculties",
           "trend": "Submissions, last 30 days",
           "trendDescription": "Applications submitted per day",
@@ -3580,6 +3585,16 @@
           "title": "Latest activity",
           "description": "The 10 most recent status changes",
           "system": "System"
+        },
+        "scope": {
+          "total_submitted": "All admission cycles, drafts excluded",
+          "submitted_today": "Since the start of today, all cycles, drafts excluded",
+          "under_review": "Current status submitted or under review, all cycles",
+          "forwarded_to_department_head": "Current status, all admission cycles",
+          "overdue": "Of applications under review or with the faculty head, all cycles",
+          "acceptance_rate": "From all currently accepted and rejected applications, all cycles",
+          "documents_awaiting_verification": "All pending documents, not limited to a cycle",
+          "students_registered": "All student accounts, not limited to a cycle"
         }
       }
     },
@@ -3826,7 +3841,7 @@
     "cards": {
       "total": {
         "label": "Total Applications",
-        "description": "Total submitted applications in the current cycle"
+        "description": "Number of applications in every status"
       },
       "accepted": {
         "label": "Accepted Students",

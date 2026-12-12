@@ -3460,3 +3460,39 @@ test("reports: an unavailable acceptance rate says why, and a returned one is sh
   assert.match(loading, /جارٍ التحميل/);
   assert.doesNotMatch(loading, /غير متوفرة/);
 });
+
+test("dashboard and reports state the scope under each number without changing the values", async () => {
+  const { DashboardStatCards } = await import("../src/features/admin/dashboard/components/dashboard-stat-cards");
+  const { ReportsStats } = await import("../src/features/admin/reports/components/reports-stats");
+  const { buildAdminReportsAnalytics } = await import("../src/features/admin/reports/utils/admin-reports-analytics");
+
+  const cards = {
+    total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7,
+    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5,
+    documents_awaiting_verification: 4, students_registered: 90,
+  };
+  const dashboard = renderWithProviders(
+    React.createElement(DashboardStatCards, { cards, isLoading: false, isError: false, onRetry: () => {} }),
+    { locale: "ar" },
+  );
+  for (const scope of Object.values(arMessages.admin.dashboard.overview.scope)) {
+    assert.ok(dashboard.includes(scope), scope);
+  }
+  assert.match(dashboard, />41</);
+  assert.match(dashboard, />62\.5%</);
+
+  const analytics = buildAdminReportsAnalytics([], { byStatus: [{ label: "accepted", count: 9 }] });
+  const stats = renderWithProviders(
+    React.createElement(ReportsStats, { analytics, scopes: { report: "SCOPE-PERIOD", all: "SCOPE-ALL" } }),
+    { locale: "ar" },
+  );
+  assert.equal(stats.split("SCOPE-PERIOD").length - 1, 4);
+  assert.equal(stats.split("SCOPE-ALL").length - 1, 2);
+  assert.match(stats, />9</);
+
+  const page = readFileSync(new URL("../src/features/admin/reports/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /const statusScope = reports\?\.byStatus \? reportScope : allScope;/);
+  for (const messages of [arMessages, enMessages]) {
+    assert.doesNotMatch(messages.reports.cards.total.description, /الحالية|current cycle/);
+  }
+});

@@ -14,40 +14,48 @@ import type { buildAdminReportsAnalytics } from "../utils/admin-reports-analytic
 
 type ReportsStatsProps = {
   analytics: ReturnType<typeof buildAdminReportsAnalytics>;
+  /** Scope of the counts taken from the status report, and of those counted from the applications list. */
+  scopes: { report: string; all: string };
 };
 
-export function ReportsStats({ analytics }: ReportsStatsProps) {
+export function ReportsStats({ analytics, scopes }: ReportsStatsProps) {
   const t = useTranslations("reports");
 
   const stats = [
     {
       key: "total",
       value: analytics.totalApplications,
+      scope: scopes.report,
       icon: ClipboardList,
     },
     {
       key: "accepted",
       value: analytics.acceptedApplications,
+      scope: scopes.report,
       icon: CheckCircle2,
     },
     {
       key: "pendingReview",
       value: analytics.pendingReviewApplications,
+      scope: scopes.report,
       icon: Clock3,
     },
     {
       key: "rejected",
       value: analytics.rejectedApplications,
+      scope: scopes.report,
       icon: XCircle,
     },
     {
       key: "aiFailed",
       value: analytics.aiFailedApplications,
+      scope: scopes.all,
       icon: AlertTriangle,
     },
     {
       key: "averageAi",
       value: analytics.averageAiConfidence,
+      scope: scopes.all,
       icon: Bot,
     },
   ] as const;
@@ -78,6 +86,8 @@ export function ReportsStats({ analytics }: ReportsStatsProps) {
             >
               {stat.value ?? t("cards.averageAi.empty")}
             </p>
+
+            <p className="mt-1 text-xs font-semibold text-muted-foreground">{stat.scope}</p>
 
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {t(`cards.${stat.key}.description`)}

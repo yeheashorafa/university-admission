@@ -24,6 +24,7 @@ export function AcceptanceRateTile({
 }) {
   const t = useTranslations("admin.reports.acceptanceTile");
   const periodT = useTranslations("admin.reports.period");
+  const scopeT = useTranslations("admin.reports.scope");
   const format = useFormatter();
   const period = reportPeriod(range);
   const [exporting, setExporting] = useState(false);
@@ -68,6 +69,11 @@ export function AcceptanceRateTile({
             ? format.number(totals.accepted / totals.decided, { style: "percent", maximumFractionDigits: 1 })
             : report === undefined ? t("loading") : t("unavailable")}
         </p>
+        {totals?.decided ? (
+          <p className="mt-1 text-xs font-semibold text-muted-foreground">
+            {scopeT("decisions", { period: periodT(period.key, period.values) })}
+          </p>
+        ) : null}
         {report === null && (
           <p role="alert" className="mt-1 text-sm text-destructive">{t("loadFailed")}</p>
         )}

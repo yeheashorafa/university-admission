@@ -18,6 +18,7 @@ import { ApplicationStatusReport } from "./components/application-status-report"
 import { AiAlertsReport } from "./components/ai-alerts-report";
 import { FacultyReportTable } from "./components/faculty-report-table";
 import { ProgramReportTable } from "./components/program-report-table";
+import { reportPeriod } from "@/services/admin-reports.service";
 import { buildAdminReportsAnalytics } from "./utils/admin-reports-analytics";
 
 export function AdminReportsPage() {
@@ -25,6 +26,8 @@ export function AdminReportsPage() {
 
   const { data: apiApps } = useAdminApplicationsQuery();
   const t = useTranslations("common.dataState");
+  const scopeT = useTranslations("admin.reports.scope");
+  const periodT = useTranslations("admin.reports.period");
   const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(range);
 
   const applications: WorkflowApplication[] = useMemo(() => {
@@ -41,6 +44,12 @@ export function AdminReportsPage() {
       byProgram: reports?.byProgram,
     });
   }, [applications, reports]);
+
+  const period = reportPeriod(range);
+  const allScope = scopeT("all");
+  const reportScope = scopeT("report", { period: periodT(period.key, period.values) });
+  // Without the status report the four status counts fall back to the applications list, which has no date range.
+  const statusScope = reports?.byStatus ? reportScope : allScope;
 
   return (
     <>
@@ -60,19 +69,19 @@ export function AdminReportsPage() {
           loadingFallback={<DashboardSkeleton />}
         >
           <>
-            <ReportsStats analytics={analytics} />
+            <ReportsStats analytics={analytics} scopes={{ report: statusScope, all: allScope }} />
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <ApplicationStatusReport data={analytics.statusDistribution} />
-              <AiAlertsReport data={analytics.aiConfidenceDistribution} />
+              <ApplicationStatusReport data={analytics.statusDistribution} scope={reportScope} />
+              <AiAlertsReport data={analytics.aiConfidenceDistribution} scope={allScope} />
             </div>
 
             <div className="grid grid-cols-1 gap-6">
-              <FacultyReportTable data={analytics.facultyDistribution} />
+              <FacultyReportTable data={analytics.facultyDistribution} scope={reportScope} />
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <ProgramReportTable data={analytics.programDistribution} />
+              <ProgramReportTable data={analytics.programDistribution} scope={reportScope} />
             </div>
           </>
         </DataState>

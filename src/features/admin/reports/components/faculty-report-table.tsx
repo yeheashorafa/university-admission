@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import type { ReportsChartItem } from "../utils/admin-reports-analytics";
 
 type FacultyReportTableProps = {
+  scope?: string;
   data: ReportsChartItem[] | null;
 };
 
-export function FacultyReportTable({ data }: FacultyReportTableProps) {
+export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
 
@@ -23,6 +24,7 @@ export function FacultyReportTable({ data }: FacultyReportTableProps) {
         <p className="mt-1 text-sm text-muted-foreground">
           {t("facultyChart.description")}
         </p>
+        {scope ? <p className="mt-1 text-xs font-semibold text-muted-foreground">{scope}</p> : null}
       </div>
 
       <div className="overflow-x-auto">

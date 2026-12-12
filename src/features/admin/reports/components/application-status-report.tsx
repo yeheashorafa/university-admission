@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import type { ReportsChartItem } from "../utils/admin-reports-analytics";
 
 type ApplicationStatusReportProps = {
+  scope?: string;
   data: ReportsChartItem[] | null;
 };
 
-export function ApplicationStatusReport({ data }: ApplicationStatusReportProps) {
+export function ApplicationStatusReport({ data, scope }: ApplicationStatusReportProps) {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
 
@@ -23,6 +24,7 @@ export function ApplicationStatusReport({ data }: ApplicationStatusReportProps) 
         <p className="mt-2 text-sm text-muted-foreground">
           {t("statusChart.description")}
         </p>
+        {scope ? <p className="mt-1 text-xs font-semibold text-muted-foreground">{scope}</p> : null}
       </div>
 
       <div className="space-y-5">
