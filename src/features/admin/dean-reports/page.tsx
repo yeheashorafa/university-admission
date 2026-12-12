@@ -33,6 +33,7 @@ export function DeanReportsPage() {
     ? reports.byFaculty.map((item) => ({
         key: item.label,
         label: item.label,
+        labelAr: item.label_ar,
         value: item.count,
       }))
     : null;
@@ -41,6 +42,7 @@ export function DeanReportsPage() {
     ? reports.byProgram.map((item) => ({
         key: item.label,
         label: item.label,
+        labelAr: item.label_ar,
         value: item.count,
       }))
     : null;

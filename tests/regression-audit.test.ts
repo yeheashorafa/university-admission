@@ -3579,3 +3579,29 @@ test("dean reports: the review duration reads as days, hours and minutes", async
   assert.match(page, /formatDurationMinutes\(avgMinutesInReview, locale\)/);
   assert.match(page, /Math\.round\(reviewMinutes\)/);
 });
+
+test("faculty and program reports show the Arabic name in Arabic and fall back to the sent label", async () => {
+  const { FacultyReportTable } = await import("../src/features/admin/reports/components/faculty-report-table");
+  const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
+  const { buildAdminReportsAnalytics } = await import("../src/features/admin/reports/utils/admin-reports-analytics");
+  const rows = [
+    { label: "Engineering", label_ar: "الهندسة", count: 3 },
+    { label: "Law", label_ar: null, count: 2 },
+    { label: "Arts", count: 1 },
+  ];
+  const analytics = buildAdminReportsAnalytics([], { byFaculty: rows, byProgram: rows });
+
+  for (const [Table, data] of [[FacultyReportTable, analytics.facultyDistribution], [ProgramReportTable, analytics.programDistribution]] as const) {
+    const ar = renderWithProviders(React.createElement(Table, { data }), { locale: "ar" });
+    assert.match(ar, />الهندسة</);
+    assert.doesNotMatch(ar, />Engineering</);
+    assert.match(ar, />Law</);
+    assert.match(ar, />Arts</);
+    const en = renderWithProviders(React.createElement(Table, { data }), { locale: "en" });
+    assert.match(en, />Engineering</);
+    assert.doesNotMatch(en, /الهندسة/);
+  }
+
+  const dean = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
+  assert.equal(dean.split("labelAr: item.label_ar,").length - 1, 2);
+});

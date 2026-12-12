@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReportsChartItem } from "../utils/admin-reports-analytics";
 
 type FacultyReportTableProps = {
@@ -11,6 +11,7 @@ type FacultyReportTableProps = {
 export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
+  const locale = useLocale();
 
   const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
@@ -67,7 +68,7 @@ export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
                 <tr key={faculty.key} className="transition hover:bg-muted/60">
                   <td className="px-5 py-4">
                     <p className="font-bold text-foreground">
-                      {faculty.label ?? faculty.key}
+                      {(locale === "ar" && faculty.labelAr) || (faculty.label ?? faculty.key)}
                     </p>
                   </td>
 

@@ -10,6 +10,7 @@ import type {
 export type ReportsChartItem = {
   key: string;
   label?: string;
+  labelAr?: string | null;
   value: number;
 };
 
@@ -85,6 +86,7 @@ export function buildAdminReportsAnalytics(
     facultyDistribution = reports.byFaculty.map((item) => ({
       key: item.label,
       label: item.label,
+      labelAr: item.label_ar,
       value: item.count,
     }));
   } else if (reports?.byFaculty === undefined) {
@@ -100,6 +102,7 @@ export function buildAdminReportsAnalytics(
     programDistribution = reports.byProgram.map((item) => ({
       key: item.label,
       label: item.label,
+      labelAr: item.label_ar,
       value: item.count,
     }));
   } else if (reports?.byProgram === undefined) {

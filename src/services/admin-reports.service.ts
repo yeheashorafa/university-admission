@@ -1,7 +1,12 @@
 import { apiClient, extractArray } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 
-export type ReportLabelCount = { label: string; count: number };
+export type ReportLabelCount = {
+  label: string;
+  /** Arabic name, sent by the faculty and program reports; null when there is none. */
+  label_ar?: string | null;
+  count: number;
+};
 export type ReportTimeInStatus = {
   label: string;
   average_seconds: number | null;
