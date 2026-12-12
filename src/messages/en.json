@@ -2828,11 +2828,6 @@
         "nationalIdImage": "National ID Image",
         "universityTranscript": "University Transcript"
       },
-      "students": {
-        "mohammadAbdullah": "Mohammad Abdullah",
-        "saraAhmad": "Sara Ahmad",
-        "khaledMahmoud": "Khaled Mahmoud"
-      },
       "issueLabels": {
         "gradeMismatch": "Grade mismatch",
         "unclearImage": "Unclear image",

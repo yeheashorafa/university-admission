@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Maximize2 } from "lucide-react";
 import type { VerificationQueueItem } from "../data/document-verification.data";
 import type { RawBackendDocument } from "../utils/document-verification-filter";
 import { DocumentViewer } from "./document-viewer";
@@ -35,7 +34,7 @@ export function DocumentComparisonPanel({
     );
   }
 
-  const studentNameStr = item.studentName || t(`documentVerification.students.${item.studentKey}`);
+  const studentNameStr = item.studentName ?? "";
   const documentNameStr = item.documentTypeName || t(`documentVerification.documents.${item.documentKey}`);
 
   return (
@@ -48,20 +47,12 @@ export function DocumentComparisonPanel({
             </h2>
 
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              {studentNameStr} ·{" "}
+              {studentNameStr && `${studentNameStr} · `}
               {t("documentVerification.applicationNo", {
                 number: item.applicationNo,
               })}
             </p>
           </div>
-
-          <button
-            type="button"
-            className="inline-flex h-10 w-max items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-primary transition hover:bg-background"
-          >
-            <Maximize2 className="size-4" />
-            {t("documentVerification.zoom")}
-          </button>
         </div>
 
         <div className="space-y-6 p-6">

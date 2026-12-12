@@ -51,6 +51,7 @@ function normalizeSearchText(value: string) {
   return value
     .toLowerCase()
     .trim()
+    .replace(/\s+/g, " ")
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
@@ -75,7 +76,7 @@ export function VerificationQueue({
         [
           item.applicationNo,
           t(`documentVerification.documents.${item.documentKey}`),
-          t(`documentVerification.students.${item.studentKey}`),
+          item.studentName ?? "",
           t(`documentVerification.issueLabels.${item.issueKey}`),
           t(`documentVerification.issues.${item.issueType}`),
           t(`documentVerification.status.${item.status}`),
@@ -120,10 +121,6 @@ export function VerificationQueue({
           const documentTitle =
             item.documentTypeName ||
             t(`documentVerification.documents.${item.documentKey}`);
-          const studentName =
-            item.studentName ||
-            t(`documentVerification.students.${item.studentKey}`);
-
           return (
             <button
               key={item.id}
@@ -163,7 +160,7 @@ export function VerificationQueue({
 
               <div className="mt-3 flex items-center justify-between gap-3">
                 <span className="text-sm font-medium text-foreground">
-                  {studentName}
+                  {item.studentName}
                 </span>
 
                 <span

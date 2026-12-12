@@ -34,6 +34,7 @@ export type RawBackendApplication = {
   application_no?: string;
   studentName?: string;
   student_name?: string;
+  applicant?: { name?: string } | null;
   studentEmail?: string;
   student_email?: string;
   nationalId?: string;
@@ -164,7 +165,7 @@ export function flattenPendingDocumentQueue(
     const docs = app.documents;
     const appId = String(app.id);
     const appNo = app.applicationNo || app.application_no || `APP-${app.id}`;
-    const studentName = app.studentName || app.student_name || "طالب غير محدد";
+    const studentName = app.studentName || app.student_name || app.applicant?.name || "";
 
     if (Array.isArray(docs) && docs.length > 0) {
       for (const doc of docs) {
@@ -192,7 +193,6 @@ export function flattenPendingDocumentQueue(
             studentName,
             documentTypeName: doc.documentTypeName || doc.title || doc.name || doc.type || "مستند الطالب",
             documentKey: getDocumentKeyFromType(doc.documentTypeName || doc.type || doc.title),
-            studentKey: "mohammadAbdullah",
             issueKey: issueType === "grade_mismatch" ? "gradeMismatch" : "unclearImage",
             issueType,
             status: docStatus,

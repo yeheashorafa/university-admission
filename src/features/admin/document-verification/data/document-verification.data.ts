@@ -37,7 +37,6 @@ export type VerificationQueueItem = {
     | "highSchoolCertificate"
     | "nationalIdImage"
     | "universityTranscript";
-  studentKey?: string;
   issueKey?: string;
   issueType: VerificationIssueType;
   status: VerificationStatus;

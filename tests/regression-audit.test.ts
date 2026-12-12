@@ -36,6 +36,7 @@ import { AdminDashboardHeader } from "../src/features/admin/dashboard/components
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
 import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
 import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
+import { flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
@@ -3374,4 +3375,26 @@ test("SRC-02: reopening a draft restores the attached documents and finds the ph
   assert.match(wizard, /setState\(\(current\) => hydrateUploadedDocuments\(current, existingApplication\)\)/);
   assert.match(wizard, /getDocumentDownloadUrl\(photoDocumentId\)/);
   assert.match(wizard, /current\.photo\.photoUrl && current\.photo\.photoUrl !== previous\s+\? current\s+: \{ \.\.\.current, photo: \{ photoUrl: url \} \}/);
+});
+
+test("SRC-08: document verification searches by the real student name and has no dead zoom button", () => {
+  const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+  const root = "features/admin/document-verification";
+  const filter = read(`${root}/utils/document-verification-filter.ts`);
+  const queue = read(`${root}/components/verification-queue.tsx`);
+  const panel = read(`${root}/components/document-comparison-panel.tsx`);
+
+  for (const source of [filter, queue, panel, read(`${root}/data/document-verification.data.ts`), read("messages/en.json"), read("messages/ar.json")]) {
+    assert.doesNotMatch(source, /mohammadAbdullah/);
+  }
+  assert.doesNotMatch(filter + queue + panel, /studentKey|documentVerification\.students|طالب غير محدد/);
+  assert.match(queue, /const searchableText = normalizeSearchText\(\s+\[\s+item\.applicationNo,[^\]]*item\.studentName \?\? "",/);
+  assert.match(queue, /\.toLowerCase\(\)\s+\.trim\(\)\s+\.replace\(\/\\s\+\/g, " "\)/);
+  assert.doesNotMatch(panel, /Maximize2|documentVerification\.zoom/);
+
+  const items = flattenPendingDocumentQueue([
+    { id: 1, status: "submitted", applicant: { name: "Real Name" }, documents: [{ id: 5, status: "pending" }] },
+    { id: 2, status: "submitted", documents: [{ id: 6, status: "pending" }] },
+  ]);
+  assert.deepEqual(items.map((item) => item.studentName), ["Real Name", ""]);
 });

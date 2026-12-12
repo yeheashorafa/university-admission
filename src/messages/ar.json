@@ -2817,11 +2817,6 @@
         "nationalIdImage": "صورة الهوية الشخصية",
         "universityTranscript": "كشف درجات الجامعة"
       },
-      "students": {
-        "mohammadAbdullah": "محمد عبد الله",
-        "saraAhmad": "سارة أحمد",
-        "khaledMahmoud": "خالد محمود"
-      },
       "issueLabels": {
         "gradeMismatch": "عدم تطابق المعدل",
         "unclearImage": "الصورة غير واضحة",
