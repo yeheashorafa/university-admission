@@ -13,7 +13,7 @@ export function ApplicationStatusReport({ data, scope }: ApplicationStatusReport
   const tStates = useTranslations("admin.states");
   const tStatus = useTranslations("admin.applicationWorkflow.statuses");
 
-  const maxValue = data ? Math.max(1, ...data.map((item) => item.value)) : 1;
+  const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
   return (
     <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
@@ -35,7 +35,7 @@ export function ApplicationStatusReport({ data, scope }: ApplicationStatusReport
           </div>
         ) : (
           data.map((item) => {
-          const percentage = Math.round((item.value / maxValue) * 100);
+          const percentage = total === 0 ? 0 : Math.round((item.value / total) * 100);
 
           return (
             <div key={item.key}>

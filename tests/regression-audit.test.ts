@@ -3541,3 +3541,19 @@ test("status distribution shows translated status names and keeps unknown ones a
     assert.match(html, />brand_new_status</);
   }
 });
+
+test("status distribution percentages are shares of all listed applications", async () => {
+  const { ApplicationStatusReport } = await import("../src/features/admin/reports/components/application-status-report");
+  const render = (counts: number[]) => {
+    const labels = ["accepted", "under_review", "forwarded_to_department_head"];
+    const data = counts.map((value, i) => ({ key: labels[i], label: labels[i], value }));
+    const html = renderWithProviders(React.createElement(ApplicationStatusReport, { data }), { locale: "ar" });
+    return {
+      shown: [...html.matchAll(/>(\d+)(?:<!-- -->)?%</g)].map((m) => Number(m[1])),
+      bars: [...html.matchAll(/width:(\d+)%/g)].map((m) => Number(m[1])),
+    };
+  };
+  assert.deepEqual(render([15, 3, 2]), { shown: [75, 15, 10], bars: [75, 15, 10] });
+  assert.deepEqual(render([15]).shown, [100]);
+  assert.deepEqual(render([0, 0]).shown, [0, 0]);
+});
