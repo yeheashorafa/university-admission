@@ -23,15 +23,11 @@ import { normalizeRole } from "@/constants/roles";
 
 type AuthStatus = "loading" | "authenticated" | "guest";
 
-type AuthState = {
+export type AuthState = {
   user: AuthUser | null;
   token: string | null;
   status: AuthStatus;
   hasHydrated: boolean;
-
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  role: UserRole | null;
 
   setHasHydrated: (value: boolean) => void;
   setAuth: (payload: { user: AuthUser; token: string }) => void;
@@ -44,6 +40,12 @@ type AuthState = {
   refreshSession: () => Promise<string | null>;
 };
 
+// Derived values live in selectors, not getters on the state: zustand's set() copies the
+// state with Object.assign, which freezes getters at their first value.
+export const selectRole = (s: AuthState): UserRole | null => normalizeRole(s.user?.role);
+export const selectIsAuthenticated = (s: AuthState) => Boolean(s.user && s.token);
+export const selectIsLoading = (s: AuthState) => s.status === "loading";
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -51,18 +53,6 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       status: "guest",
       hasHydrated: false,
-
-      get isAuthenticated() {
-        return Boolean(get().user && get().token);
-      },
-
-      get isLoading() {
-        return get().status === "loading";
-      },
-
-      get role() {
-        return normalizeRole(get().user?.role);
-      },
 
       setHasHydrated: (value) => {
         set({ hasHydrated: value });

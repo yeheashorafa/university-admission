@@ -11,13 +11,13 @@ import {
   deleteAdminFaculty,
   type AdminFacultyPayload,
 } from "@/services/admin.service";
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
 function useAdminCatalogGuard() {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
+  const role = useAuthStore(selectRole);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   return Boolean(hasHydrated && token && user && isAdminRole(role));

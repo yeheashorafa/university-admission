@@ -29,7 +29,7 @@ import { matchesLocaleScript } from "@/lib/adapters/student-profile-adapter";
 import { cn } from "@/lib/utils";
 import { IugLogo } from "@/components/shared/iug-logo";
 import { isAdminRole, isStudentRole, normalizeRole } from "@/constants/roles";
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 import { getNotificationTitle } from "@/services/notifications.service";
 import {
@@ -48,7 +48,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
 
   const storeToken = useAuthStore((state) => state.token);
   const storeUser = useAuthStore((state) => state.user);
-  const storeRole = useAuthStore((state) => state.role);
+  const storeRole = useAuthStore(selectRole);
 
   const { user: currentAuthUser, role: currentAuthRole, isAuthenticated: currentAuthIsAuth, isHydrated } = useCurrentAuth();
 

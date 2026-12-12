@@ -12,7 +12,7 @@ import {
   type NotificationType,
 } from "@/services/notifications.service";
 
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 
 type NotificationsParams = {
@@ -99,7 +99,7 @@ export function useDeleteNotificationMutation() {
 
 export function useMarkStaffNotificationAsReadMutation() {
   const queryClient = useQueryClient();
-  const role = useAuthStore((state) => state.role) as "admission_employee" | "department_head";
+  const role = useAuthStore(selectRole) as "admission_employee" | "department_head";
 
   return useMutation({
     mutationFn: (notificationId: string | number) =>
@@ -114,7 +114,7 @@ export function useMarkStaffNotificationAsReadMutation() {
 
 export function useMarkAllStaffNotificationsAsReadMutation() {
   const queryClient = useQueryClient();
-  const role = useAuthStore((state) => state.role) as "admission_employee" | "department_head";
+  const role = useAuthStore(selectRole) as "admission_employee" | "department_head";
 
   return useMutation({
     mutationFn: () => markAllStaffNotificationsAsRead(role),
@@ -128,7 +128,7 @@ export function useMarkAllStaffNotificationsAsReadMutation() {
 
 export function useDeleteStaffNotificationMutation() {
   const queryClient = useQueryClient();
-  const role = useAuthStore((state) => state.role) as "admission_employee" | "department_head";
+  const role = useAuthStore(selectRole) as "admission_employee" | "department_head";
 
   return useMutation({
     mutationFn: (notificationId: string | number) =>

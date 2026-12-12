@@ -16,13 +16,13 @@ import {
 } from "@/services/admin-programs.service";
 
 import { useCurrentAuth } from "@/hooks/use-current-auth";
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
 export function useAdminProgramsQuery(params?: AdminProgramListParams) {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
+  const role = useAuthStore(selectRole);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));

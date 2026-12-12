@@ -9,13 +9,13 @@ import {
   updateAdminApplicationType,
   type AdminApplicationTypePayload,
 } from "@/services/admin.service";
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
 export function useAdminApplicationTypesQuery(params?: AdminCatalogListParams) {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
+  const role = useAuthStore(selectRole);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));

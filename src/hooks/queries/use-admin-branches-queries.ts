@@ -10,13 +10,13 @@ import {
   deleteAdminBranch,
   type AdminBranchListParams,
 } from "@/services/admin-branches.service";
-import { useAuthStore } from "@/stores/auth.store";
+import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { isAdminRole } from "@/constants/roles";
 
 export function useAdminBranchesQuery() {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
+  const role = useAuthStore(selectRole);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));
@@ -32,7 +32,7 @@ export function useAdminBranchesQuery() {
 export function useAdminBranchesPageQuery(params?: AdminBranchListParams) {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.role);
+  const role = useAuthStore(selectRole);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   const isEnabled = Boolean(hasHydrated && token && user && isAdminRole(role));

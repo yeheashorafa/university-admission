@@ -2898,3 +2898,46 @@ test("every static translation key used in admin and programs code exists in en.
   }
   assert.ok(checked > 100, `expected to check many keys, checked ${checked}`);
 });
+
+test("auth store derives role and auth flags through selectors instead of frozen getters", async (context) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map<string, string>();
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { dispatchEvent: () => true, addEventListener: () => {}, removeEventListener: () => {}, location: { pathname: "/", href: "" } },
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => void storage.set(key, String(value)),
+      removeItem: (key: string) => void storage.delete(key),
+      clear: () => storage.clear(),
+    },
+  });
+  context.after(() => {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  const { useAuthStore, selectRole, selectIsAuthenticated, selectIsLoading } = await import("../src/stores/auth.store");
+  const adminUser = { id: 1, name: "Admin", email: "admin@example.test", role: "ADMIN" } as unknown as Parameters<
+    ReturnType<typeof useAuthStore.getState>["setAuth"]
+  >[0]["user"];
+
+  useAuthStore.getState().setAuth({ user: adminUser, token: "test" });
+  assert.equal(selectRole(useAuthStore.getState()), "admin");
+  assert.equal(selectIsAuthenticated(useAuthStore.getState()), true);
+  assert.equal(selectIsLoading(useAuthStore.getState()), false);
+  for (const field of ["role", "isAuthenticated", "isLoading"]) {
+    const descriptor = Object.getOwnPropertyDescriptor(useAuthStore.getState(), field);
+    assert.equal(descriptor, undefined, `AuthState must not carry a derived "${field}" field`);
+  }
+
+  useAuthStore.getState().clearAuth();
+  assert.equal(selectRole(useAuthStore.getState()), null);
+  assert.equal(selectIsAuthenticated(useAuthStore.getState()), false);
+});
