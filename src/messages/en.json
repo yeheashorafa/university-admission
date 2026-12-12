@@ -3600,6 +3600,8 @@
       }
     },
     "deanReports": {
+      "tabs": {"label": "Dean report sections", "overview": "Overview", "academics": "Faculties and programs", "performance": "Performance"},
+      "timeInStatus": {"title": "Average time in each stage", "description": "Completed stages that started in the selected period", "status": "Stage", "average": "Average duration", "loadError": "Could not load the time-in-status report"},
       "page": {
         "h11": "Admission Dean Reports",
         "p1": "Comprehensive university-wide admission metrics scoped by date and status",

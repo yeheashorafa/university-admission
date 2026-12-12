@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider, QueryObserver, keepPreviousData } from "@tanstack/react-query";
@@ -2728,7 +2728,9 @@ import { AdminUsersPage } from "../src/features/admin/users/page";
 import { AdminApplicationsPage } from "../src/features/admin/applications/page";
 import { AdminManualReviewPage } from "../src/features/admin/manual-review/page";
 import { AdminDocumentVerificationPage } from "../src/features/admin/document-verification/page";
-import { DeanReportsPage } from "../src/features/admin/dean-reports/page";
+import { DeanReportsOverviewTab } from "../src/features/admin/dean-reports/overview-tab";
+import { DeanReportsAcademicsTab } from "../src/features/admin/dean-reports/academics-tab";
+import { DeanReportsPerformanceTab } from "../src/features/admin/dean-reports/performance-tab";
 import { AdminApplicationDetailsPage } from "../src/features/admin/application-details/page";
 import { DeanDashboard } from "../src/features/admin/dashboard/components/dean-dashboard";
 import { DepartmentHeadOperationalDashboard } from "../src/features/admin/dashboard/components/department-head-operational-dashboard";
@@ -2815,7 +2817,9 @@ test("admin page-level load errors use ErrorState with a title and a retry butto
     ["applications", React.createElement(AdminApplicationsPage), "admin"],
     ["manual review", React.createElement(AdminManualReviewPage), "admin"],
     ["document verification", React.createElement(AdminDocumentVerificationPage, {}), "admin"],
-    ["dean reports", React.createElement(DeanReportsPage), "admission_dean"],
+    ["dean reports overview", React.createElement(DeanReportsOverviewTab), "admission_dean"],
+    ["dean reports academics", React.createElement(DeanReportsAcademicsTab), "admission_dean"],
+    ["dean reports performance", React.createElement(DeanReportsPerformanceTab), "admission_dean"],
     ["dean dashboard", React.createElement(DeanDashboard), "admission_dean"],
     ["department head dashboard", React.createElement(DepartmentHeadOperationalDashboard), "department_head"],
   ];
@@ -3559,8 +3563,8 @@ test("status distribution percentages are shares of all listed applications", as
 });
 
 test("dean reports: the program table takes the full page width and scrolls inside its card", async () => {
-  const page = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /<div className="grid grid-cols-1 gap-6">\s+<ProgramReportTable /);
+  const page = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
+  assert.match(page, /<div className="grid grid-cols-1 gap-6">\s+<FacultyReportTable [^\n]+\s+<ProgramReportTable /);
   assert.doesNotMatch(page, /xl:grid-cols-2/);
   const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
@@ -3575,7 +3579,7 @@ test("dean reports: the review duration reads as days, hours and minutes", async
   assert.equal(formatDurationMinutes(61, "ar"), "ساعة ودقيقة");
   assert.equal(formatDurationMinutes(0, "ar"), "0 دقيقة");
 
-  const page = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/features/admin/dean-reports/performance-tab.tsx", import.meta.url), "utf8");
   assert.match(page, /formatDurationMinutes\(avgMinutesInReview, locale\)/);
   assert.match(page, /Math\.round\(reviewMinutes\)/);
 });
@@ -3602,6 +3606,59 @@ test("faculty and program reports show the Arabic name in Arabic and fall back t
     assert.doesNotMatch(en, /الهندسة/);
   }
 
-  const dean = readFileSync(new URL("../src/features/admin/dean-reports/page.tsx", import.meta.url), "utf8");
-  assert.equal(dean.split("labelAr: item.label_ar,").length - 1, 2);
+  const dean = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
+  assert.match(dean, /labelAr: item\.label_ar,/);
+});
+
+test("dean reports tabs keep the date filter from the URL", async () => {
+  const { parseReportRange, reportRangeQuery } = await import("../src/features/admin/dean-reports/report-range");
+  const parse = (query: string) => parseReportRange(new URLSearchParams(query));
+  assert.deepEqual(parse("from=2026-01-01&to=2026-02-01"), { from: "2026-01-01", to: "2026-02-01" });
+  assert.deepEqual(parse("from=yesterday&to=2026-02-01"), { from: undefined, to: "2026-02-01" });
+  assert.deepEqual(parse("from=2026-03-01&to=2026-02-01"), {});
+  assert.equal(reportRangeQuery({ from: "2026-01-01" }), "?from=2026-01-01");
+  assert.equal(reportRangeQuery({}), "");
+
+  const { DeanReportsShell } = await import("../src/features/admin/dean-reports/dean-reports-shell");
+  const html = renderWithProviders(
+    React.createElement(
+      PathnameContext.Provider,
+      { value: "/ar/admin/dean-reports/academics" },
+      React.createElement(
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams("from=2026-01-01&to=2026-02-01") as never },
+        React.createElement(DeanReportsShell, null, "CONTENT"),
+      ),
+    ),
+    { locale: "ar" },
+  );
+  const links = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
+  assert.deepEqual(
+    links.map((a) => a.match(/href="([^"]+)"/)?.[1]),
+    ["", "/academics", "/performance"].map((tab) => `/ar/admin/dean-reports${tab}?from=2026-01-01&amp;to=2026-02-01`),
+  );
+  assert.deepEqual(links.map((a) => a.includes('aria-current="page"')), [false, true, false]);
+  assert.match(html, /id="from-date"[^>]*value="2026-01-01"/);
+  assert.match(html, /id="to-date"[^>]*value="2026-02-01"/);
+  // Cycle and faculty cannot be filtered by the report endpoints, so they are not offered.
+  assert.doesNotMatch(html, /id="cycle"|id="faculty"/);
+
+  for (const route of ["", "/academics", "/performance"]) {
+    assert.ok(existsSync(new URL(`../src/app/[locale]/admin/dean-reports${route}/page.tsx`, import.meta.url)), route);
+  }
+  const layout = readFileSync(new URL("../src/app/[locale]/admin/dean-reports/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /<RoleGuard allowedRoles=\{\[userRoles\.admissionDean\]\}>/);
+});
+
+test("dean reports performance: each stage average comes from the time-in-status report", async () => {
+  const { TimeInStatusTable } = await import("../src/features/admin/dean-reports/time-in-status-table");
+  const rows = [
+    { label: "under_review", average_seconds: 207300, average_minutes: 3455 },
+    { label: "accepted", average_seconds: null, average_minutes: null },
+  ];
+  const html = renderWithProviders(React.createElement(TimeInStatusTable, { rows }), { locale: "ar" });
+  assert.match(html, />قيد المراجعة</);
+  assert.match(html, />يومان و9 ساعات و35 دقيقة</);
+  assert.ok(html.includes(arMessages.profile.unavailable));
+  assert.match(renderWithProviders(React.createElement(TimeInStatusTable, { rows: null }), { locale: "ar" }), /role="alert"/);
 });
