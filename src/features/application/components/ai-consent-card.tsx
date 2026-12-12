@@ -89,7 +89,7 @@ export function AiConsentCard({ consent }: { consent: Consent }) {
 
       {saving && <p role="status" className="text-sm text-muted-foreground">{t("saving")}</p>}
       {(grant.isError || withdraw.isError) && <p role="alert" className="text-sm text-destructive">{t("saveError")}</p>}
-      {!canUploadWithAiConsent(consent) && <p className="text-sm text-muted-foreground">{t("uploadDisabled")}</p>}
+      {!canUploadWithAiConsent(consent) && <p className="text-sm text-muted-foreground">{t("manualReviewNote")}</p>}
     </section>
   );
 }

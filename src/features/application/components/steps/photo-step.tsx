@@ -11,7 +11,7 @@ import {
 } from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
-import { AiConsentCard, canUploadWithAiConsent } from "../ai-consent-card";
+import { AiConsentCard } from "../ai-consent-card";
 
 type PhotoStepProps = {
   photoUrl: string | null;
@@ -26,7 +26,6 @@ export function PhotoStep({
 }: PhotoStepProps) {
   const t = useTranslations("application");
   const consent = useStudentAiConsent();
-  const canUpload = canUploadWithAiConsent(consent);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,8 +40,6 @@ export function PhotoStep({
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!canUpload) return;
-
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -120,7 +117,7 @@ export function PhotoStep({
           <input
             ref={fileInputRef}
             type="file"
-            disabled={!canUpload || isUploading}
+            disabled={isUploading}
             accept="image/jpeg,image/png"
             className="hidden"
             onChange={handleFileChange}
@@ -142,7 +139,7 @@ export function PhotoStep({
             {!photoUrl ? (
               <button
                 type="button"
-                disabled={!canUpload || isUploading}
+                disabled={isUploading}
                 onClick={() => fileInputRef.current?.click()}
                 className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/95 transition disabled:opacity-50"
               >

@@ -1488,21 +1488,21 @@ function assertUploadDisabled(html: string, disabled: boolean) {
   assert.equal(/\bdisabled=/.test(input), disabled);
 }
 
-test("missing or withdrawn AI consent disables upload and presents the agreement in both locales", () => {
+test("missing or withdrawn AI consent keeps upload enabled and presents the agreement in both locales", () => {
   const client = newConsentQueryClient();
   client.setQueryData(consentQueryKey, { ...currentConsent, granted: false, consent_version: null, granted_at: null });
 
   const english = renderDocumentConsent(client);
-  assertUploadDisabled(english, true);
+  assertUploadDisabled(english, false);
   assert.match(english, /I agree that the documents/);
-  assert.match(english, /You need current consent/);
+  assert.match(english, /You can upload without consent/);
   assert.doesNotMatch(english, /Granted on/);
 
   client.setQueryData(consentQueryKey, { ...currentConsent, granted: false, withdrawn_at: "2026-07-17T12:00:00.000Z" });
   const arabic = renderDocumentConsent(client, "ar");
-  assertUploadDisabled(arabic, true);
+  assertUploadDisabled(arabic, false);
   assert.match(arabic, /أوافق على إرسال المستندات/);
-  assert.match(arabic, /تحتاج إلى الموافقة/);
+  assert.match(arabic, /يمكنك رفع المستندات دون موافقة/);
   assert.doesNotMatch(arabic, /تمت الموافقة في/);
 });
 
@@ -1513,23 +1513,23 @@ test("current AI consent displays the Gaza date and withdrawal action and enable
   assertUploadDisabled(html, false);
   assert.match(html, /Granted on Jul 16, 2026/);
   assert.match(html, /Withdraw consent/);
-  assert.doesNotMatch(html, /You need current consent/);
+  assert.doesNotMatch(html, /You can upload without consent/);
 });
 
-test("outdated AI consent requests renewed agreement and keeps upload disabled", () => {
+test("outdated AI consent requests renewed agreement and keeps upload enabled", () => {
   const client = newConsentQueryClient();
   client.setQueryData(consentQueryKey, { ...currentConsent, consent_version: "1" });
   const html = renderDocumentConsent(client);
-  assertUploadDisabled(html, true);
+  assertUploadDisabled(html, false);
   assert.match(html, /Please review it and agree again/);
   assert.match(html, /I agree that the documents/);
   assert.doesNotMatch(html, /Granted on/);
 });
 
-test("AI consent loading and error states disable upload and hide raw errors", async () => {
+test("AI consent loading and error states keep upload enabled and hide raw errors", async () => {
   const client = newConsentQueryClient();
   const loading = renderDocumentConsent(client);
-  assertUploadDisabled(loading, true);
+  assertUploadDisabled(loading, false);
   assert.match(loading, /Checking your consent/);
 
   await assert.rejects(client.fetchQuery({
@@ -1537,7 +1537,7 @@ test("AI consent loading and error states disable upload and hide raw errors", a
     queryFn: async () => { throw new Error("private-consent-error-fixture"); },
   }));
   const failed = renderDocumentConsent(client);
-  assertUploadDisabled(failed, true);
+  assertUploadDisabled(failed, false);
   assert.match(failed, /Could not check your consent/);
   assert.match(failed, />Retry</);
   assert.doesNotMatch(failed, /private-consent-error-fixture/);
@@ -3166,4 +3166,20 @@ test("contact step shows the account email and mobile as read-only fields with a
   }
   const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
   assert.match(wizard, /!email \|\| !mobile/, "the required-field check for email and mobile is unchanged");
+});
+
+test("wizard photo and document steps no longer block uploads on AI consent but still show the consent card", () => {
+  for (const file of ["documents-step", "photo-step"]) {
+    const source = readFileSync(new URL(`../src/features/application/components/steps/${file}.tsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /canUpload/, `${file}: no consent gate on uploading`);
+    assert.match(source, /<AiConsentCard consent=\{consent\} \/>/, `${file}: the consent card is still shown`);
+  }
+  const card = readFileSync(new URL("../src/features/application/components/ai-consent-card.tsx", import.meta.url), "utf8");
+  assert.match(card, /manualReviewNote/, "the card explains manual review instead of blocking");
+  assert.doesNotMatch(card, /uploadDisabled/);
+  for (const messages of [enMessages, arMessages]) {
+    const consent = messages.studentAiConsent as Record<string, unknown>;
+    assert.ok(consent.manualReviewNote, "manualReviewNote exists");
+    assert.equal("uploadDisabled" in consent, false, "uploadDisabled removed");
+  }
 });

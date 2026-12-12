@@ -10,7 +10,7 @@ import {
 } from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
-import { AiConsentCard, canUploadWithAiConsent } from "../ai-consent-card";
+import { AiConsentCard } from "../ai-consent-card";
 import type { ApplicationDocument } from "../../types/application-form.types";
 
 type DocumentsStepProps = {
@@ -29,7 +29,6 @@ export function DocumentsStep({
   const commonT = useTranslations("common");
   const documentsT = useTranslations("documents");
   const consent = useStudentAiConsent();
-  const canUpload = canUploadWithAiConsent(consent);
   const [loadingDocId, setLoadingDocId] = useState<string | number | null>(
     null,
   );
@@ -44,8 +43,6 @@ export function DocumentsStep({
     docTypeId: string | number,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    if (!canUpload) return;
-
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -265,7 +262,7 @@ export function DocumentsStep({
                             fileInputRefs.current[String(dt.id)] = el;
                           }}
                           type="file"
-                          disabled={!canUpload || loadingDocId !== null}
+                          disabled={loadingDocId !== null}
                           accept=".pdf,.jpg,.jpeg,.png"
                           className="hidden"
                           onChange={(e) => handleFileSelect(dt.id, e)}
@@ -273,7 +270,7 @@ export function DocumentsStep({
 
                         <button
                           type="button"
-                          disabled={!canUpload || loadingDocId !== null}
+                          disabled={loadingDocId !== null}
                           onClick={() =>
                             fileInputRefs.current[String(dt.id)]?.click()
                           }
