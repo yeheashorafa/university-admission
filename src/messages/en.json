@@ -2260,7 +2260,8 @@
         "report": "Applications created in {period}, drafts included",
         "all": "All applications in every admission cycle, drafts included; the date filter does not apply",
         "decisions": "From accept and reject decisions in {period}"
-      }
+      },
+      "dateFormat": "day/month/year"
     },
     "roles": {
       "student": "Student",

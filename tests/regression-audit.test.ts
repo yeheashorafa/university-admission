@@ -3496,3 +3496,15 @@ test("dashboard and reports state the scope under each number without changing t
     assert.doesNotMatch(messages.reports.cards.total.description, /الحالية|current cycle/);
   }
 });
+
+test("reports date filters follow the active language and still send YYYY-MM-DD", async () => {
+  const { ReportsFilterBar } = await import("../src/features/admin/reports/components/reports-filter-bar");
+  for (const [locale, hint] of [["ar", "يوم/شهر/سنة"], ["en", "day/month/year"]] as const) {
+    const html = renderWithProviders(React.createElement(ReportsFilterBar, { onApply: () => {} }), { locale });
+    assert.equal((html.match(new RegExp(`type="date" lang="${locale}"`, "g")) ?? []).length, 2);
+    assert.equal(html.split(hint).length - 1, 2);
+  }
+  const source = readFileSync(new URL("../src/features/admin/reports/components/reports-filter-bar.tsx", import.meta.url), "utf8");
+  assert.match(source, /from: fromDate \? fromDate : undefined,\s+to: toDate \? toDate : undefined,/);
+  assert.match(source, /format\.dateTime\(new Date\(`\$\{value\}T00:00:00Z`\)/);
+});

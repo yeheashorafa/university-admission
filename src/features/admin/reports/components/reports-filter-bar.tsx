@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Filter } from "lucide-react";
 import { AdminCustomSelect } from "@/components/ui/admin-custom-select";
 /** True when both dates are set and the end is before the start. Date inputs give YYYY-MM-DD, so strings order correctly. */
@@ -15,6 +15,13 @@ export function ReportsFilterBar({
   onApply?: (range: { from?: string; to?: string }) => void;
 }) {
   const t = useTranslations("admin");
+  const locale = useLocale();
+  const format = useFormatter();
+  // The native date input follows the browser's settings, so the date is also written out in the page's language.
+  const dateCaption = (value: string) =>
+    value
+      ? format.dateTime(new Date(`${value}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })
+      : t("reports.dateFormat");
 
   const [cycle, setCycle] = useState("all");
   const [faculty, setFaculty] = useState("all");
@@ -113,6 +120,7 @@ export function ReportsFilterBar({
             <input
               id="from-date"
               type="date"
+              lang={locale}
               value={fromDate}
               onChange={(event) => {
                 setFromDate(event.target.value);
@@ -121,6 +129,7 @@ export function ReportsFilterBar({
               className="h-12 w-full rounded-xl border border-border bg-card px-4 ps-10 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">{dateCaption(fromDate)}</p>
         </div>
 
         <div className="lg:col-span-2">
@@ -137,6 +146,7 @@ export function ReportsFilterBar({
             <input
               id="to-date"
               type="date"
+              lang={locale}
               value={toDate}
               min={fromDate || undefined}
               aria-invalid={rangeError || undefined}
@@ -148,6 +158,7 @@ export function ReportsFilterBar({
               className="h-12 w-full rounded-xl border border-border bg-card px-4 ps-10 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">{dateCaption(toDate)}</p>
 
           {rangeError && (
             <p id="to-date-error" role="alert" className="mt-2 text-xs font-semibold text-destructive">
