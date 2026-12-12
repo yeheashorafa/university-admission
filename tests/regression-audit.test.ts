@@ -3183,3 +3183,17 @@ test("wizard photo and document steps no longer block uploads on AI consent but 
     assert.equal("uploadDisabled" in consent, false, "uploadDisabled removed");
   }
 });
+
+test("the document verification note action is named as a revision request and explains the status change", () => {
+  const expected = { en: "Request revision from student", ar: "طلب تعديل من الطالب" } as const;
+  for (const [locale, messages] of [["en", enMessages], ["ar", arMessages]] as const) {
+    const verification = messages.admin.documentVerification as Record<string, string>;
+    assert.equal(verification.sendNoteToStudent, expected[locale], `${locale}: button label`);
+    assert.ok(verification.revisionNotice && /./.test(verification.revisionNotice), `${locale}: revision notice exists`);
+  }
+  const page = readFileSync(new URL("../src/features/admin/document-verification/page.tsx", import.meta.url), "utf8");
+  const note = page.slice(page.indexOf("async function handleSendNote"));
+  assert.match(note, /text: t\("documentVerification\.revisionNotice"\)/, "the note dialog explains the consequence");
+  assert.match(note, /requestRevisionMutation\.mutateAsync\(\{ id: appId, reason:/, "behaviour unchanged: still calls request-revision");
+  assert.match(page, /confirmReupload"\)\}\\n\$\{t\("documentVerification\.revisionNotice"\)/, "the re-upload confirmation carries the notice too");
+});

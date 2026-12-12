@@ -76,7 +76,7 @@ export function AdminDocumentVerificationPage({
         ? t("documentVerification.confirmApprove")
         : status === "rejected"
           ? t("documentVerification.confirmReject")
-          : t("documentVerification.confirmReupload");
+          : `${t("documentVerification.confirmReupload")}\n${t("documentVerification.revisionNotice")}`;
 
     const result = await Swal.fire({
       title: t("documentVerification.confirmActionTitle"),
@@ -148,6 +148,7 @@ export function AdminDocumentVerificationPage({
 
     const result = await Swal.fire({
       title: t("documentVerification.sendNoteToStudent"),
+      text: t("documentVerification.revisionNotice"),
       input: "textarea",
       inputAttributes: { maxlength: "1000" },
       inputValidator: (value: string) =>

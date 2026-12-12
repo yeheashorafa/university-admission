@@ -2763,7 +2763,8 @@
       "extractedFromImage": "المستخرج من الصورة",
       "submittedInApplication": "المُدخل في الطلب",
       "correctValuePlaceholder": "أدخل القيمة الصحيحة",
-      "sendNoteToStudent": "إرسال ملاحظة للطالب",
+      "sendNoteToStudent": "طلب تعديل من الطالب",
+      "revisionNotice": "سيُعاد الطلب إلى الطالب للتعديل وستتغير حالته.",
       "rejectDocument": "رفض المستند",
       "approveAndUpdate": "اعتماد وتحديث",
       "queue": {

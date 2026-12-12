@@ -2763,7 +2763,8 @@
       "extractedFromImage": "Extracted from image",
       "submittedInApplication": "Submitted in application",
       "correctValuePlaceholder": "Enter the correct value",
-      "sendNoteToStudent": "Send Note to Student",
+      "sendNoteToStudent": "Request revision from student",
+      "revisionNotice": "The application will be returned to the student for revision and its status will change.",
       "rejectDocument": "Reject Document",
       "approveAndUpdate": "Approve and Update",
       "queue": {
