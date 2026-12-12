@@ -3711,3 +3711,16 @@ test("dean reports performance: missing statistics show an empty state, not inve
   const section = readFileSync(new URL("../src/features/admin/dean-reports/dean-statistics.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(section, /timeInStatus|time-in-status/);
 });
+
+test("faculty and program tables name the percentage once, with a full-width bar beside the figure", async () => {
+  const { FacultyReportTable } = await import("../src/features/admin/reports/components/faculty-report-table");
+  const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
+  const data = [{ key: "a", label: "A", value: 3 }, { key: "b", label: "B", value: 1 }];
+  for (const Table of [FacultyReportTable, ProgramReportTable]) {
+    const html = renderWithProviders(React.createElement(Table, { data }), { locale: "ar" });
+    assert.equal(html.split(arMessages.reports.table.percentage).length - 1, 1);
+    assert.doesNotMatch(html, /max-w-\[160px\]/);
+    assert.equal((html.match(/h-2 flex-1 /g) ?? []).length, 2);
+    assert.match(html, /width:75%[\s\S]*?>75(<!-- -->)?%</);
+  }
+});

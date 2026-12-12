@@ -38,7 +38,7 @@ export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
               <th className="px-5 py-4 text-center font-semibold">
                 {t("table.applications")}
               </th>
-              <th className="px-5 py-4 text-center font-semibold">
+              <th className="w-2/5 px-5 py-4 text-start font-semibold">
                 {t("table.percentage")}
               </th>
             </tr>
@@ -77,23 +77,16 @@ export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
                   </td>
 
                   <td className="px-5 py-4">
-                    <div className="mx-auto max-w-[160px]">
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-muted-foreground">
-                          {t("table.percentage")}
-                        </span>
-
-                        <span className="font-bold text-primary">
-                          {percentage}%
-                        </span>
-                      </div>
-
-                      <div className="h-2 overflow-hidden rounded-full bg-border">
+                    <div className="flex items-center gap-3">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-border">
                         <div
                           className="h-full rounded-full bg-secondary"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
+                      <span className="w-10 shrink-0 text-end text-sm font-bold text-primary">
+                        {percentage}%
+                      </span>
                     </div>
                   </td>
                 </tr>
