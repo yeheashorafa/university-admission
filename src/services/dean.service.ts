@@ -14,6 +14,30 @@ export type DeanStatistics = {
   returned_for_revision_applications?: number;
   accepted_applications?: number;
   rejected_applications?: number;
+  reviewer_workload?: {
+    user_id: number;
+    name: string;
+    role: string;
+    open_applications: number;
+  }[];
+  pending_review_age?: {
+    under_3_days: number;
+    from_3_to_7_days: number;
+    over_7_days: number;
+    unknown: number;
+  };
+  rejected_documents_by_type?: {
+    document_type_id: number;
+    name: string;
+    label: string | null;
+    label_ar: string | null;
+    count: number;
+  }[];
+  ai_flagged_applications?: {
+    flagged: number;
+    pending_manual_review: number;
+    total: number;
+  };
 };
 
 export type DeanDashboardStats = {

@@ -3662,3 +3662,52 @@ test("dean reports performance: each stage average comes from the time-in-status
   assert.ok(html.includes(arMessages.profile.unavailable));
   assert.match(renderWithProviders(React.createElement(TimeInStatusTable, { rows: null }), { locale: "ar" }), /role="alert"/);
 });
+
+test("dean reports performance: the new dashboard statistics are shown as sent", async () => {
+  const { DeanStatisticsCards } = await import("../src/features/admin/dean-reports/dean-statistics");
+  const statistics = {
+    reviewer_workload: [
+      { user_id: 1, name: "Reviewer A", role: "admission_employee", open_applications: 2 },
+      { user_id: 2, name: "Reviewer B", role: "department_head", open_applications: 9 },
+    ],
+    pending_review_age: { under_3_days: 4, from_3_to_7_days: 5, over_7_days: 6, unknown: 0 },
+    rejected_documents_by_type: [
+      { document_type_id: 1, name: "medical_report", label: "Medical Report", label_ar: null, count: 1 },
+      { document_type_id: 2, name: "personal_photo", label: "Personal Photo", label_ar: "صورة شخصية", count: 3 },
+    ],
+    ai_flagged_applications: { flagged: 11, pending_manual_review: 12, total: 13 },
+  };
+  const render = (value: unknown, locale = "ar") =>
+    renderWithProviders(React.createElement(DeanStatisticsCards, { statistics: value as never }), { locale });
+
+  const html = render(statistics);
+  assert.ok(html.indexOf("Reviewer B") < html.indexOf("Reviewer A"), "busiest reviewer first");
+  assert.ok(html.indexOf("صورة شخصية") < html.indexOf("Medical Report"), "most rejected type first, falling back to label");
+  assert.ok(html.includes(arMessages.admin.roles.department_head));
+  assert.ok(html.includes(arMessages.admin.roles.admission_employee));
+  assert.doesNotMatch(html, />(department_head|admission_employee)</);
+  for (const value of [4, 5, 6, 11, 12, 13]) assert.match(html, new RegExp(`>${value}<`));
+
+  const strings = arMessages.admin.deanReports.statistics;
+  assert.ok(!html.includes(`>${strings.age.unknown}<`), "unknown is hidden at zero");
+  assert.ok(render({ ...statistics, pending_review_age: { ...statistics.pending_review_age, unknown: 2 } }).includes(`>${strings.age.unknown}<`));
+  assert.ok(html.includes(strings.ai.note), "the pending_manual_review explanation is mandatory");
+  assert.ok(render(statistics, "en").includes(enMessages.admin.deanReports.statistics.ai.note));
+});
+
+test("dean reports performance: missing statistics show an empty state, not invented numbers", async () => {
+  const { DeanStatisticsCards } = await import("../src/features/admin/dean-reports/dean-statistics");
+  const { unavailable } = arMessages.admin.deanReports.statistics;
+  const render = (value: unknown) =>
+    renderWithProviders(React.createElement(DeanStatisticsCards, { statistics: value as never }), { locale: "ar" });
+
+  assert.equal(render(undefined).split(unavailable).length - 1, 1);
+  const older = render({ total_applications: 5 });
+  assert.equal(older.split(unavailable).length - 1, 4);
+  assert.doesNotMatch(older, /<td|<dd/);
+
+  const performance = readFileSync(new URL("../src/features/admin/dean-reports/performance-tab.tsx", import.meta.url), "utf8");
+  assert.match(performance, /<DeanStatisticsSection \/>/);
+  const section = readFileSync(new URL("../src/features/admin/dean-reports/dean-statistics.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(section, /timeInStatus|time-in-status/);
+});

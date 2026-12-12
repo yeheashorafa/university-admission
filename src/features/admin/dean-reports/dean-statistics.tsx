@@ -1,0 +1,188 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
+import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
+import type { DeanStatistics } from "@/services/dean.service";
+
+/** The dashboard statistics. They are current figures: the date filter does not apply to them. */
+export function DeanStatisticsSection() {
+  const t = useTranslations("admin.deanReports.statistics");
+  const { data, isPending, isError, error, refetch } = useDeanDashboardQuery();
+
+  if (isError) {
+    return (
+      <ErrorState
+        title={t("loadError")}
+        description={error instanceof Error ? error.message : String(error)}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+  if (isPending) {
+    return (
+      <div role="status" className="flex items-center justify-center gap-3 rounded-[28px] border border-border bg-card py-10">
+        <Loader2 className="size-6 animate-spin text-primary" />
+        <span className="text-sm font-bold text-muted-foreground">{t("loading")}</span>
+      </div>
+    );
+  }
+  return <DeanStatisticsCards statistics={data?.statistics} />;
+}
+
+function Card({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+      <div className="border-b border-border bg-muted/60 px-5 py-4">
+        <h2 className="text-xl font-bold text-primary">{title}</h2>
+      </div>
+      {children}
+      {note ? <p className="border-t border-border px-5 py-3 text-xs leading-5 text-muted-foreground">{note}</p> : null}
+    </section>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{text}</p>;
+}
+
+function Figures({ items }: { items: { label: string; value: number }[] }) {
+  return (
+    <dl className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-xl border border-border bg-muted/40 p-4">
+          <dt className="text-xs font-bold text-muted-foreground">{item.label}</dt>
+          <dd className="mt-1 text-2xl font-extrabold text-primary">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function CountTable({
+  headings,
+  rows,
+}: {
+  headings: string[];
+  rows: { key: number; cells: string[]; count: number }[];
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-start">
+        <thead className="border-b border-border text-sm text-muted-foreground">
+          <tr>
+            {headings.map((heading) => (
+              <th key={heading} className="px-5 py-4 text-start font-semibold">{heading}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row) => (
+            <tr key={row.key}>
+              {row.cells.map((cell, index) => (
+                <td key={index} className="px-5 py-4 font-semibold text-foreground">{cell}</td>
+              ))}
+              <td className="px-5 py-4 font-bold text-primary">{row.count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function DeanStatisticsCards({ statistics }: { statistics: DeanStatistics | null | undefined }) {
+  const t = useTranslations("admin.deanReports.statistics");
+  const tRoles = useTranslations("admin.roles");
+  const locale = useLocale();
+
+  if (!statistics) {
+    return (
+      <Card title={t("title")}>
+        <Empty text={t("unavailable")} />
+      </Card>
+    );
+  }
+
+  const {
+    reviewer_workload: workload,
+    pending_review_age: age,
+    rejected_documents_by_type: rejected,
+    ai_flagged_applications: flagged,
+  } = statistics;
+
+  return (
+    <>
+      <p className="text-sm font-semibold text-muted-foreground">{t("scope")}</p>
+
+      <Card title={t("workload.title")}>
+        {!workload ? (
+          <Empty text={t("unavailable")} />
+        ) : workload.length === 0 ? (
+          <Empty text={t("workload.empty")} />
+        ) : (
+          <CountTable
+            headings={[t("workload.name"), t("workload.role"), t("workload.open")]}
+            rows={[...workload]
+              .sort((a, b) => b.open_applications - a.open_applications)
+              .map((reviewer) => ({
+                key: reviewer.user_id,
+                cells: [reviewer.name, tRoles.has(reviewer.role) ? tRoles(reviewer.role) : reviewer.role],
+                count: reviewer.open_applications,
+              }))}
+          />
+        )}
+      </Card>
+
+      <Card title={t("age.title")} note={t("age.note")}>
+        {!age ? (
+          <Empty text={t("unavailable")} />
+        ) : (
+          <Figures
+            items={[
+              { label: t("age.under3"), value: age.under_3_days },
+              { label: t("age.from3to7"), value: age.from_3_to_7_days },
+              { label: t("age.over7"), value: age.over_7_days },
+              ...(age.unknown > 0 ? [{ label: t("age.unknown"), value: age.unknown }] : []),
+            ]}
+          />
+        )}
+      </Card>
+
+      <Card title={t("rejected.title")} note={t("rejected.note")}>
+        {!rejected ? (
+          <Empty text={t("unavailable")} />
+        ) : rejected.length === 0 ? (
+          <Empty text={t("rejected.empty")} />
+        ) : (
+          <CountTable
+            headings={[t("rejected.type"), t("rejected.count")]}
+            rows={[...rejected]
+              .sort((a, b) => b.count - a.count)
+              .map((type) => ({
+                key: type.document_type_id,
+                cells: [(locale === "ar" && type.label_ar) || type.label || type.name],
+                count: type.count,
+              }))}
+          />
+        )}
+      </Card>
+
+      <Card title={t("ai.title")} note={t("ai.note")}>
+        {!flagged ? (
+          <Empty text={t("unavailable")} />
+        ) : (
+          <Figures
+            items={[
+              { label: t("ai.flagged"), value: flagged.flagged },
+              { label: t("ai.manual"), value: flagged.pending_manual_review },
+              { label: t("ai.total"), value: flagged.total },
+            ]}
+          />
+        )}
+      </Card>
+    </>
+  );
+}
