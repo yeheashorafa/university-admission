@@ -50,6 +50,12 @@ export async function getDocumentById(id: string | number): Promise<StudentDocum
   return extractResource<StudentDocument>(response.data);
 }
 
+/** A short-lived signed link to the stored file. */
+export async function getDocumentDownloadUrl(id: string | number): Promise<string | null> {
+  const response = await apiClient.get(ENDPOINTS.student.documentDetail(id));
+  return extractResource<{ download_url?: string }>(response.data).download_url ?? null;
+}
+
 export async function uploadDocument(
   paramOrType: UploadDocumentParams | string | number,
   maybeFile?: File,

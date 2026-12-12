@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 import { AiConsentCard } from "../ai-consent-card";
+import { isPhotoDocumentType } from "../../utils/wizard-hydration";
 
 type PhotoStepProps = {
   photoUrl: string | null;
@@ -31,13 +32,7 @@ export function PhotoStep({
 
   const { data: documentTypes } = useDocumentTypesQuery();
 
-  const photoDocType = documentTypes?.find(
-    (dt) =>
-      dt.name.toLowerCase().includes("photo") ||
-      dt.name.toLowerCase().includes("personal") ||
-      dt.name.includes("صورة") ||
-      dt.name.includes("شخصية"),
-  );
+  const photoDocType = documentTypes?.find(isPhotoDocumentType);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

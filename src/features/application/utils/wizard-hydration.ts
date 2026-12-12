@@ -73,3 +73,48 @@ export function hydrateWizardState(
 
   return { state: next, preferenceNames };
 }
+
+export function isPhotoDocumentType(type: { name: string }): boolean {
+  const name = type.name.toLowerCase();
+  return ["photo", "personal", "صورة", "شخصية"].some((word) => name.includes(word));
+}
+
+// A rejected file has to be uploaded again, the same rule as the backend checklist.
+const usableDocuments = (application?: StudentApplicationDetail | null) =>
+  (application?.documents ?? []).filter((document) => document.status !== "rejected");
+
+/**
+ * Marks the documents already attached to the application as uploaded. A type the
+ * student has touched in this session is left as it is. No uploadedDocumentId is
+ * set: these are attached already, and attaching them again on submit could put
+ * an older file back over one uploaded since.
+ */
+export function hydrateUploadedDocuments(
+  state: ApplicationWizardState,
+  application?: StudentApplicationDetail | null,
+): ApplicationWizardState {
+  const current = state.documents.documents;
+  const known = new Set(current.map((document) => String(document.documentTypeId)));
+  const restored = usableDocuments(application)
+    .filter((document) => !known.has(String(document.documentTypeId)))
+    .map((document) => ({
+      documentTypeId: String(document.documentTypeId),
+      uploaded: true,
+      pledge: false,
+    }));
+  if (restored.length === 0) return state;
+  return { ...state, documents: { documents: [...current, ...restored] } };
+}
+
+/** The id of the attached personal photo, whose link is needed for the preview. */
+export function findPhotoDocumentId(
+  application: StudentApplicationDetail | null | undefined,
+  documentTypes: ReadonlyArray<{ id: string | number; name: string }> | undefined,
+): string | number | null {
+  const photoType = documentTypes?.find(isPhotoDocumentType);
+  if (!photoType) return null;
+  const photo = usableDocuments(application).find(
+    (document) => String(document.documentTypeId) === String(photoType.id),
+  );
+  return photo?.id ?? null;
+}

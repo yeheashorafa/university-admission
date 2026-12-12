@@ -34,7 +34,8 @@ import { ApplicationTypesHeader } from "../src/features/admin/application-types/
 import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
-import { hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
+import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
+import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
@@ -3338,4 +3339,39 @@ test("SRC-04: the wizard guards the next step while it is saving", () => {
   const failure = advance.slice(advance.indexOf("} catch (error) {"), advance.indexOf("if (currentStep < totalSteps)"));
   assert.match(failure, /toast\.error\(\s*apiError\.message \|\|[\s\S]*?\);\s+return;\s+\}\s+\}\s+$/);
   assert.doesNotMatch(failure, /setCurrentStep/);
+});
+
+test("SRC-02: reopening a draft restores the attached documents and finds the photo", () => {
+  const application = adaptBackendApplication({
+    id: 55,
+    status: "draft",
+    uploaded_documents: [
+      { id: 10, document_type_id: 1, status: "pending" },
+      { id: 11, document_type_id: 2, status: "verified" },
+      { id: 12, document_type_id: 3, status: "rejected" },
+      { id: 13, document_type_id: 4, status: "pending" },
+    ],
+  });
+  const types = [{ id: 2, name: "national_id_front" }, { id: 1, name: "personal_photo" }];
+  const base = {
+    documents: { documents: [{ documentTypeId: "4", uploaded: false, pledge: true }] },
+  } as unknown as Parameters<typeof hydrateUploadedDocuments>[0];
+
+  const restored = hydrateUploadedDocuments(base, application);
+  // Attached files show as uploaded, a rejected one does not, and a session choice is kept.
+  assert.deepEqual(restored.documents.documents, [
+    { documentTypeId: "4", uploaded: false, pledge: true },
+    { documentTypeId: "1", uploaded: true, pledge: false },
+    { documentTypeId: "2", uploaded: true, pledge: false },
+  ]);
+  assert.equal(hydrateUploadedDocuments(restored, application), restored);
+
+  assert.equal(findPhotoDocumentId(application, types), 10);
+  assert.equal(findPhotoDocumentId(application, [{ id: 3, name: "personal_photo" }]), null);
+  assert.equal(findPhotoDocumentId(application, undefined), null);
+
+  const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
+  assert.match(wizard, /setState\(\(current\) => hydrateUploadedDocuments\(current, existingApplication\)\)/);
+  assert.match(wizard, /getDocumentDownloadUrl\(photoDocumentId\)/);
+  assert.match(wizard, /current\.photo\.photoUrl && current\.photo\.photoUrl !== previous\s+\? current\s+: \{ \.\.\.current, photo: \{ photoUrl: url \} \}/);
 });

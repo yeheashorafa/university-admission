@@ -374,6 +374,7 @@
         "description": "Please upload a recent personal photo for the university ID card and official logs.",
         "documentTypeUnavailable": "Personal photo document type is currently not available from the backend",
         "uploadSuccess": "Personal photo uploaded and attached successfully",
+        "restoreError": "We couldn't load your saved photo. Reload the page to try again.",
         "uploadError": "Photo upload failed",
         "guidelinesTitle": "Photo Guidelines & Requirements",
         "guidelines": {

@@ -84,6 +84,11 @@ export type BackendApplicationRaw = {
     id?: string | number;
     name?: string;
   };
+  uploaded_documents?: Array<{
+    id: string | number;
+    document_type_id: string | number;
+    status?: string;
+  }>;
   preferences?: Array<{
     id?: string | number;
     program_id?: string | number;
@@ -141,6 +146,12 @@ export type StudentApplicationDetail = {
     programId: string | number;
     programName?: string;
     order: number;
+  }>;
+  /** Documents attached to the application; only the detail response sends them. */
+  documents?: Array<{
+    id: string | number;
+    documentTypeId: string | number;
+    status?: string;
   }>;
 };
 
@@ -223,5 +234,10 @@ export function adaptBackendApplication(
         }
       : undefined,
     preferences: preferencesMapped,
+    documents: raw.uploaded_documents?.map((document) => ({
+      id: document.id,
+      documentTypeId: document.document_type_id,
+      status: document.status,
+    })),
   };
 }

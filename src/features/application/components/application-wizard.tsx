@@ -39,7 +39,10 @@ import {
   updateStudentApplication,
   type StudentApplicationDetail,
 } from "@/services/application.service";
-import { attachDocumentToApplication } from "@/services/documents.service";
+import {
+  attachDocumentToApplication,
+  getDocumentDownloadUrl,
+} from "@/services/documents.service";
 import {
   useStudentApplicationDetailsQuery,
   useStudentApplicationsQuery,
@@ -68,7 +71,11 @@ import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants
 import { resetQualificationData } from "../utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
-import { hydrateWizardState } from "../utils/wizard-hydration";
+import {
+  findPhotoDocumentId,
+  hydrateUploadedDocuments,
+  hydrateWizardState,
+} from "../utils/wizard-hydration";
 import { useWizardSaveStore } from "../stores/wizard-save-status.store";
 import { splitEligiblePreferences } from "../utils/eligible-preferences";
 import { applicationSteps } from "../data/application.data";
@@ -245,6 +252,40 @@ export function ApplicationWizard() {
     // `state` is intentionally read once per hydration, not a trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingApplication, secondarySchoolRecord]);
+
+  // Applied on every refetch too: the first data for a draft can be an older cached copy.
+  const [documentsSource, setDocumentsSource] = useState<typeof existingApplication>(undefined);
+  if (existingApplication !== documentsSource) {
+    setDocumentsSource(existingApplication);
+    setState((current) => hydrateUploadedDocuments(current, existingApplication));
+  }
+
+  const photoDocumentId = findPhotoDocumentId(existingApplication, documentTypes);
+  const restoredPhotoUrl = useRef<string | null>(null);
+  useEffect(() => {
+    if (photoDocumentId === null) return;
+    let cancelled = false;
+    getDocumentDownloadUrl(photoDocumentId)
+      .then((url) => {
+        if (cancelled || !url) return;
+        const previous = restoredPhotoUrl.current;
+        restoredPhotoUrl.current = url;
+        // A photo chosen in this session is kept.
+        setState((current) =>
+          current.photo.photoUrl && current.photo.photoUrl !== previous
+            ? current
+            : { ...current, photo: { photoUrl: url } },
+        );
+      })
+      .catch(() => {
+        if (!cancelled) toast.error(t("steps.photo.restoreError"));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // The link is fetched once per photo, so one the student removed stays removed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photoDocumentId]);
 
   // A reload without ?id= resumes the draft already saved for the open cycle
   // instead of trying to create a second one.
