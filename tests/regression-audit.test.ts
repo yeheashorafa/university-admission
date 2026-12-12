@@ -3562,10 +3562,9 @@ test("status distribution percentages are shares of all listed applications", as
   assert.deepEqual(render([0, 0]).shown, [0, 0]);
 });
 
-test("dean reports: the program table takes the full page width and scrolls inside its card", async () => {
+test("dean reports: two columns on wide screens, and the program table scrolls inside its card", async () => {
   const page = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(page, /<div className="grid grid-cols-1 gap-6">\s+<FacultyReportTable [^\n]+\s+<ProgramReportTable /);
-  assert.doesNotMatch(page, /xl:grid-cols-2/);
+  assert.match(page, /grid grid-cols-1 items-start gap-6 lg:grid-cols-2/);
   const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
   assert.match(html, /<div class="overflow-x-auto"><table /);
@@ -3869,5 +3868,108 @@ test("dean theme: every rule it adds is scoped to the dean overview, none reache
   assert.ok(selectors.length > 10);
   for (const selector of selectors) {
     assert.match(selector, /^(\.dean-overview|main:has\(\.dean-overview\))/, selector);
+  }
+});
+
+/** The labels and figures a chart writes, in the order it draws them. */
+const chartRows = (html: string) =>
+  [...html.matchAll(/<ul data-chart="(bars|columns)"[\s\S]*?<\/ul>/g)].map((chart) =>
+    [...chart[0].matchAll(/<li[\s\S]*?<\/li>/g)].map(([row]) => [
+      row.match(/<span data-label[^>]*>([^<]*)</)?.[1],
+      row.match(/<span data-value[^>]*>([^<]*)</)?.[1]?.replaceAll("\u200e", ""),
+    ]),
+  );
+
+const renderDeanTab = (Tab: React.ComponentType, reports: object) => {
+  const client = new QueryClient();
+  client.setQueryData(["admissionDean", "reports", "all", "all"], {
+    byStatus: [], byFaculty: [], byProgram: [], timeInStatus: [], uploadVolume: [], acceptanceRate: null,
+    ...reports,
+  });
+  return renderWithProviders(
+    React.createElement(QueryClientProvider, { client },
+      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, React.createElement(Tab)),
+    ),
+    {
+      locale: "ar",
+      auth: { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState,
+    },
+  );
+};
+
+test("dean charts: faculties and programs show the table's counts, largest first, with Arabic names", () => {
+  const rows = [
+    { label: "Law", label_ar: null, count: 2 },
+    { label: "Engineering", label_ar: "الهندسة", count: 7 },
+    { label: "Arts", count: 0 },
+  ];
+  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: rows });
+  const expected = [["الهندسة", "7"], ["Law", "2"], ["Arts", "0"]];
+  assert.deepEqual(chartRows(html), [expected, expected]);
+  assert.equal(html.split(`>${arMessages.admin.deanReports.showAsTable}</summary><section`).length - 1, 2);
+  assert.match(html, /width:0%;min-width:0/);
+
+  const failed = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: null, byProgram: [] });
+  assert.equal(chartRows(failed).length, 0);
+  assert.match(failed, /role="alert"/);
+  assert.doesNotMatch(failed, /<details/);
+});
+
+test("dean charts: time in status is sorted by duration and keeps the missing one without a bar", async () => {
+  const { TimeInStatusChart } = await import("../src/features/admin/dean-reports/time-in-status-chart");
+  const rows = [
+    { label: "submitted", average_minutes: 30 },
+    { label: "accepted", average_minutes: null },
+    { label: "under_review", average_minutes: 180 },
+  ];
+  const html = renderWithProviders(React.createElement(TimeInStatusChart, { rows: rows as never }), { locale: "ar" });
+  const statuses = arMessages.admin.applicationWorkflow.statuses;
+  const [chart] = chartRows(html);
+  assert.deepEqual(chart.map(([label]) => label), [statuses.under_review, statuses.submitted, statuses.accepted]);
+  assert.equal(chart[2][1], arMessages.profile.unavailable);
+  // Every duration on the chart is one the table writes too.
+  const table = html.slice(html.indexOf("<table")).replaceAll("\u200e", "");
+  for (const [, value] of chart) assert.ok(table.includes(`>${value}<`), value);
+});
+
+test("dean charts: statistics repeat the backend's figures, and every chart has its table", async () => {
+  const { DeanStatisticsCards } = await import("../src/features/admin/dean-reports/dean-statistics");
+  const statistics = {
+    reviewer_workload: [
+      { user_id: 1, name: "A", role: "admission_employee", open_applications: 2 },
+      { user_id: 2, name: "B", role: "department_head", open_applications: 9 },
+    ],
+    pending_review_age: { under_3_days: 4, from_3_to_7_days: 5, over_7_days: 6, unknown: 0 },
+    rejected_documents_by_type: [
+      { document_type_id: 1, name: "medical_report", label: "Medical Report", label_ar: null, count: 1 },
+      { document_type_id: 2, name: "personal_photo", label: "Personal Photo", label_ar: "صورة شخصية", count: 3 },
+    ],
+    ai_flagged_applications: { flagged: 0, pending_manual_review: 0, total: 0 },
+  };
+  const render = (value: object) =>
+    renderWithProviders(React.createElement(DeanStatisticsCards, { statistics: value as never }), { locale: "ar" });
+  const age = arMessages.admin.deanReports.statistics.age;
+  const roles = arMessages.admin.roles;
+
+  const html = render(statistics);
+  assert.deepEqual(chartRows(html), [
+    [[`B (${roles.department_head})`, "9"], [`A (${roles.admission_employee})`, "2"]],
+    [[age.under3, "4"], [age.from3to7, "5"], [age.over7, "6"]],
+    [["صورة شخصية", "3"], ["Medical Report", "1"]],
+  ]);
+  assert.equal((html.match(/<details/g) ?? []).length, 3);
+  assert.equal((html.match(/<table/g) ?? []).length, 3);
+  // Columns keep the age order and are drawn against the largest bucket.
+  assert.match(html, /height:8rem/);
+  assert.match(html, /grid grid-cols-1 items-start gap-6 lg:grid-cols-2/);
+
+  const unknown = render({ ...statistics, pending_review_age: { ...statistics.pending_review_age, unknown: 8 } });
+  assert.deepEqual(chartRows(unknown)[1].at(-1), [age.unknown, "8"]);
+});
+
+test("dean charts: no motion and no chart library", () => {
+  for (const file of ["charts", "time-in-status-chart"]) {
+    const source = readFileSync(new URL(`../src/features/admin/dean-reports/${file}.tsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /transition-|animate-|duration-\d|recharts|chart\.js|d3-/, file);
   }
 });

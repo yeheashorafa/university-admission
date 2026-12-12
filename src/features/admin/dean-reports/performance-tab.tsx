@@ -6,7 +6,7 @@ import { formatDurationMinutes } from "@/lib/datetime";
 import { DeanReportsDataGate } from "./dean-reports-data";
 import { DeanStatisticsSection } from "./dean-statistics";
 import { KpiCard } from "./kpi-card";
-import { TimeInStatusTable } from "./time-in-status-table";
+import { TimeInStatusChart } from "./time-in-status-chart";
 
 export function DeanReportsPerformanceTab() {
   const messagesT = useTranslations();
@@ -48,7 +48,7 @@ export function DeanReportsPerformanceTab() {
                   caption={messagesT("admin.deanReports.page.p6")}
                 />
               </section>
-              <TimeInStatusTable rows={reports.timeInStatus} />
+              <TimeInStatusChart rows={reports.timeInStatus} />
             </>
           );
         }}
