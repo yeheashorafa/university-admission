@@ -2997,3 +2997,27 @@ test("editing an employee comment sends the comment field, as creating does", as
   assert.deepEqual(sent[1].data, { comment: "edited text" });
   assert.equal("body" in (sent[1].data as object), false, "the update must not send a body field");
 });
+
+test("comment edit and delete buttons are shown only for the current employee's own comments", async () => {
+  const { ApplicationEmployeeActions } = await import("../src/features/admin/applications/components/application-employee-actions");
+  const role = "admission_employee";
+  const auth = { ...consentAuth, role, user: { ...(consentAuth.user as object), id: 42, role } } as unknown as CurrentAuthState;
+  const comments = [
+    { id: 1, comment: "mine", user: { id: 42 } },
+    { id: 2, comment: "someone else's", user: { id: 99 } },
+    { id: 3, comment: "owner unknown" },
+  ];
+  const qc = new QueryClient();
+  const html = renderWithProviders(
+    React.createElement(
+      QueryClientProvider,
+      { client: qc },
+      React.createElement(ApplicationEmployeeActions, { applicationId: 7, status: "under_review", comments }),
+    ),
+    { locale: "en", auth },
+  );
+  qc.clear();
+  for (const text of ["mine", "someone else&#x27;s", "owner unknown"]) assert.ok(html.includes(text), `renders the comment "${text}"`);
+  assert.equal((html.match(/Edit<\/button>/g) ?? []).length, 1, "one edit button (own comment only)");
+  assert.equal((html.match(/Delete<\/button>/g) ?? []).length, 1, "one delete button (own comment only)");
+});

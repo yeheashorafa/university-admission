@@ -24,7 +24,7 @@ export function ApplicationEmployeeActions({
   comments: initialComments,
 }: ApplicationEmployeeActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
-  const { role } = useCurrentAuth();
+  const { role, user: currentUser } = useCurrentAuth();
   const isEmployee = role === userRoles.admissionEmployee;
 
   const {
@@ -76,6 +76,8 @@ export function ApplicationEmployeeActions({
           id: created.id,
           comment: created.comment,
           created_at: created.created_at,
+          // The create response does not include the owner; it is the current user.
+          user: currentUser ? { id: currentUser.id } : null,
         },
       ]);
       setNewComment("");
@@ -165,7 +167,13 @@ export function ApplicationEmployeeActions({
             <p className="text-sm text-muted-foreground">{t("noComments")}</p>
           )}
 
-          {comments.map((comment) => (
+          {comments.map((comment) => {
+            // The server only lets an employee change their own comments.
+            const canManage =
+              currentUser?.id != null &&
+              comment.user?.id != null &&
+              String(comment.user.id) === String(currentUser.id);
+            return (
             <div
               key={String(comment.id)}
               className="rounded-[18px] border border-border bg-background p-4"
@@ -176,6 +184,7 @@ export function ApplicationEmployeeActions({
                   {comment.author ? `${comment.author} · ` : ""}
                   {comment.created_at ?? ""}
                 </span>
+                {canManage && (
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -194,9 +203,11 @@ export function ApplicationEmployeeActions({
                     {t("delete")}
                   </button>
                 </div>
+                )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mt-3 flex flex-col gap-2">

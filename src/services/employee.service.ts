@@ -13,6 +13,8 @@ export type EmployeeComment = {
   id: string | number;
   comment: string;
   author?: string;
+  /** Owner of the comment, as returned by the API (`comments.user`). */
+  user?: { id: string | number } | null;
   created_at?: string;
 };
 
