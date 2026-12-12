@@ -3527,3 +3527,17 @@ test("gitignore: only the root reports folder is ignored", () => {
   assert.ok(lines.includes("/reports/"));
   assert.ok(!lines.includes("reports/"));
 });
+
+test("status distribution shows translated status names and keeps unknown ones as sent", async () => {
+  const { ApplicationStatusReport } = await import("../src/features/admin/reports/components/application-status-report");
+  const statuses = ["accepted", "forwarded_to_department_head", "under_review"] as const;
+  const data = [...statuses, "brand_new_status"].map((label) => ({ key: label, label, value: 1 }));
+  for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
+    const html = renderWithProviders(React.createElement(ApplicationStatusReport, { data }), { locale });
+    for (const status of statuses) {
+      assert.ok(html.includes(messages.admin.applicationWorkflow.statuses[status]), `${locale} ${status}`);
+      assert.ok(!html.includes(status), `${locale} raw ${status}`);
+    }
+    assert.match(html, />brand_new_status</);
+  }
+});

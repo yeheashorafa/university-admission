@@ -11,6 +11,7 @@ type ApplicationStatusReportProps = {
 export function ApplicationStatusReport({ data, scope }: ApplicationStatusReportProps) {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
+  const tStatus = useTranslations("admin.applicationWorkflow.statuses");
 
   const maxValue = data ? Math.max(1, ...data.map((item) => item.value)) : 1;
 
@@ -41,7 +42,9 @@ export function ApplicationStatusReport({ data, scope }: ApplicationStatusReport
               <div className="mb-2 flex items-center justify-between gap-4">
                 <div>
                 <p className="font-semibold text-foreground">
-                  {item.label ?? t(`statusChart.${item.key}`)}
+                  {item.label === undefined
+                    ? t(`statusChart.${item.key}`)
+                    : tStatus.has(item.label) ? tStatus(item.label) : item.label}
                 </p>
 
                   <p className="text-sm text-muted-foreground">
