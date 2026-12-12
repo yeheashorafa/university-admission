@@ -3508,3 +3508,16 @@ test("reports date filters follow the active language and still send YYYY-MM-DD"
   assert.match(source, /from: fromDate \? fromDate : undefined,\s+to: toDate \? toDate : undefined,/);
   assert.match(source, /format\.dateTime\(new Date\(`\$\{value\}T00:00:00Z`\)/);
 });
+
+test("secondary school records: graduation years are listed without any admission cycle", async () => {
+  const { AdminSecondarySchoolRecordsPage } = await import("../src/features/admin/secondary-school-records/page");
+  const html = renderWithProviders(
+    React.createElement(QueryClientProvider, { client: new QueryClient() }, React.createElement(AdminSecondarySchoolRecordsPage)),
+    { locale: "ar" },
+  );
+  // 1990 (the backend's minimum) up to the current year, plus the placeholder.
+  const currentYear = new Date().getFullYear();
+  assert.equal((html.match(/<option/g) ?? []).length, currentYear - 1990 + 2);
+  assert.ok(html.includes(`value="${currentYear}"`));
+  assert.ok(html.includes('value="1990"'));
+});
