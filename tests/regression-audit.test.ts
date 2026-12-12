@@ -3318,3 +3318,24 @@ test("login failures show translated, status-specific messages and never the ser
     }
   }
 });
+
+test("SRC-04: the wizard guards the next step while it is saving", () => {
+  const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
+  const handleNext = wizard.slice(wizard.indexOf("const handleNext = async"), wizard.indexOf("handleNextRef.current = handleNext;"));
+
+  // Re-entry is refused by a ref, which is released however the save ends.
+  assert.match(handleNext, /if \(nextInFlightRef\.current\) return;\s+nextInFlightRef\.current = true;\s+setIsSaving\(true\);/);
+  assert.match(handleNext, /await saveAndAdvance\(\);\s+\} finally \{\s+nextInFlightRef\.current = false;\s+setIsSaving\(false\);/);
+
+  // Next, previous and the step circles are all disabled during the save.
+  assert.match(wizard, /onClick=\{handleNext\}\s+disabled=\{\s+isSaving \|\|/);
+  assert.match(wizard, /onClick=\{handleBack\}\s+disabled=\{isSaving\}/);
+  assert.match(wizard, /disabled=\{isSaving\}\s+onClick=\{\(\) => \{\s+\/\/ Only allow jumping back/);
+
+  // The step only advances after a successful save; every failure returns first.
+  const advance = wizard.slice(wizard.indexOf("const saveAndAdvance = async"), wizard.indexOf("const handleNext = async"));
+  assert.match(advance, /await saveStep\(currentStep\);\s+markSaved\(\);\s+\} catch \(error\) \{/);
+  const failure = advance.slice(advance.indexOf("} catch (error) {"), advance.indexOf("if (currentStep < totalSteps)"));
+  assert.match(failure, /toast\.error\(\s*apiError\.message \|\|[\s\S]*?\);\s+return;\s+\}\s+\}\s+$/);
+  assert.doesNotMatch(failure, /setCurrentStep/);
+});

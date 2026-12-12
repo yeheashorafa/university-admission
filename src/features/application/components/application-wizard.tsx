@@ -143,6 +143,9 @@ export function ApplicationWizard() {
   const [preferenceNames, setPreferenceNames] = useState<Record<string, string>>({});
   const { markSaving, markSaved, markError, reset: resetSaveStatus } = useWizardSaveStore.getState();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // State updates lag behind a fast second click; the ref blocks it immediately.
+  const nextInFlightRef = useRef(false);
   const [loadedProfile, setLoadedProfile] = useState<StudentProfile | null>(
     null,
   );
@@ -799,7 +802,7 @@ export function ApplicationWizard() {
 
   const handleNextRef = useRef<() => Promise<void>>(async () => {});
 
-  const handleNext = async () => {
+  const saveAndAdvance = async () => {
     if (applicationTypeBlocked) return;
     if (!validateStep(currentStep)) return;
 
@@ -987,6 +990,18 @@ export function ApplicationWizard() {
     }
   };
 
+  const handleNext = async () => {
+    if (nextInFlightRef.current) return;
+    nextInFlightRef.current = true;
+    setIsSaving(true);
+    try {
+      await saveAndAdvance();
+    } finally {
+      nextInFlightRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
   useEffect(() => {
     handleNextRef.current = handleNext;
   });
@@ -1104,6 +1119,7 @@ export function ApplicationWizard() {
               <button
                 key={stepNum}
                 type="button"
+                disabled={isSaving}
                 onClick={() => {
                   // Only allow jumping back to steps already verified or forward to currentStep
                   if (stepNum <= currentStep || isCompleted) {
@@ -1229,9 +1245,14 @@ export function ApplicationWizard() {
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-bold text-foreground hover:bg-muted transition active:scale-95 w-full sm:w-auto"
+          disabled={isSaving}
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border px-6 text-sm font-bold text-foreground hover:bg-muted transition active:scale-95 disabled:opacity-50 w-full sm:w-auto"
         >
-          <ArrowLeft className="size-4 rtl:rotate-180" />
+          {isSaving ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <ArrowLeft className="size-4 rtl:rotate-180" />
+          )}
           {t("wizard.previous")}
         </button>
 
@@ -1239,6 +1260,7 @@ export function ApplicationWizard() {
           type="button"
           onClick={handleNext}
           disabled={
+            isSaving ||
             isSubmitting ||
             applicationTypeBlocked ||
             (currentStep === totalSteps &&
@@ -1249,6 +1271,11 @@ export function ApplicationWizard() {
         >
           {isSubmitting ? (
             <Loader2 className="size-4 animate-spin" />
+          ) : isSaving ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              {t("saveStatus.saving")}
+            </>
           ) : currentStep === totalSteps ? (
             <>
               <Save className="size-4" />
