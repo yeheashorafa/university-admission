@@ -3756,3 +3756,48 @@ test("dean overview: the bottleneck is the largest open stage, the earlier one o
   assert.equal((html.match(/data-bottleneck/g) ?? []).length, 1);
   assert.match(html, /data-stage="head" data-bottleneck="true"/);
 });
+
+async function renderOverviewFigures(statistics: unknown, rows = [{ label: "rejected", count: 4 }]) {
+  const { OverviewFigures } = await import("../src/features/admin/dean-reports/overview-figures");
+  const qc = new QueryClient();
+  if (statistics !== undefined) qc.setQueryData(queryKeys.admin.deanDashboard, { statistics });
+  return renderWithProviders(
+    React.createElement(
+      QueryClientProvider,
+      { client: qc },
+      React.createElement(OverviewFigures, {
+        byStatus: rows,
+        acceptanceRate: { rows: [{ label: "A", accepted: 3, rejected: 1, total: 4, rate: 75 }] },
+        range: {},
+        periodText: "آخر 30 يومًا",
+      }),
+    ),
+    { locale: "ar", auth: consentAuth },
+  );
+}
+
+const figureValues = (html: string) => [...html.matchAll(/text-5xl[^>]*>([^<]+)</g)].map((m) => m[1].replace(/\u200e/g, ""));
+
+test("dean overview: three figures with their scope, computed as before", async () => {
+  const html = await renderOverviewFigures({ pending_review_age: { under_3_days: 1, from_3_to_7_days: 2, over_7_days: 6, unknown: 0 } });
+  assert.deepEqual(figureValues(html), ["6", "75%", "4"]);
+  assert.equal(html.split("آخر 30 يومًا").length - 1, 2);
+  assert.equal(html.split("الحالة الحالية").length - 1, 1);
+
+  const zero = await renderOverviewFigures({ pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 0, unknown: 0 } }, []);
+  assert.deepEqual(figureValues(zero), ["0", "75%", "0"]);
+});
+
+test("dean overview: a missing over_7_days is a labelled dash, not a zero", async () => {
+  for (const statistics of [{ total_applications: 3 }, {}]) {
+    const html = await renderOverviewFigures(statistics);
+    assert.equal(figureValues(html)[0], "—");
+    assert.ok(html.includes(arMessages.admin.deanReports.overview.overdueMissing));
+    assert.ok(!html.includes(arMessages.admin.deanReports.overview.currentState));
+  }
+});
+
+test("dean overview: the other cards are gone from this tab", () => {
+  const source = readFileSync(new URL("../src/features/admin/dean-reports/overview-tab.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /KpiCard|ApplicationStatusReport|AcceptanceRateTile/);
+});

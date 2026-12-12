@@ -12,33 +12,23 @@ import {
   type ReportDateRange,
 } from "@/services/admin-reports.service";
 
-export function AcceptanceRateTile({
-  audience,
-  range,
-  report,
-}: {
-  audience: "admin" | "admissionDean";
-  range: ReportDateRange;
-  /** `undefined` while loading, `null` when the request failed. */
-  report?: AcceptanceRateReport | null;
-}) {
-  const t = useTranslations("admin.reports.acceptanceTile");
-  const periodT = useTranslations("admin.reports.period");
-  const scopeT = useTranslations("admin.reports.scope");
-  const format = useFormatter();
-  const period = reportPeriod(range);
-  const [exporting, setExporting] = useState(false);
-  const totals = report?.rows.reduce(
+/** Accepted and decided counts across programs, or undefined when there is no report. */
+export function acceptanceTotals(report: AcceptanceRateReport | null | undefined) {
+  return report?.rows.reduce(
     (sum, row) => ({
       accepted: sum.accepted + (row.numerator ?? row.accepted),
       decided: sum.decided + (row.denominator ?? (row.accepted + row.rejected)),
     }),
     { accepted: 0, decided: 0 }
   );
-  const snapshot = report?.snapshot;
-  const generatedAt = snapshot ? new Date(snapshot.generatedAt) : null;
+}
 
-  async function handleExport() {
+/** Downloads the acceptance rate report as Excel. */
+export function useAcceptanceRateExport(audience: "admin" | "admissionDean", range: ReportDateRange) {
+  const t = useTranslations("admin.reports.acceptanceTile");
+  const [exporting, setExporting] = useState(false);
+
+  async function exportReport() {
     setExporting(true);
     try {
       const { blob, filename } = await exportAcceptanceRateReport(audience, range);
@@ -59,6 +49,29 @@ export function AcceptanceRateTile({
       setExporting(false);
     }
   }
+
+  return { exporting, exportReport };
+}
+
+export function AcceptanceRateTile({
+  audience,
+  range,
+  report,
+}: {
+  audience: "admin" | "admissionDean";
+  range: ReportDateRange;
+  /** `undefined` while loading, `null` when the request failed. */
+  report?: AcceptanceRateReport | null;
+}) {
+  const t = useTranslations("admin.reports.acceptanceTile");
+  const periodT = useTranslations("admin.reports.period");
+  const scopeT = useTranslations("admin.reports.scope");
+  const format = useFormatter();
+  const period = reportPeriod(range);
+  const { exporting, exportReport } = useAcceptanceRateExport(audience, range);
+  const totals = acceptanceTotals(report);
+  const snapshot = report?.snapshot;
+  const generatedAt = snapshot ? new Date(snapshot.generatedAt) : null;
 
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -95,7 +108,7 @@ export function AcceptanceRateTile({
       <button
         type="button"
         disabled={exporting}
-        onClick={handleExport}
+        onClick={exportReport}
         className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold transition hover:bg-muted disabled:opacity-50"
       >
         <Download className="size-4" aria-hidden="true" />
