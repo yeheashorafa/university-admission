@@ -3021,3 +3021,27 @@ test("comment edit and delete buttons are shown only for the current employee's 
   assert.equal((html.match(/Edit<\/button>/g) ?? []).length, 1, "one edit button (own comment only)");
   assert.equal((html.match(/Delete<\/button>/g) ?? []).length, 1, "one delete button (own comment only)");
 });
+
+test("reports filter bar rejects an inverted date range before submitting and keeps valid ranges", async () => {
+  const { ReportsFilterBar, isInvertedDateRange } = await import("../src/features/admin/reports/components/reports-filter-bar");
+  assert.equal(isInvertedDateRange("2026-12-11", "2026-01-01"), true, "end before start is rejected");
+  assert.equal(isInvertedDateRange("2026-01-01", "2026-12-11"), false);
+  assert.equal(isInvertedDateRange("2026-05-05", "2026-05-05"), false, "same day is valid");
+  assert.equal(isInvertedDateRange("2026-05-05", ""), false, "open-ended range is valid");
+  assert.equal(isInvertedDateRange("", "2026-05-05"), false);
+  assert.equal(isInvertedDateRange(undefined, undefined), false, "empty range is valid");
+
+  const source = readFileSync(new URL("../src/features/admin/reports/components/reports-filter-bar.tsx", import.meta.url), "utf8");
+  const handler = source.slice(source.indexOf("function handleApply"), source.indexOf("return (", source.indexOf("function handleApply")));
+  assert.ok(handler.indexOf("isInvertedDateRange") !== -1 && handler.indexOf("isInvertedDateRange") < handler.indexOf("onApply"), "the range check runs before onApply");
+  assert.match(handler.slice(0, handler.indexOf("onApply")), /return;/, "an inverted range returns without calling onApply");
+
+  for (const locale of ["en", "ar"] as const) {
+    const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
+    const text = messages.admin.states.reportsInvalidRange;
+    assert.ok(text && text.length > 0, `${locale}: reportsInvalidRange exists`);
+    const html = renderWithProviders(React.createElement(ReportsFilterBar, { onApply: () => {} }), { locale });
+    assert.doesNotMatch(html, /role="alert"/, `${locale}: no error before applying`);
+    assert.ok(!html.includes(text), `${locale}: message hidden until the range is inverted`);
+  }
+});

@@ -3580,6 +3580,7 @@
       }
     },
     "states": {
+      "reportsInvalidRange": "End date must not be before start date",
       "common": {
         "errorTitle": "Error",
         "processing": "Processing...",

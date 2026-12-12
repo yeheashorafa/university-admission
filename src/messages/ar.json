@@ -3580,6 +3580,7 @@
       }
     },
     "states": {
+      "reportsInvalidRange": "تاريخ النهاية يجب ألا يسبق تاريخ البداية",
       "common": {
         "errorTitle": "خطأ",
         "processing": "جاري المعالجة...",
