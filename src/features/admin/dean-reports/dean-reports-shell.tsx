@@ -28,7 +28,8 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
   const activePath = stripLocale(pathname);
 
   return (
-    <div className="flex flex-col gap-8">
+    // The overview has its own dark design (see .dean-overview); the other tabs follow the app theme.
+    <div className={cn("flex flex-col gap-8", activePath === routes.adminDeanReports && "dean-overview dark")}>
       <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">

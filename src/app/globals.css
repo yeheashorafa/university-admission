@@ -222,3 +222,74 @@ html[dir="ltr"] .font-heading {
     border-radius: calc(var(--radius) * 2.6);
   }
 }
+
+/* Dean reports, overview tab only. Unlayered, so these win over the utility classes. */
+main:has(.dean-overview) {
+  background: #0f1a14;
+}
+
+.dean-overview {
+  --background: #0f1a14;
+  --foreground: #e8f0ea;
+  --card: #16241c;
+  --card-foreground: #e8f0ea;
+  --popover: #16241c;
+  --popover-foreground: #e8f0ea;
+  --border: #1f2f25;
+  --input: #1f2f25;
+  --muted: #1f2f25;
+  --muted-foreground: #8fa596;
+  --accent: #1f2f25;
+  --accent-foreground: #e8f0ea;
+  /* The lime green is kept for positive values; accents elsewhere on the tab are neutral. */
+  --primary: #e8f0ea;
+  --primary-foreground: #0f1a14;
+  --secondary: #8fa596;
+  --ring: #8fa596;
+  --dean-positive: #8db75e;
+
+  color-scheme: dark;
+  color: var(--foreground);
+  font-family: var(--font-body-ar);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.dean-overview,
+.dean-overview :is(input, button) {
+  font-variant-numeric: tabular-nums;
+}
+
+.dean-overview h1,
+.dean-overview :is(.text-lg, .text-xl, .text-2xl) {
+  font-size: 24px;
+}
+
+.dean-overview .text-sm {
+  font-size: 16px;
+}
+
+.dean-overview :is(.text-xs, label) {
+  font-size: 13px;
+}
+
+.dean-overview :is(.font-medium, .font-normal) {
+  font-weight: 400;
+}
+
+.dean-overview :is(h1, .font-semibold, .font-bold, .font-extrabold) {
+  font-weight: 600;
+}
+
+.dean-overview [class*="rounded"]:not(input, button) {
+  border-radius: 12px;
+}
+
+.dean-overview input,
+.dean-overview button {
+  border-radius: 6px;
+}
+
+.dean-overview :not(:focus-visible) {
+  box-shadow: none;
+}

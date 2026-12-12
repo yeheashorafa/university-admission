@@ -3801,3 +3801,40 @@ test("dean overview: the other cards are gone from this tab", () => {
   const source = readFileSync(new URL("../src/features/admin/dean-reports/overview-tab.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /KpiCard|ApplicationStatusReport|AcceptanceRateTile/);
 });
+
+function renderShellAt(path: string) {
+  return import("../src/features/admin/dean-reports/dean-reports-shell").then(({ DeanReportsShell }) =>
+    renderWithProviders(
+      React.createElement(
+        PathnameContext.Provider,
+        { value: path },
+        React.createElement(
+          SearchParamsContext.Provider,
+          { value: new URLSearchParams() as never },
+          React.createElement(DeanReportsShell, null, "CONTENT"),
+        ),
+      ),
+      { locale: "ar" },
+    ),
+  );
+}
+
+test("dean overview: its design applies to that tab only, with the agreed colours and scale", async () => {
+  assert.match(await renderShellAt("/ar/admin/dean-reports"), /^<div class="[^"]*dean-overview dark/);
+  for (const tab of ["/academics", "/performance"]) {
+    assert.doesNotMatch(await renderShellAt(`/ar/admin/dean-reports${tab}`), /dean-overview/);
+  }
+
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const overview = css.slice(css.indexOf("/* Dean reports, overview tab only."));
+  for (const colour of ["#0f1a14", "#16241c", "#1f2f25", "#e8f0ea", "#8fa596"]) assert.ok(overview.includes(colour), colour);
+  assert.match(overview, /font-variant-numeric: tabular-nums;/);
+  assert.deepEqual([...new Set(overview.match(/font-size: \d+px/g))].sort(), ["font-size: 13px", "font-size: 16px", "font-size: 24px"]);
+  assert.deepEqual([...new Set(overview.match(/font-weight: \d+/g))].sort(), ["font-weight: 400", "font-weight: 600"]);
+  assert.deepEqual([...new Set(overview.match(/border-radius: \w+/g))].sort(), ["border-radius: 12px", "border-radius: 6px"]);
+
+  for (const file of ["stage-pipeline", "overview-figures", "overview-tab"]) {
+    const source = readFileSync(new URL(`../src/features/admin/dean-reports/${file}.tsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /font-(bold|extrabold|medium)|shadow|text-red-/, file);
+  }
+});
