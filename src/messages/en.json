@@ -151,6 +151,7 @@
     "universityAdmissionBrand": "University Admission",
     "admissionPortalBrand": "Admission Portal",
     "accessibility": {
+      "openSidebar": "Open sidebar",
       "closeSidebar": "Close sidebar"
     },
     "nameUnavailable": "Name unavailable",

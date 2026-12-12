@@ -3045,3 +3045,25 @@ test("reports filter bar rejects an inverted date range before submitting and ke
     assert.ok(!html.includes(text), `${locale}: message hidden until the range is inverted`);
   }
 });
+
+test("every admin sidebar navigation link closes the mobile drawer", () => {
+  const source = readFileSync(new URL("../src/components/layouts/admin-sidebar.tsx", import.meta.url), "utf8");
+  const nav = source.slice(source.indexOf("<nav"), source.indexOf("</nav>"));
+  const links = [...nav.matchAll(/<Link\b[\s\S]*?\n\s*>/g)].map((match) => match[0]);
+  assert.ok(links.length >= 1, "the navigation renders links");
+  for (const link of links) {
+    assert.match(link, /onClick=\{\(\) => setMobileOpen\(false\)\}/, "each nav Link calls setMobileOpen(false)");
+  }
+  assert.doesNotMatch(source, /useEffect\([^)]*setMobileOpen/, "no effect-driven state reset (react-hooks/set-state-in-effect)");
+});
+
+test("admin sidebar menu button has a translated accessible name in both locales", () => {
+  for (const locale of ["en", "ar"] as const) {
+    const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
+    const label = messages.common.accessibility.openSidebar;
+    assert.ok(label && label !== messages.common.accessibility.closeSidebar, `${locale}: openSidebar exists and differs from closeSidebar`);
+  }
+  const source = readFileSync(new URL("../src/components/layouts/admin-sidebar.tsx", import.meta.url), "utf8");
+  const opener = source.slice(source.indexOf("onClick={() => setMobileOpen(true)}"), source.indexOf("<Menu"));
+  assert.match(opener, /aria-label=\{tCommon\("accessibility\.openSidebar"\)\}/, "the Menu button is labelled");
+});

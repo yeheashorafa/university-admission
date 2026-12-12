@@ -61,6 +61,7 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
+        aria-label={tCommon("accessibility.openSidebar")}
         className="fixed start-4 top-4 z-50 inline-flex size-11 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow md:hidden"
       >
         <Menu className="size-5" />
@@ -188,6 +189,7 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
               <Link
                 key={item.href}
                 href={withLocale(locale, item.href)}
+                onClick={() => setMobileOpen(false)}
                 className={cn(
                   "flex items-center gap-3 mx-4 rounded-[16px] px-4 py-3 text-sm font-bold transition",
                   isActive

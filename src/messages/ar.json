@@ -151,6 +151,7 @@
     "universityAdmissionBrand": "القبول الجامعي",
     "admissionPortalBrand": "بوابة القبول",
     "accessibility": {
+      "openSidebar": "فتح القائمة الجانبية",
       "closeSidebar": "إغلاق القائمة الجانبية"
     },
     "nameUnavailable": "الاسم غير متوفر",
