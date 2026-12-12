@@ -3521,3 +3521,9 @@ test("secondary school records: graduation years are listed without any admissio
   assert.ok(html.includes(`value="${currentYear}"`));
   assert.ok(html.includes('value="1990"'));
 });
+
+test("gitignore: only the root reports folder is ignored", () => {
+  const lines = readFileSync(new URL("../.gitignore", import.meta.url), "utf8").split(/\r?\n/);
+  assert.ok(lines.includes("/reports/"));
+  assert.ok(!lines.includes("reports/"));
+});

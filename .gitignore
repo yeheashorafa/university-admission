@@ -44,4 +44,4 @@ next-env.d.ts
 /.claude/
 
 # local reports
-reports/
+/reports/
