@@ -364,7 +364,9 @@
         "streetLabel": "Street / Additional Details",
         "streetPlaceholder": "Example: Jalaa Street, near Hidayah mosque",
         "landlineLabel": "Landline Phone",
-        "mobileLabel": "Mobile Phone *"
+        "mobileLabel": "Mobile Phone *",
+        "accountFieldsNote": "Email and mobile come from your account data. To change them, update your profile.",
+        "profileLink": "Open profile"
       },
       "photo": {
         "heading": "{number}. Student Personal Photo",

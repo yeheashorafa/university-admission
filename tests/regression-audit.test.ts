@@ -3146,3 +3146,24 @@ test("landing page drops the unverified accuracy figure and fixes three Arabic t
   assert.ok(ar.landingAdmissionWorkflow.text14.includes("مكتملاً") && !ar.landingAdmissionWorkflow.text14.includes("مكتظاً"));
   assert.doesNotMatch(JSON.stringify(arMessages), /فورائي|مكتظاً/, "typos are gone everywhere in ar.json");
 });
+
+test("contact step shows the account email and mobile as read-only fields with an explanation", async () => {
+  const { ContactDataStep } = await import("../src/features/application/components/steps/contact-data-step");
+  const data = { governorate: "", city: "", neighborhood: "", street: "", email: "student@example.test", phone: "0828000000", mobile: "0591234567" };
+  for (const locale of ["en", "ar"] as const) {
+    const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
+    const html = renderWithProviders(React.createElement(ContactDataStep, { data, onChange: () => {} }), { locale });
+    const input = (value: string) => html.match(new RegExp(`<input[^>]*value="${value}"[^>]*>`))?.[0] ?? "";
+    for (const value of ["student@example.test", "0591234567"]) {
+      const tag = input(value);
+      assert.ok(tag, `${locale}: input for ${value} renders`);
+      assert.match(tag, /readOnly=""|readonly=""/i, `${locale}: ${value} is read-only`);
+      assert.match(tag, /disabled=""/, `${locale}: ${value} is disabled`);
+    }
+    assert.doesNotMatch(input("0828000000"), /disabled|readonly/i, `${locale}: the landline stays editable`);
+    assert.ok(html.includes(messages.application.steps.contactData.accountFieldsNote), `${locale}: explains the values come from the account`);
+    assert.match(html, /href="\/(en|ar)\/profile"/, `${locale}: links to the profile`);
+  }
+  const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
+  assert.match(wizard, /!email \|\| !mobile/, "the required-field check for email and mobile is unchanged");
+});

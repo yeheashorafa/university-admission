@@ -1,7 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useMemo } from "react";
+import { routes, withLocale } from "@/constants/routes";
 import type { ContactData } from "../../types/application-form.types";
 import {
   governorates,
@@ -142,8 +144,10 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
           <input
             type="email"
             value={data.email}
-            onChange={(e) => onChange({ email: e.target.value })}
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            readOnly
+            disabled
+            aria-readonly="true"
+            className="w-full h-11 rounded-xl border border-input bg-muted px-3 text-sm text-muted-foreground cursor-not-allowed outline-none"
             placeholder="student@example.com"
           />
         </div>
@@ -170,13 +174,20 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
           <input
             type="text"
             value={data.mobile}
-            onChange={(e) =>
-              onChange({ mobile: e.target.value.replace(/\D/g, "") })
-            }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            readOnly
+            disabled
+            aria-readonly="true"
+            className="w-full h-11 rounded-xl border border-input bg-muted px-3 text-sm text-muted-foreground cursor-not-allowed outline-none"
             placeholder="059XXXXXXX"
           />
         </div>
+
+        <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="account-fields-note">
+          {t("steps.contactData.accountFieldsNote")}{" "}
+          <Link href={withLocale(locale, routes.profile)} className="font-bold text-primary hover:underline">
+            {t("steps.contactData.profileLink")}
+          </Link>
+        </p>
       </div>
     </div>
   );
