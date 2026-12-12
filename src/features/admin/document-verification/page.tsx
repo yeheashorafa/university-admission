@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Swal from "sweetalert2";
 import { DocumentVerificationHeader } from "./components/document-verification-header";
 import { VerificationQueue } from "./components/verification-queue";
@@ -33,6 +33,7 @@ export function AdminDocumentVerificationPage({
   applicationId,
 }: AdminDocumentVerificationPageProps) {
   const t = useTranslations("admin");
+  const locale = useLocale();
 
   const {
     data: apiApplications,
@@ -40,15 +41,15 @@ export function AdminDocumentVerificationPage({
     isError,
     error,
     refetch,
-  } = useEmployeeApplicationsQuery();
+  } = useEmployeeApplicationsQuery({ include: "documents,user" });
   const { verifyDocumentMutation, requestRevisionMutation } = useEmployeeWorkflowMutations();
 
   const [userSelectedId, setUserSelectedId] = useState<string | null>(null);
 
   const queue = useMemo<VerificationQueueItem[]>(() => {
     const list = Array.isArray(apiApplications) ? apiApplications : [];
-    return flattenPendingDocumentQueue(list as RawBackendApplication[]);
-  }, [apiApplications]);
+    return flattenPendingDocumentQueue(list as RawBackendApplication[], locale);
+  }, [apiApplications, locale]);
 
   // With a route application only its own items are eligible; there is no fallback to another
   // application's first item (see resolveActiveItem).
@@ -241,4 +242,4 @@ export function AdminDocumentVerificationPage({
   );
 }
 
-
+

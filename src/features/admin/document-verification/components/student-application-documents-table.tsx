@@ -1,11 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, X, Eye, FileCheck } from "lucide-react";
 import Swal from "sweetalert2";
 import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
-import type { RawBackendDocument } from "../utils/document-verification-filter";
+import { getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
 
 type StudentApplicationDocumentsTableProps = {
   applicationNo: string;
@@ -19,6 +19,7 @@ export function StudentApplicationDocumentsTable({
   documents = [],
 }: StudentApplicationDocumentsTableProps) {
   const messagesT = useTranslations();
+  const locale = useLocale();
   const { verifyDocumentMutation } = useEmployeeWorkflowMutations();
 
   async function handleVerify(docId: string | number, status: "verified" | "rejected") {
@@ -85,8 +86,7 @@ export function StudentApplicationDocumentsTable({
             </thead>
             <tbody className="divide-y divide-border">
               {documents.map((doc) => {
-                const docName =
-                  doc.documentTypeName || doc.title || doc.name || doc.type || (messagesT("notifications.typeDocument"));
+                const docName = getDocumentTypeName(doc, locale) || messagesT("notifications.typeDocument");
                 const fileName = doc.fileUrl || doc.file_path || "document.pdf";
                 const uploadDate = doc.uploadedAt || doc.created_at || "—";
                 const docStatus = doc.verification_status || doc.status || "pending";

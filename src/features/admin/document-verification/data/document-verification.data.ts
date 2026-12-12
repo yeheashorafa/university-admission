@@ -38,11 +38,11 @@ export type VerificationQueueItem = {
     | "nationalIdImage"
     | "universityTranscript";
   issueKey?: string;
-  issueType: VerificationIssueType;
+  issueType?: VerificationIssueType;
   status: VerificationStatus;
 
   fileName: string;
-  fileUrl?: string;
+  downloadUrl?: string;
   uploadedAt: string;
   recommendation?: AiRecommendation;
 

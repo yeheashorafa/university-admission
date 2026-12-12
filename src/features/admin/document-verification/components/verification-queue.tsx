@@ -77,8 +77,8 @@ export function VerificationQueue({
           item.applicationNo,
           t(`documentVerification.documents.${item.documentKey}`),
           item.studentName ?? "",
-          t(`documentVerification.issueLabels.${item.issueKey}`),
-          t(`documentVerification.issues.${item.issueType}`),
+          item.issueKey ? t(`documentVerification.issueLabels.${item.issueKey}`) : "",
+          item.issueType ? t(`documentVerification.issues.${item.issueType}`) : "",
           t(`documentVerification.status.${item.status}`),
         ].join(" "),
       );
@@ -115,7 +115,7 @@ export function VerificationQueue({
 
       <div className="flex flex-col gap-3">
         {filteredQueue.map((item) => {
-          const Icon = issueIcon[item.issueType];
+          const Icon = item.issueType ? issueIcon[item.issueType] : FileText;
           const isActive = item.id === activeId;
           const status = statusConfig[item.status];
           const documentTitle =
@@ -163,16 +163,18 @@ export function VerificationQueue({
                   {item.studentName}
                 </span>
 
-                <span
-                  className={cn(
-                    "rounded-full px-2 py-1 text-xs font-bold",
-                    item.issueType === "grade_mismatch"
-                      ? "bg-destructive/10 text-destructive"
-                      : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {t(`documentVerification.issues.${item.issueType}`)}
-                </span>
+                {item.issueType && (
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-1 text-xs font-bold",
+                      item.issueType === "grade_mismatch"
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {t(`documentVerification.issues.${item.issueType}`)}
+                  </span>
+                )}
               </div>
 
               <div className="mt-3 flex items-center justify-between gap-2">

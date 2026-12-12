@@ -16,6 +16,9 @@ export type RawBackendDocument = {
   name?: string;
   fileUrl?: string;
   file_path?: string;
+  document_type?: { name?: string; display_name_ar?: string | null; display_name_en?: string | null } | null;
+  /** Authenticated API path that returns a temporary link to the file. */
+  download_url?: string;
   ai_check_status?: string;
   ai_status?: string;
   verification_status?: string;
@@ -35,6 +38,7 @@ export type RawBackendApplication = {
   studentName?: string;
   student_name?: string;
   applicant?: { name?: string } | null;
+  user?: { name?: string } | null;
   studentEmail?: string;
   student_email?: string;
   nationalId?: string;
@@ -142,6 +146,12 @@ export function isPendingManualReview(app: RawBackendApplication): boolean {
   return appStatus === "under_review" || appStatus === "returned_to_employee" || appStatus === "submitted";
 }
 
+export function getDocumentTypeName(doc: RawBackendDocument, locale: string): string | undefined {
+  const type = doc.document_type;
+  const localized = locale === "ar" ? type?.display_name_ar : type?.display_name_en;
+  return localized || type?.name || doc.documentTypeName || doc.title || doc.name || doc.type;
+}
+
 function getDocumentKeyFromType(typeStr?: string): VerificationQueueItem["documentKey"] {
   const s = String(typeStr || "").toLowerCase();
   if (s.includes("id") || s.includes("هوية") || s.includes("national")) {
@@ -157,7 +167,8 @@ function getDocumentKeyFromType(typeStr?: string): VerificationQueueItem["docume
  * Flattens applications into individual document verification queue items.
  */
 export function flattenPendingDocumentQueue(
-  applications: RawBackendApplication[]
+  applications: RawBackendApplication[],
+  locale: string = "ar"
 ): VerificationQueueItem[] {
   const items: VerificationQueueItem[] = [];
 
@@ -165,7 +176,7 @@ export function flattenPendingDocumentQueue(
     const docs = app.documents;
     const appId = String(app.id);
     const appNo = app.applicationNo || app.application_no || `APP-${app.id}`;
-    const studentName = app.studentName || app.student_name || app.applicant?.name || "";
+    const studentName = app.user?.name || app.studentName || app.student_name || app.applicant?.name || "";
 
     if (Array.isArray(docs) && docs.length > 0) {
       for (const doc of docs) {
@@ -182,8 +193,13 @@ export function flattenPendingDocumentQueue(
                   ? "reupload_requested"
                   : "pending";
 
-          const issueType: VerificationIssueType =
-            doc.ai_check_status === "failed" ? "grade_mismatch" : "unclear_image";
+          // Without an AI result (or with a passed one) there is no issue to name, only the status.
+          const issueType: VerificationIssueType | undefined =
+            !doc.ai_check_status || doc.ai_check_status === "passed"
+              ? undefined
+              : doc.ai_check_status === "failed"
+                ? "grade_mismatch"
+                : "unclear_image";
 
           items.push({
             id: compositeId,
@@ -191,13 +207,13 @@ export function flattenPendingDocumentQueue(
             documentId: docId,
             applicationNo: appNo,
             studentName,
-            documentTypeName: doc.documentTypeName || doc.title || doc.name || doc.type || "مستند الطالب",
-            documentKey: getDocumentKeyFromType(doc.documentTypeName || doc.type || doc.title),
-            issueKey: issueType === "grade_mismatch" ? "gradeMismatch" : "unclearImage",
+            documentTypeName: getDocumentTypeName(doc, locale) || "مستند الطالب",
+            documentKey: getDocumentKeyFromType(doc.document_type?.name || doc.documentTypeName || doc.type || doc.title),
+            issueKey: issueType && (issueType === "grade_mismatch" ? "gradeMismatch" : "unclearImage"),
             issueType,
             status: docStatus,
             fileName: doc.fileUrl || doc.file_path || `${appNo}-document.pdf`,
-            fileUrl: doc.fileUrl || doc.file_path,
+            downloadUrl: doc.download_url,
             uploadedAt: doc.uploadedAt || doc.created_at || app.submittedAt || app.created_at || "",
             recommendation: (doc as Record<string, unknown>).ai_recommendation as AiRecommendation | undefined,
             riskLevel: (doc as Record<string, unknown>).risk_level as RiskLevel | undefined,

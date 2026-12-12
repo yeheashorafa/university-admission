@@ -37,6 +37,7 @@ import { persistWizardStep } from "../src/features/application/utils/wizard-pers
 import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
 import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
 import { flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
+import { toApiClientPath } from "../src/services/employee.service";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
 import { DEFAULT_QUALIFICATION_DATA } from "../src/features/application/constants/qualification.constants";
@@ -3397,4 +3398,43 @@ test("SRC-08: document verification searches by the real student name and has no
     { id: 2, status: "submitted", documents: [{ id: 6, status: "pending" }] },
   ]);
   assert.deepEqual(items.map((item) => item.studentName), ["Real Name", ""]);
+});
+
+test("verification queue: asks for documents and names, and previews only through the authenticated request", () => {
+  const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+  const root = "features/admin/document-verification";
+
+  assert.match(read(`${root}/page.tsx`), /useEmployeeApplicationsQuery\(\{ include: "documents,user" \}\)/);
+  assert.match(read(`${root}/utils/document-verification-filter.ts`), /app\.user\?\.name \|\| app\.studentName \|\| app\.student_name \|\| app\.applicant\?\.name/);
+
+  const viewer = read(`${root}/components/document-viewer.tsx`);
+  assert.match(viewer, /queryFn: \(\) => getEmployeeDocumentFileUrl\(item\.downloadUrl as string\)/);
+  assert.doesNotMatch(viewer, /src=\{item\./);
+  assert.match(read("services/employee.service.ts"), /await apiClient\.get\(path\)/);
+
+  const document = {
+    id: 5,
+    status: "pending",
+    document_type: { name: "national_id_front", display_name_ar: "الهوية", display_name_en: "National ID" },
+    download_url: "/api/v1/admission_employee/documents/5",
+  };
+  const [item] = flattenPendingDocumentQueue(
+    [{ id: 1, status: "under_review", user: { name: "From User" }, applicant: { name: "Old" }, documents: [document] }],
+    "en",
+  );
+  assert.equal(item.studentName, "From User");
+  assert.equal(item.documentTypeName, "National ID");
+  assert.equal(item.documentKey, "nationalIdImage");
+  assert.equal(item.downloadUrl, document.download_url);
+  assert.equal(item.issueType, undefined);
+  const [failed] = flattenPendingDocumentQueue([
+    { id: 1, status: "under_review", documents: [{ ...document, ai_check_status: "failed" }] },
+  ]);
+  assert.equal(failed.documentTypeName, "الهوية");
+  assert.equal(failed.issueType, "grade_mismatch");
+
+  assert.equal(toApiClientPath(document.download_url, "https://host.test/api/v1"), "/admission_employee/documents/5");
+  assert.equal(toApiClientPath(document.download_url, "https://host.test"), document.download_url);
+  assert.equal(toApiClientPath("https://other.test/file", "https://host.test/api/v1"), null);
+  assert.equal(toApiClientPath("//other.test/file", "https://host.test/api/v1"), null);
 });

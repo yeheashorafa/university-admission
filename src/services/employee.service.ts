@@ -1,4 +1,4 @@
-import { apiClient, extractResource } from "@/lib/api/client";
+import { API_BASE_URL, apiClient, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import {
   cleanQueryParams,
@@ -35,6 +35,8 @@ export type EmployeeApplication = {
 export type EmployeeApplicationListParams = PageParams & {
   status?: string;
   search?: string;
+  /** Extra relations to load, e.g. "documents,user". */
+  include?: string;
 };
 
 export async function getEmployeeApplicationsPage(
@@ -149,3 +151,23 @@ export async function verifyDocumentByEmployee(
   return response.data;
 }
 
+
+/**
+ * Turns the list's `download_url` into a path for apiClient, whose baseURL already holds
+ * `/api/v1`. Absolute URLs are refused so the token is never sent to another host.
+ */
+export function toApiClientPath(downloadUrl: string, baseUrl: string = API_BASE_URL): string | null {
+  if (!downloadUrl.startsWith("/") || downloadUrl.startsWith("//")) return null;
+  const basePath = new URL(baseUrl, "http://localhost").pathname.replace(/\/+$/, "");
+  return basePath && downloadUrl.startsWith(`${basePath}/`) ? downloadUrl.slice(basePath.length) : downloadUrl;
+}
+
+/** Asks, with the employee's token, for the temporary signed link to a document's file. */
+export async function getEmployeeDocumentFileUrl(downloadUrl: string): Promise<string> {
+  const path = toApiClientPath(downloadUrl);
+  if (!path) throw new Error("Unsupported document link.");
+  const response = await apiClient.get(path);
+  const url = extractResource<{ download_url?: string }>(response.data).download_url;
+  if (!url) throw new Error("The server returned no document link.");
+  return url;
+}

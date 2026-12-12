@@ -102,7 +102,7 @@ export function useAdminApplicationDetailsQuery(applicationId: string | number) 
   });
 }
 
-export function useEmployeeApplicationsQuery(params?: { status?: string; search?: string }) {
+export function useEmployeeApplicationsQuery(params?: { status?: string; search?: string; include?: string }) {
   const isEnabled = useStaffQueryGuard([userRoles.admissionEmployee]);
   return useQuery({
     queryKey: queryKeys.employee.applications(params),
