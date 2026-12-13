@@ -4279,3 +4279,14 @@ test("employee notifications: no recipients card, the other three stay", () => {
   for (const label of [unreadCount, readCount, totalCount]) assert.ok(html.includes(`>${label}</p>`), label);
   assert.equal((html.match(/<article/g) ?? []).length, 3);
 });
+
+test("returned_to_employee is gone: no source or message names it, and returned_for_revision stays", () => {
+  const root = new URL("../src/", import.meta.url);
+  const hits = readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.(tsx?|json)$/.test(file))
+    .filter((file) => /returned_to_employee|returnToEmployee/i.test(readFileSync(new URL(file, root), "utf8")));
+  assert.deepEqual(hits, []);
+  for (const messages of [arMessages, enMessages]) {
+    assert.ok(messages.admin.applicationWorkflow.statuses.returned_for_revision);
+  }
+});
