@@ -3191,6 +3191,7 @@
       }
     },
     "notifications": {
+      "staffMessages": {"assigned": "A new application has been assigned to you for review.", "returned": "An application has been returned to you for further review."},
       "communicationCenter": "Communication Center",
       "title": "Notifications",
       "description": "View, search, read and delete your notifications about the admission process.",

@@ -17,6 +17,13 @@ import { NotificationStats } from "@/features/admin/notifications/components/not
 import { NotificationsList } from "@/features/admin/notifications/components/notifications-list";
 import type { AdminNotification, NotificationType } from "@/features/admin/notifications/data/admin-notifications.data";
 
+// Every staff notification has type "staff", so the status transition in its data names which one it
+// is. These are the two an admission employee receives; anything else keeps the server's message.
+const STAFF_MESSAGE_KEYS: Record<string, string> = {
+  "staff:submitted:under_review": "assigned",
+  "staff:forwarded_to_department_head:returned_to_employee": "returned",
+};
+
 export function EmployeeNotificationsPage() {
   const t = useTranslations("admin");
   const locale = useLocale();
@@ -30,19 +37,22 @@ export function EmployeeNotificationsPage() {
 
   const notifications = useMemo<AdminNotification[]>(() => {
     const list = Array.isArray(query.data) ? query.data : [];
-    return list.map((n) => ({
-      id: String(n.id),
-      title: getNotificationTitle(n as NotificationItem, true),
-      message: n.message || "",
-      type: (n.type as NotificationType) || "general",
-      audience: t("states.notifications.systemNotifications"),
-      status: n.readAt || n.read_at ? "read" : "unread",
-      sentAt: n.createdAt || n.created_at
-        ? formatDateTime(n.createdAt || n.created_at, locale)
-        : t("states.common.today"),
-      data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
-      readAt: n.readAt || n.read_at || null,
-    }));
+    return list.map((n) => {
+      const staffKey = STAFF_MESSAGE_KEYS[`${n.type}:${n.data?.old_status}:${n.data?.new_status}`];
+      return {
+        id: String(n.id),
+        title: getNotificationTitle(n as NotificationItem, true),
+        message: staffKey ? t(`notifications.staffMessages.${staffKey}`) : n.message || "",
+        type: (n.type as NotificationType) || "general",
+        audience: t("states.notifications.systemNotifications"),
+        status: n.readAt || n.read_at ? "read" : "unread",
+        sentAt: n.createdAt || n.created_at
+          ? formatDateTime(n.createdAt || n.created_at, locale)
+          : t("states.common.today"),
+        data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
+        readAt: n.readAt || n.read_at || null,
+      };
+    });
   }, [query.data, t, locale]);
 
   async function handleChangeStatus(notificationId: string) {

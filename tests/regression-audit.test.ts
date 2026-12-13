@@ -4245,3 +4245,24 @@ test("employee pages: timestamps are formatted, never printed raw", () => {
     assert.match(source, /formatDateTime\(/, file);
   }
 });
+
+test("employee notifications: staff messages follow their type and transition, others keep the server text", () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(queryKeys.employee.notifications, [
+    { id: 1, type: "staff", message: "SERVER ASSIGNED", data: { old_status: "submitted", new_status: "under_review" } },
+    { id: 2, type: "staff", message: "SERVER UNMAPPED", data: { old_status: "a", new_status: "b" } },
+    { id: 3, message: "SERVER UNTYPED" },
+  ]);
+  const html = renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(EmployeeNotificationsPage)),
+    { auth: { ...consentAuth, role: "admission_employee" } },
+  );
+  assert.ok(html.includes(arMessages.admin.notifications.staffMessages.assigned));
+  assert.ok(!html.includes("SERVER ASSIGNED"));
+  assert.match(html, /SERVER UNMAPPED/);
+  assert.match(html, /SERVER UNTYPED/);
+});
+
+test("manual review: the average field is labelled with the correct word", () => {
+  assert.equal(arMessages.admin.manualReview.average, "المعدل");
+});
