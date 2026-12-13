@@ -2731,6 +2731,8 @@ import { AdminDocumentVerificationPage } from "../src/features/admin/document-ve
 import { DeanReportsOverviewTab } from "../src/features/admin/dean-reports/overview-tab";
 import { DeanReportsAcademicsTab } from "../src/features/admin/dean-reports/academics-tab";
 import { DeanReportsPerformanceTab } from "../src/features/admin/dean-reports/performance-tab";
+import { DeanReportsRegistrationTab, RegistrationCharts } from "../src/features/admin/dean-reports/registration-tab";
+import { registrationSeries } from "../src/features/admin/dean-reports/registration-series";
 import { AdminApplicationDetailsPage } from "../src/features/admin/application-details/page";
 import { DeanDashboard } from "../src/features/admin/dashboard/components/dean-dashboard";
 import { DepartmentHeadOperationalDashboard } from "../src/features/admin/dashboard/components/department-head-operational-dashboard";
@@ -2820,6 +2822,7 @@ test("admin page-level load errors use ErrorState with a title and a retry butto
     ["dean reports overview", React.createElement(DeanReportsOverviewTab), "admission_dean"],
     ["dean reports academics", React.createElement(DeanReportsAcademicsTab), "admission_dean"],
     ["dean reports performance", React.createElement(DeanReportsPerformanceTab), "admission_dean"],
+    ["dean reports registration", React.createElement(DeanReportsRegistrationTab), "admission_dean"],
     ["dean dashboard", React.createElement(DeanDashboard), "admission_dean"],
     ["department head dashboard", React.createElement(DepartmentHeadOperationalDashboard), "department_head"],
   ];
@@ -3634,15 +3637,15 @@ test("dean reports tabs keep the date filter from the URL", async () => {
   const links = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
   assert.deepEqual(
     links.map((a) => a.match(/href="([^"]+)"/)?.[1]),
-    ["", "/academics", "/performance"].map((tab) => `/ar/admin/dean-reports${tab}?from=2026-01-01&amp;to=2026-02-01`),
+    ["", "/academics", "/performance", "/registration"].map((tab) => `/ar/admin/dean-reports${tab}?from=2026-01-01&amp;to=2026-02-01`),
   );
-  assert.deepEqual(links.map((a) => a.includes('aria-current="page"')), [false, true, false]);
+  assert.deepEqual(links.map((a) => a.includes('aria-current="page"')), [false, true, false, false]);
   assert.match(html, /id="from-date"[^>]*value="2026-01-01"/);
   assert.match(html, /id="to-date"[^>]*value="2026-02-01"/);
   // Cycle and faculty cannot be filtered by the report endpoints, so they are not offered.
   assert.doesNotMatch(html, /id="cycle"|id="faculty"/);
 
-  for (const route of ["", "/academics", "/performance"]) {
+  for (const route of ["", "/academics", "/performance", "/registration"]) {
     assert.ok(existsSync(new URL(`../src/app/[locale]/admin/dean-reports${route}/page.tsx`, import.meta.url)), route);
   }
   const layout = readFileSync(new URL("../src/app/[locale]/admin/dean-reports/layout.tsx", import.meta.url), "utf8");
@@ -4017,4 +4020,100 @@ test("dean home: missing figures are not invented", () => {
   assert.ok(html.includes(arMessages.admin.deanDashboard.missing));
   assert.ok(html.includes(arMessages.admin.deanDashboard.nothingWaiting));
   assert.ok(!html.includes(arMessages.admin.deanKpi.accepted));
+});
+
+const registrationReport = {
+  funnel: { students_registered: 40, students_verified: 30, students_with_application: 20, students_submitted: 10, students_accepted: 5 },
+  // 2026-03-02 is left out on purpose.
+  registrations_by_day: [{ date: "2026-03-01", count: 4 }, { date: "2026-03-03", count: 7 }],
+  verification_methods: [{ method: "email", count: 21 }, { method: "unknown", count: 9 }],
+  submissions_by_weekday_hour: [{ weekday: 0, hour: 9, count: 2 }, { weekday: 6, hour: 23, count: 8 }],
+  // Sent out of order: the page keeps its own order.
+  time_to_first_submission: [{ bucket: "over_7_days", count: 1 }, { bucket: "same_day", count: 6 }, { bucket: "4_7_days", count: 0 }, { bucket: "1_3_days", count: 3 }],
+  idle_drafts_over_7_days: 13,
+};
+const renderRegistration = (report: typeof registrationReport) =>
+  renderWithProviders(React.createElement(RegistrationCharts, { report }), { locale: "ar" }).replaceAll("\u200e", "").replaceAll("\u200f", "");
+
+test("dean registration: every chart shows the figures of the response, in the agreed order", () => {
+  const html = renderRegistration(registrationReport);
+  const text = arMessages.admin.deanReports.registration;
+  const [funnel, waits, methods] = chartRows(html);
+
+  assert.deepEqual(funnel.map(([label]) => label), [
+    text.funnel.students_registered, text.funnel.students_verified, text.funnel.students_with_application,
+    text.funnel.students_submitted, text.funnel.students_accepted,
+  ]);
+  // Each step after the first carries its share of the step before.
+  assert.deepEqual(funnel.map(([, value]) => value?.match(/\d+(\.\d+)?%?/g)), [["40"], ["30", "75%"], ["20", "66.7%"], ["10", "50%"], ["5", "50%"]]);
+  assert.deepEqual(waits, [[text.wait.same_day, "6"], [text.wait["1_3_days"], "3"], [text.wait["4_7_days"], "0"], [text.wait.over_7_days, "1"]]);
+  assert.deepEqual(methods, [[text.methods.email, "21"], ["غير معروف", "9"]]);
+
+  const cells = [...html.matchAll(/<rect data-cell="([\d-]+)"(?: data-count="(\d+)")?/g)];
+  assert.equal(cells.length, 7 * 24);
+  assert.deepEqual(cells.filter((cell) => cell[2]).map((cell) => [cell[1], cell[2]]), [["0-9", "2"], ["6-23", "8"]]);
+  assert.match(html, /data-idle-drafts[\s\S]*?>13</);
+  assert.ok(html.includes(text.drafts.description));
+  assert.doesNotMatch(html, /data-empty|animate-|transition-|#[0-9a-fA-F]{6}/);
+});
+
+test("dean registration: a day without registrations is drawn and listed as zero", () => {
+  const html = renderRegistration(registrationReport);
+  assert.deepEqual(
+    [...html.matchAll(/data-date="([\d-]+)" data-count="(\d+)"/g)].map((day) => [day[1], day[2]]),
+    [["2026-03-01", "4"], ["2026-03-02", "0"], ["2026-03-03", "7"]],
+  );
+  assert.match(html, />2026-03-02<\/td><td[^>]*>0</);
+});
+
+test("dean registration: a range over 90 days is summed into weeks starting on Sunday", () => {
+  const day = (offset: number) => new Date(Date.UTC(2026, 0, 1 + offset)).toISOString().slice(0, 10);
+  const ninety = [{ date: day(0), count: 1 }, { date: day(89), count: 1 }];
+  assert.deepEqual([registrationSeries(ninety).weekly, registrationSeries(ninety).points.length], [false, 90]);
+
+  // 91 days from Thursday 2026-01-01, one registration every day.
+  const rows = Array.from({ length: 91 }, (_, offset) => ({ date: day(offset), count: 1 }));
+  const { weekly, points } = registrationSeries(rows);
+  assert.equal(weekly, true);
+  assert.deepEqual(points[0], { date: "2026-01-01", count: 3 });
+  assert.deepEqual(points[1], { date: "2026-01-04", count: 7 });
+  assert.equal(points.reduce((sum, point) => sum + point.count, 0), 91);
+
+  const html = renderRegistration({ ...registrationReport, registrations_by_day: rows });
+  assert.equal((html.match(/data-date=/g) ?? []).length, points.length);
+  assert.ok(html.includes(arMessages.admin.deanReports.registration.daily.weekly));
+});
+
+test("dean registration: each chart has its own empty state", () => {
+  const html = renderRegistration({
+    funnel: { students_registered: 0, students_verified: 0, students_with_application: 0, students_submitted: 0, students_accepted: 0 },
+    registrations_by_day: [],
+    verification_methods: [],
+    submissions_by_weekday_hour: [],
+    time_to_first_submission: ["same_day", "1_3_days", "4_7_days", "over_7_days"].map((bucket) => ({ bucket, count: 0 })),
+    idle_drafts_over_7_days: 0,
+  });
+  const text = arMessages.admin.deanReports.registration;
+  for (const message of [text.funnel.empty, text.daily.empty, text.heatmap.empty, text.wait.empty, text.methods.empty, text.drafts.empty]) {
+    assert.ok(html.includes(message), message);
+  }
+  assert.doesNotMatch(html, /data-chart|<table/);
+});
+
+test("dean registration: the page is a tab of the reports, without the date filter", async () => {
+  const { DeanReportsShell } = await import("../src/features/admin/dean-reports/dean-reports-shell");
+  const html = renderWithProviders(
+    React.createElement(
+      PathnameContext.Provider,
+      { value: "/ar/admin/dean-reports/registration" },
+      React.createElement(
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams() as never },
+        React.createElement(DeanReportsShell, null, "CONTENT"),
+      ),
+    ),
+    { locale: "ar" },
+  );
+  assert.match(html, /aria-current="page"[^>]*>التسجيل والقبول</);
+  assert.doesNotMatch(html, /id="from-date"|id="to-date"/);
 });

@@ -49,7 +49,7 @@ function Figures({ items }: { items: { label: string; value: number }[] }) {
   );
 }
 
-function CountTable({
+export function CountTable({
   headings,
   rows,
 }: {

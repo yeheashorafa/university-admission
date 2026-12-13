@@ -99,6 +99,7 @@ export const ENDPOINTS = {
       timeInStatus: "/admission_dean/reports/applications/time-in-status",
       uploadVolume: "/admission_dean/reports/documents/upload-volume",
       acceptanceRate: "/admission_dean/reports/applications/acceptance-rate",
+      registration: "/admission_dean/reports/registration",
     },
   },
   admin: {

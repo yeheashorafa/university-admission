@@ -18,14 +18,13 @@ export type ChartDatum = {
 const share = (value: number | null, max: number) => (value && max > 0 ? value / max : 0);
 const largest = (data: ChartDatum[]) => Math.max(0, ...data.map((item) => item.value ?? 0));
 
-/** Horizontal bars, largest first. */
-export function BarList({ data }: { data: ChartDatum[] }) {
+/** Horizontal bars, largest first, or in the order given for stages that have one. */
+export function BarList({ data, keepOrder = false }: { data: ChartDatum[]; keepOrder?: boolean }) {
   const max = largest(data);
 
   return (
     <ul data-chart="bars" className="space-y-3 p-5">
-      {[...data]
-        .sort((a, b) => (b.value ?? -1) - (a.value ?? -1))
+      {(keepOrder ? data : [...data].sort((a, b) => (b.value ?? -1) - (a.value ?? -1)))
         .map((item) => (
           <li key={item.key} title={`${item.label}: ${item.text}`}>
             <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">

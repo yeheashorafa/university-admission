@@ -1,4 +1,4 @@
-import { apiClient, extractArray } from "@/lib/api/client";
+import { apiClient, extractArray, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import { getAcceptanceRateReport } from "@/services/admin-reports.service";
 import type {
@@ -62,4 +62,26 @@ export async function getDeanReportUploadVolume(
 
 export function getDeanReportAcceptanceRate(range?: ReportDateRange) {
   return getAcceptanceRateReport("admissionDean", range);
+}
+
+/** Aggregated student registration figures over all time; days and hours are in Asia/Gaza. */
+export type DeanRegistrationReport = {
+  funnel: {
+    students_registered: number;
+    students_verified: number;
+    students_with_application: number;
+    students_submitted: number;
+    students_accepted: number;
+  };
+  registrations_by_day: { date: string; count: number }[];
+  verification_methods: { method: string; count: number }[];
+  /** Weekday 0 is Sunday. Hours without submissions are not listed. */
+  submissions_by_weekday_hour: { weekday: number; hour: number; count: number }[];
+  time_to_first_submission: { bucket: string; count: number }[];
+  idle_drafts_over_7_days: number;
+};
+
+export async function getDeanRegistrationReport(): Promise<DeanRegistrationReport> {
+  const response = await apiClient.get<DeanRegistrationReport>(ENDPOINTS.admissionDean.reports.registration);
+  return extractResource<DeanRegistrationReport>(response.data);
 }

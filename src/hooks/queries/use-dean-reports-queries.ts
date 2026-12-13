@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  getDeanRegistrationReport,
   getDeanReportAcceptanceRate,
   getDeanReportByFaculty,
   getDeanReportByProgram,
@@ -61,6 +62,17 @@ export function useDeanReportsQuery(range?: ReportDateRange) {
       };
     },
     enabled: isEnabled,
+    retry: false,
+  });
+}
+
+export function useDeanRegistrationQuery() {
+  const { user, token, role, isHydrated } = useCurrentAuth();
+
+  return useQuery({
+    queryKey: ["admissionDean", "registration"],
+    queryFn: getDeanRegistrationReport,
+    enabled: Boolean(isHydrated && token && user && isAdmissionDean(role)),
     retry: false,
   });
 }

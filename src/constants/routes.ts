@@ -39,6 +39,7 @@ export const routes = {
   adminDeanReports: "/admin/dean-reports",
   adminDeanReportsAcademics: "/admin/dean-reports/academics",
   adminDeanReportsPerformance: "/admin/dean-reports/performance",
+  adminDeanReportsRegistration: "/admin/dean-reports/registration",
   adminSecondarySchoolRecords: "/admin/secondary-school-records",
 } as const;
 

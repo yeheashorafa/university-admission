@@ -15,6 +15,7 @@ const TABS = [
   { key: "overview", href: routes.adminDeanReports },
   { key: "academics", href: routes.adminDeanReportsAcademics },
   { key: "performance", href: routes.adminDeanReportsPerformance },
+  { key: "registration", href: routes.adminDeanReportsRegistration },
 ] as const;
 
 /** Header, tab links and date filter shared by the dean report pages. */
@@ -62,13 +63,16 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      {/* Keyed by the query so the inputs follow the URL on back and forward. */}
-      <ReportsFilterBar
-        key={query}
-        dateOnly
-        initialRange={range}
-        onApply={(next) => router.push(`${pathname}${reportRangeQuery(next)}`, { scroll: false })}
-      />
+      {/* The registration figures cover all time, so that page offers no filter. */}
+      {activePath !== routes.adminDeanReportsRegistration && (
+        // Keyed by the query so the inputs follow the URL on back and forward.
+        <ReportsFilterBar
+          key={query}
+          dateOnly
+          initialRange={range}
+          onApply={(next) => router.push(`${pathname}${reportRangeQuery(next)}`, { scroll: false })}
+        />
+      )}
 
       {children}
     </div>
