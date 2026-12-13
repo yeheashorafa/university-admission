@@ -3692,10 +3692,8 @@
       "workflow": {
         "confirmAcceptTitle": "تأكيد القبول",
         "confirmAcceptText": "هل أنت متأكد من قبول هذا الطلب؟",
-        "confirmAcceptButton": "تأكيد القبول",
         "acceptButton": "قبول",
         "acceptedSuccess": "تم قبول الطلب بنجاح",
-        "acceptForbidden": "لا يمكنك قبول هذا الطلب لأنه غير معيّن لك أو حالته لا تسمح بالقبول.",
         "confirmForwardTitle": "تأكيد التحويل",
         "confirmForwardText": "هل أنت متأكد من تحويل الطلب لرئيس الكلية؟",
         "forwardButton": "تحويل",

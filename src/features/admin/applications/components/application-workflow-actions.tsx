@@ -34,7 +34,6 @@ export function ApplicationWorkflowActions({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
-    acceptMutation: employeeAcceptMutation,
     forwardMutation,
     requestRevisionMutation,
   } = useEmployeeWorkflowMutations();
@@ -62,58 +61,6 @@ export function ApplicationWorkflowActions({
 
   const showDepartmentHeadActions =
     isDepartmentHead && status === "forwarded_to_department_head";
-
-  async function handleEmployeeAccept() {
-    const reason = note.trim();
-    if (!reason) {
-      await Swal.fire({ text: t("decisionReasonRequired"), icon: "warning" });
-      return;
-    }
-
-    const res = await Swal.fire({
-      title: tStates("workflow.confirmAcceptTitle"),
-      text: tStates("workflow.confirmAcceptText"),
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: tStates("workflow.confirmAcceptButton"),
-      cancelButtonText: t("cancel"),
-    });
-    if (!res.isConfirmed) return;
-
-    setIsSubmitting(true);
-    try {
-      await employeeAcceptMutation.mutateAsync({ id: applicationId, reason });
-      await Swal.fire({
-        title: t("successTitle"),
-        text: tStates("workflow.acceptedSuccess"),
-        icon: "success",
-      });
-      onSuccessAction?.();
-    } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
-      if (status === 403) {
-        await Swal.fire({
-          title: tStates("common.errorTitle"),
-          text: tStates("workflow.acceptForbidden"),
-          icon: "error",
-        });
-      } else if (status === 404) {
-        await Swal.fire({
-          title: tStates("common.errorTitle"),
-          text: "BACKEND_ENDPOINT_NOT_DEPLOYED_OR_ROUTE_MISMATCH",
-          icon: "error",
-        });
-      } else {
-        await Swal.fire({
-          title: tStates("common.errorTitle"),
-          text: getApiErrorMessage(err),
-          icon: "error",
-        });
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
 
   async function handleEmployeeForward() {
     const res = await Swal.fire({
@@ -261,18 +208,9 @@ export function ApplicationWorkflowActions({
         </p>
       )}
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
+      <div className={`mt-5 grid gap-3 ${showEmployeeActions ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
         {showEmployeeActions && (
           <>
-            <button
-              type="button"
-              disabled={isSubmitting || !hasProgram}
-              onClick={handleEmployeeAccept}
-              className="h-11 rounded-[16px] border border-primary/40 bg-primary/10 text-sm font-bold text-primary transition hover:bg-primary/15 disabled:opacity-50"
-            >
-              {isSubmitting ? tStates("common.processing") : tStates("workflow.acceptApplication")}
-            </button>
-            
             <button
               type="button"
               disabled={isSubmitting || !hasProgram}

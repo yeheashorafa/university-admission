@@ -3692,10 +3692,8 @@
       "workflow": {
         "confirmAcceptTitle": "Confirm acceptance",
         "confirmAcceptText": "Are you sure you want to accept this application?",
-        "confirmAcceptButton": "Confirm acceptance",
         "acceptButton": "Accept",
         "acceptedSuccess": "The application was accepted successfully",
-        "acceptForbidden": "You cannot accept this application because it is not assigned to you or its status does not allow acceptance.",
         "confirmForwardTitle": "Confirm forwarding",
         "confirmForwardText": "Are you sure you want to forward the application to the faculty head?",
         "forwardButton": "Forward",
