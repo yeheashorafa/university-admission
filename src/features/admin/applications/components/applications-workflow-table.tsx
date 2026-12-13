@@ -75,7 +75,6 @@ export function ApplicationsWorkflowTable({
                 "under_review",
                 "returned_for_revision",
                 "forwarded_to_department_head",
-                "returned_to_employee",
                 "accepted",
                 "rejected",
                 "cancelled"

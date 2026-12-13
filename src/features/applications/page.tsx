@@ -62,7 +62,7 @@ export function StudentApplicationsPage() {
   // Calculate Metrics
   const totalCount = applications.length;
   const inProgressCount = applications.filter((a) =>
-    ["submitted", "under_review", "forwarded_to_department_head", "returned_to_employee"].includes(a.currentStatus)
+    ["submitted", "under_review", "forwarded_to_department_head"].includes(a.currentStatus)
   ).length;
 
   const actionRequiredCount = applications.filter((a) =>
@@ -77,7 +77,7 @@ export function StudentApplicationsPage() {
   const filteredApps = applications.filter((app) => {
     // Tab Filter
     if (activeTab === "in_progress") {
-      if (!["submitted", "under_review", "forwarded_to_department_head", "returned_to_employee"].includes(app.currentStatus)) return false;
+      if (!["submitted", "under_review", "forwarded_to_department_head"].includes(app.currentStatus)) return false;
     } else if (activeTab === "action_required") {
       if (!["draft", "returned_for_revision"].includes(app.currentStatus)) return false;
     } else if (activeTab === "draft") {

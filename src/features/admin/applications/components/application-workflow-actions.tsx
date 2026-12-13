@@ -57,7 +57,7 @@ export function ApplicationWorkflowActions({
 
   const showEmployeeActions =
     isEmployee &&
-    (status === "under_review" || status === "returned_to_employee") &&
+    status === "under_review" &&
     isAssignedToCurrentUser;
 
   const showDepartmentHeadActions =

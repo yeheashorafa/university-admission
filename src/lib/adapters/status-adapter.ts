@@ -4,9 +4,6 @@ export type BackendApplicationStatus =
   | "under_review"
   | "returned_for_revision"
   | "forwarded_to_department_head"
-  // LEGACY: the return-to-employee flow was removed from the backend, but it still
-  // reports this status in its statistics. Keep it until the backend drops it.
-  | "returned_to_employee"
   | "accepted"
   | "rejected"
   | "cancelled";
@@ -99,18 +96,6 @@ export const BACKEND_STATUS_MAP: Record<BackendApplicationStatus, StatusConfig> 
     labelEn: "Forwarded to Faculty Head",
     variant: "info",
     badgeClass: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
-    stepIndex: 2,
-    canEdit: false,
-    canSubmit: false,
-    canRevise: false,
-    canCancel: false,
-  },
-  returned_to_employee: {
-    backendStatus: "returned_to_employee",
-    labelAr: "معاد لموظف القبول",
-    labelEn: "Returned to Employee",
-    variant: "warning",
-    badgeClass: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
     stepIndex: 2,
     canEdit: false,
     canSubmit: false,

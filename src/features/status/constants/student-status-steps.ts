@@ -12,7 +12,6 @@ export type StudentStatusStepKey =
   | "under_review"
   | "returned_for_revision"
   | "forwarded_to_department_head"
-  | "returned_to_employee"
   | "accepted"
   | "rejected"
   | "cancelled";
@@ -36,7 +35,7 @@ export const studentStatusSteps: StudentStatusStep[] = [
   },
   {
     key: "under_review",
-    statuses: ["under_review", "returned_to_employee"],
+    statuses: ["under_review"],
     icon: UserCog,
   },
   {

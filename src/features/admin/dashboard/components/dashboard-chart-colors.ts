@@ -8,7 +8,6 @@ export const statusChartColors: Record<string, string> = {
   under_review: "#f5a524",
   returned_for_revision: "#f97316",
   forwarded_to_department_head: "#a78bfa",
-  returned_to_employee: "#ec6fb0",
   accepted: "#76bc21",
   rejected: "#ef5350",
   cancelled: "#94a3b8",

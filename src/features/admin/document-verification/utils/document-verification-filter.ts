@@ -87,7 +87,6 @@ export function isPendingDocumentVerification(
   const isReviewableAppStatus = [
     "submitted",
     "under_review",
-    "returned_to_employee",
     "returned_for_revision",
     "ai_failed",
     "employee_review",
@@ -154,7 +153,7 @@ export function isPendingManualReview(app: RawBackendApplication): boolean {
   if (["accepted", "rejected", "cancelled", "draft"].includes(appStatus)) {
     return false;
   }
-  return appStatus === "under_review" || appStatus === "returned_to_employee" || appStatus === "submitted";
+  return appStatus === "under_review" || appStatus === "submitted";
 }
 
 export function getDocumentTypeName(doc: RawBackendDocument, locale: string): string | undefined {

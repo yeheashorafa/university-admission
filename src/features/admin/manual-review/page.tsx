@@ -51,10 +51,10 @@ export function AdminManualReviewPage() {
           return st === "forwarded_to_department_head";
         }
         if (isEmployee) {
-          return st === "under_review" || st === "returned_to_employee" || st === "submitted";
+          return st === "under_review" || st === "submitted";
         }
 
-        return st === "under_review" || st === "forwarded_to_department_head" || st === "returned_to_employee" || st === "submitted";
+        return st === "under_review" || st === "forwarded_to_department_head" || st === "submitted";
       })
       .map((app) =>
         mapBackendApplicationToWorkflowApplication(app as Record<string, unknown>)

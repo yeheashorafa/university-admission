@@ -38,7 +38,6 @@ export function StatusBadge({ status }: StatusBadgeProps) {
     applicationStatuses.socialResearchRequired,
     "under_review",
     "forwarded_to_department_head",
-    "returned_to_employee",
     "returned_for_revision",
   ];
 

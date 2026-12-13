@@ -40,7 +40,7 @@ export function ApplicationEmployeeActions({
   const [newComment, setNewComment] = useState("");
 
   const isTerminal = ["accepted", "approved", "rejected", "cancelled"].includes(status);
-  const canVerifyAi = isEmployee && !isTerminal && (status === "under_review" || status === "returned_to_employee" || status === "ai_failed" || status === "submitted");
+  const canVerifyAi = isEmployee && !isTerminal && (status === "under_review" || status === "ai_failed" || status === "submitted");
 
   async function handleVerifyAi() {
     const res = await Swal.fire({

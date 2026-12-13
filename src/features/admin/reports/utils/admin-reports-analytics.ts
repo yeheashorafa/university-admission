@@ -196,7 +196,6 @@ export function buildAdminReportsAnalytics(
             "ai_failed",
             "employee_review",
             "head_review",
-            "returned_to_employee",
             "returned_for_revision",
             "forwarded_to_department_head",
           ].includes(item.label.toLowerCase())

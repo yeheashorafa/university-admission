@@ -22,7 +22,7 @@ export function CurrentApplicationCard() {
   const totalCount = dashboardData?.totalApplicationsCount ?? applications?.length ?? 0;
 
   const inProgressCount = applications?.filter((a) =>
-    ["submitted", "under_review", "forwarded_to_department_head", "returned_to_employee"].includes(a.status)
+    ["submitted", "under_review", "forwarded_to_department_head"].includes(a.status)
   ).length ?? 0;
 
   const actionRequiredCount = applications?.filter((a) =>

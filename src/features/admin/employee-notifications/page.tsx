@@ -18,10 +18,9 @@ import { NotificationsList } from "@/features/admin/notifications/components/not
 import type { AdminNotification, NotificationType } from "@/features/admin/notifications/data/admin-notifications.data";
 
 // Every staff notification has type "staff", so the status transition in its data names which one it
-// is. These are the two an admission employee receives; anything else keeps the server's message.
+// is. This is the one an admission employee receives; anything else keeps the server's message.
 const STAFF_MESSAGE_KEYS: Record<string, string> = {
   "staff:submitted:under_review": "assigned",
-  "staff:forwarded_to_department_head:returned_to_employee": "returned",
 };
 
 export function EmployeeNotificationsPage() {
