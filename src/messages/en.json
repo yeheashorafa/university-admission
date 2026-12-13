@@ -1847,10 +1847,6 @@
         "title": "Forwarded to Faculty Head",
         "description": "Application forwarded to the academic faculty head."
       },
-      "returned_to_employee": {
-        "title": "Returned to Admission Employee",
-        "description": "Application returned to admission employee for further review."
-      },
       "accepted": {
         "title": "Accepted",
         "description": "Application accepted into the academic program."
@@ -2435,7 +2431,6 @@
         "under_review": "Under Review",
         "returned_for_revision": "Returned for Revision",
         "forwarded_to_department_head": "Forwarded to Faculty Head",
-        "returned_to_employee": "Returned to Admission Employee",
         "accepted": "Accepted",
         "rejected": "Rejected",
         "cancelled": "Cancelled",
@@ -3191,7 +3186,7 @@
       }
     },
     "notifications": {
-      "staffMessages": {"assigned": "A new application has been assigned to you for review.", "returned": "An application has been returned to you for further review."},
+      "staffMessages": {"assigned": "A new application has been assigned to you for review."},
       "communicationCenter": "Communication Center",
       "title": "Notifications",
       "description": "View, search, read and delete your notifications about the admission process.",

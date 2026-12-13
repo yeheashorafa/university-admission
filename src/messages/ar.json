@@ -1847,10 +1847,6 @@
         "title": "محال إلى رئيس الكلية",
         "description": "تم تحويل الطلب إلى رئيس الكلية الأكاديمي للبت فيه."
       },
-      "returned_to_employee": {
-        "title": "معاد لموظف القبول",
-        "description": "تمت إعادة الطلب إلى موظف القبول للمراجعة الإضافية."
-      },
       "accepted": {
         "title": "مقبول",
         "description": "تم قبول طلبك بنجاح في البرنامج الأكاديمي."
@@ -2435,7 +2431,6 @@
         "under_review": "قيد المراجعة",
         "returned_for_revision": "معاد للتعديل",
         "forwarded_to_department_head": "محال إلى رئيس الكلية",
-        "returned_to_employee": "معاد لموظف القبول",
         "accepted": "مقبول",
         "rejected": "مرفوض",
         "cancelled": "ملغى",
@@ -3191,7 +3186,7 @@
       }
     },
     "notifications": {
-      "staffMessages": {"assigned": "تم إسناد طلب جديد إليك للمراجعة.", "returned": "أُعيد إليك طلب لمراجعته مرة أخرى."},
+      "staffMessages": {"assigned": "تم إسناد طلب جديد إليك للمراجعة."},
       "communicationCenter": "مركز التواصل",
       "title": "الإشعارات",
       "description": "اعرض الإشعارات الخاصة بعملية القبول وابحث فيها وحدّد المقروء منها واحذفها.",
