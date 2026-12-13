@@ -3705,7 +3705,7 @@
         "confirmRejectText": "Are you sure you want to reject this application?",
         "rejectButton": "Reject",
         "rejectedSuccess": "The application was rejected successfully",
-        "employeeGuidance": "Review the application and documents. You can accept it directly if it is complete, or forward it to the faculty head with a note if it needs academic review.",
+        "employeeGuidance": "Review the application and documents, then forward it to the faculty head.",
         "acceptApplication": "Accept application",
         "forwardToHead": "Forward to faculty head",
         "requestRevision": "Request re-upload / revision",
