@@ -10,6 +10,7 @@ import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider, QueryObserver, keepPreviousData } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
+import { EmployeeOperationalDashboard } from "../src/features/admin/dashboard/components/employee-operational-dashboard";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
 import { AxiosError } from "axios";
 import type { AiProvider, AiProviderPayload } from "../src/services/admin-ai-providers.service";
@@ -36,7 +37,7 @@ import { AdminDashboardHeader } from "../src/features/admin/dashboard/components
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
 import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
 import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
-import { flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
+import { DOCUMENT_QUEUE_PARAMS, flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
 import { toApiClientPath } from "../src/services/employee.service";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
@@ -3411,7 +3412,8 @@ test("verification queue: asks for documents and names, and previews only throug
   const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
   const root = "features/admin/document-verification";
 
-  assert.match(read(`${root}/page.tsx`), /useEmployeeApplicationsQuery\(\{ include: "documents,user" \}\)/);
+  assert.match(read(`${root}/page.tsx`), /useEmployeeApplicationsQuery\(DOCUMENT_QUEUE_PARAMS\)/);
+  assert.deepEqual(DOCUMENT_QUEUE_PARAMS, { include: "documents,user" });
   assert.match(read(`${root}/utils/document-verification-filter.ts`), /app\.user\?\.name \|\| app\.studentName \|\| app\.student_name \|\| app\.applicant\?\.name/);
 
   const viewer = read(`${root}/components/document-viewer.tsx`);
@@ -4182,4 +4184,18 @@ test("dean skeletons: each report route has a matching loading file", () => {
     const source = readFileSync(new URL(`../src/app/[locale]/admin/dean-reports${route}/loading.tsx`, import.meta.url), "utf8");
     assert.match(source, /Skeleton \/>/, route);
   }
+});
+
+test("employee dashboard: the pending documents card counts the same queue as document verification", () => {
+  const apps = [{ id: 1, status: "under_review", documents: [{ id: 1, status: "pending" }, { id: 2, status: "pending" }, { id: 3, status: "verified" }] }];
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(queryKeys.employee.applications(DOCUMENT_QUEUE_PARAMS), apps);
+  const html = renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(EmployeeOperationalDashboard)),
+    { auth: { ...consentAuth, role: "admission_employee" } },
+  );
+  assert.match(html, />2<\/span>/);
+  assert.equal(flattenPendingDocumentQueue(apps).length, 2);
+  const page = readFileSync(new URL("../src/features/admin/document-verification/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /useEmployeeApplicationsQuery\(DOCUMENT_QUEUE_PARAMS\)/);
 });

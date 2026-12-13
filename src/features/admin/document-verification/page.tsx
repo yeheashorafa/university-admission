@@ -11,6 +11,7 @@ import {
   type VerificationStatus,
 } from "./data/document-verification.data";
 import {
+  DOCUMENT_QUEUE_PARAMS,
   flattenPendingDocumentQueue,
   type RawBackendApplication,
 } from "./utils/document-verification-filter";
@@ -41,7 +42,7 @@ export function AdminDocumentVerificationPage({
     isError,
     error,
     refetch,
-  } = useEmployeeApplicationsQuery({ include: "documents,user" });
+  } = useEmployeeApplicationsQuery(DOCUMENT_QUEUE_PARAMS);
   const { verifyDocumentMutation, requestRevisionMutation } = useEmployeeWorkflowMutations();
 
   const [userSelectedId, setUserSelectedId] = useState<string | null>(null);

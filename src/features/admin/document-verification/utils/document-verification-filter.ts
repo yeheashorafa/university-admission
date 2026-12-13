@@ -57,6 +57,9 @@ export type RawBackendApplication = {
   [key: string]: unknown;
 };
 
+/** One query for the queue and the dashboard count: without the documents relation there is nothing to count. */
+export const DOCUMENT_QUEUE_PARAMS = { include: "documents,user" };
+
 /**
  * Evaluates whether a specific document belonging to an application is pending verification.
  */

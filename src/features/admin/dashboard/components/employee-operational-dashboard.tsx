@@ -13,6 +13,7 @@ import {
 import { routes, withLocale } from "@/constants/routes";
 import { useEmployeeApplicationsQuery } from "@/hooks/queries/use-admin-queries";
 import {
+  DOCUMENT_QUEUE_PARAMS,
   flattenPendingDocumentQueue,
   isPendingManualReview,
   type RawBackendApplication,
@@ -29,7 +30,7 @@ export function EmployeeOperationalDashboard() {
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
-  const { data: rawAppsData, isLoading } = useEmployeeApplicationsQuery();
+  const { data: rawAppsData, isLoading } = useEmployeeApplicationsQuery(DOCUMENT_QUEUE_PARAMS);
   const applications = (Array.isArray(rawAppsData) ? rawAppsData : []) as RawBackendApplication[];
 
   // Document verification count = total flattened pending documents
