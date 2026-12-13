@@ -4290,3 +4290,33 @@ test("returned_to_employee is gone: no source or message names it, and returned_
     assert.ok(messages.admin.applicationWorkflow.statuses.returned_for_revision);
   }
 });
+
+test("employee actions: forward and revision only, never accept", () => {
+  const application = { id: "7", currentStatus: "under_review", assignedReviewerId: 42 } as unknown as Parameters<
+    typeof ApplicationWorkflowActions
+  >[0]["application"];
+  for (const messages of [arMessages, enMessages]) {
+    const locale = messages === arMessages ? "ar" : "en";
+    const html = renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(ApplicationWorkflowActions, {
+          application,
+          role: userRoles.admissionEmployee,
+          currentUser: { id: 42 } as Parameters<typeof ApplicationWorkflowActions>[0]["currentUser"],
+        }),
+      ),
+      { locale },
+    );
+    const { workflow } = messages.admin.states;
+    assert.ok(!html.includes(`>${workflow.acceptApplication}</button>`));
+    assert.ok(html.includes(`>${workflow.forwardToHead}</button>`));
+    assert.ok(html.includes(`>${workflow.requestRevision}</button>`));
+    assert.equal((html.match(/<button/g) ?? []).length, 2);
+    assert.ok(html.includes(workflow.employeeGuidance));
+    assert.doesNotMatch(workflow.employeeGuidance, /قبول|accept|approve/i);
+  }
+  const service = readFileSync(new URL("../src/services/employee.service.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(service, /admissionEmployee\.accept/);
+});
