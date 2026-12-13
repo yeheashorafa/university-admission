@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
+import { formatDateTime } from "@/lib/utils/application-formatters";
 import type { WorkflowApplication } from "../../applications/data/applications-workflow.data";
 
 type ManualReviewWorkflowQueueProps = {
@@ -160,7 +161,7 @@ function ManualReviewApplicationCard({
         <InfoItem
           icon={CalendarDays}
           label={t("createdAt")}
-          value={application.createdAt}
+          value={formatDateTime(application.createdAt, locale)}
         />
       </div>
 

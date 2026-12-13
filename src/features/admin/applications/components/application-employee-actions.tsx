@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Loader2, MessageSquare, Sparkles, Trash2, Pencil } from "lucide-react";
 import Swal from "sweetalert2";
 import { userRoles } from "@/constants/roles";
@@ -9,6 +9,7 @@ import {
   useEmployeeWorkflowMutations,
 } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { formatDateTime } from "@/lib/utils/application-formatters";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import type { EmployeeComment } from "@/services/employee.service";
 
@@ -24,6 +25,7 @@ export function ApplicationEmployeeActions({
   comments: initialComments,
 }: ApplicationEmployeeActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
+  const locale = useLocale();
   const { role, user: currentUser } = useCurrentAuth();
   const isEmployee = role === userRoles.admissionEmployee;
 
@@ -182,7 +184,7 @@ export function ApplicationEmployeeActions({
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">
                   {comment.author ? `${comment.author} · ` : ""}
-                  {comment.created_at ?? ""}
+                  {comment.created_at ? formatDateTime(comment.created_at, locale) : ""}
                 </span>
                 {canManage && (
                 <div className="flex items-center gap-2">

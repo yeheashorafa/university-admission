@@ -5,6 +5,7 @@ import { Check, X, Eye, FileCheck } from "lucide-react";
 import Swal from "sweetalert2";
 import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { formatDateTime } from "@/lib/utils/application-formatters";
 import { getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
 
 type StudentApplicationDocumentsTableProps = {
@@ -88,7 +89,7 @@ export function StudentApplicationDocumentsTable({
               {documents.map((doc) => {
                 const docName = getDocumentTypeName(doc, locale) || messagesT("notifications.typeDocument");
                 const fileName = doc.fileUrl || doc.file_path || "document.pdf";
-                const uploadDate = doc.uploadedAt || doc.created_at || "—";
+                const uploadDate = formatDateTime(doc.uploadedAt || doc.created_at, locale);
                 const docStatus = doc.verification_status || doc.status || "pending";
 
                 return (

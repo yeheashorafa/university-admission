@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Bot,
@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils/application-formatters";
 import type {
   AiRecommendation,
   RiskLevel,
@@ -52,6 +53,7 @@ export function AiVerificationSummaryCard({
   item,
 }: AiVerificationSummaryCardProps) {
   const t = useTranslations("admin");
+  const locale = useLocale();
 
   if (!item.recommendation || !item.riskLevel) {
     return (
@@ -73,7 +75,7 @@ export function AiVerificationSummaryCard({
 
         {item.uploadedAt && (
           <p className="mt-4 text-xs text-muted-foreground">
-            {t("documentVerification.uploadedAt", { date: item.uploadedAt })}
+            {t("documentVerification.uploadedAt", { date: formatDateTime(item.uploadedAt, locale) })}
           </p>
         )}
       </section>
@@ -129,7 +131,7 @@ export function AiVerificationSummaryCard({
       </div>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        {t("documentVerification.uploadedAt", { date: item.uploadedAt })}
+        {t("documentVerification.uploadedAt", { date: formatDateTime(item.uploadedAt, locale) })}
       </p>
     </section>
   );

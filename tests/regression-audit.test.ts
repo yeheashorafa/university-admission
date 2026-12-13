@@ -11,6 +11,9 @@ import { APP_TIME_ZONE, formatAppDateTime } from "../src/lib/datetime";
 import { QueryClient, QueryClientProvider, QueryObserver, keepPreviousData } from "@tanstack/react-query";
 import { queryKeys } from "../src/constants/query-keys";
 import { EmployeeOperationalDashboard } from "../src/features/admin/dashboard/components/employee-operational-dashboard";
+import { AiVerificationSummaryCard } from "../src/features/admin/document-verification/components/ai-verification-summary-card";
+import { EmployeeNotificationsPage } from "../src/features/admin/employee-notifications/page";
+import { ManualReviewWorkflowQueue } from "../src/features/admin/manual-review/components/manual-review-workflow-queue";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
 import { AxiosError } from "axios";
 import type { AiProvider, AiProviderPayload } from "../src/services/admin-ai-providers.service";
@@ -4213,5 +4216,32 @@ test("document verification: every ai_check_status has a label and no raw key is
     const source = readFileSync(new URL(`../src/features/admin/document-verification/components/${file}.tsx`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /PENDING_AI_DETAILS/, file);
     assert.match(source, /aiCheckStatusKey\(/, file);
+  }
+});
+
+const RAW_TIMESTAMP = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}|\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z/;
+
+test("employee pages: timestamps are formatted, never printed raw", () => {
+  const at = "2026-11-30T16:17:02.000000Z";
+  const auth: CurrentAuthState = { ...consentAuth, role: "admission_employee" };
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(queryKeys.employee.notifications, [{ id: 1, type: "general", message: "x", created_at: at }]);
+  const notificationsHtml = renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(EmployeeNotificationsPage)),
+    { auth },
+  );
+  const item = { id: "1:1", uploadedAt: at } as React.ComponentProps<typeof AiVerificationSummaryCard>["item"];
+  const summaryHtml = renderWithProviders(React.createElement(AiVerificationSummaryCard, { item }));
+  const application = { ...mapBackendApplicationToWorkflowApplication({ id: 1, status: "under_review", created_at: at }) };
+  const reviewHtml = renderWithProviders(
+    React.createElement(ManualReviewWorkflowQueue, { applications: [application], search: "", onSearchChange: () => {} }),
+  );
+  for (const html of [notificationsHtml, summaryHtml, reviewHtml]) {
+    assert.match(html, /2026/);
+    assert.doesNotMatch(html, RAW_TIMESTAMP);
+  }
+  for (const file of ["document-verification/components/student-application-documents-table", "applications/components/application-employee-actions"]) {
+    const source = readFileSync(new URL(`../src/features/admin/${file}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /formatDateTime\(/, file);
   }
 });

@@ -2,13 +2,14 @@
 
 import { useMemo } from "react";
 import Swal from "sweetalert2";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   useEmployeeNotificationsQuery,
   useMarkEmployeeNotificationAsReadMutation,
   useDeleteEmployeeNotificationMutation,
 } from "@/hooks/queries/use-employee-notifications-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { formatDateTime } from "@/lib/utils/application-formatters";
 import { getNotificationTitle, type NotificationItem } from "@/services/notifications.service";
 import type { NotificationDataSummary } from "@/services/employee-notifications.service";
 import { AdminNotificationsHeader } from "@/features/admin/notifications/components/admin-notifications-header";
@@ -18,6 +19,7 @@ import type { AdminNotification, NotificationType } from "@/features/admin/notif
 
 export function EmployeeNotificationsPage() {
   const t = useTranslations("admin");
+  const locale = useLocale();
 
   const query = useEmployeeNotificationsQuery();
 
@@ -35,11 +37,13 @@ export function EmployeeNotificationsPage() {
       type: (n.type as NotificationType) || "general",
       audience: t("states.notifications.systemNotifications"),
       status: n.readAt || n.read_at ? "read" : "unread",
-      sentAt: n.createdAt || n.created_at || t("states.common.today"),
+      sentAt: n.createdAt || n.created_at
+        ? formatDateTime(n.createdAt || n.created_at, locale)
+        : t("states.common.today"),
       data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
       readAt: n.readAt || n.read_at || null,
     }));
-  }, [query.data, t]);
+  }, [query.data, t, locale]);
 
   async function handleChangeStatus(notificationId: string) {
     try {
