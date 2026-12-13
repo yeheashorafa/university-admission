@@ -4011,7 +4011,7 @@ test("dean home: what needs action comes first, with the pipeline and links to t
   assert.ok(links[0].includes(arMessages.admin.deanReports.pipeline.head) && links[0].includes(">4<"));
   assert.ok(links[1].includes(arMessages.admin.deanReports.pipeline.review) && links[1].includes(">9<"));
   assert.equal((html.match(/<h2/g) ?? []).length, 1);
-  assert.doesNotMatch(html, / · |uppercase|shadow|animate-|transition|#[0-9a-fA-F]{6}/);
+  assert.doesNotMatch(html, / · |uppercase|shadow-\[|animate-|transition|#[0-9a-fA-F]{6}/);
 });
 
 test("dean home: missing figures are not invented", () => {
@@ -4116,4 +4116,17 @@ test("dean registration: the page is a tab of the reports, without the date filt
   );
   assert.match(html, /aria-current="page"[^>]*>التسجيل والقبول</);
   assert.doesNotMatch(html, /id="from-date"|id="to-date"/);
+});
+
+test("dean home: its blocks sit on the site's card surface, with theme colours only", () => {
+  const html = renderDeanHome(deanHomeStats, deanHomeStages);
+  const cards = [...html.matchAll(/data-card="(\w+)" class="([^"]*)"/g)];
+  assert.deepEqual(cards.map(([, name]) => name), ["stages", "overdue", "waiting", "information"]);
+  for (const [, name, classes] of cards) {
+    for (const part of ["rounded-xl", "border-border", "bg-card", "card-shadow"]) assert.ok(classes.split(" ").includes(part), `${name}: ${part}`);
+  }
+  assert.match(html, /lg:grid-cols-5/);
+
+  const source = readFileSync(new URL("../src/features/admin/dashboard/components/dean-dashboard.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b|(text|bg|border)-(red|green|amber|orange|gray|slate)-\d/);
 });

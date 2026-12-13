@@ -15,6 +15,9 @@ import { getDeanReportByStatus } from "@/services/dean-reports.service";
 /** The report defaults to the last 30 days; an early start date makes it cover every application, like the dashboard. */
 export const ALL_TIME = { from: "2000-01-01" };
 
+/** The site's card surface; the dashboard's blocks have no title of their own, so DashboardCardShell does not fit. */
+const CARD = "rounded-xl border border-border bg-card p-5 card-shadow";
+
 const count = (value: unknown) => (typeof value === "number" ? value.toLocaleString() : null);
 
 export function DeanDashboard() {
@@ -55,26 +58,30 @@ export function DeanDashboard() {
   ] as const;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       {/* Room for the fixed menu button, which sits over the start of the first line on small screens. */}
       <h1 className="ps-14 text-2xl font-bold text-foreground md:ps-0">{t("title")}</h1>
 
-      <div data-zone="action" className="flex flex-col gap-10">
+      <div data-zone="action" className="flex flex-col gap-6">
         {stages.isError ? (
           <ErrorState title={t("stagesError")} onRetry={() => void stages.refetch()} />
-        ) : stages.isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">{t("loading")}</p>
         ) : (
-          <StagePipeline rows={rows} scope={t("stagesScope")} />
+          <div data-card="stages" className={CARD}>
+            {stages.isPending ? (
+              <p role="status" className="text-sm text-muted-foreground">{t("loading")}</p>
+            ) : (
+              <StagePipeline rows={rows} scope={t("stagesScope")} />
+            )}
+          </div>
         )}
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           {dashboard.isError ? (
             <div className="lg:col-span-2">
               <ErrorState title={t("error")} onRetry={() => void dashboard.refetch()} />
             </div>
           ) : (
-            <div data-overdue className="lg:col-span-2">
+            <div data-overdue data-card="overdue" className={cn(CARD, "lg:col-span-2")}>
               <p className="text-base font-semibold text-foreground">{t("overdue")}</p>
               <p className={cn("text-7xl font-bold tabular-nums", overdue ? "text-destructive" : "text-foreground")}>
                 {count(overdue) ?? "—"}
@@ -86,7 +93,7 @@ export function DeanDashboard() {
           )}
 
           {rows && (
-            <div className="lg:col-span-3">
+            <div data-card="waiting" className={cn(CARD, "lg:col-span-3")}>
               <h2 className="text-base font-semibold text-foreground">{t("waiting")}</h2>
               {waiting.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">{t("nothingWaiting")}</p>
@@ -113,7 +120,7 @@ export function DeanDashboard() {
       </div>
 
       {stats && (
-        <div data-zone="information" className="border-t border-border pt-8">
+        <div data-zone="information" data-card="information" className={CARD}>
           <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {facts.map((fact) =>
               fact.value === null ? null : (
@@ -125,7 +132,7 @@ export function DeanDashboard() {
               ),
             )}
           </dl>
-          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4 text-sm">
             {details.map((item) =>
               item.value === null ? null : (
                 <div key={item.id} className="flex gap-2">
