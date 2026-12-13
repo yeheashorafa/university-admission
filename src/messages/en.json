@@ -2784,6 +2784,7 @@
       "reviewApplication": "Review Application"
     },
     "documentVerification": {
+      "aiCheck": {"notChecked": "Not checked automatically yet", "pending": "Automated check pending", "passed": "Passed the automated check", "flagged": "Flagged by the automated check", "pending_manual_review": "Awaiting manual review", "failed": "Automated check failed", "verified": "Verified", "unknown": "Unknown automated check status"},
       "subtitle": "Document Verification",
       "title": "Manual Document Review",
       "description": "Review documents that require human verification due to unclear scans, possible inconsistencies, or AI-detected mismatches.",

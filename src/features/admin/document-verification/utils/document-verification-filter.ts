@@ -60,6 +60,14 @@ export type RawBackendApplication = {
 /** One query for the queue and the dashboard count: without the documents relation there is nothing to count. */
 export const DOCUMENT_QUEUE_PARAMS = { include: "documents,user" };
 
+const AI_CHECK_STATUSES = ["pending", "passed", "flagged", "pending_manual_review", "failed", "verified"];
+
+/** Message key for a document's ai_check_status; a value this build does not know is never shown raw. */
+export function aiCheckStatusKey(status?: string | null): string {
+  const key = !status ? "notChecked" : AI_CHECK_STATUSES.includes(status) ? status : "unknown";
+  return `documentVerification.aiCheck.${key}`;
+}
+
 /**
  * Evaluates whether a specific document belonging to an application is pending verification.
  */

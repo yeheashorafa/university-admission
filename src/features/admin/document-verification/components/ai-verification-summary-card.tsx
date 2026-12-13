@@ -15,6 +15,7 @@ import type {
   RiskLevel,
   VerificationQueueItem,
 } from "../data/document-verification.data";
+import { aiCheckStatusKey } from "../utils/document-verification-filter";
 
 type AiVerificationSummaryCardProps = {
   item: VerificationQueueItem;
@@ -63,7 +64,7 @@ export function AiVerificationSummaryCard({
         <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" />
           <div>
-            <p className="font-bold">PENDING_AI_DETAILS</p>
+            <p className="font-bold">{t(aiCheckStatusKey((item.rawDocument as { ai_check_status?: string } | undefined)?.ai_check_status))}</p>
             <p className="mt-1 text-xs">
               {t("states.documentVerification.aiDetailsUnavailable")}
             </p>

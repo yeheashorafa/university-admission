@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Code2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ExtractedField } from "../data/document-verification.data";
+import { aiCheckStatusKey } from "../utils/document-verification-filter";
 
 type ExtractedDataPanelProps = {
   fields: ExtractedField[];
+  aiStatus?: string;
 };
 
-export function ExtractedDataPanel({ fields = [] }: ExtractedDataPanelProps) {
+export function ExtractedDataPanel({ fields = [], aiStatus }: ExtractedDataPanelProps) {
   const t = useTranslations("admin");
 
   return (
@@ -23,8 +25,8 @@ export function ExtractedDataPanel({ fields = [] }: ExtractedDataPanelProps) {
       <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-border bg-muted p-6 text-center">
         {fields.length === 0 ? (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-              PENDING_AI_DETAILS
+            <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+              {t(aiCheckStatusKey(aiStatus))}
             </span>
             <p className="text-sm font-semibold">
               {t("states.documentVerification.extractedUnavailable")}

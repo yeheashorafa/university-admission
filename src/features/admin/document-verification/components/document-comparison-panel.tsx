@@ -61,7 +61,7 @@ export function DocumentComparisonPanel({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <DocumentViewer item={item} />
 
-            <ExtractedDataPanel fields={item.extractedFields ?? []} />
+            <ExtractedDataPanel fields={item.extractedFields ?? []} aiStatus={(item.rawDocument as { ai_check_status?: string } | undefined)?.ai_check_status} />
           </div>
         </div>
 

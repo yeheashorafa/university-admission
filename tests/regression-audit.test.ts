@@ -37,7 +37,7 @@ import { AdminDashboardHeader } from "../src/features/admin/dashboard/components
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
 import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
 import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
-import { DOCUMENT_QUEUE_PARAMS, flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
+import { aiCheckStatusKey, DOCUMENT_QUEUE_PARAMS, flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
 import { toApiClientPath } from "../src/services/employee.service";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
 import { ApplicationSaveStatus } from "../src/features/application/components/application-header";
@@ -4198,4 +4198,20 @@ test("employee dashboard: the pending documents card counts the same queue as do
   assert.equal(flattenPendingDocumentQueue(apps).length, 2);
   const page = readFileSync(new URL("../src/features/admin/document-verification/page.tsx", import.meta.url), "utf8");
   assert.match(page, /useEmployeeApplicationsQuery\(DOCUMENT_QUEUE_PARAMS\)/);
+});
+
+test("document verification: every ai_check_status has a label and no raw key is rendered", () => {
+  for (const status of [undefined, "pending", "passed", "flagged", "pending_manual_review", "failed", "verified", "something_new"]) {
+    const key = aiCheckStatusKey(status).split(".").at(-1) as string;
+    for (const messages of [arMessages, enMessages]) {
+      const label = (messages.admin.documentVerification.aiCheck as Record<string, string>)[key];
+      assert.ok(label && !label.includes("_"), `${status}: ${label}`);
+    }
+  }
+  assert.equal(aiCheckStatusKey("something_new"), "documentVerification.aiCheck.unknown");
+  for (const file of ["extracted-data-panel", "ai-verification-summary-card"]) {
+    const source = readFileSync(new URL(`../src/features/admin/document-verification/components/${file}.tsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /PENDING_AI_DETAILS/, file);
+    assert.match(source, /aiCheckStatusKey\(/, file);
+  }
 });
