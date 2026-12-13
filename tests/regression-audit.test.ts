@@ -4125,3 +4125,13 @@ test("dean home: its blocks sit on the site's card surface, with theme colours o
   const source = readFileSync(new URL("../src/features/admin/dashboard/components/dean-dashboard.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b|(text|bg|border)-(red|green|amber|orange|gray|slate)-\d/);
 });
+
+test("dean faculties: the description speaks of the share of applications, on the chart and the table", () => {
+  const rows = [{ label: "Law", label_ar: "الحقوق", count: 2 }];
+  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: [] });
+  const description = arMessages.admin.deanReports.academics.facultyDescription;
+  assert.equal(html.split(description).length - 1, 2);
+  assert.ok(!html.includes(arMessages.reports.facultyChart.description));
+  assert.doesNotMatch(description, /السعة/);
+  assert.doesNotMatch(enMessages.admin.deanReports.academics.facultyDescription, /capacity/i);
+});

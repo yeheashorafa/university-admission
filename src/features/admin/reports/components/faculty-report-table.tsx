@@ -5,10 +5,12 @@ import type { ReportsChartItem } from "../utils/admin-reports-analytics";
 
 type FacultyReportTableProps = {
   scope?: string;
+  /** Replaces the default line under the title. */
+  description?: string;
   data: ReportsChartItem[] | null;
 };
 
-export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
+export function FacultyReportTable({ data, scope, description }: FacultyReportTableProps) {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
   const locale = useLocale();
@@ -23,7 +25,7 @@ export function FacultyReportTable({ data, scope }: FacultyReportTableProps) {
         </h2>
 
         <p className="mt-1 text-sm text-muted-foreground">
-          {t("facultyChart.description")}
+          {description ?? t("facultyChart.description")}
         </p>
         {scope ? <p className="mt-1 text-xs font-semibold text-muted-foreground">{scope}</p> : null}
       </div>

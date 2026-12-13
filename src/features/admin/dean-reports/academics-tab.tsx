@@ -62,6 +62,8 @@ function CountSection({
 export function DeanReportsAcademicsTab() {
   const t = useTranslations("reports");
   const tStates = useTranslations("admin.states");
+  // The report has no seat capacity: the percentage is each faculty's share of the applications.
+  const facultyDescription = useTranslations("admin.deanReports.academics")("facultyDescription");
 
   return (
     <DeanReportsDataGate>
@@ -73,10 +75,10 @@ export function DeanReportsAcademicsTab() {
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <CountSection
               title={t("facultyChart.title")}
-              description={t("facultyChart.description")}
+              description={facultyDescription}
               errorText={tStates("reports.facultyLoadError")}
               data={faculties}
-              table={<FacultyReportTable data={faculties} />}
+              table={<FacultyReportTable data={faculties} description={facultyDescription} />}
             />
             <CountSection
               title={t("programChart.title")}
