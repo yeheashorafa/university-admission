@@ -3731,7 +3731,7 @@ test("dean overview: the pipeline shows the four stages in order from the status
   const html = renderWithProviders(React.createElement(StagePipeline, { rows, scope: "SCOPE" }), { locale: "ar" });
   assert.deepEqual([...html.matchAll(/data-stage="(\w+)"/g)].map((m) => m[1]), ["submitted", "head", "review", "decision"]);
   assert.deepEqual([...html.matchAll(/text-5xl[^>]*>(\d+)</g)].map((m) => Number(m[1])), [0, 3, 5, 9]);
-  for (const label of ["مقدَّم", "بانتظار رئيس القسم", "قيد المراجعة", "قرار نهائي"]) assert.ok(html.includes(`>${label}<`), label);
+  for (const label of ["مقدَّم حالياً", "بانتظار رئيس القسم", "قيد المراجعة", "قرار نهائي"]) assert.ok(html.includes(`>${label}<`), label);
   assert.match(renderWithProviders(React.createElement(StagePipeline, { rows: null, scope: "" }), { locale: "ar" }), /role="alert"/);
 });
 
@@ -4134,4 +4134,11 @@ test("dean faculties: the description speaks of the share of applications, on th
   assert.ok(!html.includes(arMessages.reports.facultyChart.description));
   assert.doesNotMatch(description, /السعة/);
   assert.doesNotMatch(enMessages.admin.deanReports.academics.facultyDescription, /capacity/i);
+});
+
+test("dean labels: the current submitted stage and the all-time funnel step say which they are", () => {
+  assert.equal(arMessages.admin.deanReports.pipeline.submitted, "مقدَّم حالياً");
+  assert.equal(arMessages.admin.deanReports.registration.funnel.students_submitted, "أرسلوا طلباً منذ البداية");
+  assert.match(enMessages.admin.deanReports.pipeline.submitted, /now$/);
+  assert.match(enMessages.admin.deanReports.registration.funnel.students_submitted, /since the start$/);
 });
