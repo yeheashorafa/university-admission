@@ -7,6 +7,7 @@ import type { DeanRegistrationReport } from "@/services/dean-reports.service";
 import { BarList, ChartCard, ColumnChart, ShowAsTable, type ChartDatum } from "./charts";
 import { CountTable } from "./dean-statistics";
 import { registrationSeries } from "./registration-series";
+import { RegistrationSkeleton } from "./skeletons";
 import { TimeColumns, useWeekdayNames, WeekHeatmap } from "./registration-svg-charts";
 
 const FUNNEL = [
@@ -32,13 +33,7 @@ export function DeanReportsRegistrationTab() {
       />
     );
   }
-  if (isPending) {
-    return (
-      <p role="status" className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-        {t("loading")}
-      </p>
-    );
-  }
+  if (isPending) return <RegistrationSkeleton />;
   return <RegistrationCharts report={data} />;
 }
 

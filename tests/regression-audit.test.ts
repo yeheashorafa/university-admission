@@ -4142,3 +4142,44 @@ test("dean labels: the current submitted stage and the all-time funnel step say 
   assert.match(enMessages.admin.deanReports.pipeline.submitted, /now$/);
   assert.match(enMessages.admin.deanReports.registration.funnel.students_submitted, /since the start$/);
 });
+
+const renderPending = (element: React.ReactElement) =>
+  renderWithProviders(
+    React.createElement(QueryClientProvider, { client: new QueryClient() }, element),
+    { locale: "ar", auth: { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState },
+  );
+
+test("dean skeletons: every page loads into the grid and card count it will show", () => {
+  const cases: Array<[string, React.ComponentType, number, string[]]> = [
+    // Pipeline and three figures.
+    ["overview", DeanReportsOverviewTab, 4, ["grid-cols-4", "sm:grid-cols-3"]],
+    ["academics", DeanReportsAcademicsTab, 2, ["lg:grid-cols-2"]],
+    // Two figures, the time chart and four statistics cards.
+    ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
+    // Funnel, days, heatmap, waits, methods and drafts.
+    ["registration", DeanReportsRegistrationTab, 6, ["lg:grid-cols-2"]],
+  ];
+  for (const [name, Page, cards, grids] of cases) {
+    const html = renderPending(React.createElement(Page));
+    assert.equal((html.match(/data-skeleton-card/g) ?? []).length, cards, name);
+    for (const grid of grids) assert.ok(html.includes(grid), `${name}: ${grid}`);
+    assert.match(html, /role="status" aria-busy="true"/, name);
+    assert.match(html, /animate-pulse[^"]*bg-muted/, name);
+    assert.doesNotMatch(html, /animate-spin|#[0-9a-fA-F]{6}/, name);
+  }
+});
+
+test("dean skeletons: the dashboard keeps its four cards and grid while loading", () => {
+  const cards = (html: string) => [...html.matchAll(/data-card="(\w+)"/g)].map((m) => m[1]);
+  const pending = renderPending(React.createElement(DeanDashboard));
+  assert.deepEqual(cards(pending), cards(renderDeanHome(deanHomeStats, deanHomeStages)));
+  assert.match(pending, /lg:grid-cols-5/);
+  assert.match(pending, /grid-cols-4/);
+});
+
+test("dean skeletons: each report route has a matching loading file", () => {
+  for (const route of ["", "/academics", "/performance", "/registration"]) {
+    const source = readFileSync(new URL(`../src/app/[locale]/admin/dean-reports${route}/loading.tsx`, import.meta.url), "utf8");
+    assert.match(source, /Skeleton \/>/, route);
+  }
+});

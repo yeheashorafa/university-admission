@@ -1,11 +1,11 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/error-state";
 import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
 import type { DeanStatistics } from "@/services/dean.service";
 import { BarList, ChartCard as Card, ColumnChart, ShowAsTable } from "./charts";
+import { StatisticsSkeleton } from "./skeletons";
 
 /** The dashboard statistics. They are current figures: the date filter does not apply to them. */
 export function DeanStatisticsSection() {
@@ -21,14 +21,7 @@ export function DeanStatisticsSection() {
       />
     );
   }
-  if (isPending) {
-    return (
-      <div role="status" className="flex items-center justify-center gap-3 rounded-[28px] border border-border bg-card py-10">
-        <Loader2 className="size-6 animate-spin text-primary" />
-        <span className="text-sm font-bold text-muted-foreground">{t("loading")}</span>
-      </div>
-    );
-  }
+  if (isPending) return <StatisticsSkeleton />;
   return <DeanStatisticsCards statistics={data?.statistics} />;
 }
 

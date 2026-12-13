@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { DeanReportsDataGate } from "./dean-reports-data";
+import { OverviewSkeleton } from "./skeletons";
 import { OverviewFigures } from "./overview-figures";
 import { StagePipeline } from "./stage-pipeline";
 
@@ -12,7 +13,7 @@ export function DeanReportsOverviewTab() {
   const periodText = periodT("last30");
 
   return (
-    <DeanReportsDataGate>
+    <DeanReportsDataGate skeleton={<OverviewSkeleton />}>
       {(reports) => (
         <>
           <StagePipeline rows={reports.byStatus} scope={t("scope", { period: periodText })} />

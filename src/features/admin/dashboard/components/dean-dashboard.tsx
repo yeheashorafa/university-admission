@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { routes, withLocale } from "@/constants/routes";
 import { isAdmissionDean } from "@/constants/roles";
+import { Bone, PipelineSkeleton, SkeletonStatus } from "@/features/admin/dean-reports/skeletons";
 import { pipelineCounts, StagePipeline } from "@/features/admin/dean-reports/stage-pipeline";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
@@ -68,7 +69,9 @@ export function DeanDashboard() {
         ) : (
           <div data-card="stages" className={CARD}>
             {stages.isPending ? (
-              <p role="status" className="text-sm text-muted-foreground">{t("loading")}</p>
+              <SkeletonStatus>
+                <PipelineSkeleton />
+              </SkeletonStatus>
             ) : (
               <StagePipeline rows={rows} scope={t("stagesScope")} />
             )}
@@ -80,6 +83,14 @@ export function DeanDashboard() {
             <div className="lg:col-span-2">
               <ErrorState title={t("error")} onRetry={() => void dashboard.refetch()} />
             </div>
+          ) : dashboard.isPending ? (
+            <div data-card="overdue" className={cn(CARD, "lg:col-span-2")}>
+              <SkeletonStatus>
+                <Bone className="h-6 w-48 max-w-full" />
+                <Bone className="mt-2 h-[72px] w-20" />
+                <Bone className="mt-2 h-5 w-56 max-w-full" />
+              </SkeletonStatus>
+            </div>
           ) : (
             <div data-overdue data-card="overdue" className={cn(CARD, "lg:col-span-2")}>
               <p className="text-base font-semibold text-foreground">{t("overdue")}</p>
@@ -87,8 +98,23 @@ export function DeanDashboard() {
                 {count(overdue) ?? "—"}
               </p>
               <p className="text-sm text-muted-foreground">
-                {count(overdue) !== null ? t("overdueScope") : dashboard.isPending ? t("loading") : t("missing")}
+                {count(overdue) !== null ? t("overdueScope") : t("missing")}
               </p>
+            </div>
+          )}
+
+          {stages.isPending && (
+            <div data-card="waiting" className={cn(CARD, "lg:col-span-3")}>
+              <SkeletonStatus>
+                <Bone className="h-6 w-40" />
+                <div className="mt-2 divide-y divide-border">
+                  {[0, 1, 2].map((row) => (
+                    <div key={row} className="py-3">
+                      <Bone className="h-7 w-full" />
+                    </div>
+                  ))}
+                </div>
+              </SkeletonStatus>
             </div>
           )}
 
@@ -118,6 +144,25 @@ export function DeanDashboard() {
           )}
         </div>
       </div>
+
+      {dashboard.isPending && (
+        <div data-card="information" className={CARD}>
+          <SkeletonStatus>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+              {[0, 1, 2].map((fact) => (
+                <div key={fact}>
+                  <Bone className="h-5 w-24" />
+                  <Bone className="h-10 w-16" />
+                  <Bone className="h-4 w-20" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 border-t border-border pt-4">
+              <Bone className="h-5 w-full" />
+            </div>
+          </SkeletonStatus>
+        </div>
+      )}
 
       {stats && (
         <div data-zone="information" data-card="information" className={CARD}>

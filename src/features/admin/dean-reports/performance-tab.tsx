@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BarChart3, Clock } from "lucide-react";
 import { formatDurationMinutes } from "@/lib/datetime";
 import { DeanReportsDataGate } from "./dean-reports-data";
+import { PerformanceSkeleton } from "./skeletons";
 import { DeanStatisticsSection } from "./dean-statistics";
 import { KpiCard } from "./kpi-card";
 import { TimeInStatusChart } from "./time-in-status-chart";
@@ -14,7 +15,7 @@ export function DeanReportsPerformanceTab() {
 
   return (
     <>
-      <DeanReportsDataGate>
+      <DeanReportsDataGate skeleton={<PerformanceSkeleton />}>
         {(reports) => {
           const totalUploads = Array.isArray(reports.uploadVolume)
             ? reports.uploadVolume.reduce((acc, curr) => acc + curr.count, 0)

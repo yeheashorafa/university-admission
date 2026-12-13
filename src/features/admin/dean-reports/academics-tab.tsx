@@ -8,6 +8,7 @@ import type { ReportsChartItem } from "@/features/admin/reports/utils/admin-repo
 import type { ReportLabelCount } from "@/services/admin-reports.service";
 import { BarList, ChartCard, ShowAsTable } from "./charts";
 import { DeanReportsDataGate } from "./dean-reports-data";
+import { AcademicsSkeleton } from "./skeletons";
 
 const toChartItems = (rows: ReportLabelCount[] | null) =>
   rows
@@ -66,7 +67,7 @@ export function DeanReportsAcademicsTab() {
   const facultyDescription = useTranslations("admin.deanReports.academics")("facultyDescription");
 
   return (
-    <DeanReportsDataGate>
+    <DeanReportsDataGate skeleton={<AcademicsSkeleton />}>
       {(reports) => {
         const faculties = toChartItems(reports.byFaculty);
         const programs = toChartItems(reports.byProgram);
