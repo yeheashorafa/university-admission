@@ -3612,38 +3612,33 @@ test("faculty and program reports show the Arabic name in Arabic and fall back t
   assert.match(dean, /labelAr: item\.label_ar,/);
 });
 
-test("dean reports tabs keep the date filter from the URL", async () => {
-  const { parseReportRange, reportRangeQuery } = await import("../src/features/admin/dean-reports/report-range");
-  const parse = (query: string) => parseReportRange(new URLSearchParams(query));
-  assert.deepEqual(parse("from=2026-01-01&to=2026-02-01"), { from: "2026-01-01", to: "2026-02-01" });
-  assert.deepEqual(parse("from=yesterday&to=2026-02-01"), { from: undefined, to: "2026-02-01" });
-  assert.deepEqual(parse("from=2026-03-01&to=2026-02-01"), {});
-  assert.equal(reportRangeQuery({ from: "2026-01-01" }), "?from=2026-01-01");
-  assert.equal(reportRangeQuery({}), "");
-
+test("dean reports: tab links carry no filter and no page offers a date filter", async () => {
   const { DeanReportsShell } = await import("../src/features/admin/dean-reports/dean-reports-shell");
-  const html = renderWithProviders(
-    React.createElement(
-      PathnameContext.Provider,
-      { value: "/ar/admin/dean-reports/academics" },
+  for (const tab of ["", "/academics", "/performance", "/registration"]) {
+    const html = renderWithProviders(
       React.createElement(
-        SearchParamsContext.Provider,
-        { value: new URLSearchParams("from=2026-01-01&to=2026-02-01") as never },
-        React.createElement(DeanReportsShell, null, "CONTENT"),
+        PathnameContext.Provider,
+        { value: `/ar/admin/dean-reports${tab}` },
+        React.createElement(
+          SearchParamsContext.Provider,
+          { value: new URLSearchParams("from=2026-01-01&to=2026-02-01") as never },
+          React.createElement(DeanReportsShell, null, "CONTENT"),
+        ),
       ),
-    ),
-    { locale: "ar" },
-  );
-  const links = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
-  assert.deepEqual(
-    links.map((a) => a.match(/href="([^"]+)"/)?.[1]),
-    ["", "/academics", "/performance", "/registration"].map((tab) => `/ar/admin/dean-reports${tab}?from=2026-01-01&amp;to=2026-02-01`),
-  );
-  assert.deepEqual(links.map((a) => a.includes('aria-current="page"')), [false, true, false, false]);
-  assert.match(html, /id="from-date"[^>]*value="2026-01-01"/);
-  assert.match(html, /id="to-date"[^>]*value="2026-02-01"/);
-  // Cycle and faculty cannot be filtered by the report endpoints, so they are not offered.
-  assert.doesNotMatch(html, /id="cycle"|id="faculty"/);
+      { locale: "ar" },
+    );
+    const links = [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
+    assert.deepEqual(
+      links.map((a) => a.match(/href="([^"]+)"/)?.[1]),
+      ["", "/academics", "/performance", "/registration"].map((t) => `/ar/admin/dean-reports${t}`),
+    );
+    assert.equal(links.filter((a) => a.includes('aria-current="page"')).length, 1);
+    assert.doesNotMatch(html, /id="from-date"|id="to-date"|type="date"/, tab);
+  }
+  const folder = new URL("../src/features/admin/dean-reports/", import.meta.url);
+  for (const file of readdirSync(folder)) {
+    assert.doesNotMatch(readFileSync(new URL(file, folder), "utf8"), /ReportsFilterBar|parseReportRange|useSearchParams/, file);
+  }
 
   for (const route of ["", "/academics", "/performance", "/registration"]) {
     assert.ok(existsSync(new URL(`../src/app/[locale]/admin/dean-reports${route}/page.tsx`, import.meta.url)), route);

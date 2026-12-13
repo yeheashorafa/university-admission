@@ -1,19 +1,15 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { reportPeriod } from "@/services/admin-reports.service";
 import { DeanReportsDataGate } from "./dean-reports-data";
 import { OverviewFigures } from "./overview-figures";
-import { parseReportRange } from "./report-range";
 import { StagePipeline } from "./stage-pipeline";
 
 export function DeanReportsOverviewTab() {
   const t = useTranslations("admin.deanReports.pipeline");
   const periodT = useTranslations("admin.reports.period");
-  const range = parseReportRange(useSearchParams());
-  const period = reportPeriod(range);
-  const periodText = periodT(period.key, period.values);
+  // No dates are sent, so the reports cover the backend's default period.
+  const periodText = periodT("last30");
 
   return (
     <DeanReportsDataGate>
@@ -23,7 +19,6 @@ export function DeanReportsOverviewTab() {
           <OverviewFigures
             byStatus={reports.byStatus}
             acceptanceRate={reports.acceptanceRate}
-            range={range}
             periodText={periodText}
           />
         </>

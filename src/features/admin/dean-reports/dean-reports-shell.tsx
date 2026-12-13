@@ -2,14 +2,12 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { BarChart3 } from "lucide-react";
 import { stripLocale } from "@/components/layouts/active-path";
 import { routes, withLocale } from "@/constants/routes";
-import { ReportsFilterBar } from "@/features/admin/reports/components/reports-filter-bar";
 import { cn } from "@/lib/utils";
-import { parseReportRange, reportRangeQuery } from "./report-range";
 
 const TABS = [
   { key: "overview", href: routes.adminDeanReports },
@@ -18,15 +16,11 @@ const TABS = [
   { key: "registration", href: routes.adminDeanReportsRegistration },
 ] as const;
 
-/** Header, tab links and date filter shared by the dean report pages. */
+/** Header and tab links shared by the dean report pages. */
 export function DeanReportsShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin.deanReports");
   const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-  const range = parseReportRange(useSearchParams());
-  const query = reportRangeQuery(range);
-  const activePath = stripLocale(pathname);
+  const activePath = stripLocale(usePathname());
 
   return (
     <div className="flex flex-col gap-8">
@@ -48,7 +42,7 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
           return (
             <Link
               key={tab.key}
-              href={`${withLocale(locale, tab.href)}${query}`}
+              href={withLocale(locale, tab.href)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "whitespace-nowrap border-b-2 px-4 py-3 text-sm font-bold",
@@ -62,17 +56,6 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
-
-      {/* The registration figures cover all time, so that page offers no filter. */}
-      {activePath !== routes.adminDeanReportsRegistration && (
-        // Keyed by the query so the inputs follow the URL on back and forward.
-        <ReportsFilterBar
-          key={query}
-          dateOnly
-          initialRange={range}
-          onApply={(next) => router.push(`${pathname}${reportRangeQuery(next)}`, { scroll: false })}
-        />
-      )}
 
       {children}
     </div>

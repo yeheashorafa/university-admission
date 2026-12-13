@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import type { AcceptanceRateReport, ReportDateRange, ReportLabelCount } from "@/services/admin-reports.service";
 
 const DASH = "—";
+/** No dates: the backend's default period. */
+const DEFAULT_PERIOD: ReportDateRange = {};
 
 function Figure({ label, value, valueClassName, scope, children }: {
   label: string;
@@ -33,12 +35,10 @@ function Figure({ label, value, valueClassName, scope, children }: {
 export function OverviewFigures({
   byStatus,
   acceptanceRate,
-  range,
   periodText,
 }: {
   byStatus: ReportLabelCount[] | null;
   acceptanceRate: AcceptanceRateReport | null;
-  range: ReportDateRange;
   /** The dates the report endpoints cover, e.g. "the last 30 days". */
   periodText: string;
 }) {
@@ -46,7 +46,7 @@ export function OverviewFigures({
   const tileT = useTranslations("admin.reports.acceptanceTile");
   const format = useFormatter();
   const dashboard = useDeanDashboardQuery();
-  const { exporting, exportReport } = useAcceptanceRateExport("admissionDean", range);
+  const { exporting, exportReport } = useAcceptanceRateExport("admissionDean", DEFAULT_PERIOD);
 
   // Current figure from the dashboard: a missing field is shown as a dash, never as zero.
   const overdue = dashboard.data?.statistics?.pending_review_age?.over_7_days;
