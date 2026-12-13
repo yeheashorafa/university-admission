@@ -65,17 +65,6 @@ export async function getEmployeeApplicationById(
   return extractResource<EmployeeApplication>(response.data);
 }
 
-export async function acceptEmployeeApplication(
-  id: string | number,
-  reason: string
-): Promise<EmployeeApplication> {
-  const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.accept(id),
-    { decision_reason: reason }
-  );
-  return extractResource<EmployeeApplication>(response.data);
-}
-
 export async function forwardApplicationToDepartment(
   id: string | number
 ): Promise<EmployeeApplication> {

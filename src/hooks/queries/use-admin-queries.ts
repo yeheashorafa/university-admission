@@ -18,7 +18,6 @@ import {
   getEmployeeApplications,
   getEmployeeApplicationsPage,
   type EmployeeApplicationListParams,
-  acceptEmployeeApplication,
   forwardApplicationToDepartment,
   requestApplicationRevision,
   verifyAiCheck,
@@ -188,12 +187,6 @@ export function useEmployeeWorkflowMutations() {
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
-  const acceptMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
-      acceptEmployeeApplication(id, reason),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
-  });
-
   const requestRevisionMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
       requestApplicationRevision(id, reason),
@@ -251,7 +244,6 @@ export function useEmployeeWorkflowMutations() {
 
   return {
     forwardMutation,
-    acceptMutation,
     requestRevisionMutation,
     verifyAiMutation,
     verifyDocumentMutation,
