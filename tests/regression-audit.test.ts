@@ -4266,3 +4266,16 @@ test("employee notifications: staff messages follow their type and transition, o
 test("manual review: the average field is labelled with the correct word", () => {
   assert.equal(arMessages.admin.manualReview.average, "المعدل");
 });
+
+test("employee notifications: no recipients card, the other three stay", () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(queryKeys.employee.notifications, []);
+  const html = renderWithProviders(
+    React.createElement(QueryClientProvider, { client }, React.createElement(EmployeeNotificationsPage)),
+    { auth: { ...consentAuth, role: "admission_employee" } },
+  );
+  const { recipientsReached, unreadCount, readCount, totalCount } = arMessages.admin.notifications.stats;
+  assert.ok(!html.includes(recipientsReached));
+  for (const label of [unreadCount, readCount, totalCount]) assert.ok(html.includes(`>${label}</p>`), label);
+  assert.equal((html.match(/<article/g) ?? []).length, 3);
+});

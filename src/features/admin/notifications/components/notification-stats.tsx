@@ -9,9 +9,11 @@ const icons = [Send, Clock3, FileText, Users];
 
 type NotificationStatsProps = {
   notifications: AdminNotification[];
+  /** Off where the list is a received inbox, which has no recipients to count. */
+  showRecipients?: boolean;
 };
 
-export function NotificationStats({ notifications }: NotificationStatsProps) {
+export function NotificationStats({ notifications, showRecipients = true }: NotificationStatsProps) {
   const t = useTranslations("admin");
 
   const stats = useMemo(() => {
@@ -53,9 +55,11 @@ export function NotificationStats({ notifications }: NotificationStatsProps) {
     ];
   }, [notifications]);
 
+  const visibleStats = showRecipients ? stats : stats.filter((stat) => stat.key !== "recipientsReached");
+
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map((stat, index) => {
+    <section className={`grid grid-cols-1 gap-4 ${showRecipients ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3"}`}>
+      {visibleStats.map((stat, index) => {
         const Icon = icons[index];
 
         return (
