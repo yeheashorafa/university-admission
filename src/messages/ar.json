@@ -1627,6 +1627,7 @@
     "profileCompletion": "اكتمال الملف الشخصي",
     "profileCompletionDescription": "يرجى إكمال بيانات ملفك الشخصي ورفع المستندات المطلوبة لتسريع عملية مراجعة طلب القبول.",
     "completeProfile": "استكمال الملف الشخصي",
+    "profileCompleteMessage": "اكتمل ملفك، لا يوجد ما تحتاج إلى استكماله.",
     "startNewApplication": "بدء طلب جديد",
     "studentRole": "طالب متقدم",
     "currentApplicationTitle": "طلب الالتحاق ببرنامج البكالوريوس",

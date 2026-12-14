@@ -44,17 +44,25 @@ export function ProfileCompletionCard() {
         />
       </div>
 
-      <p className="mb-6 leading-7 text-muted-foreground">
-        {t("profileCompletionDescription")}
-      </p>
+      {completionPercent < 100 ? (
+        <>
+          <p className="mb-6 leading-7 text-muted-foreground">
+            {t("profileCompletionDescription")}
+          </p>
 
-      <Link
-        href={withLocale(locale, routes.documents)}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-accent-foreground transition hover:bg-accent/90"
-      >
-        <FileUp className="size-5" />
-        {t("completeProfile")}
-      </Link>
+          <Link
+            href={withLocale(locale, routes.documents)}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-accent-foreground transition hover:bg-accent/90"
+          >
+            <FileUp className="size-5" />
+            {t("completeProfile")}
+          </Link>
+        </>
+      ) : (
+        <p className="leading-7 font-medium text-primary">
+          {t("profileCompleteMessage")}
+        </p>
+      )}
     </section>
   );
 }
