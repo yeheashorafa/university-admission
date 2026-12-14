@@ -2765,7 +2765,7 @@
       "employeeDescription": "This page shows applications that AI could not approve automatically and require manual review by an admission employee.",
       "headBadge": "Faculty Head Approval",
       "headTitle": "Applications Waiting for Faculty Head Approval",
-      "headDescription": "This page shows applications reviewed and initially approved by the employee and waiting for faculty head approval.",
+      "headDescription": "This page shows applications the employee reviewed and forwarded, awaiting the faculty head’s decision to accept or reject.",
       "pendingCases": "Pending Cases",
       "queueTitle": "Review Queue",
       "queueDescription": "Search pending cases and open an application to review details and make the proper decision.",

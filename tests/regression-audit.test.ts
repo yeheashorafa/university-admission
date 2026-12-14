@@ -4320,3 +4320,11 @@ test("employee actions: forward and revision only, never accept", () => {
   const service = readFileSync(new URL("../src/services/employee.service.ts", import.meta.url), "utf8");
   assert.doesNotMatch(service, /admissionEmployee\.accept/);
 });
+
+test("department head review page: the employee forwards, it never claims a preliminary approval", () => {
+  for (const messages of [arMessages, enMessages]) {
+    assert.doesNotMatch(messages.admin.manualReview.headDescription, /موافقة|وافق|initial(ly)? approv|preliminar|pre-?approv/i);
+  }
+  assert.match(arMessages.admin.manualReview.headDescription, /وحوّلها/);
+  assert.match(enMessages.admin.manualReview.headDescription, /forwarded/);
+});
