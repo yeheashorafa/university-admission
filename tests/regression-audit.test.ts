@@ -4328,3 +4328,14 @@ test("department head review page: the employee forwards, it never claims a prel
   assert.match(arMessages.admin.manualReview.headDescription, /وحوّلها/);
   assert.match(enMessages.admin.manualReview.headDescription, /forwarded/);
 });
+
+test("head and landing copy: the employee reviews, it is never called the employee's decision", () => {
+  for (const messages of [arMessages, enMessages]) {
+    for (const text of [
+      messages.admin.applicationWorkflow.headActionsDescription,
+      messages.landing.journey.steps.departmentApproval.description,
+    ]) {
+      assert.doesNotMatch(text, /قرار الموظف|employee decision|employee['’]s decision/i);
+    }
+  }
+});

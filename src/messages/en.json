@@ -862,7 +862,7 @@
         },
         "departmentApproval": {
           "title": "Faculty Head Approval",
-          "description": "The faculty head reviews the employee decision before final approval."
+          "description": "The faculty head reviews the application after the employee’s review and before final approval."
         },
         "universityNumber": {
           "title": "University Number Issuance",
@@ -2412,7 +2412,7 @@
       "currentStatus": "Current Status",
       "actionsTitle": "Review Actions",
       "employeeActionsDescription": "Review the documents manually after AI verification fails, then choose the proper decision.",
-      "headActionsDescription": "Review the employee decision and verify the documents before recording a decision.",
+      "headActionsDescription": "Check the outcome of the employee’s review and verify the documents before recording a decision.",
       "notePlaceholder": "Write a note explaining the decision...",
       "confirmTitle": "Confirm Action",
       "confirmDescription": "Are you sure you want to apply this decision to the application?",
