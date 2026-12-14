@@ -2026,6 +2026,7 @@
     }
   },
   "notifications": {
+    "studentTitles": {"draft": "Application created", "submitted": "Your application was submitted", "under_review": "Your application is under review", "forwarded_to_department_head": "Your application was forwarded to the department head", "returned_for_revision": "Your application was returned for revision", "accepted": "Your application was accepted", "rejected": "Your application was rejected", "cancelled": "Your application was cancelled"},
     "subtitle": "Student Center",
     "title": "Notifications",
     "description": "Stay updated with admission messages, document requests, and application status changes.",

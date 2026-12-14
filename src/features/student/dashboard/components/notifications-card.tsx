@@ -7,6 +7,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
+import { studentTitleKey } from "@/features/notifications/data/student-notification-title";
 
 export function NotificationsCard() {
   const messagesT = useTranslations();
@@ -53,21 +54,26 @@ export function NotificationsCard() {
         </div>
       ) : (
         <ul className="space-y-3">
-          {list.map((notification) => (
+          {list.map((notification) => {
+            const titleKey = studentTitleKey(notification);
+            return (
             <li
               className="cursor-pointer rounded-lg border-s-4 border-s-primary bg-muted p-4 transition hover:bg-muted/70"
               key={notification.id}
             >
               <Link href={withLocale(locale, routes.notifications)}>
                 <p className="text-sm font-medium leading-6 text-foreground">
-                  {notification.title}
+                  {titleKey ? messagesT(titleKey) : notification.title}
                 </p>
-                <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                  {notification.message}
-                </p>
+                {!titleKey && (
+                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                    {notification.message}
+                  </p>
+                )}
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>

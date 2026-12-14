@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { getNotificationTitle } from "@/services/notifications.service";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 import { NotificationCard } from "./notification-card";
+import { studentTitleKey } from "../data/student-notification-title";
 import { AlertTriangle } from "lucide-react";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
@@ -30,6 +31,14 @@ export function NotificationsList() {
   const dataT = useTranslations("common.dataState");
   const safeNotifications = Array.isArray(notifications) ? notifications : [];
 
+  // A translated title replaces the backend's English sentence, so it is not repeated below it.
+  const displayText = (notification: (typeof safeNotifications)[number]) => {
+    const key = studentTitleKey(notification);
+    return key
+      ? { title: messagesT(key), message: "" }
+      : { title: getNotificationTitle(notification, isAr), message: notification.message };
+  };
+
   const filteredNotifications = safeNotifications.filter((notification) => {
     if (typeFilter !== "all" && notification.type !== typeFilter) return false;
     
@@ -38,9 +47,8 @@ export function NotificationsList() {
     if (statusFilter === "unread" && isRead) return false;
     
     if (search) {
-      const title = getNotificationTitle(notification, isAr).toLowerCase();
-      const message = notification.message.toLowerCase();
-      if (!title.includes(search) && !message.includes(search)) return false;
+      const text = displayText(notification);
+      if (!text.title.toLowerCase().includes(search) && !text.message.toLowerCase().includes(search)) return false;
     }
     
     return true;
@@ -89,8 +97,7 @@ export function NotificationsList() {
               key={notification.id}
               notification={{
                 id: notification.id,
-                title: getNotificationTitle(notification, isAr),
-                message: notification.message,
+                ...displayText(notification),
                 type: notification.type || "general",
                 status: notification.readAt || notification.read_at ? "read" : "unread",
                 createdAt: notification.createdAt || notification.created_at || new Date().toISOString(),

@@ -2026,6 +2026,7 @@
     }
   },
   "notifications": {
+    "studentTitles": {"draft": "تم إنشاء الطلب", "submitted": "تم تقديم الطلب", "under_review": "الطلب قيد المراجعة", "forwarded_to_department_head": "تم تحويل الطلب إلى رئيس القسم", "returned_for_revision": "أُعيد الطلب إليك للتعديل", "accepted": "تم قبول الطلب", "rejected": "تم رفض الطلب", "cancelled": "تم إلغاء الطلب"},
     "subtitle": "مركز الطالب",
     "title": "الإشعارات",
     "description": "تابع رسائل القبول وطلبات المستندات وتغييرات حالة الطلب.",
