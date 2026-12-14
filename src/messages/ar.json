@@ -1697,6 +1697,8 @@
     }
   },
   "documents": {
+    "statusLabels": {"uploaded": "تم الرفع", "pending": "قيد المراجعة", "verified": "تم التحقق", "rejected": "مرفوض", "unknown": "حالة غير معروفة"},
+    "unnamedDocument": "مستند رقم {id}",
     "title": "المستندات",
     "description": "ارفع وأدر المستندات المطلوبة للقبول.",
     "uploadDocument": "رفع مستند",

@@ -1697,6 +1697,8 @@
     }
   },
   "documents": {
+    "statusLabels": {"uploaded": "Uploaded", "pending": "Pending review", "verified": "Verified", "rejected": "Rejected", "unknown": "Unknown status"},
+    "unnamedDocument": "Document #{id}",
     "title": "Documents",
     "description": "Upload and manage the required admission documents.",
     "uploadDocument": "Upload Document",

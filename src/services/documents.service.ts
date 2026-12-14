@@ -6,6 +6,8 @@ export type AiCheckStatus = "pending" | "verified" | "failed";
 export type StudentDocument = {
   id: string | number;
   document_type_id?: string | number;
+  document_type?: { id?: string | number; name?: string; display_name_ar?: string; display_name_en?: string };
+  status?: string;
   documentTypeName?: string;
   type?: string;
   title?: string;

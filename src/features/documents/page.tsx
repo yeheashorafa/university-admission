@@ -13,6 +13,7 @@ import { AdditionalDocumentsSection } from "./components/additional-documents-se
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { isVerificationError } from "@/lib/api/api-error";
+import { documentStatusClass, documentStatusKey, documentTypeLabel } from "./data/document-display";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
 export function DocumentsPage() {
@@ -179,7 +180,8 @@ export function DocumentsPage() {
                         <FileText className="size-6 text-primary shrink-0" />
                         <div>
                           <p className="text-sm font-bold text-foreground">
-                            {doc.title || doc.documentTypeName || doc.type || `Document #${doc.id}`}
+                            {documentTypeLabel(doc, safeDocTypes, locale) ||
+                            messagesT("documents.unnamedDocument", { id: String(doc.id) })}
                           </p>
                           <p className="text-2xs text-muted-foreground mt-0.5">
                             {doc.notes || doc.fileUrl || (doc.uploadedAt ? `Uploaded: ${doc.uploadedAt}` : "")}
@@ -188,9 +190,9 @@ export function DocumentsPage() {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-2xs font-bold text-emerald-700">
-                          <Check className="size-3" />
-                          {doc.ai_check_status || "Uploaded"}
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-2xs font-bold ${documentStatusClass(doc.status)}`}>
+                          {doc.status === "verified" && <Check className="size-3" />}
+                          {messagesT(documentStatusKey(doc.status))}
                         </span>
 
                         {canDeleteDocuments && (

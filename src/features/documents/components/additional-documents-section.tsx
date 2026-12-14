@@ -16,6 +16,7 @@ import Swal from "sweetalert2";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { isVerificationError } from "@/lib/api/api-error";
+import { documentStatusClass, documentStatusKey, documentTypeLabel } from "../data/document-display";
 
 export function AdditionalDocumentsSection() {
   const messagesT = useTranslations();
@@ -204,7 +205,8 @@ export function AdditionalDocumentsSection() {
                   </div>
                   <div>
                     <p className="font-bold text-foreground">
-                      {doc.title || doc.documentTypeName || doc.type || `Document #${doc.id}`}
+                      {documentTypeLabel(doc, documentTypes, locale) ||
+                      messagesT("documents.unnamedDocument", { id: String(doc.id) })}
                     </p>
                     <p className="text-xs text-muted-foreground font-mono">
                       {doc.fileUrl || (doc.uploadedAt ? `Uploaded: ${doc.uploadedAt}` : "")}
@@ -213,8 +215,8 @@ export function AdditionalDocumentsSection() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                    {doc.ai_check_status || (messagesT("application.steps.documents.uploaded"))}
+                  <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${documentStatusClass(doc.status)}`}>
+                    {messagesT(documentStatusKey(doc.status))}
                   </span>
 
                   {canDeleteDocuments && (
