@@ -4345,3 +4345,73 @@ test("employee dashboard subtitle: the employee reviews, it promises no decision
     assert.doesNotMatch(messages.admin.dashboard.employeeOperationalDashboard.p2, /قرار موظف القبول|decision/i);
   }
 });
+
+import { ProfileCompletionCard } from "../src/features/student/dashboard/components/profile-completion-card";
+import { STUDENT_TITLE_KEYS } from "../src/features/notifications/data/student-notification-title";
+
+const studentStrict = (el: React.ReactElement, key: readonly unknown[], data: unknown, extra?: (qc: QueryClient) => void) =>
+  renderStudent(el, (qc) => { qc.setQueryData(key, data); extra?.(qc); }, consentAuth, "ar");
+
+test("profile completion: the prompt and button disappear at 100%", () => {
+  const render = (documents: number) =>
+    studentStrict(
+      React.createElement(ProfileCompletionCard),
+      queryKeys.student.applications,
+      [{ id: 1, status: "accepted" }],
+      (qc) => qc.setQueryData(queryKeys.documents.myDocuments, Array.from({ length: documents }, (_, i) => ({ id: i }))),
+    );
+  const { profileCompletionDescription, completeProfile, profileCompleteMessage } = arMessages.dashboard;
+
+  const partial = render(2);
+  assert.ok(partial.includes(profileCompletionDescription) && partial.includes(completeProfile));
+  assert.ok(!partial.includes(profileCompleteMessage));
+
+  const full = render(3);
+  assert.ok(!full.includes(profileCompletionDescription) && !full.includes(completeProfile));
+  assert.ok(full.includes(profileCompleteMessage));
+});
+
+test("student notifications: status titles are translated, unknown ones keep their text, dates are formatted", () => {
+  const titles: Record<string, string> = arMessages.notifications.studentTitles;
+  for (const key of Object.values(STUDENT_TITLE_KEYS)) {
+    assert.ok(titles[key], key);
+    assert.doesNotMatch(titles[key], /Application (Accepted|Under Review|Submitted)/);
+  }
+
+  const items = [
+    { id: 1, type: "application_status", message: "Application Accepted", data: { new_status: "accepted" }, created_at: "2026-11-28T16:17:02.000000Z" },
+    { id: 2, type: "application_status", message: "Something Else", data: { new_status: "unmapped" } },
+  ];
+  for (const component of [StudentNotificationsList, NotificationsCard]) {
+    const html = studentStrict(React.createElement(component), queryKeys.notifications.myNotifications(
+      component === StudentNotificationsList ? { type: undefined, status: undefined } : undefined,
+    ), items);
+    assert.ok(html.includes(titles.accepted));
+    assert.doesNotMatch(html, /Application Accepted|2026-11-28T16/);
+    assert.ok(html.includes("Something Else"));
+  }
+});
+
+test("student applications page formats the creation date with formatAppDateTime", () => {
+  const createdAt = "2026-11-23T16:17:02.000000Z";
+  const html = studentStrict(React.createElement(StudentApplicationsPage), queryKeys.student.applications, [
+    { id: 1, applicationNo: "APP-1", status: "submitted", createdAt },
+  ]);
+  assert.ok(html.includes(formatAppDateTime(createdAt, { locale: "ar", dateStyle: "medium", timeStyle: "short" })));
+  assert.ok(!html.includes(createdAt));
+});
+
+test("student documents show the type name and a translated status", () => {
+  const html = studentStrict(
+    React.createElement(DocumentsPage),
+    queryKeys.documents.myDocuments,
+    [
+      { id: 41, document_type_id: 7, status: "pending", title: "document.pdf" },
+      { id: 42, document_type_id: 99, status: "weird" },
+    ],
+    (qc) => qc.setQueryData(queryKeys.publicCatalog.documentTypes, [{ id: 7, name: "id", display_name_ar: "الهوية الشخصية" }]),
+  );
+  const labels = arMessages.documents.statusLabels;
+  assert.ok(html.includes("الهوية الشخصية") && html.includes(labels.pending) && html.includes(labels.unknown));
+  assert.doesNotMatch(html, /document\.pdf|Document #|>Uploaded</);
+});
