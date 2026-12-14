@@ -24,6 +24,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { localizedValue } from "@/lib/locale";
+import { formatAppDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
@@ -339,7 +340,7 @@ export function StudentApplicationsPage() {
 
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Calendar className="size-3.5" />
-                          <span>{messagesT("applicationsPage.page.span1", { value0: app.createdAt, value1: app.createdAt })}</span>
+                          <span>{messagesT("applicationsPage.page.span1", { value0: formatAppDateTime(app.createdAt, { locale, dateStyle: "medium", timeStyle: "short" }) })}</span>
                         </div>
                       </div>
 

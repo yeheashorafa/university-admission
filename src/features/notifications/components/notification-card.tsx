@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAppDateTime } from "@/lib/datetime";
 import {
   Bell,
   FileWarning,
@@ -56,6 +57,7 @@ const typeConfig: Record<
 export function NotificationCard({ notification }: NotificationCardProps) {
   const messagesT = useTranslations();
   const t = useTranslations("notifications");
+  const locale = useLocale();
 
   const type = typeConfig[notification.type] || typeConfig.general;
   const Icon = type.icon;
@@ -108,7 +110,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
             {notification.createdAt && (
               <p className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground font-mono">
                 <MailOpen className="size-4" />
-                {notification.createdAt}
+                {formatAppDateTime(notification.createdAt, { locale, dateStyle: "medium", timeStyle: "short" })}
               </p>
             )}
           </div>
