@@ -3541,7 +3541,7 @@
         "h11": "Admission Employee Workspace",
         "p1": "Welcome. Focus on daily operational tasks including document verification and manual application reviews.",
         "h31": "Pending Manual Reviews",
-        "p2": "Applications requiring decision",
+        "p2": "Applications awaiting your review",
         "span1": "Go to queue",
         "h32": "AI Verification Failures",
         "p3": "Requires careful manual check",

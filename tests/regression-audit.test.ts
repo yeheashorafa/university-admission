@@ -4339,3 +4339,9 @@ test("head and landing copy: the employee reviews, it is never called the employ
     }
   }
 });
+
+test("employee dashboard subtitle: the employee reviews, it promises no decision", () => {
+  for (const messages of [arMessages, enMessages]) {
+    assert.doesNotMatch(messages.admin.dashboard.employeeOperationalDashboard.p2, /قرار موظف القبول|decision/i);
+  }
+});
