@@ -4582,3 +4582,45 @@ test("user dialog renders the password field once at a stable position so typing
   assert.equal(count(render("edit")), 1, "edit mode shows only the password field until one is typed");
   assert.equal(count(render("create")), 2, "create mode shows password and confirmation");
 });
+
+function appPageExists(path: string): boolean {
+  const segments = path.split("/").filter(Boolean);
+  const walk = (dir: string, rest: string[]): boolean => {
+    if (rest.length === 0) {
+      if (existsSync(`${dir}/page.tsx`)) return true;
+    }
+    const entries = existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()) : [];
+    for (const entry of entries) {
+      if (/^\(.*\)$/.test(entry.name) && walk(`${dir}/${entry.name}`, rest)) return true;
+      if (rest.length > 0 && entry.name === rest[0] && walk(`${dir}/${entry.name}`, rest.slice(1))) return true;
+    }
+    return false;
+  };
+  return walk("src/app/[locale]", segments);
+}
+
+test("every dean shortcut and navigation link points to a route that exists", async () => {
+  const nav = await import("../src/constants/role-navigation");
+  const adminNav = await import("../src/constants/admin-navigation");
+  const role = "admission_dean";
+  const hrefs = new Map<string, string>();
+  for (const item of adminNav.getAdminNavigationItems(role)) hrefs.set(item.href, "admin navigation");
+  for (const item of nav.getNavItemsByRole(role)) hrefs.set(item.href, "header navigation");
+  for (const item of nav.getUserDropdownItemsByRole(role)) hrefs.set(item.href, "user menu");
+  for (const item of nav.getFooterServicesByRole(role)) hrefs.set(item.href, "footer services");
+  for (const item of nav.getFooterQuickLinksByRole(role)) hrefs.set(item.href, "footer quick links");
+  hrefs.set(nav.getDashboardRouteByRole(role), "dashboard route");
+  // The dashboard's "follow up" link on each waiting stage.
+  const dashboard = readFileSync("src/features/admin/dashboard/components/dean-dashboard.tsx", "utf8");
+  const followRoute = dashboard.match(/followUp = withLocale\(locale, routes\.(\w+)\)/)?.[1];
+  assert.ok(followRoute, "dean dashboard follow-up link must use a named route");
+  hrefs.set(routes[followRoute as keyof typeof routes] as string, "dean dashboard follow-up");
+
+  for (const [href, source] of hrefs) {
+    assert.ok(appPageExists(href), `${source} links to ${href}, which has no page`);
+    assert.ok(nav.canAccessRoute(role, href) || href === routes.home || href === routes.programs, `${source} links to ${href}, which the dean cannot open`);
+  }
+  // Dean-only reports are reachable and no admin-only page is offered to the dean.
+  assert.ok(hrefs.has(routes.adminDeanReports));
+  for (const adminOnly of [routes.adminUsers, routes.adminAiProviders, routes.adminReports]) assert.ok(!hrefs.has(adminOnly), `${adminOnly} must not be offered to the dean`);
+});
