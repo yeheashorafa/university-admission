@@ -69,6 +69,9 @@
     },
     "validation": {
       "label": "Enter a unique label with up to 255 characters.",
+      "label_required": "The name is required.",
+      "label_max": "The name must not exceed 255 characters.",
+      "label_unique": "This name is already in use. Enter a unique name.",
       "provider": "Choose Anthropic, Gemini, or NVIDIA.",
       "model": "Enter a model with up to 255 characters.",
       "timeout_seconds": "Enter a whole number from 10 to 300.",

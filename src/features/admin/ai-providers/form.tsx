@@ -41,6 +41,7 @@ export function AiProviderForm({ provider, active, pending, labels, onCancel, on
   const keyInput = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<AiProviderField[]>([]);
   const [saveError, setSaveError] = useState(false);
+  const [labelReason, setLabelReason] = useState<"required" | "max" | "unique">("unique");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +52,10 @@ export function AiProviderForm({ provider, active, pending, labels, onCancel, on
     const model = String(formData.get("model") ?? "").trim();
     const timeout = Number(formData.get("timeout_seconds"));
     const invalid: AiProviderField[] = [];
-    if (!label || label.length > 255 || labels.includes(label)) invalid.push("label");
+    if (!label || label.length > 255 || labels.includes(label)) {
+      invalid.push("label");
+      setLabelReason(!label ? "required" : label.length > 255 ? "max" : "unique");
+    }
     if (!type) invalid.push("provider");
     if (model.length > 255) invalid.push("model");
     if (!Number.isInteger(timeout) || timeout < 10 || timeout > 300) invalid.push("timeout_seconds");
@@ -69,6 +73,7 @@ export function AiProviderForm({ provider, active, pending, labels, onCancel, on
       });
     } catch (error) {
       if (error instanceof AiProviderRequestError && error.fields.length) {
+        setLabelReason("unique");
         setErrors(error.fields);
       } else {
         setSaveError(true);
@@ -76,7 +81,7 @@ export function AiProviderForm({ provider, active, pending, labels, onCancel, on
     }
   }
 
-  const errorFor = (name: AiProviderField) => errors.includes(name) ? t(`validation.${name}`) : undefined;
+  const errorFor = (name: AiProviderField) => errors.includes(name) ? t(name === "label" ? `validation.label_${labelReason}` : `validation.${name}`) : undefined;
   const fieldAttrs = (name: AiProviderField) => ({
     id: `provider-${name}`, name,
     "aria-invalid": errors.includes(name),

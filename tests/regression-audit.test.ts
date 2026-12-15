@@ -4459,3 +4459,16 @@ test("account menu and dashboard card resolve the name from the same helper", as
   assert.match(readFileSync("src/components/layouts/portal-navbar.tsx", "utf8"), /getAccountDisplayName\(accountProfile, user\)/);
   assert.match(readFileSync("src/features/student/dashboard/components/dashboard-welcome.tsx", "utf8"), /getAccountDisplayName\(profile, user\)/);
 });
+
+test("AI provider name has separate required, max-length and unique messages", () => {
+  for (const messages of [arMessages, enMessages]) {
+    const v = messages.adminAiProviders.validation;
+    assert.equal(new Set([v.label_required, v.label_max, v.label_unique]).size, 3);
+  }
+  assert.equal(arMessages.adminAiProviders.validation.label_required, "الاسم مطلوب.");
+  assert.match(arMessages.adminAiProviders.validation.label_max, /255/);
+  assert.doesNotMatch(arMessages.adminAiProviders.validation.label_required, /255|فريد/);
+  const source = readFileSync("src/features/admin/ai-providers/form.tsx", "utf8");
+  assert.match(source, /"required"/);
+  assert.match(source, /validation\.label_\$\{labelReason\}/);
+});
