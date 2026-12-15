@@ -438,6 +438,10 @@ export function mapBackendApplicationToWorkflowApplication(
     faculty = app.faculty.trim();
   } else if (typeof app.faculty_name === "string" && app.faculty_name.trim()) {
     faculty = app.faculty_name.trim();
+  } else if (typeof app.faculty_name_ar === "string" && app.faculty_name_ar.trim()) {
+    faculty = app.faculty_name_ar.trim();
+  } else if (typeof app.faculty_name_en === "string" && app.faculty_name_en.trim()) {
+    faculty = app.faculty_name_en.trim();
   } else if (app.faculty && typeof app.faculty === "object") {
     const f = app.faculty as Record<string, unknown>;
     if (typeof f.name_ar === "string" && f.name_ar.trim()) faculty = f.name_ar.trim();

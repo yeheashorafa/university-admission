@@ -4784,3 +4784,35 @@ test("student notifications: the status filter and counter match the API type ap
   const counts = [...html.matchAll(/text-3xl[^>]*>(\d+)</g)].map((m) => m[1]);
   assert.deepEqual(counts, ["3", "3", "1", "2"], "total, unread, documents and status updates (two application_status)");
 });
+
+test("employee lists show the applicant name, national id and average from the list response", () => {
+  const row = {
+    id: 5, application_number: "APP-5", status: "under_review", user: { name: "سارة أحمد" },
+    national_id: "401234567", average: "91.25", faculty_name_ar: "كلية الآداب", faculty_name_en: "Arts",
+    program: { name_ar: "اللغة العربية", name_en: "Arabic" },
+  };
+  const mapped = mapBackendApplicationToWorkflowApplication(row);
+  assert.equal(mapped.studentName, "سارة أحمد");
+  assert.equal(mapped.nationalId, "401234567");
+  assert.equal(mapped.average, "91.25%");
+  assert.equal(mapped.faculty, "كلية الآداب");
+
+  // A student with no record: the API sends null, and only then is the dash shown.
+  const empty = mapBackendApplicationToWorkflowApplication({ ...row, national_id: null, average: null });
+  assert.equal(empty.nationalId, "—");
+  assert.equal(empty.average, "—");
+  assert.equal(empty.studentName, "سارة أحمد");
+
+  for (const file of [
+    "src/features/admin/applications/components/applications-workflow-table.tsx",
+    "src/features/admin/manual-review/components/manual-review-workflow-queue.tsx",
+  ]) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /["'`]—["'`]/, `${file} has no hardcoded dash`);
+    assert.match(source, /application\.studentName/);
+    assert.match(source, /application\.nationalId/);
+    assert.match(source, /application\.average/);
+  }
+  const page = readFileSync("src/features/admin/manual-review/page.tsx", "utf8");
+  assert.match(page, /mapBackendApplicationToWorkflowApplication/);
+});
