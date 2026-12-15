@@ -118,7 +118,7 @@ export function LoginForm() {
               }}
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
-              placeholder="email address"
+              placeholder={t("emailPlaceholder")}
               className="h-12 w-full rounded-[16px] border border-input bg-card px-4 ps-10 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -160,7 +160,7 @@ export function LoginForm() {
               }}
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? "password-error" : undefined}
-              placeholder="Enter your password"
+              placeholder={t("passwordPlaceholder")}
               className="h-12 w-full rounded-[16px] border border-input bg-card px-4 pe-11 ps-10 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
             />
 

@@ -4430,3 +4430,21 @@ test("forgot-password uses an email-only message and marks the field invalid", (
   assert.match(source, /noValidate/);
   assert.match(readFileSync("src/features/auth/login/components/login-form.tsx", "utf8"), /emailPasswordRequired/);
 });
+
+test("auth form placeholders come from translations in both locales", () => {
+  for (const key of ["emailPlaceholder", "passwordPlaceholder", "registerFullNamePlaceholder"] as const) {
+    assert.ok(arMessages.auth[key] && enMessages.auth[key]);
+  }
+  assert.doesNotMatch(arMessages.auth.emailPlaceholder + arMessages.auth.passwordPlaceholder, /[A-Za-z]/);
+  const login = readFileSync("src/features/auth/login/components/login-form.tsx", "utf8");
+  assert.match(login, /placeholder=\{t\("emailPlaceholder"\)\}/);
+  assert.match(login, /placeholder=\{t\("passwordPlaceholder"\)\}/);
+  assert.doesNotMatch(login, /placeholder="(email address|Enter your password)"/);
+  for (const file of [
+    "src/features/auth/login/components/login-form.tsx",
+    "src/features/auth/register/components/register-form.tsx",
+    "src/features/auth/forgot-password/components/forgot-password-form.tsx",
+  ]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /placeholder="[A-Za-z][A-Za-z ]*"/, `${file} has a hardcoded English placeholder`);
+  }
+});

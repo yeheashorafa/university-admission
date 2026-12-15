@@ -217,7 +217,7 @@ export function RegisterForm() {
                 setFullName(event.target.value);
                 clearFieldError("fullName");
               }}
-              placeholder="Ahmed Mohammad Hassan"
+              placeholder={t("registerFullNamePlaceholder")}
               className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
                 fieldErrors.fullName
                   ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
