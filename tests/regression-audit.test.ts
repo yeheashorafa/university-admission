@@ -4539,3 +4539,14 @@ test("every admin dialog uses the shared Modal that handles Escape, focus trappi
     assert.doesNotMatch(source, /fixed inset-0 z-(50|\[100\]|\[120\]) flex[^"]*"[^>]*>\s*<section/, `${file} still hand-rolls its overlay`);
   }
 });
+
+test("required-field errors use the unified message instead of raw or short English text", () => {
+  assert.equal(arMessages.admin.formValidation.required, "هذا الحقل مطلوب.");
+  const branch = readFileSync("src/features/admin/branches/components/admin-branch-form-modal.tsx", "utf8");
+  assert.doesNotMatch(branch, /"Required"/);
+  assert.doesNotMatch(branch, /errors\.name_(ar|en)\.message/);
+  assert.match(branch, /tValidation\("required"\)/);
+  // The short "مطلوب" next to the description is the "required document" checkbox label, not an error.
+  assert.equal(arMessages.admin.documentTypes.form.isRequired, "مطلوب");
+  assert.doesNotMatch(readFileSync("src/features/admin/document-types/components/document-type-form-modal.tsx", "utf8"), /documentTypes\.form\.isRequired.*(error|FieldError)/);
+});

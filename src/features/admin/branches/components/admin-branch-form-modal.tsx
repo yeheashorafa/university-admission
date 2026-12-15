@@ -20,8 +20,8 @@ type Props = {
 };
 
 const formSchema = z.object({
-  name_ar: z.string().min(1, "Required"),
-  name_en: z.string().min(1, "Required"),
+  name_ar: z.string().trim().min(1, "required"),
+  name_en: z.string().trim().min(1, "required"),
   code: z.string().optional(),
   is_active: z.boolean(),
 });
@@ -30,6 +30,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
   const t = useTranslations("admin.branches");
+  const tValidation = useTranslations("admin.formValidation");
   const isEditing = !!branch;
 
   const createMutation = useCreateAdminBranchMutation();
@@ -121,7 +122,7 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
               {...register("name_ar")}
               className="h-11 w-full rounded-lg border border-border bg-background px-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
-            {errors.name_ar && <p className="text-xs text-destructive">{errors.name_ar.message}</p>}
+            {errors.name_ar && <p className="text-xs text-destructive">{tValidation("required")}</p>}
           </label>
 
           <label className="space-y-2 block">
@@ -130,7 +131,7 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
               {...register("name_en")}
               className="h-11 w-full rounded-lg border border-border bg-background px-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
-            {errors.name_en && <p className="text-xs text-destructive">{errors.name_en.message}</p>}
+            {errors.name_en && <p className="text-xs text-destructive">{tValidation("required")}</p>}
           </label>
 
           <label className="space-y-2 block">
