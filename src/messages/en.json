@@ -2207,8 +2207,6 @@
       "fall2025": "Fall 2025 Admission",
       "faculty": "Faculty",
       "allFaculties": "All Faculties",
-      "from": "From",
-      "to": "To",
       "allCycles": "All cycles",
       "applyFilters": "Apply Filters",
       "stats": {
@@ -2283,10 +2281,9 @@
       },
       "scope": {
         "report": "Applications created in {period}, drafts included",
-        "all": "All applications in every admission cycle, drafts included; the date filter does not apply",
+        "all": "All applications in every admission cycle, drafts included",
         "decisions": "From accept and reject decisions in {period}"
-      },
-      "dateFormat": "day/month/year"
+      }
     },
     "roles": {
       "student": "Student",
@@ -3648,7 +3645,6 @@
     },
     "states": {
       "noPendingForApplication": "No pending documents for this application",
-      "reportsInvalidRange": "End date must not be before start date",
       "common": {
         "errorTitle": "Error",
         "processing": "Processing...",

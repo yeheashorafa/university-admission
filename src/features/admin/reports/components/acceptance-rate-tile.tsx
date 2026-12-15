@@ -55,11 +55,12 @@ export function useAcceptanceRateExport(audience: "admin" | "admissionDean", ran
 
 export function AcceptanceRateTile({
   audience,
-  range,
+  range = {},
   report,
 }: {
   audience: "admin" | "admissionDean";
-  range: ReportDateRange;
+  /** Omitted for the default period (the last 30 days). */
+  range?: ReportDateRange;
   /** `undefined` while loading, `null` when the request failed. */
   report?: AcceptanceRateReport | null;
 }) {

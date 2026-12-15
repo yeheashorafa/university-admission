@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { DataState } from "@/components/common/data-state";
 import { DashboardSkeleton } from "@/components/common/loading/dashboard-skeleton";
 import { useTranslations } from "next-intl";
@@ -18,17 +18,14 @@ import { ApplicationStatusReport } from "./components/application-status-report"
 import { AiAlertsReport } from "./components/ai-alerts-report";
 import { FacultyReportTable } from "./components/faculty-report-table";
 import { ProgramReportTable } from "./components/program-report-table";
-import { reportPeriod } from "@/services/admin-reports.service";
 import { buildAdminReportsAnalytics } from "./utils/admin-reports-analytics";
 
 export function AdminReportsPage() {
-  const [range, setRange] = useState<{ from?: string; to?: string }>({});
-
   const { data: apiApps } = useAdminApplicationsQuery();
   const t = useTranslations("common.dataState");
   const scopeT = useTranslations("admin.reports.scope");
   const periodT = useTranslations("admin.reports.period");
-  const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(range);
+  const { data: reports, isPending, isError, refetch } = useAdminReportsQuery();
 
   const applications: WorkflowApplication[] = useMemo(() => {
     const list = Array.isArray(apiApps) ? apiApps : [];
@@ -45,9 +42,8 @@ export function AdminReportsPage() {
     });
   }, [applications, reports]);
 
-  const period = reportPeriod(range);
   const allScope = scopeT("all");
-  const reportScope = scopeT("report", { period: periodT(period.key, period.values) });
+  const reportScope = scopeT("report", { period: periodT("last30") });
   // Without the status report the four status counts fall back to the applications list, which has no date range.
   const statusScope = reports?.byStatus ? reportScope : allScope;
 
@@ -56,8 +52,8 @@ export function AdminReportsPage() {
       <div className="flex flex-col gap-8">
         <ReportsHeader />
         
-        <ReportsFilterBar onApply={setRange} />
-        <AcceptanceRateTile audience="admin" range={range} report={reports?.acceptanceRate} />
+        <ReportsFilterBar />
+        <AcceptanceRateTile audience="admin" report={reports?.acceptanceRate} />
         
         <DataState
           isLoading={isPending}

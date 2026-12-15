@@ -3037,27 +3037,16 @@ test("comment edit and delete buttons are shown only for the current employee's 
   assert.equal((html.match(/Delete<\/button>/g) ?? []).length, 1, "one delete button (own comment only)");
 });
 
-test("reports filter bar rejects an inverted date range before submitting and keeps valid ranges", async () => {
-  const { ReportsFilterBar, isInvertedDateRange } = await import("../src/features/admin/reports/components/reports-filter-bar");
-  assert.equal(isInvertedDateRange("2026-12-11", "2026-01-01"), true, "end before start is rejected");
-  assert.equal(isInvertedDateRange("2026-01-01", "2026-12-11"), false);
-  assert.equal(isInvertedDateRange("2026-05-05", "2026-05-05"), false, "same day is valid");
-  assert.equal(isInvertedDateRange("2026-05-05", ""), false, "open-ended range is valid");
-  assert.equal(isInvertedDateRange("", "2026-05-05"), false);
-  assert.equal(isInvertedDateRange(undefined, undefined), false, "empty range is valid");
-
-  const source = readFileSync(new URL("../src/features/admin/reports/components/reports-filter-bar.tsx", import.meta.url), "utf8");
-  const handler = source.slice(source.indexOf("function handleApply"), source.indexOf("return (", source.indexOf("function handleApply")));
-  assert.ok(handler.indexOf("isInvertedDateRange") !== -1 && handler.indexOf("isInvertedDateRange") < handler.indexOf("onApply"), "the range check runs before onApply");
-  assert.match(handler.slice(0, handler.indexOf("onApply")), /return;/, "an inverted range returns without calling onApply");
-
+test("reports filter bar no longer has date inputs or a date-range check, and keeps the cycle and faculty selects", async () => {
+  const filterBar = await import("../src/features/admin/reports/components/reports-filter-bar");
+  assert.equal("isInvertedDateRange" in filterBar, false, "the date-range check is gone with the date inputs");
   for (const locale of ["en", "ar"] as const) {
     const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
-    const text = messages.admin.states.reportsInvalidRange;
-    assert.ok(text && text.length > 0, `${locale}: reportsInvalidRange exists`);
-    const html = renderWithProviders(React.createElement(ReportsFilterBar, { onApply: () => {} }), { locale });
-    assert.doesNotMatch(html, /role="alert"/, `${locale}: no error before applying`);
-    assert.ok(!html.includes(text), `${locale}: message hidden until the range is inverted`);
+    assert.equal("reportsInvalidRange" in messages.admin.states, false, `${locale}: the inverted-range message is removed`);
+    const html = renderWithProviders(React.createElement(filterBar.ReportsFilterBar, {}), { locale });
+    assert.doesNotMatch(html, /type="date"|id="from-date"|id="to-date"|role="alert"/, `${locale}: no date inputs`);
+    assert.match(html, /id="cycle"/, `${locale}: cycle select kept`);
+    assert.match(html, /id="faculty"/, `${locale}: faculty select kept`);
   }
 });
 
@@ -3509,16 +3498,24 @@ test("dashboard and reports state the scope under each number without changing t
   }
 });
 
-test("reports date filters follow the active language and still send YYYY-MM-DD", async () => {
-  const { ReportsFilterBar } = await import("../src/features/admin/reports/components/reports-filter-bar");
-  for (const [locale, hint] of [["ar", "يوم/شهر/سنة"], ["en", "day/month/year"]] as const) {
-    const html = renderWithProviders(React.createElement(ReportsFilterBar, { onApply: () => {} }), { locale });
-    assert.equal((html.match(new RegExp(`type="date" lang="${locale}"`, "g")) ?? []).length, 2);
-    assert.equal(html.split(hint).length - 1, 2);
+test("admin reports page has no date range: it renders no date fields and sends no from/to", async () => {
+  const page = readFileSync("src/features/admin/reports/page.tsx", "utf8");
+  assert.doesNotMatch(page, /setRange|useState|reportPeriod|from:|to:/, "the page keeps no date range state");
+  assert.match(page, /useAdminReportsQuery\(\)/, "reports are requested without a range");
+  assert.match(page, /<AcceptanceRateTile audience="admin" report=/, "the acceptance tile gets no range");
+  assert.match(page, /periodT\("last30"\)/, "the scope text names the period the backend actually applies");
+  const filterBar = readFileSync("src/features/admin/reports/components/reports-filter-bar.tsx", "utf8");
+  assert.doesNotMatch(filterBar, /type="date"|fromDate|toDate|dateOnly|initialRange/);
+  assert.equal(existsSync("src/features/admin/dean-reports/report-range.ts"), false, "report-range.ts stays deleted");
+  for (const messages of [arMessages, enMessages]) {
+    assert.doesNotMatch(messages.admin.reports.scope.all, /فلتر التاريخ|date filter/);
+    assert.equal("dateFormat" in messages.admin.reports, false);
   }
-  const source = readFileSync(new URL("../src/features/admin/reports/components/reports-filter-bar.tsx", import.meta.url), "utf8");
-  assert.match(source, /from: fromDate \? fromDate : undefined,\s+to: toDate \? toDate : undefined,/);
-  assert.match(source, /format\.dateTime\(new Date\(`\$\{value\}T00:00:00Z`\)/);
+  // With no range the query string stays empty, so the backend applies its default period.
+  const { getAdminReportByStatus } = await import("../src/services/admin-reports.service");
+  assert.equal(typeof getAdminReportByStatus, "function");
+  const service = readFileSync("src/services/admin-reports.service.ts", "utf8");
+  assert.match(service, /if \(range\?\.from\) params\.from = range\.from;/);
 });
 
 test("secondary school records: graduation years are listed without any admission cycle", async () => {
