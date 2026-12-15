@@ -22,7 +22,6 @@ import { ProgramReportTable } from "./components/program-report-table";
 import { buildAdminReportsAnalytics } from "./utils/admin-reports-analytics";
 
 export function AdminReportsPage() {
-  const { data: apiApps } = useAdminApplicationsQuery();
   const t = useTranslations("common.dataState");
   const scopeT = useTranslations("admin.reports.scope");
   const periodT = useTranslations("admin.reports.period");
@@ -35,6 +34,11 @@ export function AdminReportsPage() {
     ...(cycleId === "all" ? {} : { cycleId }),
     ...(facultyId === "all" ? {} : { facultyId }),
   };
+  // The AI figures come from the applications list, so it gets the same filters as the reports.
+  const { data: apiApps } = useAdminApplicationsQuery({
+    ...(cycleId === "all" ? {} : { cycle_id: cycleId }),
+    ...(facultyId === "all" ? {} : { faculty_id: facultyId }),
+  });
   const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(
     Object.keys(filters).length ? filters : undefined
   );
@@ -64,7 +68,8 @@ export function AdminReportsPage() {
     });
   }, [applications, reports]);
 
-  const allScope = scopeT("all");
+  const selection = [cycleLabel, facultyLabel].filter(Boolean).join(" · ");
+  const allScope = selection ? scopeT("allFiltered", { selection }) : scopeT("all");
   const reportScope = scopeT("report", {
     period: [cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT("all"), facultyLabel].filter(Boolean).join(" · "),
   });

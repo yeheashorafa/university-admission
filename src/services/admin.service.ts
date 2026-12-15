@@ -25,6 +25,10 @@ export type AdminApplication = {
 export type AdminApplicationListParams = PageParams & {
   status?: string;
   search?: string;
+  /** Only applications of this faculty, matched through the program. */
+  faculty_id?: string | number;
+  /** Only applications of this admission cycle. */
+  cycle_id?: string | number;
 };
 
 export async function getAdminApplicationsPage(

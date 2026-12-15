@@ -4711,3 +4711,17 @@ test("the API client sends the page language, and API error messages are shown a
   const apiError = readFileSync("src/lib/api/api-error.ts", "utf8");
   assert.match(apiError, /responseData\?\.message \|\|/, "the server message wins over the axios default");
 });
+
+test("reports: the AI figures use the applications list filtered by the chosen faculty and cycle", () => {
+  const page = readFileSync("src/features/admin/reports/page.tsx", "utf8");
+  assert.doesNotMatch(page, /useAdminApplicationsQuery\(\)/, "the full unfiltered list is not requested");
+  assert.match(page, /useAdminApplicationsQuery\(\{[\s\S]*cycle_id: cycleId[\s\S]*faculty_id: facultyId/, "cycle_id and faculty_id are passed");
+  assert.match(page, /cycleId === "all" \? \{\}/, "an unselected filter sends nothing");
+  assert.match(page, /scopeT\("allFiltered", \{ selection \}\)/, "the scope names the selection");
+  assert.match(readFileSync("src/hooks/queries/use-admin-queries.ts", "utf8"), /faculty_id\?: string \| number;\s*cycle_id\?:/);
+  for (const messages of [arMessages, enMessages] as (typeof enMessages)[]) {
+    const scope = messages.admin.reports.scope;
+    assert.match(scope.allFiltered, /\{selection\}/);
+    assert.doesNotMatch(scope.allFiltered, /كل دورات|every admission cycle/, "the filtered text does not claim every cycle");
+  }
+});

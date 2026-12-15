@@ -41,6 +41,8 @@ import { useCurrentAuth } from "@/hooks/use-current-auth";
 type AdminApplicationsParams = {
   status?: AdminApplicationStatus;
   search?: string;
+  faculty_id?: string | number;
+  cycle_id?: string | number;
 };
 
 export function useStaffQueryGuard(allowedRoles: string[], extraCondition: boolean = true) {
