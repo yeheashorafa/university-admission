@@ -12,7 +12,7 @@ export function NotificationsStats() {
   const total = notifications?.length ?? 0;
   const unread = notifications?.filter((n) => !n.read_at && !n.readAt).length ?? 0;
   const documentCount = notifications?.filter((n) => n.type === "document").length ?? 0;
-  const statusCount = notifications?.filter((n) => n.type === "admission" || n.type === "status").length ?? 0;
+  const statusCount = notifications?.filter((n) => n.type === "admission" || n.type === "application_status").length ?? 0;
 
   const stats = [
     { key: "total", label: messagesT("admin.notifications.stats.totalCount"), value: total, icon: Bell },

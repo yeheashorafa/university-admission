@@ -4347,6 +4347,7 @@ test("employee dashboard subtitle: the employee reviews, it promises no decision
   }
 });
 
+import { NotificationsStats } from "../src/features/notifications/components/notifications-stats";
 import { ProfileCompletionCard } from "../src/features/student/dashboard/components/profile-completion-card";
 import { STUDENT_TITLE_KEYS } from "../src/features/notifications/data/student-notification-title";
 
@@ -4763,4 +4764,23 @@ test("student applications: the average and faculty from the API are shown by la
   const none = render([adaptBackendApplication({ id: 2, status: "submitted" })], "ar");
   assert.ok(none.includes(arMessages.profile.academicSummaryCard.div2));
   assert.doesNotMatch(readFileSync("src/features/applications/page.tsx", "utf8"), /average: messagesT\("profile\.academicSummaryCard\.div2"\),/);
+});
+
+test("student notifications: the status filter and counter match the API type application_status", () => {
+  const read = (file: string) => readFileSync(`src/features/notifications/components/${file}`, "utf8");
+  assert.match(read("notifications-toolbar.tsx"), /<option value="application_status">/);
+  assert.doesNotMatch(read("notifications-toolbar.tsx"), /<option value="status">/);
+  assert.match(read("notifications-stats.tsx"), /n\.type === "application_status"/);
+  assert.doesNotMatch(read("notifications-stats.tsx"), /n\.type === "status"/);
+  assert.match(read("notification-card.tsx"), /application_status: \{/);
+  assert.match(readFileSync("src/services/notifications.service.ts", "utf8"), /\| "application_status"/);
+
+  const items = [
+    { id: 1, type: "application_status", message: "m1", read_at: null },
+    { id: 2, type: "document", message: "m2", read_at: null },
+    { id: 3, type: "application_status", message: "m3", read_at: null },
+  ];
+  const html = studentStrict(React.createElement(NotificationsStats), queryKeys.notifications.myNotifications(undefined), items);
+  const counts = [...html.matchAll(/text-3xl[^>]*>(\d+)</g)].map((m) => m[1]);
+  assert.deepEqual(counts, ["3", "3", "1", "2"], "total, unread, documents and status updates (two application_status)");
 });

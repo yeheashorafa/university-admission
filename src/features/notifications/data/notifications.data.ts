@@ -1,6 +1,6 @@
 export type StudentNotificationType =
   | "document"
-  | "status"
+  | "application_status"
   | "admission"
   | "general";
 
@@ -23,7 +23,7 @@ export const studentNotificationsMock: StudentNotification[] = [
     title: "Application Submitted Successfully",
     message:
       "Your admission application (APP-2026-8001) has been received and queued for processing.",
-    type: "status",
+    type: "application_status",
     status: "read",
     time: "Today, 08:30 AM",
     actionLabel: "Track Status",

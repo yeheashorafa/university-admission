@@ -3,7 +3,7 @@ import { ENDPOINTS } from "@/lib/api/endpoints";
 
 export type NotificationType =
   | "document"
-  | "status"
+  | "application_status"
   | "admission"
   | "general";
 
@@ -24,7 +24,7 @@ export function getNotificationTitle(item: NotificationItem, isAr: boolean = tru
   switch (item.type) {
     case "document":
       return isAr ? "تنبيه مستندات" : "Document Alert";
-    case "status":
+    case "application_status":
       return isAr ? "تحديث حالة الطلب" : "Status Update";
     case "admission":
       return isAr ? "إشعار قبول" : "Admission Alert";
