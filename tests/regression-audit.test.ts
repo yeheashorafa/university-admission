@@ -4550,3 +4550,14 @@ test("required-field errors use the unified message instead of raw or short Engl
   assert.equal(arMessages.admin.documentTypes.form.isRequired, "مطلوب");
   assert.doesNotMatch(readFileSync("src/features/admin/document-types/components/document-type-form-modal.tsx", "utf8"), /documentTypes\.form\.isRequired.*(error|FieldError)/);
 });
+
+test("password mismatch in the user dialog shows a translated message under the confirm field, not an alert", () => {
+  const source = readFileSync("src/features/admin/users/components/user-form-modal.tsx", "utf8");
+  assert.doesNotMatch(source, /\balert\(/);
+  assert.match(source, /passwordMismatch/);
+  assert.match(source, /aria-invalid=\{Boolean\(errors\.passwordConfirmation\) \|\| mismatch\}/);
+  assert.match(source, /name="passwordConfirmation"[\s\S]{0,200}tValidation\("passwordMismatch"\)/);
+  assert.equal(arMessages.admin.formValidation.passwordMismatch, "كلمتا المرور غير متطابقتين.");
+  assert.equal(enMessages.admin.formValidation.passwordMismatch, "The passwords do not match.");
+  assert.doesNotMatch(arMessages.admin.formValidation.passwordMismatch, /[A-Za-z]/);
+});
