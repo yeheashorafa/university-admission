@@ -134,6 +134,11 @@ apiClient.interceptors.request.use(
       config.timeout = PUBLIC_REQUEST_TIMEOUT_MS;
     }
     if (typeof window !== "undefined") {
+      // The API words some messages in the language of the page the user is on.
+      const pageLocale = window.location.pathname.split("/").filter(Boolean)[0];
+      if (pageLocale === "ar" || pageLocale === "en") {
+        config.headers["Accept-Language"] = pageLocale;
+      }
       const token = getAccessToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
