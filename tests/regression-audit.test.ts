@@ -4743,3 +4743,24 @@ test("reports: the AI figures use the applications list filtered by the chosen f
     assert.doesNotMatch(scope.allFiltered, /كل دورات|every admission cycle/, "the filtered text does not claim every cycle");
   }
 });
+
+test("student applications: the average and faculty from the API are shown by language, and missing ones stay 'not available'", async () => {
+  const { adaptBackendApplication } = await import("../src/lib/adapters/application-adapter");
+  const raw = { id: 1, status: "submitted", average: "87.50", faculty_name_ar: "كلية الآداب", faculty_name_en: "Arts" };
+  const adapted = adaptBackendApplication(raw);
+  assert.equal(adapted.average, 87.5);
+  assert.equal(adapted.facultyNameAr, "كلية الآداب");
+  assert.equal(adapted.facultyNameEn, "Arts");
+  assert.equal(adaptBackendApplication({ id: 2, status: "submitted", average: null }).average, undefined);
+  assert.equal(adaptBackendApplication({ id: 3, status: "submitted" }).average, undefined);
+
+  const render = (apps: unknown[], locale: "ar" | "en") =>
+    renderStudent(React.createElement(StudentApplicationsPage), (qc) => qc.setQueryData(queryKeys.student.applications, apps), consentAuth, locale);
+  const ar = render([adapted], "ar");
+  assert.ok(ar.includes("كلية الآداب") && ar.includes("87.5"));
+  const en = render([adapted], "en");
+  assert.ok(en.includes("Arts") && !en.includes("كلية الآداب") && en.includes("87.5"));
+  const none = render([adaptBackendApplication({ id: 2, status: "submitted" })], "ar");
+  assert.ok(none.includes(arMessages.profile.academicSummaryCard.div2));
+  assert.doesNotMatch(readFileSync("src/features/applications/page.tsx", "utf8"), /average: messagesT\("profile\.academicSummaryCard\.div2"\),/);
+});

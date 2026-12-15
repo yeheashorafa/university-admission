@@ -15,6 +15,10 @@ export type BackendApplicationRaw = {
   applicationTypeId?: string | number;
   program_id?: string | number;
   programId?: string | number;
+  /** Secondary school average, sent when the endpoint loaded the student's record. */
+  average?: number | string | null;
+  faculty_name_ar?: string | null;
+  faculty_name_en?: string | null;
   submitted_at?: string;
   submittedAt?: string;
   created_at?: string;
@@ -111,6 +115,10 @@ export type StudentApplicationDetail = {
   programId?: string | number;
   programName?: string;
   facultyName?: string;
+  facultyNameAr?: string;
+  facultyNameEn?: string;
+  /** Secondary school average; undefined when the response has none. */
+  average?: number;
   submittedAt?: string;
   createdAt?: string;
   rejectionReason?: string;
@@ -176,6 +184,11 @@ export function adaptBackendApplication(
       : faculty.name_en || faculty.name_ar || faculty.name
     : undefined;
 
+  const facultyNameAr = raw.faculty_name_ar ?? faculty?.name_ar;
+  const facultyNameEn = raw.faculty_name_en ?? faculty?.name_en;
+  const parsedAverage = raw.average === null || raw.average === undefined || raw.average === "" ? NaN : Number(raw.average);
+  const average = Number.isFinite(parsedAverage) ? parsedAverage : undefined;
+
   const preferencesMapped = (raw.preferences || []).map((pref, idx) => ({
     programId: pref.program_id ?? pref.programId ?? pref.id ?? "",
     programName: pref.program
@@ -215,7 +228,10 @@ export function adaptBackendApplication(
     applicationTypeId: raw.application_type_id ?? raw.applicationTypeId,
     programId: raw.program_id ?? raw.programId ?? prog?.id,
     programName,
-    facultyName,
+    facultyName: facultyName ?? (locale === "ar" ? facultyNameAr || facultyNameEn : facultyNameEn || facultyNameAr),
+    facultyNameAr: facultyNameAr || undefined,
+    facultyNameEn: facultyNameEn || undefined,
+    average,
     submittedAt: raw.submitted_at ?? raw.submittedAt,
     createdAt: raw.created_at ?? raw.createdAt,
     rejectionReason: raw.decision_reason ?? raw.rejectionReason,

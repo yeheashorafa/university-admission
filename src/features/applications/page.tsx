@@ -52,8 +52,13 @@ export function StudentApplicationsPage() {
     id: String(app.id),
     applicationNo: app.applicationNo || String(app.id),
     selectedProgram: app.programName || (messagesT("profile.academicSummaryCard.div2")),
-    faculty: app.facultyName || (messagesT("profile.academicSummaryCard.div2")),
-    average: messagesT("profile.academicSummaryCard.div2"),
+    faculty:
+      (isAr ? app.facultyNameAr || app.facultyNameEn : app.facultyNameEn || app.facultyNameAr) ||
+      app.facultyName ||
+      (messagesT("profile.academicSummaryCard.div2")),
+    average: app.average !== undefined
+      ? `${app.average.toLocaleString(isAr ? "ar" : "en", { maximumFractionDigits: 2 })}%`
+      : messagesT("profile.academicSummaryCard.div2"),
     currentStatus: app.status || "draft",
     createdAt: app.createdAt || app.submittedAt || new Date().toISOString().split("T")[0],
     statusConfig: getStatusConfig(app.status),
