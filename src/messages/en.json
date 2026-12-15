@@ -1635,6 +1635,18 @@
     "profileCompletionDescription": "Please complete your personal profile and upload the required documents to speed up the admission review process.",
     "completeProfile": "Complete Profile",
     "profileCompleteMessage": "Your profile is complete. Nothing else is needed.",
+    "missingItems": {
+      "personal_info_first_name_ar": "First name in Arabic",
+      "personal_info_father_name_ar": "Father's name in Arabic",
+      "personal_info_grandfather_name_ar": "Grandfather's name in Arabic",
+      "personal_info_family_name_ar": "Family name in Arabic",
+      "personal_info_gender": "Gender",
+      "personal_info_nationality": "Nationality",
+      "personal_info_identity": "National ID or passport number",
+      "secondary_school_record": "Secondary school record",
+      "document": "Required document: {name}",
+      "other": "Missing information: {name}"
+    },
     "startNewApplication": "Start New Application",
     "studentRole": "Applicant Student",
     "currentApplicationTitle": "Bachelor Admission Application",

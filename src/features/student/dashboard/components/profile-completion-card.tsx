@@ -5,24 +5,47 @@ import { useLocale, useTranslations } from "next-intl";
 import { FileUp, UserCircle2 } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
-import { useMyDocumentsQuery } from "@/hooks/queries/use-documents-queries";
+import { useStudentDashboardQuery } from "@/hooks/queries/use-application-queries";
+
+type Translate = (key: string, values?: Record<string, string>) => string;
+
+/** Text for one `missing_items` entry: `personal_info.<field>`, `secondary_school_record` or `document:<type>`. */
+function missingItemLabel(item: string, t: Translate): string {
+  if (item.startsWith("document:")) {
+    return t("missingItems.document", { name: item.slice("document:".length).replaceAll("_", " ") });
+  }
+  const key = item.replace(".", "_");
+  return MISSING_ITEM_KEYS.has(key) ? t(`missingItems.${key}`) : t("missingItems.other", { name: item });
+}
+
+export const MISSING_ITEM_KEYS = new Set([
+  "personal_info_first_name_ar",
+  "personal_info_father_name_ar",
+  "personal_info_grandfather_name_ar",
+  "personal_info_family_name_ar",
+  "personal_info_gender",
+  "personal_info_nationality",
+  "personal_info_identity",
+  "secondary_school_record",
+]);
 
 export function ProfileCompletionCard() {
   const locale = useLocale();
   const t = useTranslations("dashboard");
 
   const { data: applications } = useStudentApplicationsQuery();
-  const { data: documents } = useMyDocumentsQuery();
+  const { data: dashboard } = useStudentDashboardQuery();
 
   const activeApp = applications?.[0];
   const isAccepted = activeApp?.status === "accepted";
 
-  if (!isAccepted) {
+  // The percentage comes from the API; without it there is nothing honest to show.
+  if (!isAccepted || dashboard?.profileCompletion == null) {
     return null;
   }
 
-  const docCount = documents?.length || 0;
-  const completionPercent = Math.min(100, Math.round((docCount / 3) * 100));
+  const completionPercent = Math.min(100, Math.max(0, Math.round(dashboard.profileCompletion)));
+  const missingItems = dashboard.missingItems;
 
   return (
     <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
@@ -46,9 +69,17 @@ export function ProfileCompletionCard() {
 
       {completionPercent < 100 ? (
         <>
-          <p className="mb-6 leading-7 text-muted-foreground">
+          <p className="mb-4 leading-7 text-muted-foreground">
             {t("profileCompletionDescription")}
           </p>
+
+          {missingItems.length > 0 && (
+            <ul className="mb-6 list-disc space-y-1 ps-6 text-sm text-foreground">
+              {missingItems.map((item) => (
+                <li key={item}>{missingItemLabel(item, t)}</li>
+              ))}
+            </ul>
+          )}
 
           <Link
             href={withLocale(locale, routes.documents)}

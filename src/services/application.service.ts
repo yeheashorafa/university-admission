@@ -40,6 +40,10 @@ export type StudentDashboardStats = {
   documentsCount: number;
   verifiedDocumentsCount: number;
   notificationsCount: number;
+  /** Percent (0-100) from the API, or null when the response has none. */
+  profileCompletion: number | null;
+  /** Items the student still has to provide, as the API names them. */
+  missingItems: string[];
 };
 
 export async function getStudentDashboard(): Promise<StudentDashboardStats> {
@@ -61,6 +65,10 @@ export async function getStudentDashboard(): Promise<StudentDashboardStats> {
     documentsCount: Number(stats?.total_documents ?? raw?.documentsCount ?? 0),
     verifiedDocumentsCount: Number(stats?.verified_documents ?? raw?.verifiedDocumentsCount ?? 0),
     notificationsCount: Number(stats?.notifications_count ?? raw?.notificationsCount ?? 0),
+    profileCompletion: typeof raw?.profile_completion === "number" ? raw.profile_completion : null,
+    missingItems: Array.isArray(raw?.missing_items)
+      ? raw.missing_items.filter((item): item is string => typeof item === "string")
+      : [],
   };
 }
 

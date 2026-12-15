@@ -1635,6 +1635,18 @@
     "profileCompletionDescription": "يرجى إكمال بيانات ملفك الشخصي ورفع المستندات المطلوبة لتسريع عملية مراجعة طلب القبول.",
     "completeProfile": "استكمال الملف الشخصي",
     "profileCompleteMessage": "اكتمل ملفك، لا يوجد ما تحتاج إلى استكماله.",
+    "missingItems": {
+      "personal_info_first_name_ar": "الاسم الأول بالعربية",
+      "personal_info_father_name_ar": "اسم الأب بالعربية",
+      "personal_info_grandfather_name_ar": "اسم الجد بالعربية",
+      "personal_info_family_name_ar": "اسم العائلة بالعربية",
+      "personal_info_gender": "الجنس",
+      "personal_info_nationality": "الجنسية",
+      "personal_info_identity": "رقم الهوية أو رقم جواز السفر",
+      "secondary_school_record": "بيانات الثانوية العامة",
+      "document": "المستند المطلوب: {name}",
+      "other": "بيانات ناقصة: {name}"
+    },
     "startNewApplication": "بدء طلب جديد",
     "studentRole": "طالب متقدم",
     "currentApplicationTitle": "طلب الالتحاق ببرنامج البكالوريوس",

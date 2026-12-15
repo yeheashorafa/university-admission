@@ -4353,23 +4353,41 @@ import { STUDENT_TITLE_KEYS } from "../src/features/notifications/data/student-n
 const studentStrict = (el: React.ReactElement, key: readonly unknown[], data: unknown, extra?: (qc: QueryClient) => void) =>
   renderStudent(el, (qc) => { qc.setQueryData(key, data); extra?.(qc); }, consentAuth, "ar");
 
-test("profile completion: the prompt and button disappear at 100%", () => {
-  const render = (documents: number) =>
+test("profile completion: reads profile_completion from the API, lists missing items, hides them at 100%", () => {
+  const render = (dashboard: Record<string, unknown> | null, documents = 0) =>
     studentStrict(
       React.createElement(ProfileCompletionCard),
       queryKeys.student.applications,
       [{ id: 1, status: "accepted" }],
-      (qc) => qc.setQueryData(queryKeys.documents.myDocuments, Array.from({ length: documents }, (_, i) => ({ id: i }))),
+      (qc) => {
+        qc.setQueryData(queryKeys.documents.myDocuments, Array.from({ length: documents }, (_, i) => ({ id: i })));
+        if (dashboard) qc.setQueryData(queryKeys.student.dashboard, dashboard);
+      },
     );
-  const { profileCompletionDescription, completeProfile, profileCompleteMessage } = arMessages.dashboard;
+  const { profileCompletionDescription, completeProfile, profileCompleteMessage, missingItems } = arMessages.dashboard;
 
-  const partial = render(2);
+  // The number of uploaded documents no longer drives the percentage: 3 documents, API says 40.
+  const partial = render({ profileCompletion: 40, missingItems: ["personal_info.nationality", "document:birth_certificate", "secondary_school_record", "new.thing"] }, 3);
+  assert.ok(partial.includes("40%"));
   assert.ok(partial.includes(profileCompletionDescription) && partial.includes(completeProfile));
   assert.ok(!partial.includes(profileCompleteMessage));
+  for (const text of [missingItems.personal_info_nationality, missingItems.document.replace("{name}", "birth certificate"), missingItems.secondary_school_record, missingItems.other.replace("{name}", "new.thing")]) {
+    assert.ok(partial.includes(text), text);
+  }
+  assert.ok(partial.includes("<ul"));
 
-  const full = render(3);
-  assert.ok(!full.includes(profileCompletionDescription) && !full.includes(completeProfile));
+  const full = render({ profileCompletion: 100, missingItems: [] }, 0);
+  assert.ok(full.includes("100%"));
+  assert.ok(!full.includes(profileCompletionDescription) && !full.includes(completeProfile) && !full.includes("<ul"));
   assert.ok(full.includes(profileCompleteMessage));
+
+  assert.equal(render(null, 3), "", "no profile_completion in the response: nothing is invented from documents");
+  for (const messages of [arMessages, enMessages] as (typeof arMessages)[]) {
+    for (const key of ["personal_info_first_name_ar", "personal_info_identity", "secondary_school_record", "document", "other"]) {
+      assert.ok((messages.dashboard.missingItems as Record<string, string>)[key], key);
+    }
+  }
+  assert.doesNotMatch(readFileSync("src/features/student/dashboard/components/profile-completion-card.tsx", "utf8"), /docCount|\/ 3|useMyDocumentsQuery/);
 });
 
 test("student notifications: status titles are translated, unknown ones keep their text, dates are formatted", () => {
