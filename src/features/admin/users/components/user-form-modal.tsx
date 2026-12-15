@@ -178,33 +178,33 @@ function UserFormModalContent({
             />
           </FormField>
 
-          {(mode === "create" || password.length > 0) ? (
-            <>
-              <FormField label={t("users.form.password")}>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    aria-invalid={Boolean(errors.password)}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      clearError("password");
-                      setMismatch(false);
-                    }}
-                    placeholder={mode === "edit" ? t("users.form.leaveEmpty") : ""}
-                    className="h-12 w-full rounded-xl border border-border bg-card px-4 pe-11 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((current) => !current)}
-                    className="absolute inset-y-0 end-3 flex items-center text-muted-foreground transition hover:text-foreground"
-                  >
-                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                  </button>
-                </div>
-                <FieldError name="password" message={errors.password} />
-              </FormField>
+          {/* The password field is always rendered at the same position so typing never remounts it. */}
+            <FormField label={t("users.form.password")}>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  aria-invalid={Boolean(errors.password)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    clearError("password");
+                    setMismatch(false);
+                  }}
+                  placeholder={mode === "edit" ? t("users.form.leaveEmpty") : ""}
+                  className="h-12 w-full rounded-xl border border-border bg-card px-4 pe-11 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((current) => !current)}
+                  className="absolute inset-y-0 end-3 flex items-center text-muted-foreground transition hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                </button>
+              </div>
+              <FieldError name="password" message={errors.password} />
+            </FormField>
 
+          {(mode === "create" || password.length > 0) && (
               <FormField label={t("users.form.passwordConfirmation")}>
                 <div className="relative">
                   <input
@@ -232,26 +232,6 @@ function UserFormModalContent({
                   message={errors.passwordConfirmation ?? (mismatch ? tValidation("passwordMismatch") : undefined)}
                 />
               </FormField>
-            </>
-          ) : (
-            <FormField label={t("users.form.password")}>
-               <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder={t("users.form.leaveEmpty")}
-                  className="h-12 w-full rounded-xl border border-border bg-card px-4 pe-11 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  className="absolute inset-y-0 end-3 flex items-center text-muted-foreground transition hover:text-foreground"
-                >
-                  {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                </button>
-              </div>
-            </FormField>
           )}
 
           <div className="grid gap-5">

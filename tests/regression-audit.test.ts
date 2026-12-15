@@ -4561,3 +4561,24 @@ test("password mismatch in the user dialog shows a translated message under the 
   assert.equal(enMessages.admin.formValidation.passwordMismatch, "The passwords do not match.");
   assert.doesNotMatch(arMessages.admin.formValidation.passwordMismatch, /[A-Za-z]/);
 });
+
+test("user dialog renders the password field once at a stable position so typing never remounts it", async () => {
+  const source = readFileSync("src/features/admin/users/components/user-form-modal.tsx", "utf8");
+  // Root cause: the field used to live in both branches of `(mode === "create" || password.length > 0) ? … : …`,
+  // so the first typed character swapped branches and remounted the input (focus fell back to <body>).
+  assert.equal(source.match(/value=\{password\}/g)?.length, 1, "password input must be rendered in exactly one place");
+  assert.doesNotMatch(source, /password\.length > 0\) \?/);
+  assert.match(source, /password\.length > 0\) && \(/);
+
+  const { UserFormModal } = await import("../src/features/admin/users/components/user-form-modal");
+  const render = (mode: "create" | "edit") => renderWithProviders(
+    React.createElement(UserFormModal, {
+      open: true, mode, onClose: () => undefined, onSubmit: () => undefined,
+      user: mode === "edit" ? ({ id: 5, name: "Employee", email: "e@demo.test", role: "admission_employee" } as never) : null,
+    }),
+    { locale: "ar", auth: { isHydrated: true, isAuthenticated: true, token: "t", role: "admin", user: { id: 1, name: "A", email: "a@demo.test", role: "admin" } } as CurrentAuthState },
+  );
+  const count = (html: string) => (html.match(/type="password"/g) ?? []).length;
+  assert.equal(count(render("edit")), 1, "edit mode shows only the password field until one is typed");
+  assert.equal(count(render("create")), 2, "create mode shows password and confirmation");
+});
