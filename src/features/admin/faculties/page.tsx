@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Swal from "sweetalert2";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { FacultiesHeader } from "./components/faculties-header";
@@ -15,7 +14,6 @@ import {
   useAdminFacultiesPageQuery,
   useCreateAdminFacultyMutation,
   useUpdateAdminFacultyMutation,
-  useDeleteAdminFacultyMutation,
 } from "@/hooks/queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { toast } from "sonner";
@@ -31,7 +29,6 @@ export function FacultiesPage() {
 
   const createMutation = useCreateAdminFacultyMutation();
   const updateMutation = useUpdateAdminFacultyMutation();
-  const deleteMutation = useDeleteAdminFacultyMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
@@ -133,26 +130,6 @@ export function FacultiesPage() {
     }
   }
 
-  async function handleDeleteFaculty(facultyId: string | number) {
-    const result = await Swal.fire({
-      title: t("faculties.deleteConfirmTitle"),
-      text: t("faculties.deleteConfirmDescription"),
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: t("faculties.delete"),
-      cancelButtonText: t("faculties.cancel"),
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteMutation.mutateAsync(facultyId);
-      toast.success(t("faculties.deletedSuccessfully"));
-    } catch (err) {
-      toast.error(getApiErrorMessage(err));
-    }
-  }
-
   async function handleToggleStatus(faculty: Faculty) {
     const nextActive = !faculty.is_active;
 
@@ -208,7 +185,6 @@ export function FacultiesPage() {
               to={to}
               onPageChange={handlePageChange}
               onEditFaculty={handleOpenEdit}
-              onDeleteFaculty={handleDeleteFaculty}
               onToggleStatus={handleToggleStatus}
               isLoading={isPending}
               isError={isError}

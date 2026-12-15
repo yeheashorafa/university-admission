@@ -2207,7 +2207,7 @@
       "fall2025": "قبول فصل الخريف 2025",
       "faculty": "الكلية",
       "allFaculties": "جميع الكليات",
-      "allCycles": "كل دورات القبول",
+      "allCycles": "كل الدورات",
       "applyFilters": "تطبيق الفلاتر",
       "stats": {
         "totalApplications": "إجمالي الطلبات",
@@ -2274,10 +2274,12 @@
       },
       "percentage": "النسبة",
       "period": {
+        "all": "كل الزمن",
+        "cycle": "دورة {name}",
         "last30": "آخر 30 يومًا",
         "between": "الفترة من {from} إلى {to}",
         "since": "الفترة من {from} حتى اليوم",
-        "until": "الفترة من قبل 30 يومًا حتى {to}"
+        "until": "كل الزمن حتى {to}"
       },
       "scope": {
         "report": "طلبات أُنشئت خلال {period}، تشمل المسودات",

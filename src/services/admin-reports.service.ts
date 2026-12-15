@@ -23,26 +23,28 @@ export type ReportAcceptanceRate = {
   denominator?: number;
 };
 
-export type ReportDateRange = { from?: string; to?: string };
+/** `cycleId` limits every report to one admission cycle; without it they cover all cycles. */
+export type ReportDateRange = { from?: string; to?: string; cycleId?: string | number };
 
 /**
  * Message key under `admin.reports.period` for the dates the report endpoints cover.
- * The backend fills a missing `from` with 30 days ago and a missing `to` with today.
+ * The backend fills a missing `from` with the start of all time and a missing `to` with today.
  */
 export function reportPeriod({ from, to }: ReportDateRange): {
-  key: "between" | "since" | "until" | "last30";
+  key: "between" | "since" | "until" | "all";
   values: Record<string, string>;
 } {
   if (from && to) return { key: "between", values: { from, to } };
   if (from) return { key: "since", values: { from } };
   if (to) return { key: "until", values: { to } };
-  return { key: "last30", values: {} };
+  return { key: "all", values: {} };
 }
 
 function buildParams(range?: ReportDateRange) {
   const params: Record<string, string> = {};
   if (range?.from) params.from = range.from;
   if (range?.to) params.to = range.to;
+  if (range?.cycleId !== undefined && range.cycleId !== "") params.cycle_id = String(range.cycleId);
   return params;
 }
 

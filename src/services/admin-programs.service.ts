@@ -93,10 +93,6 @@ export async function updateAdminProgram(
   return extractResource<Program>(response.data);
 }
 
-export async function deleteAdminProgram(programId: string | number): Promise<void> {
-  await apiClient.delete(`${ENDPOINTS.admin.programs}/${programId}`);
-}
-
 export async function updateAdminProgramCatalogDetails(
   programId: string | number,
   payload: AdminProgramDetailsPayload,

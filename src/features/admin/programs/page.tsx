@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Swal from "sweetalert2";
 import { updateSearchParams } from "@/lib/url-search-params";
 import { AdminProgramsHeader } from "./components/admin-programs-header";
 import { AdminProgramsStats } from "./components/admin-programs-stats";
@@ -21,7 +20,6 @@ import {
   useAdminProgramsQuery,
   useCreateAdminProgramMutation,
   useUpdateAdminProgramMutation,
-  useDeleteAdminProgramMutation,
 } from "@/hooks/queries/use-admin-programs-queries";
 import { type AdminProgramPayload } from "@/services/admin-programs.service";
 import { getApiErrorMessage } from "@/lib/api/api-error";
@@ -40,7 +38,6 @@ export function AdminProgramsPage() {
 
   const createProgramMutation = useCreateAdminProgramMutation();
   const updateProgramMutation = useUpdateAdminProgramMutation();
-  const deleteProgramMutation = useDeleteAdminProgramMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode] = useState<"create" | "edit">("create");
@@ -168,28 +165,6 @@ export function AdminProgramsPage() {
     }
   }
 
-  async function handleDeleteProgram(programId: string) {
-    const result = await Swal.fire({
-      title: t("programs.deleteConfirmTitle") ?? "Delete program?",
-      text:
-        t("programs.deleteConfirmDescription") ??
-        "This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: t("programs.delete") ?? "Delete",
-      cancelButtonText: t("programs.cancel") ?? "Cancel",
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteProgramMutation.mutateAsync(programId);
-      toast.success(t("programs.deletedSuccessfully") ?? "Program deleted.");
-    } catch (err) {
-      toast.error(getApiErrorMessage(err));
-    }
-  }
-
   async function handleToggleStatus(program: AdminProgram) {
     const nextActive = program.status === "inactive" || program.status === "closed";
 
@@ -249,7 +224,6 @@ export function AdminProgramsPage() {
               to={to}
               onPageChange={handlePageChange}
               onEditProgram={handleOpenEdit}
-              onDeleteProgram={handleDeleteProgram}
               onToggleStatus={handleToggleStatus}
               isLoading={isPending}
               isError={isError}

@@ -12,7 +12,6 @@ import {
   type AdmissionCycleRow,
 } from "./components/admission-cycles-table";
 import { AdmissionCycleFormModal } from "./components/admission-cycle-form-modal";
-import { AdmissionCycleDeleteConfirm } from "./components/admission-cycle-delete-confirm";
 import {
   getAdmissionCycleStatus,
   semesterValues,
@@ -28,7 +27,6 @@ export function AdminAdmissionCyclesPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedCycle, setSelectedCycle] = useState<AdminAdmissionCycle | null>(null);
-  const [cycleToDelete, setCycleToDelete] = useState<AdminAdmissionCycle | null>(null);
 
   const rows: AdmissionCycleRow[] = useMemo(() => {
     const list = (Array.isArray(data) ? data : []) as AdminAdmissionCycle[];
@@ -114,7 +112,6 @@ export function AdminAdmissionCyclesPage() {
             setSelectedCycle(cycle);
             setIsFormOpen(true);
           }}
-          onDelete={setCycleToDelete}
         />
       </div>
 
@@ -125,12 +122,6 @@ export function AdminAdmissionCyclesPage() {
           setIsFormOpen(false);
           setSelectedCycle(null);
         }}
-      />
-
-      <AdmissionCycleDeleteConfirm
-        isOpen={!!cycleToDelete}
-        cycle={cycleToDelete}
-        onClose={() => setCycleToDelete(null)}
       />
     </>
   );

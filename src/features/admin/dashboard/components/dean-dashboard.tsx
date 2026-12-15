@@ -13,9 +13,6 @@ import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
 import { cn } from "@/lib/utils";
 import { getDeanReportByStatus } from "@/services/dean-reports.service";
 
-/** The report defaults to the last 30 days; an early start date makes it cover every application, like the dashboard. */
-export const ALL_TIME = { from: "2000-01-01" };
-
 /** The site's card surface; the dashboard's blocks have no title of their own, so DashboardCardShell does not fit. */
 const CARD = "rounded-xl border border-border bg-card p-5 card-shadow";
 
@@ -29,8 +26,8 @@ export function DeanDashboard() {
   const { token, role, isHydrated } = useCurrentAuth();
   const dashboard = useDeanDashboardQuery();
   const stages = useQuery({
-    queryKey: ["admissionDean", "byStatus", ALL_TIME.from],
-    queryFn: () => getDeanReportByStatus(ALL_TIME),
+    queryKey: ["admissionDean", "byStatus", "all"],
+    queryFn: () => getDeanReportByStatus(),
     enabled: Boolean(isHydrated && token && isAdmissionDean(role)),
     retry: false,
   });

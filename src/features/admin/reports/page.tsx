@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DataState } from "@/components/common/data-state";
 import { DashboardSkeleton } from "@/components/common/loading/dashboard-skeleton";
-import { useTranslations } from "next-intl";
-import { useAdminApplicationsQuery } from "@/hooks/queries/use-admin-queries";
+import { useLocale, useTranslations } from "next-intl";
+import { useAdminAdmissionCyclesQuery, useAdminApplicationsQuery } from "@/hooks/queries/use-admin-queries";
 import { useAdminReportsQuery } from "@/hooks/queries/use-admin-reports-queries";
 import {
   mapBackendApplicationToWorkflowApplication,
@@ -12,7 +12,7 @@ import {
 } from "@/features/admin/applications/data/applications-workflow.data";
 import { ReportsHeader } from "./components/reports-header";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
-import { ReportsFilterBar } from "./components/reports-filter-bar";
+import { ReportsFilterBar, cycleDisplayName } from "./components/reports-filter-bar";
 import { ReportsStats } from "./components/reports-stats";
 import { ApplicationStatusReport } from "./components/application-status-report";
 import { AiAlertsReport } from "./components/ai-alerts-report";
@@ -25,7 +25,18 @@ export function AdminReportsPage() {
   const t = useTranslations("common.dataState");
   const scopeT = useTranslations("admin.reports.scope");
   const periodT = useTranslations("admin.reports.period");
-  const { data: reports, isPending, isError, refetch } = useAdminReportsQuery();
+  const locale = useLocale();
+  const [cycleId, setCycleId] = useState("all");
+  const { data: cycles } = useAdminAdmissionCyclesQuery();
+  const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(
+    cycleId === "all" ? undefined : { cycleId }
+  );
+  const selectedCycle = cycleId === "all"
+    ? undefined
+    : ((Array.isArray(cycles) ? cycles : []) as { id: number | string; name?: string; name_ar?: string | null }[]).find(
+        (cycle) => String(cycle.id) === cycleId
+      );
+  const cycleLabel = selectedCycle ? cycleDisplayName(selectedCycle, locale) : undefined;
 
   const applications: WorkflowApplication[] = useMemo(() => {
     const list = Array.isArray(apiApps) ? apiApps : [];
@@ -43,7 +54,9 @@ export function AdminReportsPage() {
   }, [applications, reports]);
 
   const allScope = scopeT("all");
-  const reportScope = scopeT("report", { period: periodT("last30") });
+  const reportScope = scopeT("report", {
+    period: cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT("all"),
+  });
   // Without the status report the four status counts fall back to the applications list, which has no date range.
   const statusScope = reports?.byStatus ? reportScope : allScope;
 
@@ -52,8 +65,13 @@ export function AdminReportsPage() {
       <div className="flex flex-col gap-8">
         <ReportsHeader />
         
-        <ReportsFilterBar />
-        <AcceptanceRateTile audience="admin" report={reports?.acceptanceRate} />
+        <ReportsFilterBar cycleId={cycleId} onCycleChange={setCycleId} />
+        <AcceptanceRateTile
+          audience="admin"
+          range={cycleId === "all" ? {} : { cycleId }}
+          cycleLabel={cycleLabel}
+          report={reports?.acceptanceRate}
+        />
         
         <DataState
           isLoading={isPending}

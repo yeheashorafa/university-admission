@@ -4,7 +4,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { queryKeys } from "@/constants/query-keys";
 import {
   createAdminProgram,
-  deleteAdminProgram,
   getAdminProgramsPage,
   type AdminProgramListParams,
   getAllAdminPrograms,
@@ -60,19 +59,6 @@ export function useUpdateAdminProgramMutation() {
       programId: string;
       payload: Partial<AdminProgramPayload>;
     }) => updateAdminProgram(programId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["admin", "programs"],
-      });
-    },
-  });
-}
-
-export function useDeleteAdminProgramMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (programId: string) => deleteAdminProgram(programId),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["admin", "programs"],

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Edit, Power, PowerOff, Trash2 } from "lucide-react";
+import { Edit, Power, PowerOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   AcademicBranch,
@@ -12,7 +12,6 @@ import type {
 type AdminProgramsTableRowProps = {
   program: AdminProgram;
   onEdit: () => void;
-  onDelete: () => void;
   onToggleStatus: () => void;
 };
 
@@ -61,7 +60,6 @@ const branchConfig: Record<
 export function AdminProgramsTableRow({
   program,
   onEdit,
-  onDelete,
   onToggleStatus,
 }: AdminProgramsTableRowProps) {
   const t = useTranslations("admin");
@@ -167,15 +165,6 @@ export function AdminProgramsTableRow({
             ) : (
               <Power className="size-5" />
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onDelete}
-            title={t("programs.deleteProgram")}
-            className="rounded-lg p-2 text-destructive transition hover:bg-destructive/10"
-          >
-            <Trash2 className="size-5" />
           </button>
         </div>
       </td>

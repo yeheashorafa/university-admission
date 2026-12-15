@@ -1,15 +1,39 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Filter } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useAdminAdmissionCyclesQuery } from "@/hooks/queries/use-admin-queries";
 import { AdminCustomSelect } from "@/components/ui/admin-custom-select";
 
-export function ReportsFilterBar({ onApply }: { onApply?: () => void }) {
-  const t = useTranslations("admin");
+type CycleRecord = { id: number | string; name?: string; name_ar?: string | null };
 
-  const [cycle, setCycle] = useState("all");
+/** The cycle's name in the given locale, falling back to the other language. */
+export function cycleDisplayName(cycle: CycleRecord, locale: string): string {
+  const name = locale === "ar" ? cycle.name_ar || cycle.name : cycle.name || cycle.name_ar;
+  return name || `#${cycle.id}`;
+}
+
+export function ReportsFilterBar({
+  cycleId = "all",
+  onCycleChange,
+}: {
+  /** "all" means no cycle filter; otherwise the admission cycle id. */
+  cycleId?: string;
+  onCycleChange?: (cycleId: string) => void;
+}) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
+  const { data: cycles } = useAdminAdmissionCyclesQuery();
+
   const [faculty, setFaculty] = useState("all");
+
+  const cycleOptions = [
+    { label: t("reports.allCycles"), value: "all" },
+    ...((Array.isArray(cycles) ? cycles : []) as CycleRecord[]).map((cycle) => ({
+      label: cycleDisplayName(cycle, locale),
+      value: String(cycle.id),
+    })),
+  ];
 
   return (
     <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
@@ -18,26 +42,9 @@ export function ReportsFilterBar({ onApply }: { onApply?: () => void }) {
           <AdminCustomSelect
             id="cycle"
             label={t("reports.admissionCycle")}
-            value={cycle}
-            onChange={setCycle}
-            options={[
-              {
-                label: t("reports.allCycles"),
-                value: "all",
-              },
-              {
-                label: "Fall 2026",
-                value: "fall-2026",
-              },
-              {
-                label: "Spring 2027",
-                value: "spring-2027",
-              },
-              {
-                label: "Fall 2025",
-                value: "fall-2025",
-              },
-            ]}
+            value={cycleId}
+            onChange={(value) => onCycleChange?.(value)}
+            options={cycleOptions}
           />
         </div>
 
@@ -76,14 +83,6 @@ export function ReportsFilterBar({ onApply }: { onApply?: () => void }) {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={() => onApply?.()}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-border bg-muted px-5 text-sm font-bold text-foreground transition hover:bg-muted/70 lg:col-span-2"
-        >
-          <Filter className="size-5" />
-          {t("reports.applyFilters")}
-        </button>
       </div>
     </section>
   );

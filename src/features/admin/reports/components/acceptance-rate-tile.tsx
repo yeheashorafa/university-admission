@@ -57,18 +57,23 @@ export function AcceptanceRateTile({
   audience,
   range = {},
   report,
+  cycleLabel,
 }: {
   audience: "admin" | "admissionDean";
-  /** Omitted for the default period (the last 30 days). */
+  /** Omitted for the default period (all time, every cycle). */
   range?: ReportDateRange;
   /** `undefined` while loading, `null` when the request failed. */
   report?: AcceptanceRateReport | null;
+  /** Name of the selected admission cycle; omitted when every cycle is covered. */
+  cycleLabel?: string;
 }) {
   const t = useTranslations("admin.reports.acceptanceTile");
   const periodT = useTranslations("admin.reports.period");
+  const reportsT = useTranslations("admin.reports");
   const scopeT = useTranslations("admin.reports.scope");
   const format = useFormatter();
   const period = reportPeriod(range);
+  const periodText = cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT(period.key, period.values);
   const { exporting, exportReport } = useAcceptanceRateExport(audience, range);
   const totals = acceptanceTotals(report);
   const snapshot = report?.snapshot;
@@ -82,10 +87,13 @@ export function AcceptanceRateTile({
           {totals?.decided
             ? format.number(totals.accepted / totals.decided, { style: "percent", maximumFractionDigits: 1 })
             : report === undefined ? t("loading") : t("unavailable")}
+          <span className="text-sm font-semibold text-muted-foreground">
+            {" · "}{cycleLabel ?? reportsT("allCycles")}
+          </span>
         </p>
         {totals?.decided ? (
           <p className="mt-1 text-xs font-semibold text-muted-foreground">
-            {scopeT("decisions", { period: periodT(period.key, period.values) })}
+            {scopeT("decisions", { period: periodText })}
           </p>
         ) : null}
         {report === null && (
@@ -93,7 +101,7 @@ export function AcceptanceRateTile({
         )}
         {report && !totals?.decided && (
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("noDecisions", { period: periodT(period.key, period.values) })}
+            {t("noDecisions", { period: periodText })}
           </p>
         )}
         {snapshot && generatedAt && Number.isFinite(generatedAt.getTime()) && (

@@ -3043,7 +3043,10 @@ test("reports filter bar no longer has date inputs or a date-range check, and ke
   for (const locale of ["en", "ar"] as const) {
     const messages = (locale === "ar" ? arMessages : enMessages) as typeof enMessages;
     assert.equal("reportsInvalidRange" in messages.admin.states, false, `${locale}: the inverted-range message is removed`);
-    const html = renderWithProviders(React.createElement(filterBar.ReportsFilterBar, {}), { locale });
+    const html = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: new QueryClient() }, React.createElement(filterBar.ReportsFilterBar, {})),
+      { locale },
+    );
     assert.doesNotMatch(html, /type="date"|id="from-date"|id="to-date"|role="alert"/, `${locale}: no date inputs`);
     assert.match(html, /id="cycle"/, `${locale}: cycle select kept`);
     assert.match(html, /id="faculty"/, `${locale}: faculty select kept`);
@@ -3453,7 +3456,7 @@ test("reports: an unavailable acceptance rate says why, and a returned one is sh
   assert.match(shown, /75/);
   assert.doesNotMatch(shown, /غير متوفرة|لا توجد قرارات/);
 
-  assert.match(render({ report: { rows: [row(0, 0)] } }), /لا توجد قرارات قبول أو رفض مسجَّلة خلال آخر 30 يومًا/);
+  assert.match(render({ report: { rows: [row(0, 0)] } }), /لا توجد قرارات قبول أو رفض مسجَّلة خلال كل الزمن/);
   assert.match(render({ report: { rows: [] }, range: { from: "2026-01-01", to: "2026-02-01" } }), /الفترة من 2026-01-01 إلى 2026-02-01/);
   assert.match(render({ report: null }), /تعذر تحميل نسبة القبول/);
   assert.doesNotMatch(render({ report: null }), /لا توجد قرارات/);
@@ -3500,10 +3503,10 @@ test("dashboard and reports state the scope under each number without changing t
 
 test("admin reports page has no date range: it renders no date fields and sends no from/to", async () => {
   const page = readFileSync("src/features/admin/reports/page.tsx", "utf8");
-  assert.doesNotMatch(page, /setRange|useState|reportPeriod|from:|to:/, "the page keeps no date range state");
-  assert.match(page, /useAdminReportsQuery\(\)/, "reports are requested without a range");
-  assert.match(page, /<AcceptanceRateTile audience="admin" report=/, "the acceptance tile gets no range");
-  assert.match(page, /periodT\("last30"\)/, "the scope text names the period the backend actually applies");
+  assert.doesNotMatch(page, /setRange|reportPeriod|from:|to:/, "the page keeps no date range state");
+  assert.match(page, /useAdminReportsQuery\(\s*cycleId === "all" \? undefined : \{ cycleId \}/, "reports are requested without a range, only a cycle");
+  assert.match(page, /periodT\("all"\)/, "the scope text names the period the backend applies: all time");
+  assert.doesNotMatch(page, /last30/, "no 30-day wording");
   const filterBar = readFileSync("src/features/admin/reports/components/reports-filter-bar.tsx", "utf8");
   assert.doesNotMatch(filterBar, /type="date"|fromDate|toDate|dateOnly|initialRange/);
   assert.equal(existsSync("src/features/admin/dean-reports/report-range.ts"), false, "report-range.ts stays deleted");
@@ -3968,7 +3971,7 @@ test("dean charts: no motion and no chart library", () => {
 const renderDeanHome = (statistics: object | null, byStatus: object[] | null, locale = "ar") => {
   const client = new QueryClient();
   if (statistics) client.setQueryData(queryKeys.admin.deanDashboard, { statistics });
-  if (byStatus) client.setQueryData(["admissionDean", "byStatus", "2000-01-01"], byStatus);
+  if (byStatus) client.setQueryData(["admissionDean", "byStatus", "all"], byStatus);
   return renderWithProviders(
     React.createElement(QueryClientProvider, { client }, React.createElement(DeanDashboard)),
     {
@@ -4528,7 +4531,6 @@ test("every admin dialog uses the shared Modal that handles Escape, focus trappi
     "admin/branches/components/admin-branch-form-modal",
     "admin/branches/components/admin-branch-delete-confirm",
     "admin/admission-cycles/components/admission-cycle-form-modal",
-    "admin/admission-cycles/components/admission-cycle-delete-confirm",
   ];
   for (const file of files) {
     const source = readFileSync(`src/features/${file}.tsx`, "utf8");
@@ -4629,4 +4631,48 @@ test("register note says administrators, not faculty heads, create staff account
   }
   assert.match(arMessages.auth.studentRegisterNote, /مدير النظام/);
   assert.match(enMessages.auth.studentRegisterNote, /administrator/i);
+});
+
+test("admission cycles, programs and faculties cannot be deleted from the UI", () => {
+  const files = [
+    "src/features/admin/admission-cycles/page.tsx",
+    "src/features/admin/admission-cycles/components/admission-cycles-table.tsx",
+    "src/features/admin/programs/page.tsx",
+    "src/features/admin/programs/components/admin-programs-table.tsx",
+    "src/features/admin/programs/components/admin-programs-table-row.tsx",
+    "src/features/admin/faculties/page.tsx",
+    "src/features/admin/faculties/components/faculties-table.tsx",
+    "src/hooks/queries/use-admin-queries.ts",
+    "src/hooks/queries/use-admin-programs-queries.ts",
+    "src/hooks/queries/use-admin-faculties-queries.ts",
+    "src/services/admin.service.ts",
+    "src/services/admin-programs.service.ts",
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /Trash2|onDelete|handleDelete|deleteAdmin(Faculty|Program|AdmissionCycle)|useDelete(AdmissionCycle|AdminProgram|AdminFaculty)/, file);
+  }
+  assert.equal(existsSync("src/features/admin/admission-cycles/components/admission-cycle-delete-confirm.tsx"), false);
+});
+
+test("reports cycle filter lists real cycles, sends cycle_id and shows the period beside the figures", () => {
+  const bar = readFileSync("src/features/admin/reports/components/reports-filter-bar.tsx", "utf8");
+  assert.doesNotMatch(bar, /Fall 2026|Spring 2027|Fall 2025|fall-2026|spring-2027|fall-2025/, "no hardcoded cycle names");
+  assert.match(bar, /useAdminAdmissionCyclesQuery/, "the cycle list comes from the cycles endpoint");
+  const service = readFileSync("src/services/admin-reports.service.ts", "utf8");
+  assert.match(service, /params\.cycle_id = String\(range\.cycleId\)/, "cycle_id is sent when a cycle is chosen");
+  assert.doesNotMatch(service, /2000-01-01/, "no from date is faked");
+  const hook = readFileSync("src/hooks/queries/use-admin-reports-queries.ts", "utf8");
+  assert.match(hook, /range\?\.cycleId/, "the cycle is part of the query key");
+});
+
+test("acceptance tile shows the period next to the rate: every cycle by default, the cycle name when one is chosen", async () => {
+  const { AcceptanceRateTile } = await import("../src/features/admin/reports/components/acceptance-rate-tile");
+  const report = { rows: [{ label: "CS", accepted: 3, rejected: 1, total: 4, rate: null, numerator: 3, denominator: 4 }] };
+  const render = (props: Record<string, unknown>) =>
+    renderWithProviders(React.createElement(AcceptanceRateTile, { audience: "admin", report, ...props } as never), { locale: "ar" });
+  assert.match(render({}).replace(/<[^>]+>/g, ""), /75.*·.*كل الدورات/);
+  const withCycle = render({ range: { cycleId: 1 }, cycleLabel: "Fall 2026" }).replace(/<[^>]+>/g, "");
+  assert.match(withCycle, /75.*·.*Fall 2026/);
+  assert.match(withCycle, /دورة Fall 2026/);
 });

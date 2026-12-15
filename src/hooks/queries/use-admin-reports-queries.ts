@@ -32,7 +32,7 @@ export function useAdminReportsQuery(range?: ReportDateRange) {
   const isEnabled = Boolean(isHydrated && token && user && isAdminRole(role));
 
   return useQuery({
-    queryKey: ["admin", "reports", range?.from ?? "all", range?.to ?? "all"],
+    queryKey: ["admin", "reports", range?.from ?? "all", range?.to ?? "all", range?.cycleId ?? "all"],
     queryFn: async (): Promise<AdminReportsData> => {
       const results = await Promise.allSettled([
         getAdminReportByStatus(range),

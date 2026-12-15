@@ -2274,10 +2274,12 @@
       },
       "percentage": "Percentage",
       "period": {
+        "all": "all time",
+        "cycle": "the {name} cycle",
         "last30": "the last 30 days",
         "between": "the period {from} to {to}",
         "since": "the period from {from} to today",
-        "until": "the period from 30 days ago to {to}"
+        "until": "all time up to {to}"
       },
       "scope": {
         "report": "Applications created in {period}, drafts included",

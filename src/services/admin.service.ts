@@ -170,10 +170,6 @@ export async function updateAdminFaculty(
   return extractResource<Record<string, unknown>>(response.data);
 }
 
-export async function deleteAdminFaculty(facultyId: string | number): Promise<void> {
-  await apiClient.delete(`${ENDPOINTS.admin.faculties}/${facultyId}`);
-}
-
 // ---------- Admission Cycles CRUD ----------
 
 export type AdminAdmissionCycle = {
@@ -217,12 +213,6 @@ export async function updateAdminAdmissionCycle(
     payload
   );
   return extractResource<Record<string, unknown>>(response.data);
-}
-
-export async function deleteAdminAdmissionCycle(
-  cycleId: string | number
-): Promise<void> {
-  await apiClient.delete(`${ENDPOINTS.admin.admissionCycles}/${cycleId}`);
 }
 
 // ---------- Document Types CRUD ----------

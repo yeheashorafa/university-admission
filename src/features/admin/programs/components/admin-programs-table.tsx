@@ -15,7 +15,6 @@ type AdminProgramsTableProps = {
   to: number;
   onPageChange: (page: number) => void;
   onEditProgram: (program: AdminProgram) => void;
-  onDeleteProgram: (programId: string) => void;
   onToggleStatus: (program: AdminProgram) => void;
   isLoading: boolean;
   isError: boolean;
@@ -31,7 +30,6 @@ export function AdminProgramsTable({
   to,
   onPageChange,
   onEditProgram,
-  onDeleteProgram,
   onToggleStatus,
   isLoading,
   isError,
@@ -96,7 +94,6 @@ export function AdminProgramsTable({
                   key={program.id}
                   program={program}
                   onEdit={() => onEditProgram(program)}
-                  onDelete={() => onDeleteProgram(program.id)}
                   onToggleStatus={() => onToggleStatus(program)}
                 />
               ))}

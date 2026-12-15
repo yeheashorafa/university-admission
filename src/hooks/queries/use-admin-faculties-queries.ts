@@ -8,7 +8,6 @@ import {
   type AdminCatalogListParams,
   createAdminFaculty,
   updateAdminFaculty,
-  deleteAdminFaculty,
   type AdminFacultyPayload,
 } from "@/services/admin.service";
 import { selectRole, useAuthStore } from "@/stores/auth.store";
@@ -68,17 +67,6 @@ export function useUpdateAdminFacultyMutation() {
       facultyId: string | number;
       payload: Partial<AdminFacultyPayload>;
     }) => updateAdminFaculty(facultyId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "faculties"] });
-    },
-  });
-}
-
-export function useDeleteAdminFacultyMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (facultyId: string | number) => deleteAdminFaculty(facultyId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "faculties"] });
     },

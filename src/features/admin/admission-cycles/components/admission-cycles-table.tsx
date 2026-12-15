@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Edit2, Trash2 } from "lucide-react";
+import { Edit2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DataState } from "@/components/common/data-state";
 import { TableSkeleton } from "@/components/common/loading/table-skeleton";
@@ -20,7 +20,6 @@ type Props = {
   isError: boolean;
   onRetry: () => void;
   onEdit: (cycle: AdminAdmissionCycle) => void;
-  onDelete: (cycle: AdminAdmissionCycle) => void;
 };
 
 const statusClassName: Record<AdmissionCycleStatus, string> = {
@@ -30,7 +29,7 @@ const statusClassName: Record<AdmissionCycleStatus, string> = {
   inactive: "bg-muted text-muted-foreground",
 };
 
-export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit, onDelete }: Props) {
+export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit }: Props) {
   const t = useTranslations("admin.admissionCycles");
 
   return (
@@ -95,14 +94,6 @@ export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit
                         className="rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-primary"
                       >
                         <Edit2 className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(cycle)}
-                        aria-label={t("delete")}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                      >
-                        <Trash2 className="size-4" />
                       </button>
                     </div>
                   </td>

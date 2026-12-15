@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Edit, Power, PowerOff, Trash2 } from "lucide-react";
+import { Edit, Power, PowerOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DataState } from "@/components/common/data-state";
 import type { Faculty, FacultyStatus } from "../data/faculties.data";
@@ -15,7 +15,6 @@ type FacultiesTableProps = {
   to: number;
   onPageChange: (page: number) => void;
   onEditFaculty: (faculty: Faculty) => void;
-  onDeleteFaculty: (facultyId: string | number) => void;
   onToggleStatus: (faculty: Faculty) => void;
   isLoading: boolean;
   isError: boolean;
@@ -42,7 +41,6 @@ export function FacultiesTable({
   to,
   onPageChange,
   onEditFaculty,
-  onDeleteFaculty,
   onToggleStatus,
   isLoading,
   isError,
@@ -146,15 +144,6 @@ export function FacultiesTable({
                           ) : (
                             <Power className="size-5" />
                           )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onDeleteFaculty(faculty.id)}
-                          title={t("faculties.delete")}
-                          className="rounded-lg p-2 text-destructive transition hover:bg-destructive/10"
-                        >
-                          <Trash2 className="size-5" />
                         </button>
                       </div>
                     </td>
