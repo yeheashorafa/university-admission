@@ -18,14 +18,19 @@ export function ForgotPasswordForm() {
 
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   async function handleSubmit(event: SubmitHandler) {
     event.preventDefault();
 
-    if (!email) {
-      toast.error(t("emailPasswordRequired"));
+    if (!email.trim()) {
+      const message = t("forgotPasswordEmailRequired");
+      setEmailError(message);
+      toast.error(message);
       return;
     }
+
+    setEmailError(null);
 
     setIsSubmitting(true);
 
@@ -54,6 +59,7 @@ export function ForgotPasswordForm() {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="space-y-5"
       >
         <div>
@@ -71,11 +77,26 @@ export function ForgotPasswordForm() {
               id="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(null);
+              }}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "email-error" : undefined}
               placeholder="student@example.com"
-              className="h-12 w-full rounded-lg border border-input bg-card px-4 ps-10 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition focus:ring-1 ${
+                emailError
+                  ? "border-destructive focus:border-destructive focus:ring-destructive"
+                  : "border-input focus:border-primary focus:ring-primary"
+              }`}
             />
           </div>
+
+          {emailError && (
+            <p id="email-error" className="mt-2 text-sm font-medium text-destructive">
+              {emailError}
+            </p>
+          )}
         </div>
 
         <button

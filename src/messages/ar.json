@@ -747,6 +747,7 @@
       "unexpected": "حدث خطأ غير متوقع."
     },
     "emailPasswordRequired": "يرجى إدخال البريد الإلكتروني وكلمة المرور.",
+    "forgotPasswordEmailRequired": "يرجى إدخال البريد الإلكتروني.",
     "loggedInSuccessfully": "تم تسجيل الدخول بنجاح.",
     "registerTitle": "إنشاء حساب كطالب",
     "studentRegisterNote": "هذه الصفحة مخصصة للطلبة الجدد فقط. يتم إنشاء حسابات الموظفين من خلال رئيس الكلية.",

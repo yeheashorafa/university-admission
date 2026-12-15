@@ -730,6 +730,7 @@
       "unexpected": "An unexpected error occurred."
     },
     "emailPasswordRequired": "Please enter both email and password.",
+    "forgotPasswordEmailRequired": "Please enter your email address.",
     "loggedInSuccessfully": "Logged in successfully.",
     "saveNewPassword": "Save New Password",
     "rememberPassword": "Remember your password?",

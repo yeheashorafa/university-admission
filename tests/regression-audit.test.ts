@@ -4415,3 +4415,18 @@ test("student documents show the type name and a translated status", () => {
   assert.ok(html.includes("الهوية الشخصية") && html.includes(labels.pending) && html.includes(labels.unknown));
   assert.doesNotMatch(html, /document\.pdf|Document #|>Uploaded</);
 });
+
+test("forgot-password uses an email-only message and marks the field invalid", () => {
+  for (const messages of [arMessages, enMessages]) {
+    assert.ok(messages.auth.forgotPasswordEmailRequired);
+    assert.notEqual(messages.auth.forgotPasswordEmailRequired, messages.auth.emailPasswordRequired);
+  }
+  assert.doesNotMatch(arMessages.auth.forgotPasswordEmailRequired, /كلمة المرور/);
+  const source = readFileSync("src/features/auth/forgot-password/components/forgot-password-form.tsx", "utf8");
+  assert.match(source, /forgotPasswordEmailRequired/);
+  assert.doesNotMatch(source, /emailPasswordRequired/);
+  assert.match(source, /aria-invalid=\{Boolean\(emailError\)\}/);
+  assert.match(source, /border-destructive/);
+  assert.match(source, /noValidate/);
+  assert.match(readFileSync("src/features/auth/login/components/login-form.tsx", "utf8"), /emailPasswordRequired/);
+});
