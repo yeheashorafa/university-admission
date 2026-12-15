@@ -3771,7 +3771,7 @@ async function renderOverviewFigures(statistics: unknown, rows = [{ label: "reje
         byStatus: rows,
         acceptanceRate: { rows: [{ label: "A", accepted: 3, rejected: 1, total: 4, rate: 75 }] },
         range: {},
-        periodText: "آخر 30 يومًا",
+        periodText: "كل الزمن",
       }),
     ),
     { locale: "ar", auth: consentAuth },
@@ -3783,7 +3783,7 @@ const figureValues = (html: string) => [...html.matchAll(/text-5xl[^>]*>([^<]+)<
 test("dean overview: three figures with their scope, computed as before", async () => {
   const html = await renderOverviewFigures({ pending_review_age: { under_3_days: 1, from_3_to_7_days: 2, over_7_days: 6, unknown: 0 } });
   assert.deepEqual(figureValues(html), ["6", "75%", "4"]);
-  assert.equal(html.split("آخر 30 يومًا").length - 1, 2);
+  assert.equal(html.split("كل الزمن").length - 1, 2);
   assert.equal(html.split("الحالة الحالية").length - 1, 1);
 
   const zero = await renderOverviewFigures({ pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 0, unknown: 0 } }, []);
@@ -4675,4 +4675,15 @@ test("acceptance tile shows the period next to the rate: every cycle by default,
   const withCycle = render({ range: { cycleId: 1 }, cycleLabel: "Fall 2026" }).replace(/<[^>]+>/g, "");
   assert.match(withCycle, /75.*·.*Fall 2026/);
   assert.match(withCycle, /دورة Fall 2026/);
+});
+
+test("dean report texts name all time, not the last 30 days", () => {
+  for (const messages of [arMessages, enMessages] as (typeof enMessages)[]) {
+    const dean = JSON.stringify(messages.admin.deanReports) + JSON.stringify(messages.admin.reports.period);
+    assert.doesNotMatch(dean, /30 (days|يوم)|last30|آخر 30/);
+    assert.ok("all" in messages.admin.reports.period);
+  }
+  for (const file of ["src/features/admin/dean-reports/overview-tab.tsx", "src/features/admin/dashboard/components/dean-dashboard.tsx"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /last30|ALL_TIME|2000-01-01/, file);
+  }
 });

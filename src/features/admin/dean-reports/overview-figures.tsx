@@ -39,7 +39,7 @@ export function OverviewFigures({
 }: {
   byStatus: ReportLabelCount[] | null;
   acceptanceRate: AcceptanceRateReport | null;
-  /** The dates the report endpoints cover, e.g. "the last 30 days". */
+  /** The dates the report endpoints cover, e.g. "all time". */
   periodText: string;
 }) {
   const t = useTranslations("admin.deanReports.overview");

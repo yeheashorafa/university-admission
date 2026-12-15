@@ -9,8 +9,8 @@ import { StagePipeline } from "./stage-pipeline";
 export function DeanReportsOverviewTab() {
   const t = useTranslations("admin.deanReports.pipeline");
   const periodT = useTranslations("admin.reports.period");
-  // No dates are sent, so the reports cover the backend's default period.
-  const periodText = periodT("last30");
+  // No dates are sent, so the reports cover the backend's default period: all time.
+  const periodText = periodT("all");
 
   return (
     <DeanReportsDataGate skeleton={<OverviewSkeleton />}>
