@@ -4624,3 +4624,12 @@ test("every dean shortcut and navigation link points to a route that exists", as
   assert.ok(hrefs.has(routes.adminDeanReports));
   for (const adminOnly of [routes.adminUsers, routes.adminAiProviders, routes.adminReports]) assert.ok(!hrefs.has(adminOnly), `${adminOnly} must not be offered to the dean`);
 });
+
+test("register note says administrators, not faculty heads, create staff accounts", () => {
+  for (const messages of [arMessages, enMessages]) {
+    const note = messages.auth.studentRegisterNote;
+    assert.doesNotMatch(note, /رئيس الكلية|رئيس القسم|faculty head|department head/i);
+  }
+  assert.match(arMessages.auth.studentRegisterNote, /مدير النظام/);
+  assert.match(enMessages.auth.studentRegisterNote, /administrator/i);
+});

@@ -746,7 +746,7 @@
     "signInNow": "Sign In Now",
     "registerTitle": "Create Student Account",
     "registerDescription": "Fill in your details to create your admission account.",
-    "studentRegisterNote": "This page is only for new students. Employee accounts are created by the faculty head.",
+    "studentRegisterNote": "This page is only for new students. Employee accounts are created by the system administrator.",
     "fullName": "Full Name",
     "phoneNumber": "Phone Number",
     "passwordHint": "At least 8 characters",

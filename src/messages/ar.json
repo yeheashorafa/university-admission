@@ -756,7 +756,7 @@
     "registerFullNamePlaceholder": "أحمد محمد حسن",
     "loggedInSuccessfully": "تم تسجيل الدخول بنجاح.",
     "registerTitle": "إنشاء حساب كطالب",
-    "studentRegisterNote": "هذه الصفحة مخصصة للطلبة الجدد فقط. يتم إنشاء حسابات الموظفين من خلال رئيس الكلية.",
+    "studentRegisterNote": "هذه الصفحة مخصصة للطلبة الجدد فقط. يتم إنشاء حسابات الموظفين من قبل مدير النظام.",
     "registerDescription": "أدخل بياناتك لإنشاء حساب القبول الخاص بك.",
     "fullName": "الاسم الكامل",
     "phoneNumber": "رقم الجوال",
