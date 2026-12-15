@@ -2582,6 +2582,28 @@
         "informationTechnology": "Faculty of Information Technology",
         "engineering": "Faculty of Engineering"
       },
+      "documentsSection": {
+        "title": "Documents",
+        "loading": "Loading documents...",
+        "empty": "The student has not uploaded any documents for this application yet.",
+        "error": "Could not load the documents.",
+        "type": "Document type",
+        "status": "Status",
+        "uploadedAt": "Uploaded",
+        "view": "View",
+        "opening": "Opening...",
+        "viewLabel": "View document: {name}",
+        "openError": "Could not open the document. Please try again.",
+        "unnamed": "Document {id}",
+        "statuses": {
+          "pending": "Pending review",
+          "uploaded": "Uploaded",
+          "verified": "Verified",
+          "rejected": "Rejected",
+          "reupload_requested": "Re-upload needed",
+          "unknown": "Unknown status"
+        }
+      },
       "documents": {
         "highSchoolTranscript": "High School Transcript",
         "nationalId": "National ID"

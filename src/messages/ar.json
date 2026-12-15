@@ -2582,6 +2582,28 @@
         "informationTechnology": "كلية تكنولوجيا المعلومات",
         "engineering": "كلية الهندسة"
       },
+      "documentsSection": {
+        "title": "المستندات",
+        "loading": "جارٍ تحميل المستندات...",
+        "empty": "لم يرفع الطالب أي مستندات لهذا الطلب بعد.",
+        "error": "تعذر تحميل المستندات.",
+        "type": "نوع المستند",
+        "status": "الحالة",
+        "uploadedAt": "تاريخ الرفع",
+        "view": "عرض",
+        "opening": "جارٍ الفتح...",
+        "viewLabel": "عرض المستند: {name}",
+        "openError": "تعذر فتح المستند. حاول مرة أخرى.",
+        "unnamed": "مستند رقم {id}",
+        "statuses": {
+          "pending": "قيد المراجعة",
+          "uploaded": "تم الرفع",
+          "verified": "تم التحقق",
+          "rejected": "مرفوض",
+          "reupload_requested": "بحاجة لإعادة الرفع",
+          "unknown": "حالة غير معروفة"
+        }
+      },
       "documents": {
         "highSchoolTranscript": "كشف درجات الثانوية العامة",
         "nationalId": "الهوية الشخصية"

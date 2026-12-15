@@ -160,3 +160,9 @@ export async function getEmployeeDocumentFileUrl(downloadUrl: string): Promise<s
   if (!url) throw new Error("The server returned no document link.");
   return url;
 }
+
+
+/** Asks, with the staff token, for the temporary signed link to a document by its id. */
+export async function getStaffDocumentFileUrl(documentId: string | number): Promise<string> {
+  return getEmployeeDocumentFileUrl(ENDPOINTS.admissionEmployee.documentFile(documentId));
+}

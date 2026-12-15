@@ -13,6 +13,7 @@ import { queryKeys } from "../src/constants/query-keys";
 import { EmployeeOperationalDashboard } from "../src/features/admin/dashboard/components/employee-operational-dashboard";
 import { AiVerificationSummaryCard } from "../src/features/admin/document-verification/components/ai-verification-summary-card";
 import { EmployeeNotificationsPage } from "../src/features/admin/employee-notifications/page";
+import { ApplicationDocumentsCard, readApplicationDocuments } from "../src/features/admin/application-details/components/application-documents-card";
 import { ManualReviewWorkflowQueue } from "../src/features/admin/manual-review/components/manual-review-workflow-queue";
 import { PreferencesStep } from "../src/features/application/components/steps/preferences-step";
 import { AxiosError } from "axios";
@@ -4844,4 +4845,31 @@ test("manual review card shows application number, name, average and major, and 
   assert.ok(render("ar", { ...application, programNames: { en: "Software Engineering" } }).includes("Software Engineering"));
   // No numeric average: no bar.
   assert.ok(!render("ar", { ...application, average: "—" }).includes('role="progressbar"'));
+});
+
+
+test("application details documents section shows name, type, status, date, view button and its states", () => {
+  const docs = readApplicationDocuments({
+    uploaded_documents: [
+      { id: 5, status: "verified", created_at: "2026-11-30T16:17:02.000000Z", original_name: "شهادة-التوجيهي.pdf", document_type: { name: "transcript", display_name_ar: "كشف علامات", display_name_en: "Transcript" } },
+      { id: 6, status: "rejected", document_type: { name: "id", display_name_ar: "الهوية", display_name_en: "National ID" } },
+    ],
+  });
+  const render = (locale: string, props: object) =>
+    renderWithProviders(React.createElement(ApplicationDocumentsCard, { documents: docs, ...props } as never), { locale });
+  const labels = arMessages.admin.applicationDetails.documentsSection;
+
+  const ar = render("ar", {});
+  for (const text of [labels.title, "شهادة-التوجيهي.pdf", "كشف علامات", labels.statuses.verified, labels.statuses.rejected, "2026"]) {
+    assert.ok(ar.includes(text), text);
+  }
+  assert.equal(ar.match(new RegExp(`>${labels.view}<`, "g"))?.length, 2);
+  // No file name from the API: the type name stands in, and a missing date shows a dash.
+  assert.ok(ar.includes("الهوية") && ar.includes(">—<"));
+  assert.ok(render("en", {}).includes(enMessages.admin.applicationDetails.documentsSection.statuses.verified));
+
+  assert.ok(renderWithProviders(React.createElement(ApplicationDocumentsCard, { documents: [] }), { locale: "ar" }).includes(labels.empty));
+  assert.ok(render("ar", { isError: true }).includes(labels.error));
+  assert.ok(render("ar", { isLoading: true }).includes(labels.loading));
+  assert.deepEqual(readApplicationDocuments({}), []);
 });

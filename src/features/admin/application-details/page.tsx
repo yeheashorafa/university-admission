@@ -25,6 +25,7 @@ import { userRoles } from "@/constants/roles";
 import { useAdminApplicationDetailsQuery } from "@/hooks/queries/use-admin-queries";
 import type { EmployeeApplication } from "@/services/employee.service";
 import { ErrorState } from "@/components/common/error-state";
+import { ApplicationDocumentsCard, readApplicationDocuments } from "./components/application-documents-card";
 
 type AdminApplicationDetailsPageProps = {
   applicationId: string;
@@ -78,6 +79,7 @@ export function AdminApplicationDetailsPage({
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_420px]">
           <section className="flex flex-col gap-6">
             <ApplicationSummaryCard application={initialApplication} />
+            <ApplicationDocumentsCard documents={readApplicationDocuments(apiApp)} />
           </section>
 
           <aside className="flex flex-col gap-6">

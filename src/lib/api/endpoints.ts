@@ -52,6 +52,9 @@ export const ENDPOINTS = {
     applications: "/admission_employee/applications",
     applicationDetail: (id: string | number) =>
       `/admission_employee/applications/${id}`,
+    /** Returns a temporary signed link to the document's file. */
+    documentFile: (documentId: string | number) =>
+      `/admission_employee/documents/${documentId}`,
     forward: (id: string | number) =>
       `/admission_employee/applications/${id}/forward`,
     requestRevision: (id: string | number) =>
