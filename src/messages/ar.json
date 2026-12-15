@@ -2113,6 +2113,13 @@
     }
   },
   "admin": {
+    "formValidation": {
+      "required": "هذا الحقل مطلوب.",
+      "invalidEmail": "أدخل بريداً إلكترونياً صحيحاً.",
+      "between": "أدخل رقماً بين {min} و{max}.",
+      "atLeast": "أدخل رقماً لا يقل عن {min}.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين."
+    },
     "aiProviders": "مزوّدو الذكاء الاصطناعي",
     "dashboardTitle": "لوحة الإدارة",
     "dashboardDescription": "تابع نشاط القبول وأدر عمليات القبول الجامعي.",

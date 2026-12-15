@@ -91,7 +91,7 @@ export function ResetPasswordForm() {
               </p>
             </div>
 
-            <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+            <form noValidate className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
               <label className="block space-y-2">
                 <span>{t("emailAddress")}</span>
                 <input className="h-12 w-full rounded-lg border border-input bg-card px-4" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />

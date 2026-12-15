@@ -4473,6 +4473,47 @@ test("AI provider name has separate required, max-length and unique messages", (
   assert.match(source, /validation\.label_\$\{labelReason\}/);
 });
 
+test("validateFields reports required, email and range errors in the supplied language", async () => {
+  const { validateFields } = await import("../src/lib/form-validation");
+  const messages = {
+    required: "مطلوب",
+    invalidEmail: "بريد غير صحيح",
+    outOfRange: (min?: number, max?: number) => `نطاق ${min}-${max}`,
+  };
+  assert.deepEqual(validateFields({ name: { value: "  " }, email: { value: "x", email: true }, rate: { value: 120, min: 0, max: 100 } }, messages), {
+    name: "مطلوب", email: "بريد غير صحيح", rate: "نطاق 0-100",
+  });
+  assert.deepEqual(validateFields({ name: { value: "خالد" }, email: { value: "a@b.co", email: true }, rate: { value: 0, min: 0, max: 100 }, opt: { value: "", required: false } }, messages), {});
+});
+
+test("admin create/edit forms opt out of English browser validation and use translated field errors", () => {
+  for (const messages of [arMessages, enMessages]) {
+    for (const key of ["required", "invalidEmail", "between", "atLeast", "passwordMismatch"] as const) {
+      assert.ok(messages.admin.formValidation[key]);
+    }
+  }
+  assert.doesNotMatch(arMessages.admin.formValidation.required, /[A-Za-z]/);
+  for (const file of [
+    "admin/users/components/user-form-modal",
+    "admin/document-types/components/document-type-form-modal",
+    "admin/application-types/components/application-type-form-modal",
+    "admin/faculties/components/faculty-form-modal",
+    "admin/programs/components/admin-program-form-modal",
+    "admin/branches/components/admin-branch-form-modal",
+    "admin/admission-cycles/components/admission-cycle-form-modal",
+  ]) {
+    const source = readFileSync(`src/features/${file}.tsx`, "utf8");
+    assert.match(source, /<form noValidate/, `${file} must set noValidate`);
+    assert.doesNotMatch(source, /^\s*required\s*$/m, `${file} must not rely on the browser's required message`);
+  }
+  for (const file of ["admin/users/components/user-form-modal", "admin/document-types/components/document-type-form-modal"]) {
+    const source = readFileSync(`src/features/${file}.tsx`, "utf8");
+    assert.match(source, /useFormErrors\(\)/);
+    assert.match(source, /!validate\(/);
+  }
+  assert.doesNotMatch(readFileSync("src/features/admin/users/components/user-form-modal.tsx", "utf8"), /alert\(/);
+});
+
 test("every admin dialog uses the shared Modal that handles Escape, focus trapping and focus return", () => {
   const modal = readFileSync("src/components/ui/modal.tsx", "utf8");
   assert.match(modal, /key === "Escape"/);

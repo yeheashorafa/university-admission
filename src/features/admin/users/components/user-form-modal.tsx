@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/ui/field-error";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { Modal } from "@/components/ui/modal";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
@@ -60,6 +62,8 @@ function UserFormModalContent({
   onSubmit,
 }: UserFormModalContentProps) {
   const t = useTranslations("admin");
+  const tValidation = useTranslations("admin.formValidation");
+  const { errors, validate, clearError } = useFormErrors();
   const { role: currentUserRole } = useCurrentAuth();
 
   const availableRoles = useMemo(() => {
@@ -75,11 +79,24 @@ function UserFormModalContent({
   const [role, setRole] = useState<UserRole>(user?.role ?? userRoles.student);
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [mismatch, setMismatch] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const passwordRequired = mode === "create";
+    if (
+      !validate({
+        name: { value: name },
+        email: { value: email, email: true },
+        password: { value: password, required: passwordRequired },
+        passwordConfirmation: { value: passwordConfirmation, required: passwordRequired || password.length > 0 },
+      })
+    ) {
+      return;
+    }
 
     const payload: AdminUserPayload = {
       name,
@@ -90,7 +107,7 @@ function UserFormModalContent({
 
     if (password) {
       if (password !== passwordConfirmation) {
-        alert("Passwords do not match");
+        setMismatch(true);
         return;
       }
       payload.password = password;
@@ -122,24 +139,34 @@ function UserFormModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-5 p-6">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-5 p-6">
           <FormField label={t("users.form.name")}>
             <input
-              required
               value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="h-12 w-full rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "name-error" : undefined}
+              onChange={(event) => {
+                  setName(event.target.value);
+                  clearError("name");
+                }}
+              className={`h-12 w-full rounded-xl border ${errors.name ? "border-destructive" : "border-border"} bg-card px-4 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15`}
             />
+              <FieldError name="name" message={errors.name} />
           </FormField>
 
           <FormField label={t("users.form.email")}>
             <input
-              required
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="h-12 w-full rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
+              onChange={(event) => {
+                  setEmail(event.target.value);
+                  clearError("email");
+                }}
+              className={`h-12 w-full rounded-xl border ${errors.email ? "border-destructive" : "border-border"} bg-card px-4 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15`}
             />
+              <FieldError name="email" message={errors.email} />
           </FormField>
 
           <FormField label={t("users.form.phone")}>
@@ -156,10 +183,14 @@ function UserFormModalContent({
               <FormField label={t("users.form.password")}>
                 <div className="relative">
                   <input
-                    required={mode === "create"}
                     type={showPassword ? "text" : "password"}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    aria-invalid={Boolean(errors.password)}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      clearError("password");
+                      setMismatch(false);
+                    }}
                     placeholder={mode === "edit" ? t("users.form.leaveEmpty") : ""}
                     className="h-12 w-full rounded-xl border border-border bg-card px-4 pe-11 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
@@ -171,15 +202,20 @@ function UserFormModalContent({
                     {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </button>
                 </div>
+                <FieldError name="password" message={errors.password} />
               </FormField>
 
               <FormField label={t("users.form.passwordConfirmation")}>
                 <div className="relative">
                   <input
-                    required={mode === "create"}
                     type={showPasswordConfirmation ? "text" : "password"}
                     value={passwordConfirmation}
-                    onChange={(event) => setPasswordConfirmation(event.target.value)}
+                    aria-invalid={Boolean(errors.passwordConfirmation) || mismatch}
+                    onChange={(event) => {
+                      setPasswordConfirmation(event.target.value);
+                      clearError("passwordConfirmation");
+                      setMismatch(false);
+                    }}
                     placeholder={mode === "edit" ? t("users.form.leaveEmpty") : ""}
                     className="h-12 w-full rounded-xl border border-border bg-card px-4 pe-11 text-sm font-semibold text-foreground outline-none transition hover:border-primary/50 hover:bg-muted/40 focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
@@ -191,6 +227,10 @@ function UserFormModalContent({
                     {showPasswordConfirmation ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </button>
                 </div>
+                <FieldError
+                  name="passwordConfirmation"
+                  message={errors.passwordConfirmation ?? (mismatch ? tValidation("passwordMismatch") : undefined)}
+                />
               </FormField>
             </>
           ) : (

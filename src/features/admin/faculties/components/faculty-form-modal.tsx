@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/ui/field-error";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { Modal } from "@/components/ui/modal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -48,6 +50,7 @@ function FacultyFormModalContent({
   onSubmit,
 }: FacultyFormModalContentProps) {
   const t = useTranslations("admin");
+  const { errors, validate, clearError } = useFormErrors();
 
   const [nameEn, setNameEn] = useState(faculty?.name_en ?? "");
   const [nameAr, setNameAr] = useState(faculty?.name_ar ?? "");
@@ -61,6 +64,8 @@ function FacultyFormModalContent({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!validate({ nameEn: { value: nameEn }, nameAr: { value: nameAr } })) return;
 
     onSubmit({
       id: faculty?.id,
@@ -96,24 +101,34 @@ function FacultyFormModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-5 p-6">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-5 p-6">
           <div className="grid gap-5 md:grid-cols-2">
             <FormField label={t("faculties.form.nameEn")}>
               <input
-                required
                 value={nameEn}
-                onChange={(event) => setNameEn(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.nameEn)}
+                aria-describedby={errors.nameEn ? "nameEn-error" : undefined}
+                onChange={(event) => {
+                  setNameEn(event.target.value);
+                  clearError("nameEn");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.nameEn ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="nameEn" message={errors.nameEn} />
             </FormField>
 
             <FormField label={t("faculties.form.nameAr")}>
               <input
-                required
                 value={nameAr}
-                onChange={(event) => setNameAr(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.nameAr)}
+                aria-describedby={errors.nameAr ? "nameAr-error" : undefined}
+                onChange={(event) => {
+                  setNameAr(event.target.value);
+                  clearError("nameAr");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.nameAr ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="nameAr" message={errors.nameAr} />
             </FormField>
 
             <FormField label={t("faculties.form.descriptionEn")}>

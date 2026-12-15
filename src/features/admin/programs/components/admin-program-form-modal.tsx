@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/ui/field-error";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { Modal } from "@/components/ui/modal";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -56,6 +58,7 @@ function AdminProgramFormModalContent({
   onSubmit,
 }: AdminProgramFormModalContentProps) {
   const t = useTranslations("admin");
+  const { errors, validate, clearError } = useFormErrors();
   const locale = useLocale();
   const { data: branchList = [] } = useAdminBranchesQuery();
   const { data: facultyList = [] } = useAdminFacultiesQuery();
@@ -103,6 +106,8 @@ function AdminProgramFormModalContent({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!validate({ title: { value: title }, duration: { value: duration }, minimumRate: { value: minimumRate, min: 0, max: 100 }, capacity: { value: capacity, min: 1 }, facultyId: { value: facultyId } })) return;
 
     const nextProgram: AdminProgram = {
       id:
@@ -152,36 +157,50 @@ function AdminProgramFormModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-5 p-6">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-5 p-6">
           <div className="grid gap-5 md:grid-cols-2">
             <FormField label={t("programs.form.title")}>
               <input
-                required
                 value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title ? "title-error" : undefined}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  clearError("title");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.title ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="title" message={errors.title} />
             </FormField>
 
             <FormField label={t("programs.form.faculty")}>
               <SelectField
-                required
                 value={facultyId}
-                onChange={setFacultyId}
+                onChange={(value) => {
+                  setFacultyId(value);
+                  clearError("facultyId");
+                }}
+                invalid={Boolean(errors.facultyId)}
                 options={facultyOptions}
                 placeholder={t("programs.form.selectFaculty")}
                 disabled={facultyList.length === 0}
                 emptyLabel={t("programs.form.selectFaculty")}
               />
+              <FieldError name="facultyId" message={errors.facultyId} />
             </FormField>
 
             <FormField label={t("programs.form.duration")}>
               <input
-                required
                 value={duration}
-                onChange={(event) => setDuration(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.duration)}
+                aria-describedby={errors.duration ? "duration-error" : undefined}
+                onChange={(event) => {
+                  setDuration(event.target.value);
+                  clearError("duration");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.duration ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="duration" message={errors.duration} />
             </FormField>
 
             <FormField label={t("programs.form.status")}>
@@ -202,25 +221,35 @@ function AdminProgramFormModalContent({
 
             <FormField label={t("programs.form.minimumRate")}>
               <input
-                required
                 type="number"
                 min={0}
                 max={100}
                 value={minimumRate}
-                onChange={(event) => setMinimumRate(Number(event.target.value))}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.minimumRate)}
+                aria-describedby={errors.minimumRate ? "minimumRate-error" : undefined}
+                onChange={(event) => {
+                  setMinimumRate(Number(event.target.value));
+                  clearError("minimumRate");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.minimumRate ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="minimumRate" message={errors.minimumRate} />
             </FormField>
 
             <FormField label={t("programs.form.capacity")}>
               <input
-                required
                 type="number"
                 min={1}
                 value={capacity}
-                onChange={(event) => setCapacity(Number(event.target.value))}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.capacity)}
+                aria-describedby={errors.capacity ? "capacity-error" : undefined}
+                onChange={(event) => {
+                  setCapacity(Number(event.target.value));
+                  clearError("capacity");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.capacity ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="capacity" message={errors.capacity} />
             </FormField>
           </div>
 
@@ -291,7 +320,7 @@ type SelectFieldProps = {
   placeholder?: string;
   emptyLabel?: string;
   disabled?: boolean;
-  required?: boolean;
+  invalid?: boolean;
 };
 
 function SelectField({
@@ -301,18 +330,18 @@ function SelectField({
   placeholder,
   emptyLabel,
   disabled,
-  required,
+  invalid,
 }: SelectFieldProps) {
   const defaultLabel = disabled ? (emptyLabel ?? placeholder ?? "") : (placeholder ?? "");
   const hasOptions = options.length > 0;
 
   return (
     <select
-      required={required}
+      aria-invalid={invalid}
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
-      className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+      className="h-12 w-full rounded-lg border bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-destructive border-input"
     >
       <option value="" disabled={hasOptions}>
         {defaultLabel}

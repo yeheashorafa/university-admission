@@ -2113,6 +2113,13 @@
     }
   },
   "admin": {
+    "formValidation": {
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "between": "Enter a number between {min} and {max}.",
+      "atLeast": "Enter a number of at least {min}.",
+      "passwordMismatch": "The passwords do not match."
+    },
     "aiProviders": "AI providers",
     "dashboardTitle": "Admin Dashboard",
     "dashboardDescription": "Monitor admission activity and manage university admission operations.",

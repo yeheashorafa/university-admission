@@ -139,7 +139,7 @@ export function AdmissionCycleFormModal({ isOpen, onClose, cycle }: Props) {
           </button>
         </header>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-5">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block space-y-2">
               <span className="block text-sm font-medium text-muted-foreground">{t("nameEn")}</span>

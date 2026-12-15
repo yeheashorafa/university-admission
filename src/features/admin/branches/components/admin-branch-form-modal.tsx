@@ -114,7 +114,7 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
           </button>
         </header>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4">
           <label className="space-y-2 block">
             <span className="block text-sm font-medium text-muted-foreground">{t("nameAr")}</span>
             <input

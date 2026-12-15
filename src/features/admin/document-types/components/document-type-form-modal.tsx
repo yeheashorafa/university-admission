@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/ui/field-error";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { Modal } from "@/components/ui/modal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -51,6 +53,7 @@ function DocumentTypeFormModalContent({
   onSubmit,
 }: DocumentTypeFormModalContentProps) {
   const t = useTranslations("admin");
+  const { errors, validate, clearError } = useFormErrors();
 
   const [name, setName] = useState(documentType?.name ?? "");
   const [displayNameEn, setDisplayNameEn] = useState(
@@ -68,6 +71,8 @@ function DocumentTypeFormModalContent({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!validate({ name: { value: name }, displayNameEn: { value: displayNameEn }, displayNameAr: { value: displayNameAr } })) return;
 
     onSubmit({
       id: documentType?.id,
@@ -103,33 +108,48 @@ function DocumentTypeFormModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-5 p-6">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-5 p-6">
           <div className="grid gap-5 md:grid-cols-2">
             <FormField label={t("documentTypes.form.name")}>
               <input
-                required
                 value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "name-error" : undefined}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  clearError("name");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.name ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="name" message={errors.name} />
             </FormField>
 
             <FormField label={t("documentTypes.form.displayNameEn")}>
               <input
-                required
                 value={displayNameEn}
-                onChange={(event) => setDisplayNameEn(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.displayNameEn)}
+                aria-describedby={errors.displayNameEn ? "displayNameEn-error" : undefined}
+                onChange={(event) => {
+                  setDisplayNameEn(event.target.value);
+                  clearError("displayNameEn");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.displayNameEn ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="displayNameEn" message={errors.displayNameEn} />
             </FormField>
 
             <FormField label={t("documentTypes.form.displayNameAr")}>
               <input
-                required
                 value={displayNameAr}
-                onChange={(event) => setDisplayNameAr(event.target.value)}
-                className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+                aria-invalid={Boolean(errors.displayNameAr)}
+                aria-describedby={errors.displayNameAr ? "displayNameAr-error" : undefined}
+                onChange={(event) => {
+                  setDisplayNameAr(event.target.value);
+                  clearError("displayNameAr");
+                }}
+                className={`h-12 w-full rounded-lg border ${errors.displayNameAr ? "border-destructive" : "border-input"} bg-card px-4 text-base outline-none transition focus:border-primary focus:ring-1 focus:ring-primary`}
               />
+              <FieldError name="displayNameAr" message={errors.displayNameAr} />
             </FormField>
 
             <FormField label={t("documentTypes.form.description")}>
