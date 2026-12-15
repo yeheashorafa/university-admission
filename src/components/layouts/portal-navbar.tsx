@@ -25,12 +25,13 @@ import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { useLogout } from "@/hooks/use-logout";
 import { getAccessToken, getStoredUser } from "@/lib/api/auth-token";
 import type { AuthUser } from "@/services/auth.service";
-import { matchesLocaleScript } from "@/lib/adapters/student-profile-adapter";
+import { getAccountDisplayName } from "@/lib/adapters/student-profile-adapter";
 import { cn } from "@/lib/utils";
 import { IugLogo } from "@/components/shared/iug-logo";
 import { isAdminRole, isStudentRole, normalizeRole } from "@/constants/roles";
 import { selectRole, useAuthStore } from "@/stores/auth.store";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
+import { useMyProfileQuery } from "@/hooks/queries/use-profile-queries";
 import { getNotificationTitle } from "@/services/notifications.service";
 import {
   getLogoRouteByRole,
@@ -67,9 +68,8 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
   const isGuest = !isAuthenticated;
   const isAdmin = isAuthenticated && isAdminRole(role);
   const isStudent = isAuthenticated && isStudentRole(role);
-  const displayName = user?.name && matchesLocaleScript(user.name, locale)
-    ? user.name
-    : tCommon("nameUnavailable");
+  const { data: accountProfile } = useMyProfileQuery({ enabled: isStudent });
+  const displayName = getAccountDisplayName(accountProfile, user) || tCommon("nameUnavailable");
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [studentMenuOpen, setStudentMenuOpen] = useState(false);

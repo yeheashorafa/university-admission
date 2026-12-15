@@ -4448,3 +4448,14 @@ test("auth form placeholders come from translations in both locales", () => {
     assert.doesNotMatch(readFileSync(file, "utf8"), /placeholder="[A-Za-z][A-Za-z ]*"/, `${file} has a hardcoded English placeholder`);
   }
 });
+
+test("account menu and dashboard card resolve the name from the same helper", async () => {
+  const { getAccountDisplayName } = await import("../src/lib/adapters/student-profile-adapter");
+  const profile = { personal_information: { first_name_ar: "خالد", family_name_ar: "القدرة" } } as never;
+  assert.equal(getAccountDisplayName(profile, { name: "Khaled", email: "s9@demo.test" } as never), "خالد القدرة");
+  assert.equal(getAccountDisplayName(undefined, { name: "Khaled", email: "s9@demo.test" } as never), "Khaled");
+  assert.equal(getAccountDisplayName(undefined, { name: " ", email: "s9@demo.test" } as never), "s9@demo.test");
+  assert.equal(getAccountDisplayName(undefined, undefined), "");
+  assert.match(readFileSync("src/components/layouts/portal-navbar.tsx", "utf8"), /getAccountDisplayName\(accountProfile, user\)/);
+  assert.match(readFileSync("src/features/student/dashboard/components/dashboard-welcome.tsx", "utf8"), /getAccountDisplayName\(profile, user\)/);
+});

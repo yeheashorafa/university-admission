@@ -12,11 +12,11 @@ import {
 import { isUserVerified } from "@/services/auth.service";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 
-export function useMyProfileQuery() {
+export function useMyProfileQuery({ enabled = true }: { enabled?: boolean } = {}) {
   const { user, token, isHydrated } = useCurrentAuth();
 
   const isUnverified = user ? isUserVerified(user) === false : false;
-  const isEnabled = Boolean(isHydrated && token && !isUnverified);
+  const isEnabled = Boolean(enabled && isHydrated && token && !isUnverified);
 
   if (process.env.NODE_ENV === "development") {
     console.log("[useMyProfileQuery] enabled state:", {

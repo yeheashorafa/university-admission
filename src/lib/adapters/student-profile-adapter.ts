@@ -95,6 +95,19 @@ export function matchesLocaleScript(value: string | null | undefined, locale: st
 }
 
 /**
+ * Account name shown on the dashboard card and in the account menu, so both read the same
+ * source: the profile Arabic name parts, then profile/user name, then the email.
+ */
+export function getAccountDisplayName(
+  profile: StudentProfile | null | undefined,
+  user: AuthUser | null | undefined
+): string {
+  const pi = profile?.personal_information;
+  const fromParts = pi ? [pi.first_name_ar, pi.family_name_ar].filter(Boolean).join(" ").trim() : "";
+  return fromParts || profile?.name?.trim() || user?.name?.trim() || user?.email?.trim() || "";
+}
+
+/**
  * Derives the student display name without cross-language fallback.
  * Only name parts and profile/user names matching the current locale script are used.
  */
