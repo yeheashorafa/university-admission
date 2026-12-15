@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/modal";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { X } from "lucide-react";
@@ -36,8 +37,7 @@ export function AdmissionCycleDeleteConfirm({ isOpen, onClose, cycle }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:p-0">
-      <section className="w-full max-w-[425px] overflow-hidden rounded-xl bg-card shadow-2xl">
+    <Modal onClose={onClose} overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:p-0" className="w-full max-w-[425px] overflow-hidden rounded-xl bg-card shadow-2xl">
         <header className="flex items-center justify-between border-b border-border p-5">
           <h2 className="text-xl font-bold text-destructive">{t("deleteConfirmTitle")}</h2>
           <button
@@ -74,7 +74,6 @@ export function AdmissionCycleDeleteConfirm({ isOpen, onClose, cycle }: Props) {
             {deleteMutation.isPending ? "..." : t("delete")}
           </button>
         </div>
-      </section>
-    </div>
+    </Modal>
   );
 }

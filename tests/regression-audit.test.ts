@@ -4472,3 +4472,29 @@ test("AI provider name has separate required, max-length and unique messages", (
   assert.match(source, /"required"/);
   assert.match(source, /validation\.label_\$\{labelReason\}/);
 });
+
+test("every admin dialog uses the shared Modal that handles Escape, focus trapping and focus return", () => {
+  const modal = readFileSync("src/components/ui/modal.tsx", "utf8");
+  assert.match(modal, /key === "Escape"/);
+  assert.match(modal, /key !== "Tab"/);
+  assert.match(modal, /opener\??\.focus\(\)/);
+  assert.match(modal, /aria-modal="true"/);
+  assert.match(modal, /role="dialog"/);
+  const files = [
+    "admin/users/components/user-form-modal",
+    "admin/document-types/components/document-type-form-modal",
+    "admin/application-types/components/application-type-form-modal",
+    "admin/faculties/components/faculty-form-modal",
+    "admin/programs/components/admin-program-form-modal",
+    "admin/programs/components/admin-program-form",
+    "admin/branches/components/admin-branch-form-modal",
+    "admin/branches/components/admin-branch-delete-confirm",
+    "admin/admission-cycles/components/admission-cycle-form-modal",
+    "admin/admission-cycles/components/admission-cycle-delete-confirm",
+  ];
+  for (const file of files) {
+    const source = readFileSync(`src/features/${file}.tsx`, "utf8");
+    assert.match(source, /<Modal /, `${file} must render through Modal`);
+    assert.doesNotMatch(source, /fixed inset-0 z-(50|\[100\]|\[120\]) flex[^"]*"[^>]*>\s*<section/, `${file} still hand-rolls its overlay`);
+  }
+});

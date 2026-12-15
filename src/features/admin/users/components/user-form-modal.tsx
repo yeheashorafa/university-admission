@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/modal";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { X, Eye, EyeOff } from "lucide-react";
@@ -100,8 +101,7 @@ function UserFormModalContent({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4">
-      <section className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-xl max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose} overlayClassName="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4" className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-6 py-4 sticky top-0 bg-card z-10">
           <div>
             <h2 className="text-xl font-bold text-primary">
@@ -244,8 +244,7 @@ function UserFormModalContent({
             </button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }
 

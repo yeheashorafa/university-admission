@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Modal } from "@/components/ui/modal";
 import { isArabicLocale, pickLocalized } from "@/lib/locale";
 import { useLocale } from "next-intl";
 import { createTranslator } from "next-intl";
@@ -893,8 +894,7 @@ function FormBody({
             </button>
           </div>
           {linkModalOpen && (
-            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLinkModalOpen(false); }}>
-              <section role="dialog" aria-modal="true" aria-labelledby="program-link-dialog-title" className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
+            <Modal onClose={() => setLinkModalOpen(false)} closeOnOverlayClick labelledBy="program-link-dialog-title" overlayClassName="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
                 <header className="flex items-center justify-between border-b border-border px-5 py-4">
                   <h2 id="program-link-dialog-title" className="text-lg font-bold text-primary">{editingLinkIndex == null ? t("addLinkTitle") : t("editLinkTitle")}</h2>
                   <button type="button" onClick={() => setLinkModalOpen(false)} aria-label={t("closeDialog")} className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X className="size-4" /></button>
@@ -922,8 +922,7 @@ function FormBody({
                   <button type="button" onClick={() => setLinkModalOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">{t("cancel")}</button>
                   <button type="button" onClick={saveLinkDraft} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t("saveLink")}</button>
                 </footer>
-              </section>
-            </div>
+            </Modal>
           )}
           </ProgramFormSection>
           <ProgramFormSection

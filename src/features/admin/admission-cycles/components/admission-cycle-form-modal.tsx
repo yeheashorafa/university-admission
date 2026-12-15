@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/modal";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -123,8 +124,7 @@ export function AdmissionCycleFormModal({ isOpen, onClose, cycle }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-      <section className="w-full max-w-xl overflow-hidden rounded-xl bg-card shadow-2xl">
+    <Modal onClose={onClose} overlayClassName="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" className="w-full max-w-xl overflow-hidden rounded-xl bg-card shadow-2xl">
         <header className="flex items-center justify-between border-b border-border p-5">
           <h2 className="text-xl font-bold text-foreground">
             {isEditing ? t("editCycle") : t("newCycle")}
@@ -227,7 +227,6 @@ export function AdmissionCycleFormModal({ isOpen, onClose, cycle }: Props) {
             </button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }

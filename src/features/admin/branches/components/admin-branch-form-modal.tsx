@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui/modal";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -100,8 +101,7 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:p-0">
-      <section className="w-full max-w-[425px] overflow-hidden rounded-xl bg-card shadow-2xl">
+    <Modal onClose={onClose} overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:p-0" className="w-full max-w-[425px] overflow-hidden rounded-xl bg-card shadow-2xl">
         <header className="flex items-center justify-between border-b border-border p-5">
           <h2 className="text-xl font-bold text-foreground">
             {isEditing ? t("edit") : t("add")}
@@ -177,7 +177,6 @@ export function AdminBranchFormModal({ isOpen, onClose, branch }: Props) {
             </button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }
