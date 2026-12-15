@@ -24,7 +24,13 @@ export type ReportAcceptanceRate = {
 };
 
 /** `cycleId` limits every report to one admission cycle; without it they cover all cycles. */
-export type ReportDateRange = { from?: string; to?: string; cycleId?: string | number };
+export type ReportDateRange = {
+  from?: string;
+  to?: string;
+  cycleId?: string | number;
+  /** Limits the reports to one faculty, matched through each application's program. */
+  facultyId?: string | number;
+};
 
 /**
  * Message key under `admin.reports.period` for the dates the report endpoints cover.
@@ -45,6 +51,7 @@ function buildParams(range?: ReportDateRange) {
   if (range?.from) params.from = range.from;
   if (range?.to) params.to = range.to;
   if (range?.cycleId !== undefined && range.cycleId !== "") params.cycle_id = String(range.cycleId);
+  if (range?.facultyId !== undefined && range.facultyId !== "") params.faculty_id = String(range.facultyId);
   return params;
 }
 

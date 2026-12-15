@@ -58,6 +58,7 @@ export function AcceptanceRateTile({
   range = {},
   report,
   cycleLabel,
+  facultyLabel,
 }: {
   audience: "admin" | "admissionDean";
   /** Omitted for the default period (all time, every cycle). */
@@ -66,6 +67,8 @@ export function AcceptanceRateTile({
   report?: AcceptanceRateReport | null;
   /** Name of the selected admission cycle; omitted when every cycle is covered. */
   cycleLabel?: string;
+  /** Name of the selected faculty; omitted when every faculty is covered. */
+  facultyLabel?: string;
 }) {
   const t = useTranslations("admin.reports.acceptanceTile");
   const periodT = useTranslations("admin.reports.period");
@@ -73,7 +76,8 @@ export function AcceptanceRateTile({
   const scopeT = useTranslations("admin.reports.scope");
   const format = useFormatter();
   const period = reportPeriod(range);
-  const periodText = cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT(period.key, period.values);
+  const cyclePeriod = cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT(period.key, period.values);
+  const periodText = facultyLabel ? `${cyclePeriod} · ${facultyLabel}` : cyclePeriod;
   const { exporting, exportReport } = useAcceptanceRateExport(audience, range);
   const totals = acceptanceTotals(report);
   const snapshot = report?.snapshot;
@@ -88,7 +92,7 @@ export function AcceptanceRateTile({
             ? format.number(totals.accepted / totals.decided, { style: "percent", maximumFractionDigits: 1 })
             : report === undefined ? t("loading") : t("unavailable")}
           <span className="text-sm font-semibold text-muted-foreground">
-            {" · "}{cycleLabel ?? reportsT("allCycles")}
+            {" · "}{cycleLabel ?? reportsT("allCycles")}{" · "}{facultyLabel ?? reportsT("allFaculties")}
           </span>
         </p>
         {totals?.decided ? (

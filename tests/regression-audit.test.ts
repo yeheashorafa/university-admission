@@ -3504,7 +3504,8 @@ test("dashboard and reports state the scope under each number without changing t
 test("admin reports page has no date range: it renders no date fields and sends no from/to", async () => {
   const page = readFileSync("src/features/admin/reports/page.tsx", "utf8");
   assert.doesNotMatch(page, /setRange|reportPeriod|from:|to:/, "the page keeps no date range state");
-  assert.match(page, /useAdminReportsQuery\(\s*cycleId === "all" \? undefined : \{ cycleId \}/, "reports are requested without a range, only a cycle");
+  assert.match(page, /useAdminReportsQuery\(\s*Object\.keys\(filters\)\.length \? filters : undefined/, "reports are requested without a range, only cycle and faculty filters");
+  assert.doesNotMatch(page, /from:|to:/, "no dates are sent");
   assert.match(page, /periodT\("all"\)/, "the scope text names the period the backend applies: all time");
   assert.doesNotMatch(page, /last30/, "no 30-day wording");
   const filterBar = readFileSync("src/features/admin/reports/components/reports-filter-bar.tsx", "utf8");
@@ -4686,4 +4687,27 @@ test("dean report texts name all time, not the last 30 days", () => {
   for (const file of ["src/features/admin/dean-reports/overview-tab.tsx", "src/features/admin/dashboard/components/dean-dashboard.tsx"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /last30|ALL_TIME|2000-01-01/, file);
   }
+});
+
+test("reports faculty filter lists real faculties, sends faculty_id and shows the faculty beside the figures", async () => {
+  const bar = readFileSync("src/features/admin/reports/components/reports-filter-bar.tsx", "utf8");
+  assert.match(bar, /useAdminFacultiesQuery/, "the faculty list comes from the faculties endpoint");
+  assert.doesNotMatch(bar, /reports\.faculties\.|informationTechnology|medicine|engineering|commerce|"arts"|كلية/, "no hardcoded faculty names");
+  const service = readFileSync("src/services/admin-reports.service.ts", "utf8");
+  assert.match(service, /params\.faculty_id = String\(range\.facultyId\)/, "faculty_id is sent when a faculty is chosen");
+  assert.match(readFileSync("src/hooks/queries/use-admin-reports-queries.ts", "utf8"), /range\?\.facultyId/, "the faculty is part of the query key");
+
+  const { AcceptanceRateTile } = await import("../src/features/admin/reports/components/acceptance-rate-tile");
+  const report = { rows: [{ label: "CS", accepted: 3, rejected: 1, total: 4, rate: null, numerator: 3, denominator: 4 }] };
+  const text = (props: Record<string, unknown>) =>
+    renderWithProviders(React.createElement(AcceptanceRateTile, { audience: "admin", report, ...props } as never), { locale: "ar" }).replace(/<[^>]+>/g, "");
+  assert.match(text({}), /75.*·.*كل الدورات.*·.*جميع الكليات/);
+  assert.match(text({ range: { facultyId: 2 }, facultyLabel: "كلية الآداب" }), /75.*·.*كل الدورات.*·.*كلية الآداب/);
+});
+
+test("the API client sends the page language, and API error messages are shown as the server wrote them", () => {
+  const client = readFileSync("src/lib/api/client.ts", "utf8");
+  assert.match(client, /config\.headers\["Accept-Language"\] = pageLocale/);
+  const apiError = readFileSync("src/lib/api/api-error.ts", "utf8");
+  assert.match(apiError, /responseData\?\.message \|\|/, "the server message wins over the axios default");
 });

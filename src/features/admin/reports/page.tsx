@@ -5,6 +5,7 @@ import { DataState } from "@/components/common/data-state";
 import { DashboardSkeleton } from "@/components/common/loading/dashboard-skeleton";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdminAdmissionCyclesQuery, useAdminApplicationsQuery } from "@/hooks/queries/use-admin-queries";
+import { useAdminFacultiesQuery } from "@/hooks/queries/use-admin-faculties-queries";
 import { useAdminReportsQuery } from "@/hooks/queries/use-admin-reports-queries";
 import {
   mapBackendApplicationToWorkflowApplication,
@@ -12,7 +13,7 @@ import {
 } from "@/features/admin/applications/data/applications-workflow.data";
 import { ReportsHeader } from "./components/reports-header";
 import { AcceptanceRateTile } from "@/features/admin/reports/components/acceptance-rate-tile";
-import { ReportsFilterBar, cycleDisplayName } from "./components/reports-filter-bar";
+import { ReportsFilterBar, cycleDisplayName, facultyDisplayName } from "./components/reports-filter-bar";
 import { ReportsStats } from "./components/reports-stats";
 import { ApplicationStatusReport } from "./components/application-status-report";
 import { AiAlertsReport } from "./components/ai-alerts-report";
@@ -27,10 +28,20 @@ export function AdminReportsPage() {
   const periodT = useTranslations("admin.reports.period");
   const locale = useLocale();
   const [cycleId, setCycleId] = useState("all");
+  const [facultyId, setFacultyId] = useState("all");
   const { data: cycles } = useAdminAdmissionCyclesQuery();
+  const { data: faculties } = useAdminFacultiesQuery();
+  const filters = {
+    ...(cycleId === "all" ? {} : { cycleId }),
+    ...(facultyId === "all" ? {} : { facultyId }),
+  };
   const { data: reports, isPending, isError, refetch } = useAdminReportsQuery(
-    cycleId === "all" ? undefined : { cycleId }
+    Object.keys(filters).length ? filters : undefined
   );
+  const selectedFaculty = facultyId === "all"
+    ? undefined
+    : faculties?.find((faculty) => String(faculty.id) === facultyId);
+  const facultyLabel = selectedFaculty ? facultyDisplayName(selectedFaculty, locale) : undefined;
   const selectedCycle = cycleId === "all"
     ? undefined
     : ((Array.isArray(cycles) ? cycles : []) as { id: number | string; name?: string; name_ar?: string | null }[]).find(
@@ -55,7 +66,7 @@ export function AdminReportsPage() {
 
   const allScope = scopeT("all");
   const reportScope = scopeT("report", {
-    period: cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT("all"),
+    period: [cycleLabel ? periodT("cycle", { name: cycleLabel }) : periodT("all"), facultyLabel].filter(Boolean).join(" · "),
   });
   // Without the status report the four status counts fall back to the applications list, which has no date range.
   const statusScope = reports?.byStatus ? reportScope : allScope;
@@ -65,11 +76,17 @@ export function AdminReportsPage() {
       <div className="flex flex-col gap-8">
         <ReportsHeader />
         
-        <ReportsFilterBar cycleId={cycleId} onCycleChange={setCycleId} />
+        <ReportsFilterBar
+          cycleId={cycleId}
+          onCycleChange={setCycleId}
+          facultyId={facultyId}
+          onFacultyChange={setFacultyId}
+        />
         <AcceptanceRateTile
           audience="admin"
-          range={cycleId === "all" ? {} : { cycleId }}
+          range={filters}
           cycleLabel={cycleLabel}
+          facultyLabel={facultyLabel}
           report={reports?.acceptanceRate}
         />
         

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useAdminAdmissionCyclesQuery } from "@/hooks/queries/use-admin-queries";
+import { useAdminFacultiesQuery } from "@/hooks/queries/use-admin-faculties-queries";
+import type { AdminFaculty } from "@/services/admin.service";
 import { AdminCustomSelect } from "@/components/ui/admin-custom-select";
 
 type CycleRecord = { id: number | string; name?: string; name_ar?: string | null };
@@ -13,25 +14,46 @@ export function cycleDisplayName(cycle: CycleRecord, locale: string): string {
   return name || `#${cycle.id}`;
 }
 
+/** The faculty's name in the given locale, falling back to the other language. */
+export function facultyDisplayName(faculty: AdminFaculty, locale: string): string {
+  const name = locale === "ar"
+    ? faculty.name_ar || faculty.name || faculty.name_en
+    : faculty.name_en || faculty.name || faculty.name_ar;
+  return name || `#${faculty.id}`;
+}
+
 export function ReportsFilterBar({
   cycleId = "all",
   onCycleChange,
+  facultyId = "all",
+  onFacultyChange,
 }: {
   /** "all" means no cycle filter; otherwise the admission cycle id. */
   cycleId?: string;
   onCycleChange?: (cycleId: string) => void;
+  /** "all" means no faculty filter; otherwise the faculty id. */
+  facultyId?: string;
+  onFacultyChange?: (facultyId: string) => void;
 }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const { data: cycles } = useAdminAdmissionCyclesQuery();
 
-  const [faculty, setFaculty] = useState("all");
+  const { data: faculties } = useAdminFacultiesQuery();
 
   const cycleOptions = [
     { label: t("reports.allCycles"), value: "all" },
     ...((Array.isArray(cycles) ? cycles : []) as CycleRecord[]).map((cycle) => ({
       label: cycleDisplayName(cycle, locale),
       value: String(cycle.id),
+    })),
+  ];
+
+  const facultyOptions = [
+    { label: t("reports.allFaculties"), value: "all" },
+    ...(faculties ?? []).map((faculty) => ({
+      label: facultyDisplayName(faculty, locale),
+      value: String(faculty.id),
     })),
   ];
 
@@ -52,37 +74,11 @@ export function ReportsFilterBar({
           <AdminCustomSelect
             id="faculty"
             label={t("reports.faculty")}
-            value={faculty}
-            onChange={setFaculty}
-            options={[
-              {
-                label: t("reports.allFaculties"),
-                value: "all",
-              },
-              {
-                label: t("reports.faculties.informationTechnology"),
-                value: "it",
-              },
-              {
-                label: t("reports.faculties.medicine"),
-                value: "medicine",
-              },
-              {
-                label: t("reports.faculties.engineering"),
-                value: "engineering",
-              },
-              {
-                label: t("reports.faculties.commerce"),
-                value: "commerce",
-              },
-              {
-                label: t("reports.faculties.arts"),
-                value: "arts",
-              },
-            ]}
+            value={facultyId}
+            onChange={(value) => onFacultyChange?.(value)}
+            options={facultyOptions}
           />
         </div>
-
       </div>
     </section>
   );
