@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarDays,
   FileSearch,
+  GraduationCap,
   Percent,
   Search,
   User,
@@ -14,8 +15,13 @@ import { routes, withLocale } from "@/constants/routes";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import type { WorkflowApplication } from "../../applications/data/applications-workflow.data";
 
+/** A queue row; the program names let the card pick the current language. */
+export type ManualReviewApplication = WorkflowApplication & {
+  programNames?: { ar?: string; en?: string };
+};
+
 type ManualReviewWorkflowQueueProps = {
-  applications: WorkflowApplication[];
+  applications: ManualReviewApplication[];
   search: string;
   onSearchChange: (value: string) => void;
 };
@@ -112,9 +118,22 @@ export function ManualReviewWorkflowQueue({
 }
 
 type ManualReviewApplicationCardProps = {
-  application: WorkflowApplication;
+  application: ManualReviewApplication;
   locale: string;
 };
+
+/** The program's name in the current language; English is the fallback for any other language. */
+function programLabel(application: ManualReviewApplication, locale: string) {
+  const names = application.programNames;
+  const localized = locale === "ar" ? names?.ar || names?.en : names?.en || names?.ar;
+  return localized || application.selectedProgram;
+}
+
+/** 0-100 from a value such as "91.25%", or null when the average is not a number. */
+function averagePercent(average: string) {
+  const value = Number.parseFloat(average);
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : null;
+}
 
 function ManualReviewApplicationCard({
   application,
@@ -122,62 +141,73 @@ function ManualReviewApplicationCard({
 }: ManualReviewApplicationCardProps) {
   const t = useTranslations("admin.manualReview");
   const workflowT = useTranslations("admin.applicationWorkflow");
+  const percent = averagePercent(application.average);
 
   return (
-    <article className="flex h-full flex-col rounded-[24px] border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)]">
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold text-secondary">
-            {application.applicationNo}
-          </p>
+    <article className="flex h-full flex-col rounded-[24px] border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)] focus-within:border-primary/40">
+      <p className="text-xs font-bold text-secondary">
+        {application.applicationNo}
+      </p>
 
-          <h3 className="mt-2 text-xl font-bold text-primary">
-            {application.studentName}
-          </h3>
+      <h3 className="mt-2 break-words text-2xl font-bold leading-snug text-primary">
+        {application.studentName}
+      </h3>
 
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            {application.hasProgram === false
-              ? workflowT("noProgramYet")
-              : `${application.selectedProgram} · ${application.faculty}`}
-          </p>
+      <div className="mt-5 grid gap-3 md:grid-cols-2">
+        <div className="rounded-[16px] border border-border bg-card p-3">
+          <div className="mb-2 flex items-center gap-2 text-primary">
+            <span className="flex size-9 items-center justify-center rounded-[12px] bg-primary/10">
+              <Percent className="size-4" />
+            </span>
+            <p className="text-xs text-muted-foreground">{t("average")}</p>
+          </div>
+
+          <p className="text-lg font-bold text-foreground">{application.average}</p>
+
+          {percent !== null && (
+            <div
+              role="progressbar"
+              aria-label={t("average")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"
+            >
+              <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+            </div>
+          )}
         </div>
+
+        <InfoItem
+          icon={GraduationCap}
+          label={t("major")}
+          value={
+            application.hasProgram === false
+              ? workflowT("noProgramYet")
+              : programLabel(application, locale)
+          }
+        />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <InfoItem
-          icon={User}
-          label={t("nationalId")}
-          value={application.nationalId}
-        />
-
-        <InfoItem
-          icon={Percent}
-          label={t("average")}
-          value={application.average}
-        />
-
-
-
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
         <InfoItem
           icon={CalendarDays}
           label={t("createdAt")}
           value={formatDateTime(application.createdAt, locale)}
         />
+
+        <div className="rounded-[16px] border border-border bg-card p-3">
+          <p className="text-xs text-muted-foreground">{t("currentStatus")}</p>
+
+          <p className="mt-1 text-sm font-bold text-primary">
+            {workflowT(`statuses.${application.currentStatus}`)}
+          </p>
+        </div>
       </div>
-
-      <div className="mt-5 rounded-[18px] border border-border bg-card p-4">
-        <p className="text-sm text-muted-foreground">{t("currentStatus")}</p>
-
-        <p className="mt-1 font-bold text-primary">
-          {workflowT(`statuses.${application.currentStatus}`)}
-        </p>
-      </div>
-
-
 
       <Link
         href={withLocale(locale, `${routes.adminApplications}/${application.id}`)}
-        className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-[16px] bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+        className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-[16px] bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
       >
         <FileSearch className="size-4" />
         {t("reviewApplication")}
@@ -195,14 +225,14 @@ type InfoItemProps = {
 function InfoItem({ icon: Icon, label, value }: InfoItemProps) {
   return (
     <div className="rounded-[16px] border border-border bg-card p-3">
-      <div className="mb-2 flex size-9 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
-        <Icon className="size-4" />
+      <div className="mb-2 flex items-center gap-2 text-primary">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-primary/10">
+          <Icon className="size-4" />
+        </span>
+        <p className="text-xs text-muted-foreground">{label}</p>
       </div>
 
-      <p className="text-xs text-muted-foreground">{label}</p>
-
-      <p className="mt-1 text-sm font-bold text-foreground">{value}</p>
+      <p className="break-words text-sm font-bold leading-6 text-foreground">{value}</p>
     </div>
   );
 }
-

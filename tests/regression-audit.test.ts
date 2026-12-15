@@ -4816,3 +4816,32 @@ test("employee lists show the applicant name, national id and average from the l
   const page = readFileSync("src/features/admin/manual-review/page.tsx", "utf8");
   assert.match(page, /mapBackendApplicationToWorkflowApplication/);
 });
+
+test("manual review card shows application number, name, average and major, and no national id", () => {
+  const application = {
+    ...mapBackendApplicationToWorkflowApplication({
+      id: 9, application_number: "APP-DEMO-0009", status: "under_review", created_at: "2026-11-30T16:17:02.000000Z",
+      user: { name: "سارة أحمد" }, national_id: "401234567", average: "91.25",
+      program: { name_ar: "هندسة البرمجيات", name_en: "Software Engineering" },
+    }),
+    programNames: { ar: "هندسة البرمجيات", en: "Software Engineering" },
+  };
+  const render = (locale: string, app: object = application) =>
+    renderWithProviders(React.createElement(ManualReviewWorkflowQueue, { applications: [app as never], search: "", onSearchChange: () => {} }), { locale });
+
+  const ar = render("ar");
+  for (const text of ["APP-DEMO-0009", "سارة أحمد", "91.25", "هندسة البرمجيات", arMessages.admin.manualReview.major, arMessages.admin.manualReview.average]) {
+    assert.ok(ar.includes(text), text);
+  }
+  assert.match(ar, /role="progressbar"[^>]*aria-valuenow="91.25"/);
+  assert.ok(!ar.includes("401234567") && !ar.includes(arMessages.admin.manualReview.nationalId));
+  assert.ok(ar.includes(arMessages.admin.applicationWorkflow.statuses.under_review) && ar.includes("2026"));
+  assert.ok(ar.includes('href="/ar/admin/applications/9"'));
+
+  const en = render("en");
+  assert.ok(en.includes("Software Engineering") && !en.includes("هندسة البرمجيات"));
+  // English is the fallback when the Arabic name is missing.
+  assert.ok(render("ar", { ...application, programNames: { en: "Software Engineering" } }).includes("Software Engineering"));
+  // No numeric average: no bar.
+  assert.ok(!render("ar", { ...application, average: "—" }).includes('role="progressbar"'));
+});

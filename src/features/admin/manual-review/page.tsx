@@ -10,10 +10,9 @@ import {
   useAdminApplicationsQuery,
 } from "@/hooks/queries/use-admin-queries";
 import { ManualReviewHeader } from "./components/manual-review-header";
-import { ManualReviewWorkflowQueue } from "./components/manual-review-workflow-queue";
+import { ManualReviewWorkflowQueue, type ManualReviewApplication } from "./components/manual-review-workflow-queue";
 import {
   mapBackendApplicationToWorkflowApplication,
-  type WorkflowApplication,
 } from "../applications/data/applications-workflow.data";
 
 import { ErrorState } from "@/components/common/error-state";
@@ -36,7 +35,7 @@ export function AdminManualReviewPage() {
   const isError = activeQuery.isError;
   const error = activeQuery.error;
 
-  const reviewApplications = useMemo<WorkflowApplication[]>(() => {
+  const reviewApplications = useMemo<ManualReviewApplication[]>(() => {
     const list = Array.isArray(rawApplications) ? rawApplications : [];
 
     return list
@@ -56,9 +55,20 @@ export function AdminManualReviewPage() {
 
         return st === "under_review" || st === "forwarded_to_department_head" || st === "submitted";
       })
-      .map((app) =>
-        mapBackendApplicationToWorkflowApplication(app as Record<string, unknown>)
-      );
+      .map((app) => {
+        const raw = app as Record<string, unknown>;
+        const program = (raw.program ?? raw.selected_program ?? raw.selectedProgram) as
+          | { name_ar?: string; name_en?: string }
+          | string
+          | null
+          | undefined;
+        const names = program && typeof program === "object" ? program : undefined;
+
+        return {
+          ...mapBackendApplicationToWorkflowApplication(raw),
+          programNames: { ar: names?.name_ar || undefined, en: names?.name_en || undefined },
+        };
+      });
   }, [rawApplications, isHead, isEmployee]);
 
   return (
@@ -89,4 +99,4 @@ export function AdminManualReviewPage() {
       </div>
     </>
   );
-}
+}

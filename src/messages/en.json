@@ -2801,6 +2801,7 @@
       "emptyTitle": "No matching cases",
       "emptyDescription": "There are no applications requiring review for your current role.",
       "average": "Average",
+      "major": "Major",
       "aiConfidence": "AI Confidence",
       "createdAt": "Created At",
       "currentStatus": "Current Status",
