@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
 import { routes, withLocale } from "@/constants/routes";
+import { ReadOnlyField, PLACEHOLDER_CLASS } from "../read-only-field";
 import type { ContactData } from "../../types/application-form.types";
 import {
   governorates,
@@ -132,25 +133,16 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
             type="text"
             value={data.street}
             onChange={(e) => onChange({ street: e.target.value })}
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
             placeholder={t("steps.contactData.streetPlaceholder")}
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-foreground block">
-            {profileT("emailAddress")} *
-          </label>
-          <input
-            type="email"
-            value={data.email}
-            readOnly
-            disabled
-            aria-readonly="true"
-            className="w-full h-11 rounded-xl border border-input bg-muted px-3 text-sm text-muted-foreground cursor-not-allowed outline-none"
-            placeholder="student@example.com"
-          />
-        </div>
+        <ReadOnlyField
+          label={`${profileT("emailAddress")} *`}
+          value={data.email}
+          sourceLabel={t("steps.contactData.fromAccount")}
+        />
 
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
@@ -162,25 +154,16 @@ export function ContactDataStep({ data, onChange }: ContactDataStepProps) {
             onChange={(e) =>
               onChange({ phone: e.target.value.replace(/\D/g, "") })
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="0828XXXXX"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.contactData.landlinePlaceholder")}
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-foreground block">
-            {t("steps.contactData.mobileLabel")}
-          </label>
-          <input
-            type="text"
-            value={data.mobile}
-            readOnly
-            disabled
-            aria-readonly="true"
-            className="w-full h-11 rounded-xl border border-input bg-muted px-3 text-sm text-muted-foreground cursor-not-allowed outline-none"
-            placeholder="059XXXXXXX"
-          />
-        </div>
+        <ReadOnlyField
+          label={t("steps.contactData.mobileLabel")}
+          value={data.mobile}
+          sourceLabel={t("steps.contactData.fromAccount")}
+        />
 
         <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="account-fields-note">
           {t("steps.contactData.accountFieldsNote")}{" "}

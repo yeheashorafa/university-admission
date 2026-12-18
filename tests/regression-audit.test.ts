@@ -1295,6 +1295,7 @@ test("preferences show only eligible programs and explain a missing secondary-sc
       { client: queryClient },
       React.createElement(PreferencesStep, {
         admissionCycleId: 7,
+        defaultFacultyId: "1",
         selectedIds: [],
         onChange: () => {},
       }),
@@ -1325,6 +1326,7 @@ test("preferences hidden count equals faculty programs minus eligible faculty pr
       { client: queryClient },
       React.createElement(PreferencesStep, {
         admissionCycleId: 7,
+        defaultFacultyId: "1",
         selectedIds: [],
         onChange: () => {},
       }),
@@ -1355,6 +1357,7 @@ test("preferences tolerate missing response arrays and derive the missing-averag
       React.createElement(QueryClientProvider, { client: queryClient },
         React.createElement(PreferencesStep, {
           admissionCycleId: 7,
+          defaultFacultyId: "1",
           selectedIds: [2],
           onChange: () => {},
         }),
@@ -2003,7 +2006,7 @@ test("hidden-programs notice is a visible alert in Arabic and English and keeps 
     queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1] });
     const html = renderWithProviders(
       React.createElement(QueryClientProvider, { client: queryClient },
-        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [], onChange: () => {} }),
+        React.createElement(PreferencesStep, { admissionCycleId: 7, defaultFacultyId: "1", selectedIds: [], onChange: () => {} }),
       ),
       { locale },
     );
@@ -2017,7 +2020,7 @@ test("hidden-programs notice is a visible alert in Arabic and English and keeps 
 
     const withRemoved = renderWithProviders(
       React.createElement(QueryClientProvider, { client: queryClient },
-        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [1], removedCount: 2, onChange: () => {} }),
+        React.createElement(PreferencesStep, { admissionCycleId: 7, defaultFacultyId: "1", selectedIds: [1], removedCount: 2, onChange: () => {} }),
       ),
       { locale },
     );
@@ -2174,8 +2177,17 @@ test("reopening with ?id= fills step 1 and the preferences from the backend", ()
     { ...base, qualificationData: { ...base.qualificationData, qualification_year: "2023" }, preferences: { preferences: [8] } },
     { record: { graduation_year: 2024 }, application: { id: 55, applicationNo: "A", status: "draft", preferences: [{ programId: 3, order: 1 }] } },
   );
-  assert.equal(typed.state.qualificationData.qualification_year, "2023");
+  // The imported record is official: a different year in the wizard state is replaced.
+  assert.equal(typed.state.qualificationData.qualification_year, "2024");
   assert.deepEqual(typed.state.preferences.preferences, [8]);
+
+  // A figure typed or left over in the wizard never overrides the imported average.
+  const overridden = hydrateWizardState(
+    { ...base, qualificationData: { ...base.qualificationData, tawjihi_percentage: 85.4 }, tawjihi: { ...base.tawjihi, percentage: "85.4" } },
+    { record: { average: 73 } },
+  );
+  assert.equal(overridden.state.qualificationData.tawjihi_percentage, 73);
+  assert.equal(overridden.state.tawjihi.percentage, "73");
 });
 
 test("the application header shows saved only after a successful save", () => {
@@ -2221,7 +2233,7 @@ test("a chosen program keeps its name when the displayed faculty does not list i
       React.createElement(
         QueryClientProvider,
         { client: queryClient },
-        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [42], programNames, onChange: () => {} }),
+        React.createElement(PreferencesStep, { admissionCycleId: 7, defaultFacultyId: "1", selectedIds: [42], programNames, onChange: () => {} }),
       ),
       { locale: "en" },
     );
@@ -3162,11 +3174,11 @@ test("contact step shows the account email and mobile as read-only fields with a
     const html = renderWithProviders(React.createElement(ContactDataStep, { data, onChange: () => {} }), { locale });
     const input = (value: string) => html.match(new RegExp(`<input[^>]*value="${value}"[^>]*>`))?.[0] ?? "";
     for (const value of ["student@example.test", "0591234567"]) {
-      const tag = input(value);
-      assert.ok(tag, `${locale}: input for ${value} renders`);
-      assert.match(tag, /readOnly=""|readonly=""/i, `${locale}: ${value} is read-only`);
-      assert.match(tag, /disabled=""/, `${locale}: ${value} is disabled`);
+      // Account values are plain read-only text with their source, not inputs that could be typed in.
+      assert.match(html, new RegExp(`aria-readonly="true"[^>]*>${value}<`), `${locale}: ${value} is read-only text`);
+      assert.ok(!input(value), `${locale}: ${value} is not an input`);
     }
+    assert.ok(html.includes(messages.application.steps.contactData.fromAccount), `${locale}: marks the values as from the account`);
     assert.doesNotMatch(input("0828000000"), /disabled|readonly/i, `${locale}: the landline stays editable`);
     assert.ok(html.includes(messages.application.steps.contactData.accountFieldsNote), `${locale}: explains the values come from the account`);
     assert.match(html, /href="\/(en|ar)\/profile"/, `${locale}: links to the profile`);
@@ -3259,7 +3271,7 @@ test("contact step requires both email and mobile, marks them, and explains a mi
     assert.ok(contact.missingAccountContact && contact.missingAccountContact.length > 20, `${locale}: missing-contact message exists`);
     const html = renderWithProviders(React.createElement(ContactDataStep, { data, onChange: () => {} }), { locale });
     assert.ok(html.includes(contact.mobileLabel), `${locale}: starred mobile label rendered`);
-    assert.match(html, /<label[^>]*>[^<]*\*\s*<\/label>[\s\S]*type="email"/, `${locale}: email label is starred`);
+    assert.match(html, /<span class="text-sm font-bold text-foreground">[^<]*\*\s*<\/span>/, `${locale}: email label is starred`);
   }
   const wizard = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
   assert.match(wizard, /if \(!email \|\| !mobile\) \{\s*toast\.error\(t\("steps\.contactData\.missingAccountContact"\)\);\s*return false;/, "a missing email or mobile blocks the step with the specific message");
@@ -4872,4 +4884,221 @@ test("application details documents section shows name, type, status, date, view
   assert.ok(render("ar", { isError: true }).includes(labels.error));
   assert.ok(render("ar", { isLoading: true }).includes(labels.loading));
   assert.deepEqual(readApplicationDocuments({}), []);
+});
+
+// ---- Application wizard: single-source record, read-only values, readable review, no fake placeholders ----
+
+import { QualificationDataStep } from "../src/features/application/components/steps/qualification-data-step";
+import { TawjihiDataStep } from "../src/features/application/components/steps/tawjihi-data-step";
+import { BasicDataStep } from "../src/features/application/components/steps/basic-data-step";
+import { ContactDataStep } from "../src/features/application/components/steps/contact-data-step";
+import { GuardianDataStep } from "../src/features/application/components/steps/guardian-data-step";
+import { ReviewStep } from "../src/features/application/components/steps/review-step";
+import { ENUM_LABEL_KEYS, documentTypeLabel, enumLabel, formatAddress } from "../src/features/application/utils/enum-labels";
+import { formatEnglishName } from "../src/features/application/utils/english-name";
+import { isApplicationSubmitted } from "../src/features/application/utils/submission-outcome";
+
+const wizardRecord = { id: 1, student_school_id: "1234567", graduation_year: 2025, average: 73, branch: { id: 1, name_ar: "علمي", name_en: "Scientific" } };
+
+test("step 1 shows the imported record read-only and never asks for the average again", () => {
+  for (const locale of ["ar", "en"]) {
+    const messages = (locale === "ar" ? arMessages : enMessages).application.steps.qualificationData;
+    const html = renderWithProviders(
+      React.createElement(QualificationDataStep, {
+        data: { ...DEFAULT_QUALIFICATION_DATA },
+        onChange: () => {},
+        record: wizardRecord,
+        recordStatus: "found",
+        nationalId: "400123456",
+      }),
+      { locale },
+    );
+    assert.ok(html.includes("1234567"));
+    assert.ok(html.includes("73%"));
+    assert.ok(html.includes("2025"));
+    assert.ok(html.includes("400123456"));
+    assert.ok(html.includes(messages.approvedAverageSource));
+    assert.doesNotMatch(html, /type="text"/);
+    assert.doesNotMatch(html, /type="radio"/);
+    assert.doesNotMatch(html, /85\.4/);
+  }
+});
+
+test("a student without an imported record is blocked with a clear message", () => {
+  for (const locale of ["ar", "en"]) {
+    const messages = (locale === "ar" ? arMessages : enMessages).application.steps.qualificationData;
+    const html = renderWithProviders(
+      React.createElement(QualificationDataStep, {
+        data: { ...DEFAULT_QUALIFICATION_DATA },
+        onChange: () => {},
+        record: null,
+        recordStatus: "missing",
+      }),
+      { locale },
+    );
+    assert.match(html, /role="alert"/);
+    assert.ok(html.includes(messages.noRecordTitle));
+    assert.ok(html.includes(messages.noRecordBody));
+    assert.doesNotMatch(html, /1234567/);
+  }
+});
+
+test("step 3 repeats nothing the student typed: every value is read-only from the record or account", () => {
+  const html = renderWithProviders(
+    React.createElement(TawjihiDataStep, {
+      data: {
+        lastCertificate: "tawjihi", studyProgram: "", studyYear: "", seatNumber: "", totalMarks: "", percentage: "",
+        nationalId: "400123456", firstNameAr: "آية", fatherNameAr: "فتحي", grandfatherNameAr: "إبراهيم", familyNameAr: "النجار",
+      },
+      record: wizardRecord,
+    }),
+    { locale: "en" },
+  );
+  assert.doesNotMatch(html, /<input|<select/);
+  assert.ok(html.includes("1234567"));
+  assert.ok(html.includes("73%"));
+  assert.ok(html.includes("Scientific"));
+  assert.ok(html.includes("آية فتحي إبراهيم النجار"));
+  assert.ok(html.includes("400123456"));
+});
+
+test("the English name is written as first name, father and grandfather initials, family name", () => {
+  assert.equal(formatEnglishName({ first: "Aya", father: "Fathi", grandfather: "Ibrahim", family: "Alnajjar" }), "Aya F I Alnajjar");
+  assert.equal(formatEnglishName({ first: " aya ", father: "", grandfather: "ibrahim", family: "Alnajjar" }), "aya I Alnajjar");
+});
+
+test("review labels: no enum, id or placeholder text reaches the student, and every label key exists in ar and en", () => {
+  for (const [group, keys] of Object.entries(ENUM_LABEL_KEYS)) {
+    for (const key of Object.values(keys)) {
+      for (const messages of [arMessages, enMessages]) {
+        let node: unknown = messages.application;
+        for (const part of key.split(".")) node = (node as Record<string, unknown>)?.[part];
+        assert.equal(typeof node, "string", `${group}: missing translation ${key}`);
+      }
+    }
+  }
+
+  assert.equal(enumLabel((key) => key, "birthPlace", "unknown_value"), "unknown value");
+  assert.equal(enumLabel((key) => key, "birthPlace", ""), "-");
+  assert.deepEqual(formatAddress({ governorate: "khan_younis", city: "khan_younis_city", neighborhood: "katiba", street: "Main" }, "en"), ["Khan Younis", "Khan Younis City", "Al-Katiba", "Main"]);
+  assert.deepEqual(formatAddress({ governorate: "khan_younis", city: "khan_younis_city", neighborhood: "katiba" }, "ar"), ["خانيونس", "خانيونس", "الكتيبة"]);
+  assert.equal(documentTypeLabel(4, [{ id: 4, name: "id_copy", display_name_ar: "صورة الهوية", display_name_en: "ID copy" }], "ar", "مستند"), "صورة الهوية");
+  assert.equal(documentTypeLabel(9, [], "ar", "مستند"), "مستند");
+
+  const baseState = {
+    qualificationData: { ...DEFAULT_QUALIFICATION_DATA, qualification_year: "2025", seat_number: "1234567", tawjihi_percentage: 73 },
+    admissionType: { admissionType: "bachelor", studentType: "local" },
+    tawjihi: { lastCertificate: "tawjihi", studyProgram: "", studyYear: "2025", seatNumber: "1234567", totalMarks: "", percentage: "73", nationalId: "400123456" },
+    basicData: { birthPlace: "inside_palestine", birthCountry: "Palestine", birthDate: "2006-01-02", firstNameEn: "Aya", fatherNameEn: "Fathi", grandfatherNameEn: "Ibrahim", lastNameEn: "Alnajjar" },
+    guardian: { guardianRelationship: "paternal_uncle", guardianName: "Guardian Name", guardianNationalId: "1", guardianWorkplace: "ministry_of_finance", fatherStatus: "alive", fatherWorks: "yes", motherWorks: "no", guardianJob: "retired", guardianPhone: "0590000000" },
+    contact: { governorate: "khan_younis", city: "khan_younis_city", neighborhood: "katiba", street: "", email: "a@b.c", phone: "", mobile: "0590000000" },
+    preferences: { preferences: [] },
+    photo: { photoUrl: null },
+    documents: { documents: [{ documentTypeId: "4", uploaded: true, pledge: false }, { documentTypeId: "5", uploaded: false, pledge: true }] },
+    confirmation: { confirmData: false, agreeTerms: false },
+  } as unknown as Parameters<typeof ReviewStep>[0]["state"];
+
+  for (const locale of ["ar", "en"]) {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(queryKeys.publicCatalog.documentTypes, [
+      { id: 4, name: "id_copy", display_name_ar: "صورة الهوية", display_name_en: "ID copy" },
+      { id: 5, name: "transcript", display_name_ar: "كشف العلامات", display_name_en: "Transcript" },
+    ]);
+    const html = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(ReviewStep, { state: baseState, onGoToStep: () => {}, branchName: locale === "ar" ? "علمي" : "Scientific" }),
+      ),
+      { locale },
+    );
+    for (const raw of ["inside_palestine", "outside_palestine", "retired", "ministry_of_finance", "paternal_uncle", "khan_younis", "katiba", "(4)", "(5)", "pending_backend_api"]) {
+      assert.ok(!html.includes(raw), `${locale}: raw value "${raw}" is shown`);
+    }
+    assert.ok(html.includes(locale === "ar" ? "صورة الهوية" : "ID copy"));
+    assert.ok(html.includes(locale === "ar" ? "التحقق من الوزارة غير متوفر حالياً" : "Ministry verification is not available at the moment"));
+    assert.ok(html.includes("Aya F I Alnajjar"));
+    assert.ok(html.includes("73%"));
+    assert.doesNotMatch(html, locale === "ar" ? /غير متاح/ : /Not available/);
+    queryClient.clear();
+  }
+});
+
+test("wizard fields use hint text, not names or dates that look like real data, and account values are marked", () => {
+  const noop = () => {};
+  const rendered = [
+    renderWithProviders(React.createElement(BasicDataStep, { data: baseBasic(), onChange: noop }), { locale: "en" }),
+    renderWithProviders(React.createElement(ContactDataStep, { data: { governorate: "", city: "", neighborhood: "", street: "", email: "acc@x.org", phone: "", mobile: "0591111111" }, onChange: noop }), { locale: "en" }),
+    renderWithProviders(React.createElement(GuardianDataStep, { data: guardianBase(), onChange: noop }), { locale: "ar" }),
+  ].join("\n");
+  for (const fake of ["Ahmed", "Mohammad", "Hassan", "Masri", "student@example.com", "2006-11-24"]) {
+    assert.ok(!rendered.includes(fake), `placeholder "${fake}" still looks like real data`);
+  }
+  assert.ok(rendered.includes("From your account"));
+  assert.ok(rendered.includes("acc@x.org"));
+  assert.ok(rendered.includes("Enter your first name in English"));
+});
+
+function baseBasic() {
+  return { birthPlace: "", birthCountry: "Palestine", birthDate: "", firstNameEn: "", fatherNameEn: "", grandfatherNameEn: "", lastNameEn: "" };
+}
+function guardianBase() {
+  return { guardianRelationship: "", guardianName: "", guardianNationalId: "", guardianWorkplace: "", fatherStatus: "alive" as const, fatherWorks: "yes" as const, motherWorks: "no" as const, guardianJob: "", guardianPhone: "" };
+}
+
+test("preferences open with no faculty selected and nothing looks chosen", () => {
+  for (const locale of ["ar", "en"]) {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(queryKeys.publicCatalog.faculties, [
+      { id: 1, name_en: "Arts", name_ar: "الآداب" },
+      { id: 2, name_en: "Science", name_ar: "العلوم" },
+    ]);
+    queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [{ id: 1, name_en: "P", name_ar: "ب" }]);
+    queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1] });
+    const html = renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(PreferencesStep, { admissionCycleId: 7, selectedIds: [], onChange: () => {} }),
+      ),
+      { locale },
+    );
+    const messages = (locale === "ar" ? arMessages : enMessages).application.preferences;
+    assert.doesNotMatch(html, /ring-primary|bg-primary\/5/);
+    assert.equal((html.match(/aria-pressed="false"/g) ?? []).length, 2);
+    assert.doesNotMatch(html, /aria-pressed="true"/);
+    assert.ok(html.includes(messages.selectFacultyPrompt));
+    assert.ok(!html.includes(messages.availablePrograms));
+    queryClient.clear();
+  }
+});
+
+test("hidden programs explain themselves with the student's approved average and never invent a minimum", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Arts", name_ar: "الآداب" }]);
+  queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+    { id: 1, name_en: "Open", name_ar: "مفتوح" },
+    { id: 2, name_en: "Hidden", name_ar: "مخفي" },
+  ]);
+  queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1] });
+  queryClient.setQueryData(queryKeys.profile.secondarySchoolRecord, { id: 1, average: 73 });
+  const html = renderWithProviders(
+    React.createElement(QueryClientProvider, { client: queryClient },
+      React.createElement(PreferencesStep, { admissionCycleId: 7, defaultFacultyId: "1", selectedIds: [], onChange: () => {} }),
+    ),
+    { locale: "en" },
+  );
+  assert.match(html, /1 program is hidden/);
+  assert.match(html, /approved average from the secondary school record is 73%/);
+  assert.doesNotMatch(html, /minimum average is \d|minimum of \d/i);
+  queryClient.clear();
+});
+
+test("a submit that errors after the application was saved is recognised as submitted", async () => {
+  assert.equal(await isApplicationSubmitted(5, async () => ({ status: "under_review" })), true);
+  assert.equal(await isApplicationSubmitted(5, async () => ({ status: "submitted" })), true);
+  assert.equal(await isApplicationSubmitted(5, async () => ({ status: "draft" })), false);
+  assert.equal(await isApplicationSubmitted(5, async () => { throw new Error("network"); }), false);
+});
+
+test("the Arabic degree description has no typo", () => {
+  const text = JSON.stringify(arMessages);
+  assert.ok(!text.includes("للطفال"));
+  assert.ok(text.includes("للطلاب الناجحين في الثانوية العامة والراغبين بدراسة درجة البكالوريوس"));
 });

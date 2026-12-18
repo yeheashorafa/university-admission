@@ -68,8 +68,8 @@ import {
 import { isAdmissionCycleOpen } from "@/services/public-catalog.service";
 import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
-import { resetQualificationData } from "../utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../utils/preferences-errors";
+import { isApplicationSubmitted } from "../utils/submission-outcome";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
 import {
   findPhotoDocumentId,
@@ -143,7 +143,14 @@ export function ApplicationWizard() {
   // The id in the URL wins; a draft created in this session is used until the URL catches up.
   const [createdDraftId, setCreatedDraftId] = useState<string | null>(null);
   const targetId = applicationId ?? createdDraftId;
-  const { data: secondarySchoolRecord } = useMySecondarySchoolRecordQuery();
+  const recordQuery = useMySecondarySchoolRecordQuery();
+  const secondarySchoolRecord = recordQuery.data;
+  // The imported record is mandatory: without it the application cannot go on.
+  const recordStatus: "loading" | "found" | "missing" = recordQuery.isPending
+    ? "loading"
+    : secondarySchoolRecord
+      ? "found"
+      : "missing";
   const { data: myApplications } = useStudentApplicationsQuery();
   // Names of the chosen programs, kept from the moment they are picked so the
   // selected list never depends on the currently displayed faculty.
@@ -553,70 +560,22 @@ export function ApplicationWizard() {
     }));
   };
 
-  const handleResetQualification = () => {
-    setState((curr) => ({
-      ...curr,
-      qualificationData: resetQualificationData(curr.qualificationData),
-    }));
-    toast.success(t("wizard.qualificationReset"));
-  };
-
   const validateStep = (step: number): boolean => {
-    // Step 1: Qualification Data ("بيانات التوجيهي")
+    // Step 1: Qualification Data ("بيانات التوجيهي"). The academic values come from the
+    // imported record, so the only checks are the choices and that the record exists.
     if (step === 1) {
-      const {
-        qualification_type,
-        desired_study_level,
-        qualification_year,
-        verification_method,
-        seat_number,
-        national_id,
-        result_check_method,
-        tawjihi_percentage,
-        tawjihi_total_score,
-      } = state.qualificationData;
+      const { qualification_type, desired_study_level } = state.qualificationData;
 
-      if (
-        !qualification_type ||
-        !desired_study_level ||
-        !qualification_year ||
-        !verification_method ||
-        !result_check_method
-      ) {
-        toast.error(t("wizard.requiredQualificationFields"));
+      if (recordStatus === "missing") {
+        toast.error(t("noTawjihiRecordMessage"));
         return false;
       }
-
-      if (verification_method === "seat_number") {
-        if (!seat_number || !seat_number.trim()) {
-          toast.error(t("wizard.seatNumberRequired"));
-          return false;
-        }
-      } else if (verification_method === "national_id") {
-        if (!national_id || !national_id.trim()) {
-          toast.error(t("wizard.nationalIdRequired"));
-          return false;
-        }
+      if (recordStatus === "loading") {
+        return false;
       }
-
-      if (result_check_method === "percentage") {
-        if (tawjihi_percentage === undefined || isNaN(tawjihi_percentage)) {
-          toast.error(t("wizard.percentageRequired"));
-          return false;
-        }
-        if (tawjihi_percentage < 0 || tawjihi_percentage > 100) {
-          toast.error(t("wizard.percentageRange", { min: 0, max: 100 }));
-          return false;
-        }
-      } else if (result_check_method === "total_score") {
-        if (tawjihi_total_score === undefined || isNaN(tawjihi_total_score)) {
-          toast.error(t("wizard.totalScoreRequired"));
-          return false;
-        }
-        if (tawjihi_total_score <= 0) {
-          toast.error(t("wizard.totalScorePositive"));
-          return false;
-        }
+      if (!qualification_type || !desired_study_level) {
+        toast.error(t("wizard.requiredQualificationFields"));
+        return false;
       }
     }
 
@@ -631,24 +590,10 @@ export function ApplicationWizard() {
       }
     }
 
-    // Step 3: Detailed Tawjihi Academic Data
-    if (step === 3) {
-      const { studyProgram, studyYear, seatNumber, totalMarks, percentage } =
-        state.tawjihi;
-      if (
-        !studyProgram ||
-        !studyYear ||
-        !seatNumber ||
-        !totalMarks ||
-        !percentage
-      ) {
-        toast.error(t("wizard.requiredFields"));
-        return false;
-      }
-      if (parseFloat(percentage) > 100) {
-        toast.error(t("wizard.percentageMax", { max: 100 }));
-        return false;
-      }
+    // Step 3: Tawjihi data is the read-only imported record; it is only checked to exist.
+    if (step === 3 && recordStatus !== "found") {
+      toast.error(t("noTawjihiRecordMessage"));
+      return false;
     }
 
     // Step 4: Basic Personal Data
@@ -884,9 +829,11 @@ export function ApplicationWizard() {
     } else {
       // Final Submit via Backend API
       setIsSubmitting(true);
+      let submittedId: string | null = targetId;
       try {
         // The draft already exists from the first step; this only recovers if it does not.
         const activeId = targetId ?? (await saveStep(currentStep));
+        submittedId = activeId;
 
         // Real checklist gate: verify required documents via backend checklist
         let checklist;
@@ -995,6 +942,22 @@ export function ApplicationWizard() {
 
         router.push(withLocale(locale, routes.applications));
       } catch (error: unknown) {
+        // An error after the application was saved (for example a mail provider failing
+        // inside the request) must not be shown as a failed submission: ask the backend.
+        if (submittedId && (await isApplicationSubmitted(submittedId, getStudentApplicationById))) {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: queryKeys.student.applications }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.student.dashboard }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.student.applicationDetail(submittedId) }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.application.myApplication }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.application.status }),
+          ]);
+          toast.success(t("wizard.submissionSuccess"));
+          router.push(withLocale(locale, routes.applications));
+          setIsSubmitting(false);
+          return;
+        }
+
         if (isPreferencesEligibilityError(error)) {
           await refreshEligibility();
           toast.error(t("preferences.eligibilityRejected"));
@@ -1205,8 +1168,9 @@ export function ApplicationWizard() {
           <QualificationDataStep
             data={state.qualificationData}
             onChange={(u) => updateSection("qualificationData", u)}
-            onConfirm={handleNext}
-            onReset={handleResetQualification}
+            record={secondarySchoolRecord}
+            recordStatus={recordStatus}
+            nationalId={state.tawjihi.nationalId}
           />
         )}
         {currentStep === 2 && (
@@ -1216,10 +1180,7 @@ export function ApplicationWizard() {
           />
         )}
         {currentStep === 3 && (
-          <TawjihiDataStep
-            data={state.tawjihi}
-            onChange={(u) => updateSection("tawjihi", u)}
-          />
+          <TawjihiDataStep data={state.tawjihi} record={secondarySchoolRecord} />
         )}
         {currentStep === 4 && (
           <BasicDataStep
@@ -1269,6 +1230,11 @@ export function ApplicationWizard() {
         {currentStep === 10 && (
           <ReviewStep
             state={state}
+            branchName={
+              (locale === "ar" ? secondarySchoolRecord?.branch?.name_ar : secondarySchoolRecord?.branch?.name_en) ||
+              secondarySchoolRecord?.branch?.name ||
+              undefined
+            }
             onGoToStep={(stepId) => setCurrentStep(stepId)}
           />
         )}

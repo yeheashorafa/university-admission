@@ -7,7 +7,14 @@ import { getProgramById } from "@/services/programs.service";
 import { useLocale, useTranslations } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
-import { getAddressParts } from "../../data/palestine-addresses.data";
+import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
+import {
+  documentStatus,
+  documentTypeLabel,
+  enumLabel,
+  formatAddress,
+} from "../../utils/enum-labels";
+import { formatEnglishName } from "../../utils/english-name";
 
 import {
   QUALIFICATION_TYPES,
@@ -17,13 +24,16 @@ import {
 type ReviewStepProps = {
   state: ApplicationWizardState;
   onGoToStep: (stepId: number) => void;
+  /** Branch name from the imported record, in the UI language. */
+  branchName?: string;
 };
 
-export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
+export function ReviewStep({ state, onGoToStep, branchName }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
   const commonT = useTranslations("common");
   const documentsT = useTranslations("documents");
+  const { data: documentTypes } = useDocumentTypesQuery();
 
   const ids = state.preferences.preferences;
   const programs = useQueries({
@@ -44,17 +54,6 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
     );
   };
 
-  const getRelationName = (rel: string) => {
-    const key =
-      rel === "father" ||
-      rel === "mother" ||
-      rel === "brother" ||
-      rel === "uncle"
-        ? rel
-        : "other";
-    return t(`steps.review.relationships.${key}`);
-  };
-
   const qualificationType = QUALIFICATION_TYPES.find(
     (item) => item.id === state.qualificationData?.qualification_type,
   );
@@ -68,15 +67,15 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
   const desiredLevelLabel = desiredLevel
     ? t(`steps.qualificationData.studyLevels.${desiredLevel.id}`)
     : state.qualificationData?.desired_study_level || "-";
-  const studyProgram = [
-    "scientific",
-    "literary",
-    "industrial",
-    "commercial",
-    "sharia",
-  ].includes(state.tawjihi.studyProgram)
-    ? t(`steps.tawjihiData.branches.${state.tawjihi.studyProgram}`)
-    : state.tawjihi.studyProgram;
+  const label = (group: Parameters<typeof enumLabel>[1], value: string | null | undefined) =>
+    enumLabel(t, group, value);
+  const studyProgram = branchName || label("branch", state.tawjihi.studyProgram);
+  const averageText =
+    state.qualificationData?.tawjihi_percentage !== undefined
+      ? `${state.qualificationData.tawjihi_percentage}%`
+      : state.tawjihi.percentage
+        ? `${state.tawjihi.percentage}%`
+        : "-";
 
   return (
     <div className="space-y-8">
@@ -132,28 +131,18 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {state.qualificationData?.verification_method === "seat_number"
-                  ? t("steps.qualificationData.seatNumberLabel")
-                  : t("steps.qualificationData.nationalIdLabel")}
+                {t("steps.qualificationData.seatNumberLabel")}
               </span>
               <span className="font-bold text-foreground mt-1 block font-mono">
-                {state.qualificationData?.verification_method === "seat_number"
-                  ? state.qualificationData?.seat_number || "-"
-                  : state.qualificationData?.national_id || "-"}
+                {state.qualificationData?.seat_number || "-"}
               </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {state.qualificationData?.result_check_method === "percentage"
-                  ? t("steps.qualificationData.percentageMethod")
-                  : t("steps.qualificationData.totalScoreMethod")}
+                {t("steps.review.approvedAverage")}
               </span>
               <span className="font-bold text-foreground mt-1 block text-primary font-mono">
-                {state.qualificationData?.result_check_method === "percentage"
-                  ? state.qualificationData?.tawjihi_percentage !== undefined
-                    ? `${state.qualificationData.tawjihi_percentage}%`
-                    : "-"
-                  : state.qualificationData?.tawjihi_total_score || "-"}
+                {averageText}
               </span>
             </div>
             <div>
@@ -161,13 +150,9 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.ministryVerificationStatus")}
               </span>
               <span className="font-bold text-amber-600 dark:text-amber-400 mt-1 block text-xs">
-                {t(
-                  state.qualificationData?.isQualificationVerified
-                    ? "verificationStatus.verified"
-                    : state.qualificationData?.verificationSource === "manual"
-                      ? "verificationStatus.manual"
-                      : "verificationStatus.notAvailable",
-                )}
+                {state.qualificationData?.isQualificationVerified
+                  ? t("verificationStatus.verified")
+                  : t("steps.review.ministryUnavailable")}
               </span>
             </div>
           </div>
@@ -234,7 +219,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               <span className="text-muted-foreground block text-xs">
                 {t("steps.review.branch")}
               </span>
-              <span className="font-bold text-foreground mt-1 block capitalize">
+              <span className="font-bold text-foreground mt-1 block">
                 {studyProgram}
               </span>
             </div>
@@ -256,18 +241,10 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {t("steps.tawjihiData.totalMarksLabel")}
-              </span>
-              <span className="font-bold text-foreground mt-1 block">
-                {state.tawjihi.totalMarks}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted-foreground block text-xs">
                 {t("steps.review.percentage")}
               </span>
               <span className="font-bold text-foreground mt-1 block text-primary">
-                {state.tawjihi.percentage}%
+                {averageText}
               </span>
             </div>
             <div>
@@ -302,7 +279,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.birthPlaceAndDate")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.basicData.birthPlace} ({state.basicData.birthCountry}) -{" "}
+                {label("birthPlace", state.basicData.birthPlace)} ({label("country", state.basicData.birthCountry)}) -{" "}
                 {state.basicData.birthDate}
               </span>
             </div>
@@ -311,8 +288,14 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.fullNameEnglish")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.basicData.firstNameEn} {state.basicData.fatherNameEn}{" "}
-                {state.basicData.grandfatherNameEn} {state.basicData.lastNameEn}
+                <bdi dir="ltr">
+                  {formatEnglishName({
+                    first: state.basicData.firstNameEn,
+                    father: state.basicData.fatherNameEn,
+                    grandfather: state.basicData.grandfatherNameEn,
+                    family: state.basicData.lastNameEn,
+                  }) || "-"}
+                </bdi>
               </span>
             </div>
           </div>
@@ -340,7 +323,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               </span>
               <span className="font-bold text-foreground mt-1 block">
                 {state.guardian.guardianName} (
-                {getRelationName(state.guardian.guardianRelationship)})
+                {label("relationship", state.guardian.guardianRelationship)})
               </span>
             </div>
             <div>
@@ -364,8 +347,8 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.occupationAndWorkplace")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {state.guardian.guardianJob} -{" "}
-                {state.guardian.guardianWorkplace}
+                {label("profession", state.guardian.guardianJob)} -{" "}
+                {label("workplace", state.guardian.guardianWorkplace)}
               </span>
             </div>
             <div>
@@ -416,7 +399,7 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
                 {t("steps.review.detailedAddress")}
               </span>
               <span className="font-bold text-foreground mt-1 block">
-                {getAddressParts(state.contact, locale).join(" / ")}
+                {formatAddress(state.contact, locale).join(" / ") || "-"}
               </span>
             </div>
             <div>
@@ -522,32 +505,38 @@ export function ReviewStep({ state, onGoToStep }: ReviewStepProps) {
               </button>
             </div>
             <div className="space-y-2 text-xs">
-              {state.documents.documents.map((doc) => (
-                <div
-                  key={doc.documentTypeId}
-                  className="flex items-center justify-between"
-                >
-                  <span className="font-bold text-muted-foreground">
-                    {doc.fileName ||
-                      t("steps.review.documentFallback", {
-                        id: doc.documentTypeId,
-                      })}
-                  </span>
-                  {doc.uploaded ? (
-                    <span className="text-green-700 font-bold">
-                      {t("steps.documents.uploaded")}
+              {state.documents.documents.map((doc) => {
+                const status = documentStatus(doc);
+                return (
+                  <div
+                    key={doc.documentTypeId}
+                    className="flex items-center justify-between"
+                  >
+                    <span className="font-bold text-muted-foreground">
+                      {documentTypeLabel(
+                        doc.documentTypeId,
+                        documentTypes,
+                        locale,
+                        t("steps.review.documentGeneric"),
+                        doc.fileName,
+                      )}
                     </span>
-                  ) : doc.pledge ? (
-                    <span className="text-yellow-700 font-bold">
-                      {t("steps.review.pledged")}
-                    </span>
-                  ) : (
-                    <span className="text-red-500 font-bold">
-                      {documentsT("required")}
-                    </span>
-                  )}
-                </div>
-              ))}
+                    {status === "uploaded" ? (
+                      <span className="text-green-700 font-bold">
+                        {t("steps.documents.uploaded")}
+                      </span>
+                    ) : status === "pledged" ? (
+                      <span className="text-yellow-700 font-bold">
+                        {t("steps.review.pledged")}
+                      </span>
+                    ) : (
+                      <span className="text-red-500 font-bold">
+                        {documentsT("required")}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

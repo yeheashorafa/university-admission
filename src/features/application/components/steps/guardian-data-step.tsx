@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PLACEHOLDER_CLASS } from "../read-only-field";
 import type { GuardianData } from "../../types/application-form.types";
 
 type GuardianDataStepProps = {
@@ -150,7 +151,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
             type="text"
             value={data.guardianName}
             onChange={(e) => onChange({ guardianName: e.target.value })}
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
             placeholder={t("steps.guardianData.fullNamePlaceholder")}
           />
         </div>
@@ -169,7 +170,7 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
                   .slice(0, 20),
               })
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
             placeholder={t("steps.guardianData.nationalIdPlaceholder")}
             maxLength={20}
           />
@@ -227,8 +228,8 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
             onChange={(e) =>
               onChange({ guardianPhone: e.target.value.replace(/\D/g, "") })
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="059XXXXXXX"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.guardianData.mobilePlaceholder")}
           />
         </div>
 

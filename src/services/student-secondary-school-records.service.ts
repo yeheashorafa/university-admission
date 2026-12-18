@@ -6,6 +6,7 @@ export type SecondarySchoolRecord = {
   student_school_id?: string;
   graduation_year?: number;
   average?: number;
+  branch?: { id: number; name?: string; name_ar?: string | null; name_en?: string | null } | null;
   created_at?: string;
   updated_at?: string;
 };

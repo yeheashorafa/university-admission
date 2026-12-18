@@ -17,8 +17,8 @@ export type HydratedWizard = {
 
 /**
  * Fills the wizard from what the backend already holds (application, secondary
- * school record and its preferences). Only empty fields are filled, so anything
- * the student has typed since the page loaded is kept.
+ * school record and its preferences). The record's values are official and always
+ * win; the saved preferences only fill an empty selection.
  */
 export function hydrateWizardState(
   state: ApplicationWizardState,
@@ -35,23 +35,23 @@ export function hydrateWizardState(
     const q = next.qualificationData;
     const tj = next.tawjihi;
 
+    // The imported record is the official source: its year, seat number and average
+    // replace anything already in the wizard, so a different value is never kept.
+    const hasAverage = average !== undefined && !Number.isNaN(average);
+
     next = {
       ...next,
       qualificationData: {
         ...q,
-        qualification_year: q.qualification_year || year,
-        seat_number: q.seat_number || schoolId,
-        tawjihi_percentage:
-          q.tawjihi_percentage === undefined && average !== undefined && !Number.isNaN(average)
-            ? average
-            : q.tawjihi_percentage,
+        qualification_year: year || q.qualification_year,
+        seat_number: schoolId || q.seat_number,
+        tawjihi_percentage: hasAverage ? average : q.tawjihi_percentage,
       },
       tawjihi: {
         ...tj,
-        studyYear: tj.studyYear || year,
-        seatNumber: tj.seatNumber || schoolId,
-        percentage:
-          tj.percentage || (average !== undefined && !Number.isNaN(average) ? String(average) : ""),
+        studyYear: year || tj.studyYear,
+        seatNumber: schoolId || tj.seatNumber,
+        percentage: hasAverage ? String(average) : tj.percentage,
       },
     };
   }

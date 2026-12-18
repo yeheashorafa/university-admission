@@ -28,6 +28,8 @@ type PreferencesStepProps = {
   admissionCycleId?: string | number;
   /** Selected programs dropped because the student is no longer eligible for them. */
   removedCount?: number;
+  /** A faculty to open with, for example the one of an already chosen program. Without it none is chosen. */
+  defaultFacultyId?: string;
 };
 
 export function PreferencesStep({
@@ -37,10 +39,11 @@ export function PreferencesStep({
   admissionCycleId,
   removedCount = 0,
   programNames = {},
+  defaultFacultyId = "",
 }: PreferencesStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
-  const [selectedFacultyId, setSelectedFacultyId] = useState<string>("");
+  const [selectedFacultyId, setSelectedFacultyId] = useState<string>(defaultFacultyId);
 
   const { data: publicFaculties, isLoading: isLoadingFaculties } = usePublicFacultiesQuery();
 
@@ -49,7 +52,8 @@ export function PreferencesStep({
     return safePublicFaculties.map((f) => mapFacultyToViewModel(f, locale));
   }, [publicFaculties, locale]);
 
-  const activeFacultyId = selectedFacultyId || facultiesList[0]?.id || "";
+  // No faculty is chosen for the student: nothing is selected until they pick one.
+  const activeFacultyId = selectedFacultyId;
 
   const { data: facultyProgramsData, isLoading: isLoadingPrograms } =
     useFacultyProgramsQuery(activeFacultyId);
@@ -99,6 +103,10 @@ export function PreferencesStep({
     : [];
   const eligibleIds = new Set(eligibleProgramIds.map(String));
   const safeAvailablePrograms = availablePrograms.filter((program) => eligibleIds.has(program.id));
+  const average =
+    secondarySchoolRecord?.average != null && !Number.isNaN(Number(secondarySchoolRecord.average))
+      ? Number(secondarySchoolRecord.average)
+      : null;
   const missingAverage = hasSchoolRecordResponse && secondarySchoolRecord?.average == null;
   const hiddenCount = eligibility && !eligibilityError
     ? availablePrograms.length - safeAvailablePrograms.length
@@ -163,11 +171,12 @@ export function PreferencesStep({
                     <button
                       key={fac.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedFacultyId(fac.id)}
                       className={`flex items-center gap-3 p-4 rounded-xl border text-start transition ${
                         isSelected
                           ? "border-primary bg-primary/5 ring-1 ring-primary"
-                          : "border-border hover:border-primary/20 hover:bg-muted/50"
+                          : "border-border hover:border-primary/20 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       }`}
                     >
                       <School className="size-5 text-primary shrink-0" />
@@ -180,6 +189,12 @@ export function PreferencesStep({
               </div>
             )}
           </div>
+
+          {!activeFacultyId && !isLoadingFaculties && (
+            <p role="status" className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+              {t("preferences.selectFacultyPrompt")}
+            </p>
+          )}
 
           {activeFacultyId && (
             <div className="space-y-3">
@@ -199,7 +214,12 @@ export function PreferencesStep({
                   className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
                 >
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <p>{t("preferences.hiddenCount", { count: hiddenCount })}</p>
+                  <div className="space-y-1">
+                    <p>{t("preferences.hiddenCount", { count: hiddenCount })}</p>
+                    {average !== null && (
+                      <p className="text-xs font-normal">{t("preferences.hiddenReason", { average })}</p>
+                    )}
+                  </div>
                 </div>
               )}
 

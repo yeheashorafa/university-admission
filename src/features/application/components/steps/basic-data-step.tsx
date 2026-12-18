@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import type { BasicPersonalData } from "../../types/application-form.types";
+import { formatEnglishName } from "../../utils/english-name";
+import { PLACEHOLDER_CLASS } from "../read-only-field";
 
 type BasicDataStepProps = {
   data: BasicPersonalData;
@@ -19,6 +21,13 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
     const sanitized = val.replace(/[^a-zA-Z\s]/g, "");
     onChange({ [field]: sanitized });
   };
+
+  const englishName = formatEnglishName({
+    first: data.firstNameEn,
+    father: data.fatherNameEn,
+    grandfather: data.grandfatherNameEn,
+    family: data.lastNameEn,
+  });
 
   return (
     <div className="space-y-8">
@@ -103,8 +112,8 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
             onChange={(e) =>
               handleEnglishInputOnly("firstNameEn", e.target.value)
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="Ahmed"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.basicData.placeholders.firstName")}
           />
         </div>
 
@@ -118,8 +127,8 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
             onChange={(e) =>
               handleEnglishInputOnly("fatherNameEn", e.target.value)
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="Mohammad"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.basicData.placeholders.fatherName")}
           />
         </div>
 
@@ -133,8 +142,8 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
             onChange={(e) =>
               handleEnglishInputOnly("grandfatherNameEn", e.target.value)
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="Hassan"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.basicData.placeholders.grandfatherName")}
           />
         </div>
 
@@ -148,9 +157,19 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
             onChange={(e) =>
               handleEnglishInputOnly("lastNameEn", e.target.value)
             }
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
-            placeholder="Masri"
+            className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
+            placeholder={t("steps.basicData.placeholders.familyName")}
           />
+        </div>
+
+        <div className="sm:col-span-2 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm space-y-1">
+          <p className="text-xs text-muted-foreground">{t("steps.basicData.englishNameFormatHint")}</p>
+          {englishName && (
+            <p>
+              <span className="text-muted-foreground">{t("steps.basicData.englishNamePreview")} </span>
+              <span className="font-bold text-foreground" dir="ltr">{englishName}</span>
+            </p>
+          )}
         </div>
       </div>
     </div>

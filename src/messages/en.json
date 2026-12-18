@@ -265,7 +265,15 @@
         "firstNameLabel": "First Name (in English) *",
         "fatherNameLabel": "Father's Name (in English) *",
         "grandfatherNameLabel": "Grandfather's Name (in English) *",
-        "familyNameLabel": "Family Name (in English) *"
+        "familyNameLabel": "Family Name (in English) *",
+        "placeholders": {
+          "firstName": "Enter your first name in English",
+          "fatherName": "Enter your father's name in English",
+          "grandfatherName": "Enter your grandfather's name in English",
+          "familyName": "Enter your family name in English"
+        },
+        "englishNameFormatHint": "The English name is written as: full first name, then the first letter of the father name, then the first letter of the grandfather name, then the family name.",
+        "englishNamePreview": "Name as it will appear:"
       },
       "tawjihiData": {
         "heading": "{number}. Main & Tawjihi Academic Data",
@@ -293,7 +301,8 @@
         "totalMarksPlaceholder": "Example: 750",
         "percentageLabel": "Percentage % *",
         "nationalIdLabel": "National ID Number (From Registration)",
-        "nationalIdPlaceholder": "Registered National ID"
+        "nationalIdPlaceholder": "Registered National ID",
+        "fullNameArLabel": "Full name in Arabic"
       },
       "guardianData": {
         "heading": "{number}. Guardian Data",
@@ -355,7 +364,8 @@
         "fatherWorksLabel": "Does the Father Work? *",
         "motherWorksLabel": "Does the Mother Work? *",
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "mobilePlaceholder": "e.g. 059XXXXXXX"
       },
       "contactData": {
         "heading": "{number}. Address & Contact Data",
@@ -370,7 +380,9 @@
         "mobileLabel": "Mobile Phone *",
         "accountFieldsNote": "Email and mobile come from your account data. To change them, update your profile.",
         "profileLink": "Open profile",
-        "missingAccountContact": "Your account is missing an email or mobile number, and both are required to continue. Add the missing one in your profile, then return to the application."
+        "missingAccountContact": "Your account is missing an email or mobile number, and both are required to continue. Add the missing one in your profile, then return to the application.",
+        "landlinePlaceholder": "e.g. 0828XXXXX",
+        "fromAccount": "From your account"
       },
       "photo": {
         "heading": "{number}. Student Personal Photo",
@@ -470,7 +482,16 @@
           "percentageRange": "Percentage must be between {min} and {max}",
           "totalScoreRequired": "Total score is required",
           "totalScorePositive": "Total score must be a positive number"
-        }
+        },
+        "fromRecord": "From school record",
+        "fromAccount": "From your account",
+        "recordHeading": "Secondary school record",
+        "recordNote": "This data is imported from the official secondary school record held by the university. It cannot be edited or entered again.",
+        "recordLoading": "Loading your secondary school record...",
+        "noRecordTitle": "No secondary school record matches your account",
+        "noRecordBody": "You cannot continue without a secondary school record. Check that the national ID on your account is correct, or contact the Admissions and Registration office to add your record, then come back to the application.",
+        "approvedAverageLabel": "Approved average",
+        "approvedAverageSource": "Approved average from the secondary school record"
       },
       "review": {
         "heading": "{number}. Full Application Review",
@@ -521,7 +542,11 @@
         "noPhotoUploaded": "No photo uploaded!",
         "documentsHeading": "{number}. Documents Upload",
         "documentFallback": "Document ({id})",
-        "pledged": "Pledged"
+        "pledged": "Pledged",
+        "ministryUnavailable": "Ministry verification is not available at the moment",
+        "documentGeneric": "Document",
+        "approvedAverage": "Approved average (from the secondary school record)",
+        "englishNameFormatted": "Name in English"
       }
     },
     "wizard": {
@@ -630,7 +655,9 @@
         "master": "Master",
         "doctorate": "Doctorate",
         "educational_diploma": "Educational Diploma"
-      }
+      },
+      "selectFacultyPrompt": "Select a faculty to see the programs available to you.",
+      "hiddenReason": "Your approved average from the secondary school record is {average}%. Programs are hidden when an admission condition is not met (minimum average, branch or gender); the minimum for each program is not provided by the system at the moment."
     }
   },
   "navigation": {
@@ -1716,7 +1743,13 @@
     }
   },
   "documents": {
-    "statusLabels": {"uploaded": "Uploaded", "pending": "Pending review", "verified": "Verified", "rejected": "Rejected", "unknown": "Unknown status"},
+    "statusLabels": {
+      "uploaded": "Uploaded",
+      "pending": "Pending review",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "unknown": "Unknown status"
+    },
     "unnamedDocument": "Document #{id}",
     "title": "Documents",
     "description": "Upload and manage the required admission documents.",
@@ -2047,7 +2080,16 @@
     }
   },
   "notifications": {
-    "studentTitles": {"draft": "Application created", "submitted": "Your application was submitted", "under_review": "Your application is under review", "forwarded_to_department_head": "Your application was forwarded to the department head", "returned_for_revision": "Your application was returned for revision", "accepted": "Your application was accepted", "rejected": "Your application was rejected", "cancelled": "Your application was cancelled"},
+    "studentTitles": {
+      "draft": "Application created",
+      "submitted": "Your application was submitted",
+      "under_review": "Your application is under review",
+      "forwarded_to_department_head": "Your application was forwarded to the department head",
+      "returned_for_revision": "Your application was returned for revision",
+      "accepted": "Your application was accepted",
+      "rejected": "Your application was rejected",
+      "cancelled": "Your application was cancelled"
+    },
     "subtitle": "Student Center",
     "title": "Notifications",
     "description": "Stay updated with admission messages, document requests, and application status changes.",
@@ -2831,7 +2873,16 @@
       "reviewApplication": "Review Application"
     },
     "documentVerification": {
-      "aiCheck": {"notChecked": "Not checked automatically yet", "pending": "Automated check pending", "passed": "Passed the automated check", "flagged": "Flagged by the automated check", "pending_manual_review": "Awaiting manual review", "failed": "Automated check failed", "verified": "Verified", "unknown": "Unknown automated check status"},
+      "aiCheck": {
+        "notChecked": "Not checked automatically yet",
+        "pending": "Automated check pending",
+        "passed": "Passed the automated check",
+        "flagged": "Flagged by the automated check",
+        "pending_manual_review": "Awaiting manual review",
+        "failed": "Automated check failed",
+        "verified": "Verified",
+        "unknown": "Unknown automated check status"
+      },
       "subtitle": "Document Verification",
       "title": "Manual Document Review",
       "description": "Review documents that require human verification due to unclear scans, possible inconsistencies, or AI-detected mismatches.",
@@ -3238,7 +3289,9 @@
       }
     },
     "notifications": {
-      "staffMessages": {"assigned": "A new application has been assigned to you for review."},
+      "staffMessages": {
+        "assigned": "A new application has been assigned to you for review."
+      },
       "communicationCenter": "Communication Center",
       "title": "Notifications",
       "description": "View, search, read and delete your notifications about the admission process.",
@@ -3660,14 +3713,140 @@
       }
     },
     "deanReports": {
-      "registration": {"loading": "Loading registration figures...", "loadError": "Could not load the registration figures", "scope": "All time, Gaza time. Figures may be up to 5 minutes old.", "count": "Count", "funnel": {"title": "From registration to admission", "description": "Students at each step, and the share of the step before", "stage": "Step", "step": "{count} ({share} of previous)", "empty": "No students have registered.", "students_registered": "Registered", "students_verified": "Verified the account", "students_with_application": "Created an application", "students_submitted": "Submitted an application since the start", "students_accepted": "Accepted"}, "daily": {"title": "Registrations over time", "daily": "New student accounts per day", "weekly": "New student accounts per week, because the range is over 90 days", "date": "Date", "weekOf": "Week of {date}", "empty": "No registrations."}, "heatmap": {"title": "When students submit", "description": "First submission of each application, by weekday and hour in Gaza", "time": "Day and hour", "slot": "{day}, {hour}:00", "cell": "{day}, {hour}:00: {count}", "scale": "A stronger colour means more submissions. Busiest slot: {max}.", "empty": "No applications have been submitted."}, "wait": {"title": "Time to first submission", "description": "From a student's registration to their first submission", "bucket": "Time", "empty": "No student has submitted yet.", "same_day": "Same day", "1_3_days": "1 to 3 days", "4_7_days": "4 to 7 days", "over_7_days": "Over 7 days"}, "methods": {"title": "Verification methods", "description": "Students who verified their account", "method": "Method", "empty": "No verified students.", "email": "Email", "phone": "Phone", "admin": "By staff", "unknown": "Unknown"}, "drafts": {"title": "Idle drafts", "description": "Applications still in draft after more than 7 days", "empty": "No drafts older than 7 days."}},
-      "academics": {"facultyDescription": "Applications per faculty and each one's share of all applications, over all time"},
-      "tabs": {"label": "Dean report sections", "overview": "Overview", "academics": "Faculties and programs", "performance": "Performance", "registration": "Registration and admission"},
-      "pipeline": {"label": "Application stages", "submitted": "Submitted now", "head": "Waiting for the department head", "review": "Under review", "decision": "Final decision", "bottleneck": "Largest backlog", "scope": "Applications created {period}, by their current status", "loadError": "Could not load the stage counts"},
-      "overview": {"overdue": "Applications stalled over 7 days", "currentState": "Current state", "overdueMissing": "Not sent by the server", "overdueFailed": "Could not be loaded from the server", "rejected": "Rejected", "noDecisions": "No decisions in this period"},
+      "registration": {
+        "loading": "Loading registration figures...",
+        "loadError": "Could not load the registration figures",
+        "scope": "All time, Gaza time. Figures may be up to 5 minutes old.",
+        "count": "Count",
+        "funnel": {
+          "title": "From registration to admission",
+          "description": "Students at each step, and the share of the step before",
+          "stage": "Step",
+          "step": "{count} ({share} of previous)",
+          "empty": "No students have registered.",
+          "students_registered": "Registered",
+          "students_verified": "Verified the account",
+          "students_with_application": "Created an application",
+          "students_submitted": "Submitted an application since the start",
+          "students_accepted": "Accepted"
+        },
+        "daily": {
+          "title": "Registrations over time",
+          "daily": "New student accounts per day",
+          "weekly": "New student accounts per week, because the range is over 90 days",
+          "date": "Date",
+          "weekOf": "Week of {date}",
+          "empty": "No registrations."
+        },
+        "heatmap": {
+          "title": "When students submit",
+          "description": "First submission of each application, by weekday and hour in Gaza",
+          "time": "Day and hour",
+          "slot": "{day}, {hour}:00",
+          "cell": "{day}, {hour}:00: {count}",
+          "scale": "A stronger colour means more submissions. Busiest slot: {max}.",
+          "empty": "No applications have been submitted."
+        },
+        "wait": {
+          "title": "Time to first submission",
+          "description": "From a student's registration to their first submission",
+          "bucket": "Time",
+          "empty": "No student has submitted yet.",
+          "same_day": "Same day",
+          "1_3_days": "1 to 3 days",
+          "4_7_days": "4 to 7 days",
+          "over_7_days": "Over 7 days"
+        },
+        "methods": {
+          "title": "Verification methods",
+          "description": "Students who verified their account",
+          "method": "Method",
+          "empty": "No verified students.",
+          "email": "Email",
+          "phone": "Phone",
+          "admin": "By staff",
+          "unknown": "Unknown"
+        },
+        "drafts": {
+          "title": "Idle drafts",
+          "description": "Applications still in draft after more than 7 days",
+          "empty": "No drafts older than 7 days."
+        }
+      },
+      "academics": {
+        "facultyDescription": "Applications per faculty and each one's share of all applications, over all time"
+      },
+      "tabs": {
+        "label": "Dean report sections",
+        "overview": "Overview",
+        "academics": "Faculties and programs",
+        "performance": "Performance",
+        "registration": "Registration and admission"
+      },
+      "pipeline": {
+        "label": "Application stages",
+        "submitted": "Submitted now",
+        "head": "Waiting for the department head",
+        "review": "Under review",
+        "decision": "Final decision",
+        "bottleneck": "Largest backlog",
+        "scope": "Applications created {period}, by their current status",
+        "loadError": "Could not load the stage counts"
+      },
+      "overview": {
+        "overdue": "Applications stalled over 7 days",
+        "currentState": "Current state",
+        "overdueMissing": "Not sent by the server",
+        "overdueFailed": "Could not be loaded from the server",
+        "rejected": "Rejected",
+        "noDecisions": "No decisions in this period"
+      },
       "showAsTable": "Show as table",
-      "statistics": {"title": "Follow-up statistics", "loading": "Loading follow-up statistics...", "loadError": "Could not load the follow-up statistics", "unavailable": "This statistic is not in the server response.", "scope": "The statistics below are current figures across all periods, and may lag by up to 5 minutes.", "workload": {"title": "Reviewer workload", "name": "Reviewer", "role": "Role", "open": "Open applications", "empty": "There are no active reviewers."}, "age": {"title": "Age of applications in review", "bucket": "Age", "count": "Applications", "under3": "Under 3 days", "from3to7": "3 to 7 days", "over7": "Over 7 days", "unknown": "Unknown", "note": "Applications under review or with the faculty head, aged from their last status change."}, "rejected": {"title": "Rejected documents by type", "type": "Document type", "count": "Count", "empty": "No documents are rejected at the moment.", "note": "Documents that are currently rejected. Deleted or later accepted documents are not counted."}, "ai": {"title": "Applications marked by the AI check", "flagged": "Flagged (flagged)", "manual": "Waiting for manual review (pending_manual_review)", "total": "Distinct applications", "note": "pending_manual_review does not mean the AI found a problem: it is also set when the student has not consented, and for personal photos."}},
-      "timeInStatus": {"title": "Average time in each stage", "description": "Completed stages, over all time", "status": "Stage", "average": "Average duration", "loadError": "Could not load the time-in-status report"},
+      "statistics": {
+        "title": "Follow-up statistics",
+        "loading": "Loading follow-up statistics...",
+        "loadError": "Could not load the follow-up statistics",
+        "unavailable": "This statistic is not in the server response.",
+        "scope": "The statistics below are current figures across all periods, and may lag by up to 5 minutes.",
+        "workload": {
+          "title": "Reviewer workload",
+          "name": "Reviewer",
+          "role": "Role",
+          "open": "Open applications",
+          "empty": "There are no active reviewers."
+        },
+        "age": {
+          "title": "Age of applications in review",
+          "bucket": "Age",
+          "count": "Applications",
+          "under3": "Under 3 days",
+          "from3to7": "3 to 7 days",
+          "over7": "Over 7 days",
+          "unknown": "Unknown",
+          "note": "Applications under review or with the faculty head, aged from their last status change."
+        },
+        "rejected": {
+          "title": "Rejected documents by type",
+          "type": "Document type",
+          "count": "Count",
+          "empty": "No documents are rejected at the moment.",
+          "note": "Documents that are currently rejected. Deleted or later accepted documents are not counted."
+        },
+        "ai": {
+          "title": "Applications marked by the AI check",
+          "flagged": "Flagged (flagged)",
+          "manual": "Waiting for manual review (pending_manual_review)",
+          "total": "Distinct applications",
+          "note": "pending_manual_review does not mean the AI found a problem: it is also set when the student has not consented, and for personal photos."
+        }
+      },
+      "timeInStatus": {
+        "title": "Average time in each stage",
+        "description": "Completed stages, over all time",
+        "status": "Stage",
+        "average": "Average duration",
+        "loadError": "Could not load the time-in-status report"
+      },
       "page": {
         "h11": "Admission Dean Reports",
         "p1": "Comprehensive university-wide admission metrics by faculty and status",
