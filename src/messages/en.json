@@ -569,6 +569,7 @@
       "documentsRequired": "Please upload required documents or toggle the pledge to submit later",
       "confirmationRequired": "You must confirm data accuracy and agree to admission terms",
       "submissionSuccess": "Admission application submitted successfully!",
+      "activeApplicationExists": "You already have an active application in this admission cycle. Only one active application is allowed per cycle.",
       "submissionError": "Failed to submit application. Please make sure all required documents and details are attached.",
       "accountVerificationRequired": "Account Verification Required",
       "verifyAccountBeforeApplication": "Please verify your account before filling out the admission application.",

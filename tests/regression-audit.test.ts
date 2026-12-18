@@ -111,7 +111,7 @@ import {
   applyVerificationMethod,
   resetQualificationData,
 } from "../src/features/application/utils/qualification-identity";
-import { isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
+import { isActiveApplicationError, isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
 import { mySecondarySchoolRecordFrom } from "../src/services/student-secondary-school-records.service";
 import {
   isStatusApplicationVisible,
@@ -5238,4 +5238,19 @@ test("the doubly wrapped secondary school record shows its average, year and sea
   assert.equal(record?.graduation_year, 2026);
   assert.equal(record?.student_school_id, "S-1");
   assert.equal(mySecondarySchoolRecordFrom({ data: { data: [] } }), null);
+});
+
+test("a duplicate application and a lost eligibility get different messages", () => {
+  const duplicate = "You already have an active application in this admission cycle. Only one active application is allowed per cycle.";
+  const duplicateError = new ApiError(duplicate, { status: 422, errors: { admission_cycle_id: [duplicate], program_id: [duplicate] } });
+  const ineligibleError = new ApiError("Program 4: average below minimum", { status: 422, errors: { program_id: ["Program 4: average below minimum"] } });
+
+  assert.equal(isActiveApplicationError(duplicateError), true);
+  assert.equal(isPreferencesEligibilityError(duplicateError), false);
+  assert.equal(isActiveApplicationError(ineligibleError), false);
+  assert.equal(isPreferencesEligibilityError(ineligibleError), true);
+  for (const messages of [arMessages, enMessages]) {
+    assert.ok(messages.application.wizard.activeApplicationExists);
+    assert.notEqual(messages.application.wizard.activeApplicationExists, messages.application.preferences.eligibilityRejected);
+  }
 });

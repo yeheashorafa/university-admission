@@ -68,7 +68,7 @@ import {
 import { isAdmissionCycleOpen } from "@/services/public-catalog.service";
 import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
-import { isPreferencesEligibilityError } from "../utils/preferences-errors";
+import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
 import {
@@ -811,6 +811,10 @@ export function ApplicationWizard() {
           return;
         }
         const apiError = extractApiError(error);
+        if (isActiveApplicationError(error)) {
+          toast.error(t("wizard.activeApplicationExists"));
+          return;
+        }
         if (isPreferencesEligibilityError(error)) {
           await refreshEligibility();
           toast.error(t("preferences.eligibilityRejected"));
@@ -932,6 +936,12 @@ export function ApplicationWizard() {
           ]);
           toast.success(t("wizard.submissionSuccess"));
           router.push(withLocale(locale, routes.applications));
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (isActiveApplicationError(error)) {
+          toast.error(t("wizard.activeApplicationExists"));
           setIsSubmitting(false);
           return;
         }
