@@ -56,7 +56,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
         nationalId: liveApp.applicantNationalId || notAvailable,
         selectedProgram: liveApp.programName || notAvailable,
         faculty: liveApp.facultyName || notAvailable,
-        average: liveApp.academicInfo?.average != null ? String(liveApp.academicInfo.average) : notAvailable,
+        average: liveApp.average != null ? String(liveApp.average) : notAvailable,
         currentStatus: liveApp.status || "submitted",
         aiConfidence: 0,
         createdAt: liveApp.createdAt || liveApp.submittedAt || new Date().toISOString().split("T")[0],
