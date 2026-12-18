@@ -35,7 +35,6 @@ import {
   submitStudentApplication,
   updateApplicationPreferences,
   getStudentApplicationById,
-  getStudentApplications,
   updateStudentApplication,
   type StudentApplicationDetail,
 } from "@/services/application.service";
@@ -896,48 +895,19 @@ export function ApplicationWizard() {
 
         await submitStudentApplication(activeId);
 
-        // Safety verification: verify refreshed detail and list
-        let refreshedList: StudentApplicationDetail[] = [];
-        try {
-          const [, list] = await Promise.all([
-            getStudentApplicationById(activeId),
-            getStudentApplications(),
-          ]);
-          refreshedList = list;
-        } catch {
-          // continue to cache invalidation
-        }
+        // The submission is saved: confirm it now. The refetches below can each take
+        // until the request timeout, so they must not hold back the confirmation.
+        toast.success(t("wizard.submissionSuccess"));
 
-        const listContainsId =
-          refreshedList.length === 0 ||
-          refreshedList.some((a) => String(a.id) === String(activeId));
-
-        // Await query cache invalidations
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.student.applications,
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.student.dashboard,
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.student.applicationDetail(activeId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.application.myApplication,
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.application.status,
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.notifications.myNotifications(),
-          }),
-        ]);
-
-        if (!listContainsId && refreshedList.length > 0) {
-          toast.warning(t("wizard.submittedListNotUpdated"));
-        } else {
-          toast.success(t("wizard.submissionSuccess"));
+        for (const queryKey of [
+          queryKeys.student.applications,
+          queryKeys.student.dashboard,
+          queryKeys.student.applicationDetail(activeId),
+          queryKeys.application.myApplication,
+          queryKeys.application.status,
+          queryKeys.notifications.myNotifications(),
+        ]) {
+          void queryClient.invalidateQueries({ queryKey });
         }
 
         router.push(withLocale(locale, routes.applications));

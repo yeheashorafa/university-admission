@@ -568,7 +568,6 @@
       "photoRequired": "Please upload a personal photo",
       "documentsRequired": "Please upload required documents or toggle the pledge to submit later",
       "confirmationRequired": "You must confirm data accuracy and agree to admission terms",
-      "submittedListNotUpdated": "Application submitted, but My Applications list has not updated yet. Please refresh or contact support.",
       "submissionSuccess": "Admission application submitted successfully!",
       "submissionError": "Failed to submit application. Please make sure all required documents and details are attached.",
       "accountVerificationRequired": "Account Verification Required",
