@@ -112,6 +112,7 @@ import {
   resetQualificationData,
 } from "../src/features/application/utils/qualification-identity";
 import { isPreferencesEligibilityError } from "../src/features/application/utils/preferences-errors";
+import { mySecondarySchoolRecordFrom } from "../src/services/student-secondary-school-records.service";
 import {
   isStatusApplicationVisible,
   selectVisibleStatusApplication,
@@ -5226,4 +5227,15 @@ test("saved pledges come back as pledged documents, and an uploaded file wins ov
     { documentTypeId: "3", uploaded: true, pledge: false },
     { documentTypeId: "2", uploaded: false, pledge: true },
   ]);
+});
+
+test("the doubly wrapped secondary school record shows its average, year and seat number", () => {
+  const record = mySecondarySchoolRecordFrom({
+    success: true,
+    data: { data: [{ id: 3, average: 80, graduation_year: 2026, student_school_id: "S-1" }] },
+  });
+  assert.equal(record?.average, 80);
+  assert.equal(record?.graduation_year, 2026);
+  assert.equal(record?.student_school_id, "S-1");
+  assert.equal(mySecondarySchoolRecordFrom({ data: { data: [] } }), null);
 });

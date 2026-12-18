@@ -1,4 +1,4 @@
-import { apiClient, extractResource } from "@/lib/api/client";
+import { apiClient, extractArray, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 
 export type SecondarySchoolRecord = {
@@ -19,13 +19,12 @@ export type UpdateSecondarySchoolRecordPayload = {
 
 export async function getMySecondarySchoolRecord(): Promise<SecondarySchoolRecord | null> {
   const response = await apiClient.get(ENDPOINTS.student.secondarySchoolRecords);
-  const resource = extractResource<SecondarySchoolRecord | SecondarySchoolRecord[] | null>(
-    response.data
-  );
-  if (Array.isArray(resource)) {
-    return resource[0] ?? null;
-  }
-  return resource ?? null;
+  return mySecondarySchoolRecordFrom(response.data);
+}
+
+/** The list arrives wrapped twice: { data: { data: [record] } }. */
+export function mySecondarySchoolRecordFrom(responseData: unknown): SecondarySchoolRecord | null {
+  return extractArray<SecondarySchoolRecord>(responseData)[0] ?? null;
 }
 
 export async function updateMySecondarySchoolRecord(
