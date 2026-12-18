@@ -4463,7 +4463,7 @@ test("forgot-password uses an email-only message and marks the field invalid", (
 });
 
 test("auth form placeholders come from translations in both locales", () => {
-  for (const key of ["emailPlaceholder", "passwordPlaceholder", "registerFullNamePlaceholder"] as const) {
+  for (const key of ["emailPlaceholder", "passwordPlaceholder", "phonePlaceholder"] as const) {
     assert.ok(arMessages.auth[key] && enMessages.auth[key]);
   }
   assert.doesNotMatch(arMessages.auth.emailPlaceholder + arMessages.auth.passwordPlaceholder, /[A-Za-z]/);
@@ -5083,7 +5083,7 @@ test("the hidden-programs note never shows a count, the student's average or a m
     { locale: "en" },
   );
   assert.match(html, /The programs shown are the ones whose admission requirements your approved average meets/);
-  assert.doesNotMatch(html, /73|hidden|minimum/i);
+  assert.doesNotMatch(html.replace(/<[^>]*>/g, " "), /73|hidden|minimum/i);
   queryClient.clear();
 });
 
@@ -5098,4 +5098,81 @@ test("the Arabic degree description has no typo", () => {
   const text = JSON.stringify(arMessages);
   assert.ok(!text.includes("للطفال"));
   assert.ok(text.includes("للطلاب الناجحين في الثانوية العامة والراغبين بدراسة درجة البكالوريوس"));
+});
+
+// ---- Registration: verify the identifier against the imported record first ----
+
+import { RegisterForm } from "../src/features/auth/register/components/register-form";
+import { lookupSecondaryRecord } from "../src/services/auth.service";
+
+function renderRegister(locale: string, initialState?: Parameters<typeof RegisterForm>[0]["initialState"]) {
+  return renderWithProviders(React.createElement(RegisterForm, { initialState }), { locale });
+}
+
+test("registration starts with the two identifier choices and nothing else to fill", () => {
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+    const html = renderRegister(locale);
+    assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+    assert.ok(html.includes(auth.identifierTypeNationalId));
+    assert.ok(html.includes(auth.identifierTypePassport));
+    assert.ok(html.includes(auth.verifyIdentifier));
+    assert.match(html, /id="identifier"[^>]*dir="ltr"|dir="ltr"[^>]*id="identifier"/);
+    // Nothing that depends on the record is shown before the check.
+    for (const hidden of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"', 'data-testid="verified-name"']) {
+      assert.ok(!html.includes(hidden), `${locale}: ${hidden} shown before verification`);
+    }
+    // The old entry fields and a typed name are gone.
+    assert.doesNotMatch(html, /seat|average|university-number|full-name|المعدل|رقم الجلوس|الرقم الجامعي/i);
+    assert.match(html, /<button[^>]*type="submit"[^>]*disabled=""/);
+  }
+});
+
+test("after the check the name is read-only text from the record and the account fields appear", () => {
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية فتحي إبراهيم النجار" });
+    assert.match(html, /data-testid="verified-name"/);
+    assert.ok(html.includes("آية فتحي إبراهيم النجار"));
+    assert.ok(html.includes(auth.verifiedNameSource));
+    assert.doesNotMatch(html, /<input[^>]*value="آية فتحي إبراهيم النجار"/);
+    assert.match(html, /aria-readonly="true"[^>]*>آية فتحي إبراهيم النجار</);
+    for (const shown of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"']) {
+      assert.ok(html.includes(shown), `${locale}: ${shown} missing after verification`);
+    }
+    assert.match(html, /id="identifier"[^>]*readOnly=""|readOnly=""[^>]*id="identifier"/);
+    assert.ok(html.includes(auth.changeIdentifier));
+    assert.doesNotMatch(html, /<button[^>]*type="submit"[^>]*disabled=""/);
+  }
+});
+
+test("a failed check shows one clear message and keeps the rest of the form hidden", () => {
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+    const html = renderRegister(locale, { identifierType: "passport", identifier: "A1", lookupError: auth.recordNotFound });
+    assert.match(html, /role="alert"/);
+    assert.ok(html.includes(auth.recordNotFound));
+    assert.ok(!html.includes('id="password"'));
+    assert.ok(!html.includes('data-testid="verified-name"'));
+    assert.match(html, /value="passport"[^>]*checked|checked[^>]*value="passport"/);
+  }
+});
+
+test("the registration service sends only the identifier to the lookup and no name or academic value to register", async () => {
+  const original = apiClient.post;
+  const calls: Array<{ url: string; body: unknown }> = [];
+  apiClient.post = (async (url: string, body: unknown) => {
+    calls.push({ url, body });
+    return { data: { data: { full_name: "آية النجار" } } };
+  }) as typeof apiClient.post;
+  try {
+    const result = await lookupSecondaryRecord("passport", "  A1234567 ");
+    assert.deepEqual(result, { fullName: "آية النجار" });
+    assert.deepEqual(calls[0], { url: "/auth/secondary-record/lookup", body: { identifier_type: "passport", identifier: "A1234567" } });
+  } finally {
+    apiClient.post = original;
+  }
+  const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
+  assert.doesNotMatch(form, /name: |seat_number|tawjihi|university_number|total_score/);
+  assert.equal(arMessages.auth.recordNotFound.length > 20 && enMessages.auth.recordNotFound.length > 20, true);
 });

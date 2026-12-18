@@ -762,7 +762,6 @@
     "forgotPasswordEmailRequired": "Please enter your email address.",
     "emailPlaceholder": "Enter your email address",
     "passwordPlaceholder": "Enter your password",
-    "registerFullNamePlaceholder": "Ahmed Mohammad Hassan",
     "loggedInSuccessfully": "Logged in successfully.",
     "saveNewPassword": "Save New Password",
     "rememberPassword": "Remember your password?",
@@ -773,7 +772,6 @@
     "registerTitle": "Create Student Account",
     "registerDescription": "Fill in your details to create your admission account.",
     "studentRegisterNote": "This page is only for new students. Employee accounts are created by the system administrator.",
-    "fullName": "Full Name",
     "phoneNumber": "Phone Number",
     "passwordHint": "At least 8 characters",
     "confirmPassword": "Confirm Password",
@@ -782,7 +780,6 @@
     "alreadyHaveAccount": "Already have an account?",
     "requiredFields": "Please fill in all required fields.",
     "checkHighlightedFields": "Please check the highlighted fields.",
-    "nameRequired": "The name field is required.",
     "emailRequired": "The email field is required.",
     "phoneRequired": "The phone field is required.",
     "passwordRequired": "The password field is required.",
@@ -821,7 +818,24 @@
     },
     "verifyOtpForm": {
       "text1": "Verification email sent to your inbox"
-    }
+    },
+    "identifierTypeLabel": "Identifier type",
+    "identifierTypeNationalId": "National ID",
+    "identifierTypePassport": "Passport number",
+    "identifierPlaceholderNationalId": "Enter your national ID",
+    "identifierPlaceholderPassport": "Enter your passport number",
+    "verifyIdentifier": "Verify",
+    "verifyingIdentifier": "Verifying...",
+    "identifierRequired": "Enter the identifier you chose",
+    "verifiedNameLabel": "Full name",
+    "verifiedNameSource": "From the secondary school record",
+    "changeIdentifier": "Change identifier",
+    "recordNotFound": "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",
+    "lookupRateLimited": "Too many verification attempts. Please try again shortly.",
+    "lookupFailed": "Verification is unavailable right now. Please try again later.",
+    "identifierAlreadyLinked": "This identifier is linked to another account.",
+    "phonePlaceholder": "e.g. 059XXXXXXX",
+    "verifyFirstNote": "Verify your identifier first to continue with the form."
   },
   "landing": {
     "nav": {

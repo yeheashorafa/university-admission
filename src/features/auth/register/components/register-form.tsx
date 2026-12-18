@@ -13,7 +13,8 @@ import {
   Mail,
   Phone,
   UserPlus,
-  UserRound,
+  Lock,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { routes, withLocale } from "@/constants/routes";
@@ -22,28 +23,46 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
 import { getDashboardRouteByRole } from "@/constants/role-navigation";
-import { isUserVerified, type RegisterPayload } from "@/services/auth.service";
+import {
+  isUserVerified,
+  lookupSecondaryRecord,
+  type IdentifierType,
+  type RegisterPayload,
+} from "@/services/auth.service";
 
 type FieldErrors = {
-  fullName?: string;
+  identifier?: string;
   email?: string;
   phone?: string;
-  nationalId?: string;
   password?: string;
   passwordConfirmation?: string;
 };
 
-export function RegisterForm() {
+type RegisterFormProps = {
+  /** Starting state, for rendering a given stage (server render, tests). */
+  initialState?: {
+    identifierType?: IdentifierType;
+    identifier?: string;
+    verifiedName?: string | null;
+    lookupError?: string | null;
+  };
+};
+
+export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
 
   const register = useAuthStore((state) => state.register);
 
-  const [fullName, setFullName] = useState("");
+  const [identifierType, setIdentifierType] = useState<IdentifierType>(initialState?.identifierType ?? "national_id");
+  const [identifier, setIdentifier] = useState(initialState?.identifier ?? "");
+  // The name comes from the record found for the identifier; the form shows it, never asks for it.
+  const [verifiedName, setVerifiedName] = useState<string | null>(initialState?.verifiedName ?? null);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(initialState?.lookupError ?? null);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [nationalId, setNationalId] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -61,6 +80,43 @@ export function RegisterForm() {
     }
   };
 
+  const resetVerification = () => {
+    setVerifiedName(null);
+    setLookupError(null);
+    setFormError(null);
+    setFieldErrors({});
+  };
+
+  async function handleVerify() {
+    const value = identifier.trim();
+    setLookupError(null);
+    if (!value) {
+      setLookupError(t("identifierRequired"));
+      return;
+    }
+    setIsVerifying(true);
+    try {
+      const { fullName } = await lookupSecondaryRecord(identifierType, value);
+      if (!fullName) {
+        setLookupError(t("recordNotFound"));
+        return;
+      }
+      setVerifiedName(fullName);
+    } catch (error) {
+      const apiError = extractApiError(error);
+      if (apiError.status === 429) {
+        setLookupError(t("lookupRateLimited"));
+      } else if (apiError.reasonCode === "secondary_record_not_found" || apiError.status === 404) {
+        // One message for every "no record" case; nothing else is revealed.
+        setLookupError(t("recordNotFound"));
+      } else {
+        setLookupError(t("lookupFailed"));
+      }
+    } finally {
+      setIsVerifying(false);
+    }
+  }
+
   async function handleSubmit(event: SubmitHandler) {
     event.preventDefault();
     setFormError(null);
@@ -68,8 +124,8 @@ export function RegisterForm() {
 
     const newFieldErrors: FieldErrors = {};
 
-    if (!fullName.trim()) {
-      newFieldErrors.fullName = t("nameRequired");
+    if (!verifiedName) {
+      newFieldErrors.identifier = t("verifyFirstNote");
     }
 
     if (!email.trim()) {
@@ -81,12 +137,6 @@ export function RegisterForm() {
 
     if (!phone.trim()) {
       newFieldErrors.phone = t("phoneNumberRequired");
-    }
-
-    if (!nationalId.trim()) {
-      newFieldErrors.nationalId = t("nationalIdRequired");
-    } else if (nationalId.trim().length > 20) {
-      newFieldErrors.nationalId = t("nationalIdMaxLength");
     }
 
     if (!password) {
@@ -112,10 +162,12 @@ export function RegisterForm() {
     setIsSubmitting(true);
 
     const payload: RegisterPayload = {
-      name: fullName.trim(),
+      identifier_type: identifierType,
+      ...(identifierType === "passport"
+        ? { passport_number: identifier.trim() }
+        : { national_id: identifier.trim() }),
       email: email.trim(),
       phone: phone.trim(),
-      national_id: nationalId.trim(),
       password: password,
       password_confirmation: passwordConfirmation,
     };
@@ -139,21 +191,14 @@ export function RegisterForm() {
       const mappedFieldErrors: FieldErrors = {};
 
       if (backendErrors) {
-        if (backendErrors.name?.[0]) {
-          mappedFieldErrors.fullName = backendErrors.name[0];
-        }
         if (backendErrors.email?.[0]) {
           mappedFieldErrors.email = backendErrors.email[0];
         }
         if (backendErrors.phone?.[0]) {
           mappedFieldErrors.phone = backendErrors.phone[0];
         }
-        if (backendErrors.national_id?.[0]) {
-          const msg = backendErrors.national_id[0];
-          const isDuplicate = msg.toLowerCase().includes("taken") || msg.includes("مستخدم") || msg.includes("موجود");
-          mappedFieldErrors.nationalId = isDuplicate
-            ? t("nationalIdAlreadyTaken")
-            : msg;
+        if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
+          mappedFieldErrors.identifier = t("identifierAlreadyLinked");
         }
         if (backendErrors.password?.[0]) {
           mappedFieldErrors.password = backendErrors.password[0];
@@ -162,6 +207,15 @@ export function RegisterForm() {
           mappedFieldErrors.passwordConfirmation =
             backendErrors.password_confirmation[0];
         }
+      }
+
+      if (apiError.reasonCode === "secondary_record_not_found") {
+        // The record is gone since the check: go back to the verification step.
+        setVerifiedName(null);
+        setLookupError(t("recordNotFound"));
+        setFieldErrors({});
+        setFormError(null);
+        return;
       }
 
       setFieldErrors(mappedFieldErrors);
@@ -198,39 +252,122 @@ export function RegisterForm() {
       )}
 
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-muted-foreground">
+            {t("identifierTypeLabel")}
+          </legend>
+          <div className="grid grid-cols-2 gap-3" role="radiogroup">
+            {(["national_id", "passport"] as const).map((type) => (
+              <label
+                key={type}
+                className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold transition ${
+                  identifierType === type
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-input text-muted-foreground hover:border-primary/40"
+                } ${verifiedName ? "pointer-events-none opacity-60" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="identifier_type"
+                  value={type}
+                  checked={identifierType === type}
+                  disabled={Boolean(verifiedName)}
+                  onChange={() => {
+                    setIdentifierType(type);
+                    setIdentifier("");
+                    resetVerification();
+                  }}
+                  className="size-4 accent-primary"
+                />
+                {type === "national_id" ? t("identifierTypeNationalId") : t("identifierTypePassport")}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div>
           <label
-            htmlFor="full-name"
+            htmlFor="identifier"
             className="mb-2 block text-sm font-medium text-muted-foreground"
           >
-            {t("fullName")}
+            {identifierType === "national_id" ? t("identifierTypeNationalId") : t("identifierTypePassport")}
           </label>
 
-          <div className="relative">
-            <UserRound className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-
-            <input
-              id="full-name"
-              type="text"
-              value={fullName}
-              onChange={(event) => {
-                setFullName(event.target.value);
-                clearFieldError("fullName");
-              }}
-              placeholder={t("registerFullNamePlaceholder")}
-              className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
-                fieldErrors.fullName
-                  ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
-                  : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
-              }`}
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <IdCard className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                id="identifier"
+                type="text"
+                dir="ltr"
+                maxLength={identifierType === "national_id" ? 20 : 50}
+                value={identifier}
+                readOnly={Boolean(verifiedName)}
+                onChange={(event) => {
+                  setIdentifier(event.target.value);
+                  setLookupError(null);
+                  clearFieldError("identifier");
+                }}
+                placeholder={
+                  identifierType === "national_id"
+                    ? t("identifierPlaceholderNationalId")
+                    : t("identifierPlaceholderPassport")
+                }
+                className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition placeholder:text-muted-foreground/50 ${
+                  lookupError || fieldErrors.identifier
+                    ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
+                    : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
+                } ${verifiedName ? "bg-muted text-muted-foreground" : ""}`}
+              />
+            </div>
+            {verifiedName ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIdentifier("");
+                  resetVerification();
+                }}
+                className="h-12 shrink-0 rounded-lg border border-input px-4 text-sm font-bold text-foreground transition hover:bg-muted"
+              >
+                {t("changeIdentifier")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleVerify}
+                disabled={isVerifying}
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {isVerifying ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+                {isVerifying ? t("verifyingIdentifier") : t("verifyIdentifier")}
+              </button>
+            )}
           </div>
-          {fieldErrors.fullName && (
-            <p className="mt-1 text-xs text-destructive">
-              {fieldErrors.fullName}
+          {(lookupError || fieldErrors.identifier) && (
+            <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+              {lookupError || fieldErrors.identifier}
             </p>
           )}
         </div>
+
+        {verifiedName && (
+          <>
+            <div data-testid="verified-name">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-muted-foreground">{t("verifiedNameLabel")}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  <Lock className="size-3" aria-hidden="true" />
+                  {t("verifiedNameSource")}
+                </span>
+              </div>
+              <div
+                aria-readonly="true"
+                dir="auto"
+                className="flex min-h-12 items-center rounded-lg border border-border bg-muted/50 px-4 text-base font-semibold text-foreground"
+              >
+                {verifiedName}
+              </div>
+            </div>
 
         <div>
           <label
@@ -251,7 +388,8 @@ export function RegisterForm() {
                 setEmail(event.target.value);
                 clearFieldError("email");
               }}
-              placeholder="student@example.com"
+              placeholder={t("emailPlaceholder")}
+              dir="ltr"
               className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
                 fieldErrors.email
                   ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
@@ -285,7 +423,8 @@ export function RegisterForm() {
                 setPhone(event.target.value);
                 clearFieldError("phone");
               }}
-              placeholder="+970 59 123 4567"
+              placeholder={t("phonePlaceholder")}
+              dir="ltr"
               className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
                 fieldErrors.phone
                   ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
@@ -296,41 +435,6 @@ export function RegisterForm() {
           {fieldErrors.phone && (
             <p className="mt-1 text-xs text-destructive font-medium">
               {fieldErrors.phone}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="national-id"
-            className="mb-2 block text-sm font-medium text-muted-foreground"
-          >
-            {t("nationalId")}
-          </label>
-
-          <div className="relative">
-            <IdCard className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-
-            <input
-              id="national-id"
-              type="text"
-              maxLength={20}
-              value={nationalId}
-              onChange={(event) => {
-                setNationalId(event.target.value);
-                clearFieldError("nationalId");
-              }}
-              placeholder="123456789"
-              className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
-                fieldErrors.nationalId
-                  ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
-                  : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
-              }`}
-            />
-          </div>
-          {fieldErrors.nationalId && (
-            <p className="mt-1 text-xs text-destructive font-medium">
-              {fieldErrors.nationalId}
             </p>
           )}
         </div>
@@ -416,9 +520,12 @@ export function RegisterForm() {
           )}
         </div>
 
+        </>
+        )}
+
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !verifiedName}
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? (

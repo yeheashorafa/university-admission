@@ -25,14 +25,34 @@ export type LoginPayload = {
   password: string;
 };
 
+export type IdentifierType = "national_id" | "passport";
+
+/**
+ * The account is created from one identifier that matches an imported secondary
+ * school record; the name is never sent, the backend takes it from that record.
+ */
 export type RegisterPayload = {
-  name: string;
+  identifier_type: IdentifierType;
+  national_id?: string;
+  passport_number?: string;
   email: string;
   phone: string;
-  national_id: string;
   password: string;
   password_confirmation: string;
 };
+
+/** The full Arabic name held in the matching secondary school record. */
+export async function lookupSecondaryRecord(
+  identifierType: IdentifierType,
+  identifier: string,
+): Promise<{ fullName: string }> {
+  const response = await apiClient.post(ENDPOINTS.auth.lookupSecondaryRecord, {
+    identifier_type: identifierType,
+    identifier: identifier.trim(),
+  });
+  const data = response.data?.data ?? response.data;
+  return { fullName: String(data?.full_name ?? "") };
+}
 
 export type AuthResponse = {
   user: AuthUser;

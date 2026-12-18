@@ -2,6 +2,7 @@ export const ENDPOINTS = {
   auth: {
     login: "/auth/login",
     register: "/auth/register",
+    lookupSecondaryRecord: "/auth/secondary-record/lookup",
     me: "/auth/me",
     refresh: "/auth/refresh",
     logout: "/auth/logout",

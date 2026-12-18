@@ -779,12 +779,10 @@
     "forgotPasswordEmailRequired": "يرجى إدخال البريد الإلكتروني.",
     "emailPlaceholder": "أدخل البريد الإلكتروني",
     "passwordPlaceholder": "أدخل كلمة المرور",
-    "registerFullNamePlaceholder": "أحمد محمد حسن",
     "loggedInSuccessfully": "تم تسجيل الدخول بنجاح.",
     "registerTitle": "إنشاء حساب كطالب",
     "studentRegisterNote": "هذه الصفحة مخصصة للطلبة الجدد فقط. يتم إنشاء حسابات الموظفين من قبل مدير النظام.",
     "registerDescription": "أدخل بياناتك لإنشاء حساب القبول الخاص بك.",
-    "fullName": "الاسم الكامل",
     "phoneNumber": "رقم الجوال",
     "passwordHint": "8 أحرف على الأقل",
     "confirmPassword": "تأكيد كلمة المرور",
@@ -793,7 +791,6 @@
     "alreadyHaveAccount": "هل لديك حساب بالفعل؟",
     "requiredFields": "يرجى ملء جميع الحقول المطلوبة.",
     "checkHighlightedFields": "يرجى مراجعة الحقول المحددة.",
-    "nameRequired": "حقل الاسم مطلوب.",
     "emailRequired": "حقل البريد الإلكتروني مطلوب.",
     "phoneRequired": "حقل رقم الجوال مطلوب.",
     "passwordRequired": "حقل كلمة المرور مطلوب.",
@@ -821,7 +818,24 @@
     },
     "verifyOtpForm": {
       "text1": "تم إرسال رسالة التحقق إلى بريدك الإلكتروني"
-    }
+    },
+    "identifierTypeLabel": "نوع المعرّف",
+    "identifierTypeNationalId": "رقم الهوية",
+    "identifierTypePassport": "رقم الجواز",
+    "identifierPlaceholderNationalId": "أدخل رقم الهوية",
+    "identifierPlaceholderPassport": "أدخل رقم الجواز",
+    "verifyIdentifier": "التحقق",
+    "verifyingIdentifier": "جارٍ التحقق...",
+    "identifierRequired": "أدخل المعرّف الذي اخترته",
+    "verifiedNameLabel": "الاسم الرباعي",
+    "verifiedNameSource": "من سجل الثانوية العامة",
+    "changeIdentifier": "تغيير المعرّف",
+    "recordNotFound": "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
+    "lookupRateLimited": "عدد محاولات التحقق كبير. يرجى المحاولة بعد قليل.",
+    "lookupFailed": "تعذّر التحقق الآن. يرجى المحاولة لاحقاً.",
+    "identifierAlreadyLinked": "هذا المعرّف مرتبط بحساب آخر.",
+    "phonePlaceholder": "مثال: 059XXXXXXX",
+    "verifyFirstNote": "تحقق من معرّفك أولاً ليظهر باقي النموذج."
   },
   "landing": {
     "nav": {

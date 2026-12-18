@@ -9,6 +9,10 @@
 type Locale = "ar" | "en";
 
 const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
+  secondary_record_not_found: {
+    ar: "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
+    en: "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",
+  },
   required_documents_unverified: {
     ar: "لا يمكن المتابعة قبل التحقق من جميع المستندات المطلوبة.",
     en: "All required documents must be verified before continuing.",
