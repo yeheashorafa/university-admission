@@ -1309,7 +1309,7 @@ test("preferences show only eligible programs and explain a missing secondary-sc
   assert.doesNotMatch(html, /Some programs are hidden because your average is below/);
 });
 
-test("preferences hidden count equals faculty programs minus eligible faculty programs", () => {
+test("preferences show a note that only eligible programs are listed, without any count", () => {
   const queryClient = new QueryClient();
   queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
   queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
@@ -1334,16 +1334,17 @@ test("preferences hidden count equals faculty programs minus eligible faculty pr
     { locale: "en" },
   );
 
-  assert.match(html, /1 program is hidden/);
+  assert.match(html, /The programs shown are the ones whose admission requirements your approved average meets/);
+  assert.doesNotMatch(html, /program is hidden|programs are hidden/);
   assert.doesNotMatch(html, /below their minimum|Remove this program/);
   assert.doesNotMatch(html, /Hidden program/);
 });
 
 test("preferences tolerate missing response arrays and derive the missing-average note from the school record", () => {
-  for (const [eligibility, average, hiddenCount] of [
-    [{}, 85, 2],
-    [{ eligible_program_ids: null }, 0, 2],
-    [{ eligible_program_ids: [1, 2, 99] }, null, 0],
+  for (const [eligibility, average] of [
+    [{}, 85],
+    [{ eligible_program_ids: null }, 0],
+    [{ eligible_program_ids: [1, 2, 99] }, null],
   ] as const) {
     const queryClient = new QueryClient();
     queryClient.setQueryData(queryKeys.profile.secondarySchoolRecord, { average });
@@ -1364,11 +1365,8 @@ test("preferences tolerate missing response arrays and derive the missing-averag
       ),
       { locale: "en" },
     );
-    if (hiddenCount) {
-      assert.match(html, /2 programs are hidden/);
-    } else {
-      assert.doesNotMatch(html, /programs are hidden/);
-    }
+    assert.doesNotMatch(html, /programs? (is|are) hidden/);
+    assert.ok(html.includes("The programs shown are the ones"));
     assert.equal(html.includes("secondary-school average"), average === null);
     assert.doesNotMatch(html, /below their minimum|Remove this program/);
     queryClient.clear();
@@ -2012,9 +2010,9 @@ test("hidden-programs notice is a visible alert in Arabic and English and keeps 
     );
     const messages = (locale === "ar" ? arMessages : enMessages).application.preferences;
     assert.ok(messages.removedIneligible.trim());
-    assert.match(html, /role="status"/);
-    assert.match(html, /border-amber-300/);
-    assert.match(html, locale === "ar" ? /تم إخفاء 1 من البرامج لأنك لا تستوفي شروط القبول/ : /1 program is hidden because you do not currently meet its admission requirements/);
+    assert.match(html, /role="note"/);
+    assert.ok(html.includes(messages.eligibleOnlyNote));
+    assert.doesNotMatch(html, /تم إخفاء|program is hidden|programs are hidden/);
     assert.doesNotMatch(html, /Hidden program|برنامج مخفي/);
     assert.doesNotMatch(html, /role="alert"/);
 
@@ -5069,7 +5067,7 @@ test("preferences open with no faculty selected and nothing looks chosen", () =>
   }
 });
 
-test("hidden programs explain themselves with the student's approved average and never invent a minimum", () => {
+test("the hidden-programs note never shows a count, the student's average or a minimum", () => {
   const queryClient = new QueryClient();
   queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Arts", name_ar: "الآداب" }]);
   queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
@@ -5084,9 +5082,8 @@ test("hidden programs explain themselves with the student's approved average and
     ),
     { locale: "en" },
   );
-  assert.match(html, /1 program is hidden/);
-  assert.match(html, /approved average from the secondary school record is 73%/);
-  assert.doesNotMatch(html, /minimum average is \d|minimum of \d/i);
+  assert.match(html, /The programs shown are the ones whose admission requirements your approved average meets/);
+  assert.doesNotMatch(html, /73|hidden|minimum/i);
   queryClient.clear();
 });
 

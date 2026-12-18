@@ -103,14 +103,7 @@ export function PreferencesStep({
     : [];
   const eligibleIds = new Set(eligibleProgramIds.map(String));
   const safeAvailablePrograms = availablePrograms.filter((program) => eligibleIds.has(program.id));
-  const average =
-    secondarySchoolRecord?.average != null && !Number.isNaN(Number(secondarySchoolRecord.average))
-      ? Number(secondarySchoolRecord.average)
-      : null;
   const missingAverage = hasSchoolRecordResponse && secondarySchoolRecord?.average == null;
-  const hiddenCount = eligibility && !eligibilityError
-    ? availablePrograms.length - safeAvailablePrograms.length
-    : 0;
 
   const desiredLevelLabel = useMemo(() => {
     if (!desiredStudyLevel) return null;
@@ -208,19 +201,10 @@ export function PreferencesStep({
                 </p>
               )}
 
-              {hiddenCount > 0 && (
-                <div
-                  role="status"
-                  className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
-                >
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <div className="space-y-1">
-                    <p>{t("preferences.hiddenCount", { count: hiddenCount })}</p>
-                    {average !== null && (
-                      <p className="text-xs font-normal">{t("preferences.hiddenReason", { average })}</p>
-                    )}
-                  </div>
-                </div>
+              {eligibility && !eligibilityError && (
+                <p role="note" className="rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+                  {t("preferences.eligibleOnlyNote")}
+                </p>
               )}
 
               {eligibilityError || !admissionCycleId ? (
