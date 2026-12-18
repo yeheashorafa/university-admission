@@ -5131,15 +5131,15 @@ test("registration starts with the two identifier choices and nothing else to fi
 test("after the check the name is read-only text from the record and the account fields appear", () => {
   for (const locale of ["ar", "en"]) {
     const auth = (locale === "ar" ? arMessages : enMessages).auth;
-    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية ف... إ... ا...", verifiedNameEn: "Aya F... I... A..." });
+    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية ف... إ... ال...", verifiedNameEn: "Aya F... I... A..." });
     assert.match(html, /data-testid="verified-name"/);
-    assert.ok(html.includes("آية ف... إ... ا..."));
+    assert.ok(html.includes("آية ف... إ... ال..."));
     assert.ok(html.includes("Aya F... I... A..."));
     assert.ok(html.includes(auth.maskedNameNote));
     assert.doesNotMatch(html, /فتحي|إبراهيم|النجار/);
     assert.ok(html.includes(auth.verifiedNameSource));
     assert.doesNotMatch(html, /<input[^>]*value="آية ف\.\.\./);
-    assert.match(html, /aria-readonly="true"[^>]*>آية ف\.\.\. إ\.\.\. ا\.\.\.</);
+    assert.match(html, /aria-readonly="true"[^>]*>آية ف\.\.\. إ\.\.\. ال\.\.\.</);
     for (const shown of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"']) {
       assert.ok(html.includes(shown), `${locale}: ${shown} missing after verification`);
     }
@@ -5189,4 +5189,16 @@ test("a blocked identifier and a missing record show their own clear messages in
   const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
   assert.match(form, /secondary_record_lookup_blocked/);
   assert.match(form, /secondary_record_not_found/);
+});
+
+test("the lookup contract: the service reads masked_name only and both error codes have messages in both languages", async () => {
+  const service = readFileSync("src/services/auth.service.ts", "utf8");
+  const lookup = service.slice(service.indexOf("export async function lookupSecondaryRecord"), service.indexOf("export type AuthResponse"));
+  assert.match(lookup, /data\?\.masked_name\b/);
+  assert.match(lookup, /data\?\.masked_name_en\b/);
+  assert.doesNotMatch(lookup, /full_name/);
+  for (const code of ["secondary_record_not_found", "secondary_record_lookup_blocked"]) {
+    const entry = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
+    assert.match(entry, new RegExp(`${code}: \\{\\s*ar: "[^"]{10,}",\\s*en: "[^"]{10,}"`), `${code} has ar and en text`);
+  }
 });

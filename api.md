@@ -194,7 +194,7 @@ Checks that an imported record exists for an identifier, before registration.
 **Success (200):** only a masked name — the first name in full, then the first letter of each other name. Nothing else from the record is returned.
 
 ```json
-{ "success": true, "message": null, "data": { "masked_name": "آية ف... إ... ا...", "masked_name_en": "Aya F... I... A..." } }
+{ "success": true, "message": null, "data": { "masked_name": "آية ف... إ... ال...", "masked_name_en": "Aya F... I... A..." } }
 ```
 
 `masked_name_en` is `null` when the record has no English name. The full name is only known to the account after registration.
