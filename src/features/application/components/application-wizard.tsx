@@ -34,6 +34,7 @@ import {
   getApplicationDocumentChecklist,
   submitStudentApplication,
   updateApplicationPreferences,
+  updateDocumentPledges,
   getStudentApplicationById,
   updateStudentApplication,
   type StudentApplicationDetail,
@@ -759,6 +760,9 @@ export function ApplicationWizard() {
       admissionCycleId: activeCycleId ?? existingApplication?.admissionCycleId,
       applicationTypeId: activeAppTypeId,
       preferences: effectivePreferences,
+      pledges: state.documents.documents
+        .filter((document) => document.pledge && !document.uploaded)
+        .map((document) => document.documentTypeId),
       onDraftCreated: (draft) => {
         const id = String(draft.id);
         setCreatedDraftId(id);
@@ -781,6 +785,10 @@ export function ApplicationWizard() {
         createDraft: createStudentApplication,
         updateApplication: updateStudentApplication,
         updatePreferences: updateApplicationPreferences,
+        savePledges: async (id, documentTypeIds) => {
+          await updateDocumentPledges(id, documentTypeIds);
+          void queryClient.invalidateQueries({ queryKey: queryKeys.student.applicationDetail(id) });
+        },
         saveSocialStep: (socialStep) => updateSocialInformation(socialPayloads[socialStep]()),
       },
     });
@@ -791,7 +799,7 @@ export function ApplicationWizard() {
     if (applicationTypeBlocked) return;
     if (!validateStep(currentStep)) return;
 
-    if (currentStep <= 7) {
+    if (currentStep <= 7 || currentStep === 9) {
       markSaving();
       try {
         await saveStep(currentStep);

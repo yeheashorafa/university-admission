@@ -30,6 +30,8 @@ export const ENDPOINTS = {
     updateApplication: (id: string | number) => `/student/applications/${id}`,
     updatePreferences: (id: string | number) =>
       `/student/applications/${id}/preferences`,
+    documentPledges: (id: string | number) =>
+      `/student/applications/${id}/document-pledges`,
     submitApplication: (id: string | number) =>
       `/student/applications/${id}/submit`,
     documentChecklist: (id: string | number) =>

@@ -84,10 +84,10 @@ const usableDocuments = (application?: StudentApplicationDetail | null) =>
   (application?.documents ?? []).filter((document) => document.status !== "rejected");
 
 /**
- * Marks the documents already attached to the application as uploaded. A type the
- * student has touched in this session is left as it is. No uploadedDocumentId is
- * set: these are attached already, and attaching them again on submit could put
- * an older file back over one uploaded since.
+ * Marks the documents already attached to the application as uploaded, and the
+ * saved pledges as pledged. A type the student has touched in this session is left
+ * as it is. No uploadedDocumentId is set: these are attached already, and attaching
+ * them again on submit could put an older file back over one uploaded since.
  */
 export function hydrateUploadedDocuments(
   state: ApplicationWizardState,
@@ -95,15 +95,18 @@ export function hydrateUploadedDocuments(
 ): ApplicationWizardState {
   const current = state.documents.documents;
   const known = new Set(current.map((document) => String(document.documentTypeId)));
-  const restored = usableDocuments(application)
-    .filter((document) => !known.has(String(document.documentTypeId)))
-    .map((document) => ({
-      documentTypeId: String(document.documentTypeId),
-      uploaded: true,
-      pledge: false,
-    }));
-  if (restored.length === 0) return state;
-  return { ...state, documents: { documents: [...current, ...restored] } };
+  const restored = usableDocuments(application).map((document) => ({
+    documentTypeId: String(document.documentTypeId),
+    uploaded: true,
+    pledge: false,
+  }));
+  const uploaded = new Set(restored.map((document) => document.documentTypeId));
+  const pledged = (application?.documentPledges ?? [])
+    .filter((typeId) => !uploaded.has(String(typeId)))
+    .map((typeId) => ({ documentTypeId: String(typeId), uploaded: false, pledge: true }));
+  const added = [...restored, ...pledged].filter((document) => !known.has(document.documentTypeId));
+  if (added.length === 0) return state;
+  return { ...state, documents: { documents: [...current, ...added] } };
 }
 
 /** The id of the attached personal photo, whose link is needed for the preview. */

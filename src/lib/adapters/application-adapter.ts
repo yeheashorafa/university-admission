@@ -93,6 +93,7 @@ export type BackendApplicationRaw = {
     document_type_id: string | number;
     status?: string;
   }>;
+  document_pledges?: Array<string | number>;
   preferences?: Array<{
     id?: string | number;
     program_id?: string | number;
@@ -156,6 +157,8 @@ export type StudentApplicationDetail = {
     order: number;
   }>;
   /** Documents attached to the application; only the detail response sends them. */
+  /** Ids of the document types the student undertook to upload later. */
+  documentPledges?: string[];
   documents?: Array<{
     id: string | number;
     documentTypeId: string | number;
@@ -250,6 +253,7 @@ export function adaptBackendApplication(
         }
       : undefined,
     preferences: preferencesMapped,
+    documentPledges: raw.document_pledges?.map(String),
     documents: raw.uploaded_documents?.map((document) => ({
       id: document.id,
       documentTypeId: document.document_type_id,

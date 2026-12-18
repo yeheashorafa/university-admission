@@ -155,6 +155,14 @@ export async function updateApplicationPreferences(
   await apiClient.put(ENDPOINTS.student.updatePreferences(id), { program_ids });
 }
 
+/** Replaces the list of documents the student undertakes to upload later. */
+export async function updateDocumentPledges(
+  id: string | number,
+  documentTypeIds: (string | number)[]
+): Promise<void> {
+  await apiClient.put(ENDPOINTS.student.documentPledges(id), { document_type_ids: documentTypeIds });
+}
+
 export async function submitStudentApplication(
   id: string | number
 ): Promise<StudentApplicationDetail> {

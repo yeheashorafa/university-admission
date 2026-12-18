@@ -14,6 +14,7 @@ export type WizardPersistenceDeps = {
     payload: { application_type_id: string | number },
   ) => Promise<unknown>;
   updatePreferences: (id: string | number, programIds: (string | number)[]) => Promise<void>;
+  savePledges: (id: string | number, documentTypeIds: (string | number)[]) => Promise<void>;
   /** Saves the social-information fields of the given step (4, 5 or 6). */
   saveSocialStep: (step: 4 | 5 | 6) => Promise<unknown>;
 };
@@ -25,6 +26,8 @@ export type WizardPersistenceInput = {
   admissionCycleId?: string | number;
   applicationTypeId?: string | number;
   preferences: (string | number)[];
+  /** Document types pledged at the documents step (9). */
+  pledges?: (string | number)[];
   deps: WizardPersistenceDeps;
   /** Called as soon as a draft is created so its id is kept even if a later request fails. */
   onDraftCreated?: (draft: Pick<StudentApplicationDetail, "id">) => void;
@@ -39,8 +42,8 @@ export class MissingAdmissionCycleError extends Error {
 
 /**
  * Saves one wizard step on the backend and returns the id of the draft.
- * The draft is created at the first step; later steps only reuse it. Steps 3 and
- * 8-11 write nothing here: the secondary school record is imported by the
+ * The draft is created at the first step; later steps only reuse it. Steps 3, 8, 10
+ * and 11 write nothing here: the secondary school record is imported by the
  * administration (read-only for students) and documents are uploaded directly.
  */
 export async function persistWizardStep(input: WizardPersistenceInput): Promise<string> {
@@ -65,6 +68,9 @@ export async function persistWizardStep(input: WizardPersistenceInput): Promise<
     await deps.saveSocialStep(step);
   } else if (step === 7 && input.preferences.length > 0) {
     await deps.updatePreferences(draftId, input.preferences);
+  } else if (step === 9) {
+    // Sent even when empty, so that withdrawing the last pledge is saved too.
+    await deps.savePledges(draftId, input.pledges ?? []);
   }
 
   return draftId;

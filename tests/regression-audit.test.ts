@@ -2098,6 +2098,9 @@ function makePersistenceDeps() {
       saveSocialStep: async (step: number) => {
         calls.push(`social:${step}`);
       },
+      savePledges: async (id: string | number, ids: (string | number)[]) => {
+        calls.push(`pledges:${id}:${ids.join(",")}`);
+      },
     },
   };
 }
@@ -5201,4 +5204,26 @@ test("the lookup contract: the service reads masked_name only and both error cod
     const entry = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
     assert.match(entry, new RegExp(`${code}: \\{\\s*ar: "[^"]{10,}",\\s*en: "[^"]{10,}"`), `${code} has ar and en text`);
   }
+});
+
+test("the documents step saves the pledges, including an empty list", async () => {
+  const { calls, deps } = makePersistenceDeps();
+  const base = { draftId: "55", admissionCycleId: 7, preferences: [], deps };
+  await persistWizardStep({ ...base, step: 9, pledges: ["2", "5"] });
+  await persistWizardStep({ ...base, step: 9 });
+  assert.deepEqual(calls, ["pledges:55:2,5", "pledges:55:"]);
+});
+
+test("saved pledges come back as pledged documents, and an uploaded file wins over a pledge", () => {
+  const empty = { documents: { documents: [] } } as unknown as Parameters<typeof hydrateUploadedDocuments>[0];
+  const application = adaptBackendApplication({
+    id: 1,
+    document_pledges: [2, 3],
+    uploaded_documents: [{ id: 9, document_type_id: 3, status: "pending" }],
+  } as unknown as Parameters<typeof adaptBackendApplication>[0]);
+  const hydrated = hydrateUploadedDocuments(empty, application);
+  assert.deepEqual(hydrated.documents.documents, [
+    { documentTypeId: "3", uploaded: true, pledge: false },
+    { documentTypeId: "2", uploaded: false, pledge: true },
+  ]);
 });
