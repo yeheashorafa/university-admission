@@ -2061,7 +2061,6 @@
     "contactSaveSuccess": "Contact details saved successfully",
     "contactSaveFailed": "Failed to save contact details",
     "academicSummaryCard": {
-      "div1": "Attached to Application",
       "div2": "N/A"
     },
     "personalInformationForm": {

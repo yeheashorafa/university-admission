@@ -1,15 +1,17 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { GraduationCap } from "lucide-react";
-import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
+import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
 
 export function AcademicSummaryCard() {
   const messagesT = useTranslations();
   const t = useTranslations("profile");
 
-  const { data: applications } = useStudentApplicationsQuery();
-  const activeApp = applications?.[0];
+  const locale = useLocale();
+  const { data: record } = useMySecondarySchoolRecordQuery();
+  const notAvailable = messagesT("profile.academicSummaryCard.div2");
+  const branchName = (locale === "ar" ? record?.branch?.name_ar : record?.branch?.name_en) ?? record?.branch?.name;
 
   return (
     <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
@@ -21,16 +23,16 @@ export function AcademicSummaryCard() {
       <div className="space-y-4">
         <InfoRow
           label={t("highSchoolAverage")}
-          value={activeApp?.programName ? (messagesT("profile.academicSummaryCard.div1")) : (messagesT("profile.academicSummaryCard.div2"))}
+          value={record?.average != null ? `${Number(record.average)}%` : notAvailable}
           strong
         />
         <InfoRow
           label={t("academicBranch")}
-          value={activeApp?.facultyName || (messagesT("profile.academicSummaryCard.div2"))}
+          value={branchName || notAvailable}
         />
         <InfoRow
           label={t("graduationYear")}
-          value={activeApp?.submittedAt ? activeApp.submittedAt.split("-")[0] : (messagesT("profile.academicSummaryCard.div2"))}
+          value={record?.graduation_year != null ? String(record.graduation_year) : notAvailable}
         />
       </div>
     </section>
