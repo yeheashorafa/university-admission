@@ -827,15 +827,16 @@
     "verifyIdentifier": "Verify",
     "verifyingIdentifier": "Verifying...",
     "identifierRequired": "Enter the identifier you chose",
-    "verifiedNameLabel": "Full name",
+    "verifiedNameLabel": "Name (partly hidden)",
     "verifiedNameSource": "From the secondary school record",
     "changeIdentifier": "Change identifier",
     "recordNotFound": "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",
-    "lookupRateLimited": "Too many verification attempts. Please try again shortly.",
+    "lookupRateLimited": "Too many verification attempts. Please try again later.",
     "lookupFailed": "Verification is unavailable right now. Please try again later.",
     "identifierAlreadyLinked": "This identifier is linked to another account.",
     "phonePlaceholder": "e.g. 059XXXXXXX",
-    "verifyFirstNote": "Verify your identifier first to continue with the form."
+    "verifyFirstNote": "Verify your identifier first to continue with the form.",
+    "maskedNameNote": "Part of the name is hidden to protect you. Your full name from the record appears after the account is created."
   },
   "landing": {
     "nav": {

@@ -44,6 +44,7 @@ type RegisterFormProps = {
     identifierType?: IdentifierType;
     identifier?: string;
     verifiedName?: string | null;
+    verifiedNameEn?: string | null;
     lookupError?: string | null;
   };
 };
@@ -59,6 +60,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   const [identifier, setIdentifier] = useState(initialState?.identifier ?? "");
   // The name comes from the record found for the identifier; the form shows it, never asks for it.
   const [verifiedName, setVerifiedName] = useState<string | null>(initialState?.verifiedName ?? null);
+  const [verifiedNameEn, setVerifiedNameEn] = useState<string | null>(initialState?.verifiedNameEn ?? null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(initialState?.lookupError ?? null);
   const [email, setEmail] = useState("");
@@ -82,6 +84,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
 
   const resetVerification = () => {
     setVerifiedName(null);
+    setVerifiedNameEn(null);
     setLookupError(null);
     setFormError(null);
     setFieldErrors({});
@@ -96,15 +99,16 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     }
     setIsVerifying(true);
     try {
-      const { fullName } = await lookupSecondaryRecord(identifierType, value);
-      if (!fullName) {
+      const { maskedName, maskedNameEn } = await lookupSecondaryRecord(identifierType, value);
+      if (!maskedName) {
         setLookupError(t("recordNotFound"));
         return;
       }
-      setVerifiedName(fullName);
+      setVerifiedName(maskedName);
+      setVerifiedNameEn(maskedNameEn);
     } catch (error) {
       const apiError = extractApiError(error);
-      if (apiError.status === 429) {
+      if (apiError.status === 429 || apiError.reasonCode === "secondary_record_lookup_blocked") {
         setLookupError(t("lookupRateLimited"));
       } else if (apiError.reasonCode === "secondary_record_not_found" || apiError.status === 404) {
         // One message for every "no record" case; nothing else is revealed.
@@ -212,6 +216,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       if (apiError.reasonCode === "secondary_record_not_found") {
         // The record is gone since the check: go back to the verification step.
         setVerifiedName(null);
+        setVerifiedNameEn(null);
         setLookupError(t("recordNotFound"));
         setFieldErrors({});
         setFormError(null);
@@ -367,6 +372,16 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
               >
                 {verifiedName}
               </div>
+              {verifiedNameEn && (
+                <div
+                  aria-readonly="true"
+                  dir="ltr"
+                  className="mt-2 flex min-h-12 items-center rounded-lg border border-border bg-muted/50 px-4 text-base font-semibold text-foreground"
+                >
+                  {verifiedNameEn}
+                </div>
+              )}
+              <p className="mt-2 text-xs text-muted-foreground">{t("maskedNameNote")}</p>
             </div>
 
         <div>

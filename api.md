@@ -101,30 +101,36 @@ All timestamps returned by the API are **ISO 8601** strings (e.g. `"2026-01-15T1
 
 ### 2.1 Register
 
+Registration needs an imported secondary school (Tawjihi) record for the identifier the student chooses. First check the identifier with the lookup (2.1.1), then register.
+
 **Endpoint:** `POST /api/v1/auth/register`
 
-A new user is created with the `student` role automatically assigned and is left **unverified**. No verification email is sent on registration. The client must complete OTP verification (`POST /api/v1/auth/send-otp` → `POST /api/v1/auth/verify-otp`) before the account can access verified-only routes.
+The account is created with the `student` role and left **unverified**; its name is taken from the matching record, never from the request. The record is linked to the new user in the same transaction. The client must then complete OTP verification (`POST /api/v1/auth/send-otp` → `POST /api/v1/auth/verify-otp`) before the account can access verified-only routes.
 
 **Request body:**
 
 | Field                   | Type   | Required | Rules                                        | Description                                     |
 | ----------------------- | ------ | -------- | -------------------------------------------- | ----------------------------------------------- |
-| `name`                  | string | Yes      | required, string, max:255                    | Full name                                       |
-| `email`                 | string | Yes      | required, email, max:255, unique:users,email | Email address                                   |
-| `phone`                 | string | Yes      | required, string, max:20, unique:users,phone | Phone number (e.g. `+201234567890`)             |
-| `national_id`           | string | Conditional | required_without:passport_number, string, max:20 | National ID (used for Tawjihi matching)         |
-| `passport_number`       | string | Conditional | required_without:national_id, string, max:20     | Alternative ID for students without a national ID |
-| `password`              | string | Yes      | required, confirmed, min:8                   | Password (must include `password_confirmation`) |
-| `password_confirmation` | string | Yes      | required, string, min:8                      | Must match `password`                           |
+| `identifier_type`       | string | Yes      | `national_id` or `passport`                  | Which identifier the student registers with     |
+| `national_id`           | string | When type is `national_id` | max:20; prohibited otherwise | National ID, matched to the imported record |
+| `passport_number`       | string | When type is `passport`    | max:50; prohibited otherwise | Passport number, matched to the record's passport column |
+| `email`                 | string | Yes      | email, max:255, unique:users,email           | Email address                                   |
+| `phone`                 | string | Yes      | string, max:50, unique:users,phone           | Phone number                                    |
+| `password`              | string | Yes      | confirmed, min:8                             | Password (must include `password_confirmation`) |
+| `password_confirmation` | string | Yes      |                                              | Must match `password`                           |
+
+`name`, `seat_number`, `student_school_id`, `average`, `tawjihi_percentage`, `total_score` and `university_number` are **prohibited** (422): the name and every academic value come from the imported record.
+
+**Refusals:** an identifier with no usable record (unknown, no name in the record, or already used by an account) always gets the same `404` with `errors.reason_code = secondary_record_not_found`, so the response never reveals whether an account exists.
 
 **Example request:**
 
 ```json
 {
-    "name": "Ahmed Khaled",
+    "identifier_type": "national_id",
+    "national_id": "1234567890123",
     "email": "ahmed@example.com",
     "phone": "+201234567890",
-    "national_id": "1234567890123",
     "password": "securePass123",
     "password_confirmation": "securePass123"
 }
@@ -173,6 +179,29 @@ A new user is created with the `student` role automatically assigned and is left
 
 - `422` — validation failure (e.g. email already taken)
 - `429` — too many register attempts
+
+### 2.1.1 Secondary record lookup
+
+**Endpoint:** `POST /api/v1/auth/secondary-record/lookup` (public)
+
+Checks that an imported record exists for an identifier, before registration.
+
+| Field             | Type   | Required | Description                         |
+| ----------------- | ------ | -------- | ----------------------------------- |
+| `identifier_type` | string | Yes      | `national_id` or `passport`         |
+| `identifier`      | string | Yes      | The national ID or passport number  |
+
+**Success (200):** only a masked name — the first name in full, then the first letter of each other name. Nothing else from the record is returned.
+
+```json
+{ "success": true, "message": null, "data": { "masked_name": "آية ف... إ... ا...", "masked_name_en": "Aya F... I... A..." } }
+```
+
+`masked_name_en` is `null` when the record has no English name. The full name is only known to the account after registration.
+
+**Errors:** `404` `secondary_record_not_found` (one message for every case without a usable record); `429` — either the route limit (5 per minute per IP) or `secondary_record_lookup_blocked` (the same identifier was checked more than 5 times in 15 minutes; it is blocked for 30 minutes).
+
+---
 
 ### 2.2 Login
 
@@ -535,7 +564,7 @@ Invalidates the current JWT token on the server side.
 | **Auth required** | No                           |
 | **Rate limit**    | 10/min                       |
 
-See section 2.1 for full details.
+See section 2.1 for full details. The pre-registration check is `POST /api/v1/auth/secondary-record/lookup` (section 2.1.1; 5/min per IP and 5 per 15 min per identifier).
 
 ---
 
@@ -3729,7 +3758,7 @@ All admin endpoints require `auth:api`, `active`, and `admin` middleware. Polici
 
 | Field | Type | Required | Description |
 | ----- | ---- | -------- | ----------- |
-| `file` | file | Yes | Excel/CSV file containing Tawjihi/secondary school records |
+| `file` | file | Yes | Excel/CSV file containing Tawjihi/secondary school records. Columns: `رقم الهوية`, `رقم الجواز` (optional), `الفرع`, `رقم الجلوس`, `المعدل`, the four Arabic name columns, `الاسم الكامل باللغة الانجليزية`, ... |
 
 **Success response (202):**
 
@@ -3745,7 +3774,7 @@ All admin endpoints require `auth:api`, `active`, and `admin` middleware. Polici
 
 **Error responses:** `401`, `403`, `422` (invalid file).
 
-**Notes:** This endpoint queues an `ImportSecondarySchoolRecordsJob` that processes the file asynchronously. A notification is created for the admin user when the import completes or fails. The import matches records by national ID and creates `PendingSecondarySchoolRecord` entries for unmatched students.
+**Notes:** This endpoint queues an `ImportSecondarySchoolRecordsJob` that processes the file asynchronously. A notification is created for the admin user when the import completes or fails. The import matches records by national ID (`رقم الهوية`) or passport number (`رقم الجواز`, also accepted as `passport_number`); a row needs at least one of them, and a passport number is matched only against passport numbers. A passport number repeated inside the file is rejected as a failed row. Unmatched students get `PendingSecondarySchoolRecord` entries, which registration consumes.
 
 ---
 

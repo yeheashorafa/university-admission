@@ -5131,12 +5131,15 @@ test("registration starts with the two identifier choices and nothing else to fi
 test("after the check the name is read-only text from the record and the account fields appear", () => {
   for (const locale of ["ar", "en"]) {
     const auth = (locale === "ar" ? arMessages : enMessages).auth;
-    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية فتحي إبراهيم النجار" });
+    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية ف... إ... ا...", verifiedNameEn: "Aya F... I... A..." });
     assert.match(html, /data-testid="verified-name"/);
-    assert.ok(html.includes("آية فتحي إبراهيم النجار"));
+    assert.ok(html.includes("آية ف... إ... ا..."));
+    assert.ok(html.includes("Aya F... I... A..."));
+    assert.ok(html.includes(auth.maskedNameNote));
+    assert.doesNotMatch(html, /فتحي|إبراهيم|النجار/);
     assert.ok(html.includes(auth.verifiedNameSource));
-    assert.doesNotMatch(html, /<input[^>]*value="آية فتحي إبراهيم النجار"/);
-    assert.match(html, /aria-readonly="true"[^>]*>آية فتحي إبراهيم النجار</);
+    assert.doesNotMatch(html, /<input[^>]*value="آية ف\.\.\./);
+    assert.match(html, /aria-readonly="true"[^>]*>آية ف\.\.\. إ\.\.\. ا\.\.\.</);
     for (const shown of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"']) {
       assert.ok(html.includes(shown), `${locale}: ${shown} missing after verification`);
     }
@@ -5163,11 +5166,11 @@ test("the registration service sends only the identifier to the lookup and no na
   const calls: Array<{ url: string; body: unknown }> = [];
   apiClient.post = (async (url: string, body: unknown) => {
     calls.push({ url, body });
-    return { data: { data: { full_name: "آية النجار" } } };
+    return { data: { data: { masked_name: "آية ن...", masked_name_en: null } } };
   }) as typeof apiClient.post;
   try {
     const result = await lookupSecondaryRecord("passport", "  A1234567 ");
-    assert.deepEqual(result, { fullName: "آية النجار" });
+    assert.deepEqual(result, { maskedName: "آية ن...", maskedNameEn: null });
     assert.deepEqual(calls[0], { url: "/auth/secondary-record/lookup", body: { identifier_type: "passport", identifier: "A1234567" } });
   } finally {
     apiClient.post = original;
@@ -5175,4 +5178,15 @@ test("the registration service sends only the identifier to the lookup and no na
   const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
   assert.doesNotMatch(form, /name: |seat_number|tawjihi|university_number|total_score/);
   assert.equal(arMessages.auth.recordNotFound.length > 20 && enMessages.auth.recordNotFound.length > 20, true);
+});
+
+test("a blocked identifier and a missing record show their own clear messages in both languages", () => {
+  for (const messages of [arMessages, enMessages]) {
+    assert.ok(messages.auth.lookupRateLimited.length > 15);
+    assert.ok(messages.auth.recordNotFound.length > 20);
+    assert.notEqual(messages.auth.lookupRateLimited, messages.auth.recordNotFound);
+  }
+  const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
+  assert.match(form, /secondary_record_lookup_blocked/);
+  assert.match(form, /secondary_record_not_found/);
 });

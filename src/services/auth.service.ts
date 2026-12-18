@@ -41,17 +41,20 @@ export type RegisterPayload = {
   password_confirmation: string;
 };
 
-/** The full Arabic name held in the matching secondary school record. */
+/** A masked name from the matching secondary school record: the full name is only known after registration. */
 export async function lookupSecondaryRecord(
   identifierType: IdentifierType,
   identifier: string,
-): Promise<{ fullName: string }> {
+): Promise<{ maskedName: string; maskedNameEn: string | null }> {
   const response = await apiClient.post(ENDPOINTS.auth.lookupSecondaryRecord, {
     identifier_type: identifierType,
     identifier: identifier.trim(),
   });
   const data = response.data?.data ?? response.data;
-  return { fullName: String(data?.full_name ?? "") };
+  return {
+    maskedName: String(data?.masked_name ?? ""),
+    maskedNameEn: data?.masked_name_en ? String(data.masked_name_en) : null,
+  };
 }
 
 export type AuthResponse = {

@@ -9,6 +9,10 @@
 type Locale = "ar" | "en";
 
 const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
+  secondary_record_lookup_blocked: {
+    ar: "عدد محاولات التحقق كبير. يرجى المحاولة لاحقاً.",
+    en: "Too many verification attempts. Please try again later.",
+  },
   secondary_record_not_found: {
     ar: "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
     en: "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",

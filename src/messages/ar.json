@@ -827,15 +827,16 @@
     "verifyIdentifier": "التحقق",
     "verifyingIdentifier": "جارٍ التحقق...",
     "identifierRequired": "أدخل المعرّف الذي اخترته",
-    "verifiedNameLabel": "الاسم الرباعي",
+    "verifiedNameLabel": "الاسم (مخفي جزئياً)",
     "verifiedNameSource": "من سجل الثانوية العامة",
     "changeIdentifier": "تغيير المعرّف",
     "recordNotFound": "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
-    "lookupRateLimited": "عدد محاولات التحقق كبير. يرجى المحاولة بعد قليل.",
+    "lookupRateLimited": "عدد محاولات التحقق كبير. يرجى المحاولة لاحقاً.",
     "lookupFailed": "تعذّر التحقق الآن. يرجى المحاولة لاحقاً.",
     "identifierAlreadyLinked": "هذا المعرّف مرتبط بحساب آخر.",
     "phonePlaceholder": "مثال: 059XXXXXXX",
-    "verifyFirstNote": "تحقق من معرّفك أولاً ليظهر باقي النموذج."
+    "verifyFirstNote": "تحقق من معرّفك أولاً ليظهر باقي النموذج.",
+    "maskedNameNote": "تم إخفاء جزء من الاسم لحمايتك. يظهر اسمك الكامل من السجل بعد إنشاء الحساب."
   },
   "landing": {
     "nav": {
