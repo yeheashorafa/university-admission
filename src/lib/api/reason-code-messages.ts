@@ -17,6 +17,30 @@ const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
     ar: "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
     en: "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",
   },
+  secondary_record_unconfirmed: {
+    ar: "بيانات الثانوية التي أدخلها الطالب غير مؤكدة. أكّدها بمطابقتها مع الشهادة قبل تحويل الطلب أو اتخاذ القرار.",
+    en: "The secondary school data the student typed is unconfirmed. Confirm it against the certificate before forwarding or deciding.",
+  },
+  secondary_certificate_required: {
+    ar: "ارفع شهادة الثانوية العامة قبل التقديم: بياناتك غير مؤكدة ولا يُقبل التعهد بها.",
+    en: "Upload your secondary school certificate before submitting: your data is unconfirmed and a pledge is not accepted for it.",
+  },
+  secondary_certificate_missing: {
+    ar: "أرفق شهادة الثانوية العامة بالطلب قبل تأكيد السجل.",
+    en: "Attach the secondary school certificate to the application before confirming the record.",
+  },
+  secondary_record_locked: {
+    ar: "سجل الثانوية مؤكد ولا يمكن تغييره.",
+    en: "The secondary school record is confirmed and cannot be changed.",
+  },
+  secondary_record_locked_in_review: {
+    ar: "الطلب قيد المراجعة، فلا يمكن تعديل بيانات الثانوية الآن.",
+    en: "The application is under review, so the secondary school data cannot be changed now.",
+  },
+  secondary_record_already_confirmed: {
+    ar: "سجل الثانوية مؤكد مسبقاً.",
+    en: "The secondary school record is already confirmed.",
+  },
   required_documents_unverified: {
     ar: "لا يمكن المتابعة قبل التحقق من جميع المستندات المطلوبة.",
     en: "All required documents must be verified before continuing.",

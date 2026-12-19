@@ -26,6 +26,7 @@ import { useAdminApplicationDetailsQuery } from "@/hooks/queries/use-admin-queri
 import type { EmployeeApplication } from "@/services/employee.service";
 import { ErrorState } from "@/components/common/error-state";
 import { ApplicationDocumentsCard, readApplicationDocuments } from "./components/application-documents-card";
+import { SecondaryRecordReviewCard, readSecondaryRecord } from "./components/secondary-record-review-card";
 
 type AdminApplicationDetailsPageProps = {
   applicationId: string;
@@ -42,6 +43,8 @@ export function AdminApplicationDetailsPage({
     role === userRoles.admissionEmployee && apiApp
       ? ((apiApp as EmployeeApplication).comments ?? [])
       : [];
+
+  const secondaryRecord = readSecondaryRecord(apiApp);
 
   const initialApplication = useMemo(() => {
     if (!apiApp) return null;
@@ -79,6 +82,15 @@ export function AdminApplicationDetailsPage({
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_420px]">
           <section className="flex flex-col gap-6">
             <ApplicationSummaryCard application={initialApplication} />
+            {secondaryRecord && (
+              <SecondaryRecordReviewCard
+                key={`${applicationId}-${secondaryRecord.verification_status}`}
+                applicationId={applicationId}
+                record={secondaryRecord}
+                applicationStatus={String((apiApp as { status?: unknown }).status ?? "")}
+                canReview={role === userRoles.admissionEmployee}
+              />
+            )}
             <ApplicationDocumentsCard documents={readApplicationDocuments(apiApp)} />
           </section>
 

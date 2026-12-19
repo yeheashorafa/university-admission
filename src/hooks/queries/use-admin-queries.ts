@@ -19,6 +19,11 @@ import {
   type EmployeeApplicationListParams,
   forwardApplicationToDepartment,
   requestApplicationRevision,
+  confirmSecondaryRecord,
+  editSecondaryRecord,
+  returnSecondaryRecordToStudent,
+  type SecondaryRecordEditPayload,
+  type SecondaryRecordReturnField,
   verifyAiCheck,
   addEmployeeComment,
   updateEmployeeComment,
@@ -102,7 +107,7 @@ export function useAdminApplicationDetailsQuery(applicationId: string | number) 
   });
 }
 
-export function useEmployeeApplicationsQuery(params?: { status?: string; search?: string; include?: string }) {
+export function useEmployeeApplicationsQuery(params?: { status?: string; search?: string; include?: string; unconfirmed_secondary_record?: 1 }) {
   const isEnabled = useStaffQueryGuard([userRoles.admissionEmployee]);
   return useQuery({
     queryKey: queryKeys.employee.applications(params),
@@ -194,6 +199,24 @@ export function useEmployeeWorkflowMutations() {
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
+  const confirmSecondaryRecordMutation = useMutation({
+    mutationFn: ({ id, documentId }: { id: string | number; documentId?: string | number }) =>
+      confirmSecondaryRecord(id, documentId),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
+  const editSecondaryRecordMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string | number; payload: SecondaryRecordEditPayload }) =>
+      editSecondaryRecord(id, payload),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
+  const returnSecondaryRecordMutation = useMutation({
+    mutationFn: ({ id, fields, reason }: { id: string | number; fields: SecondaryRecordReturnField[]; reason: string }) =>
+      returnSecondaryRecordToStudent(id, fields, reason),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
   const verifyAiMutation = useMutation({
     mutationFn: ({ id, notes }: { id: string | number; notes?: string }) =>
       verifyAiCheck(id, notes),
@@ -246,6 +269,9 @@ export function useEmployeeWorkflowMutations() {
   return {
     forwardMutation,
     requestRevisionMutation,
+    confirmSecondaryRecordMutation,
+    editSecondaryRecordMutation,
+    returnSecondaryRecordMutation,
     verifyAiMutation,
     verifyDocumentMutation,
     addCommentMutation,

@@ -24,6 +24,9 @@ type ManualReviewWorkflowQueueProps = {
   applications: ManualReviewApplication[];
   search: string;
   onSearchChange: (value: string) => void;
+  /** Filter "unconfirmed secondary school data": shown for the admission employee only. */
+  unconfirmedOnly?: boolean;
+  onUnconfirmedOnlyChange?: (value: boolean) => void;
 };
 
 function normalizeSearchText(value: string) {
@@ -40,6 +43,8 @@ export function ManualReviewWorkflowQueue({
   applications,
   search,
   onSearchChange,
+  unconfirmedOnly = false,
+  onUnconfirmedOnlyChange,
 }: ManualReviewWorkflowQueueProps) {
   const locale = useLocale();
   const t = useTranslations("admin.manualReview");
@@ -94,6 +99,19 @@ export function ManualReviewWorkflowQueue({
         </div>
       </div>
 
+      {onUnconfirmedOnlyChange && (
+        <label className="mb-5 inline-flex cursor-pointer items-center gap-2 rounded-[14px] border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground">
+          <input
+            type="checkbox"
+            data-testid="unconfirmed-filter"
+            checked={unconfirmedOnly}
+            onChange={(event) => onUnconfirmedOnlyChange(event.target.checked)}
+            className="size-4 accent-primary"
+          />
+          {t("unconfirmedFilter")}
+        </label>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-2">
         {filteredApplications.map((application) => (
           <ManualReviewApplicationCard
@@ -145,9 +163,19 @@ function ManualReviewApplicationCard({
 
   return (
     <article className="flex h-full flex-col rounded-[24px] border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)] focus-within:border-primary/40">
-      <p className="text-xs font-bold text-secondary">
-        {application.applicationNo}
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs font-bold text-secondary">
+          {application.applicationNo}
+        </p>
+        {application.secondaryRecordStatus === "unconfirmed" && (
+          <span
+            data-testid="unconfirmed-badge"
+            className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800"
+          >
+            {t("unconfirmedBadge")}
+          </span>
+        )}
+      </div>
 
       <h3 className="mt-2 break-words text-2xl font-bold leading-snug text-primary">
         {application.studentName}

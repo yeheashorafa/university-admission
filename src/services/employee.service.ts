@@ -37,6 +37,8 @@ export type EmployeeApplicationListParams = PageParams & {
   search?: string;
   /** Extra relations to load, e.g. "documents,user". */
   include?: string;
+  /** 1: only applications whose secondary school data the student typed and nobody has confirmed yet. */
+  unconfirmed_secondary_record?: 1;
 };
 
 export async function getEmployeeApplicationsPage(
@@ -83,6 +85,63 @@ export async function requestApplicationRevision(
     { decision_reason: reason }
   );
   return extractResource<EmployeeApplication>(response.data);
+}
+
+export type SecondaryRecordReturnField =
+  | "graduation_year"
+  | "branch"
+  | "gender"
+  | "average"
+  | "certificate_mismatch";
+
+/** Fields of the student-typed record an employee may correct directly (none of them decides eligibility). */
+export type SecondaryRecordEditPayload = Partial<{
+  full_name_ar: string;
+  full_name_en: string | null;
+  date_of_birth: string;
+  place_of_birth: string | null;
+  official_address: string | null;
+  student_school_id: string | null;
+}>;
+
+export type ConfirmSecondaryRecordResult = {
+  returned_to_student: boolean;
+  ineligible_programs: Array<{ program_id: number; name_ar: string | null; name_en: string | null; reason: string }>;
+};
+
+/** Confirms the student's typed secondary school data against the certificate attached to the application. */
+export async function confirmSecondaryRecord(
+  id: string | number,
+  documentId?: string | number
+): Promise<ConfirmSecondaryRecordResult> {
+  const response = await apiClient.post(
+    ENDPOINTS.admissionEmployee.confirmSecondaryRecord(id),
+    documentId !== undefined ? { document_id: documentId } : undefined
+  );
+  const data = extractResource<Partial<ConfirmSecondaryRecordResult>>(response.data);
+  return {
+    returned_to_student: data?.returned_to_student === true,
+    ineligible_programs: Array.isArray(data?.ineligible_programs) ? data.ineligible_programs : [],
+  };
+}
+
+export async function editSecondaryRecord(
+  id: string | number,
+  payload: SecondaryRecordEditPayload
+): Promise<void> {
+  await apiClient.patch(ENDPOINTS.admissionEmployee.editSecondaryRecord(id), payload);
+}
+
+/** Sends the application back to the student: the reason names the wrong fields. */
+export async function returnSecondaryRecordToStudent(
+  id: string | number,
+  fields: SecondaryRecordReturnField[],
+  reason: string
+): Promise<void> {
+  await apiClient.post(ENDPOINTS.admissionEmployee.returnSecondaryRecord(id), {
+    fields,
+    decision_reason: reason,
+  });
 }
 
 export async function verifyAiCheck(

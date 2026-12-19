@@ -5182,7 +5182,9 @@ test("the registration service sends only the identifier to the lookup and no na
     apiClient.post = original;
   }
   const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
-  assert.doesNotMatch(form, /name: |seat_number|tawjihi|university_number|total_score/);
+  // No academic value is ever sent; the name is sent only when the identifier has no imported record.
+  assert.doesNotMatch(form, /seat_number|tawjihi|university_number|total_score/);
+  assert.match(form, /\.\.\.\(noRecord\s*\?\s*\{\s*name: /);
   assert.equal(arMessages.auth.recordNotFound.length > 20 && enMessages.auth.recordNotFound.length > 20, true);
 });
 
@@ -5415,5 +5417,272 @@ test("a rejected field is named, with the reason, in Arabic and in English", () 
     assert.ok(text.includes("رقم غير صالح"), `${locale}: ${text}`);
     // A field without a label still shows its backend name rather than nothing.
     assert.ok(rejectedFieldMessage({ field: "unknown_field", reason: "x" }, translate).includes("unknown_field"));
+  }
+});
+
+
+// ---- Account without an imported record, unconfirmed secondary school data ----
+
+import { SecondaryRecordStage } from "../src/features/application/components/secondary-record-stage";
+import { formatEnglishFullName } from "../src/features/application/utils/english-name";
+import { isSecondaryRecordUnconfirmed, type SecondarySchoolRecord } from "../src/services/student-secondary-school-records.service";
+import { SecondaryRecordReviewCard, readSecondaryRecord } from "../src/features/admin/application-details/components/secondary-record-review-card";
+import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
+
+test("an identifier with no record asks for the name and previews the English format; a record keeps the name read-only", () => {
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+    const typed = renderRegister(locale, { identifierType: "national_id", residence: "inside_gaza", identifier: "400123456", noRecord: true });
+    assert.match(typed, /data-testid="typed-name"/);
+    assert.match(typed, /id="full-name-ar"/);
+    assert.match(typed, /id="full-name-en"/);
+    assert.ok(typed.includes(auth.noRecordNote));
+    assert.ok(!typed.includes('data-testid="verified-name"'));
+    for (const shown of ['id="email"', 'id="phone"', 'id="password"']) assert.ok(typed.includes(shown), `${locale}: ${shown} missing`);
+    assert.doesNotMatch(typed, /<button[^>]*type="submit"[^>]*disabled=""/);
+
+    const withRecord = renderRegister(locale, { identifierType: "national_id", residence: "inside_gaza", identifier: "400123456", verifiedName: "آية ف... إ... ال..." });
+    assert.match(withRecord, /data-testid="verified-name"/);
+    assert.ok(!withRecord.includes('id="full-name-ar"'));
+    assert.ok(!withRecord.includes('data-testid="typed-name"'));
+  }
+});
+
+test("the English name is written as first name, the initials of the father and grandfather, then the family name", () => {
+  assert.equal(formatEnglishFullName("Aya Fadi Ibrahim Alnajjar"), "Aya F I Alnajjar");
+  assert.equal(formatEnglishFullName("  Aya   Fadi Ibrahim Al-Najjar "), "Aya F I Al-Najjar");
+  // The "Al" of the family name is kept: a fifth word stays with the family name.
+  assert.equal(formatEnglishFullName("Aya Fadi Ibrahim Al Najjar"), "Aya F I Al Najjar");
+  assert.equal(formatEnglishFullName("Ali Omar"), "Ali Omar");
+  assert.equal(formatEnglishFullName("Ali Omar Hassan"), "Ali O Hassan");
+  assert.equal(formatEnglishFullName("Ali"), "Ali");
+  assert.equal(formatEnglishFullName("   "), "");
+});
+
+test("registration sends the typed names only when no record exists", () => {
+  const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
+  // A lookup that finds nothing is not a refusal any more; only "already linked" at register time goes back to the check.
+  assert.match(form, /apiError\.reasonCode === "secondary_record_not_found" \|\| apiError\.status === 404\) \{\s*\/\/[^\n]*\n\s*setNoRecord\(true\)/);
+  assert.match(form, /name_en/);
+});
+
+const unconfirmedRecord: SecondarySchoolRecord = {
+  id: 4, graduation_year: 2026, average: 91.4, gender: "female", student_school_id: "1234567",
+  full_name_ar: "آية فادي إبراهيم النجار", full_name_en: "Aya Fadi Ibrahim Alnajjar",
+  source: "student_entered", verification_status: "unconfirmed", is_confirmed: false,
+  branch: { id: 1, name_ar: "العلمي", name_en: "Scientific" },
+};
+
+function renderStage(props: Partial<React.ComponentProps<typeof SecondaryRecordStage>>, locale = "ar") {
+  const client = new QueryClient();
+  client.setQueryData(queryKeys.publicCatalog.branches, [{ id: 1, code: "scientific", name_ar: "العلمي", name_en: "Scientific" }]);
+  return renderWithProviders(
+    React.createElement(QueryClientProvider, { client },
+      React.createElement(SecondaryRecordStage, { recordStatus: "missing", record: null, onContinue: () => {}, ...props })),
+    { locale },
+  );
+}
+
+test("the secondary school stage: a form without a record, read-only with an imported one", () => {
+  for (const locale of ["ar", "en"]) {
+    const stage = (locale === "ar" ? arMessages : enMessages).application.secondaryStage;
+    const form = renderStage({ recordStatus: "missing", record: null, accountName: "آية النجار", nationalId: "400123456" }, locale);
+    assert.match(form, /data-testid="secondary-stage"/);
+    for (const id of ["stage-year", "stage-branch", "stage-average", "stage-name-ar", "stage-name-en"]) assert.ok(form.includes(`id="${id}"`), `${locale}: ${id}`);
+    assert.match(form, /name="stage-gender"/);
+    assert.ok(form.includes(stage.unconfirmedTitle));
+    assert.ok(form.includes(stage.saveAndContinue));
+    assert.ok(form.includes("آية النجار"), "the account name starts the name field");
+
+    const imported = renderStage({
+      recordStatus: "found", nationalId: "400123456",
+      record: { ...unconfirmedRecord, source: "imported", verification_status: "confirmed", is_confirmed: true },
+    }, locale);
+    assert.ok(!imported.includes('id="stage-average"'), "an imported record is not editable");
+    assert.ok(!/<form/.test(imported));
+    assert.ok(imported.includes("91.4%"));
+    assert.ok(imported.includes(stage.sourceImported));
+    assert.ok(imported.includes(stage.continue));
+    assert.ok(!imported.includes('data-testid="unconfirmed-notice"'));
+  }
+});
+
+test("an unconfirmed record can be corrected, until an employee is reviewing the application", () => {
+  const editable = renderStage({ recordStatus: "found", record: unconfirmedRecord });
+  assert.match(editable, /id="stage-average"[^>]*value="91.4"/);
+  assert.match(editable, /data-testid="unconfirmed-notice"/);
+
+  const locked = renderStage({ recordStatus: "found", record: unconfirmedRecord, locked: true });
+  assert.ok(!locked.includes('id="stage-average"'));
+  assert.match(locked, /data-testid="unconfirmed-notice"/);
+  assert.equal(isSecondaryRecordUnconfirmed(unconfirmedRecord), true);
+  assert.equal(isSecondaryRecordUnconfirmed({ ...unconfirmedRecord, verification_status: "confirmed" }), false);
+  assert.equal(isSecondaryRecordUnconfirmed(null), false);
+});
+
+test("the stage saves through the dedicated endpoint and the wizard shows it before the steps", async () => {
+  const original = apiClient.put;
+  const calls: Array<{ url: string; body: unknown }> = [];
+  apiClient.put = (async (url: string, body: unknown) => {
+    calls.push({ url, body });
+    return { data: { data: unconfirmedRecord } };
+  }) as typeof apiClient.put;
+  try {
+    const { saveMySecondarySchoolRecord } = await import("../src/services/student-secondary-school-records.service");
+    const saved = await saveMySecondarySchoolRecord({ graduation_year: 2026, branch_id: 1, gender: "female", average: 91.4 });
+    assert.equal(calls[0].url, "/student/secondary-record");
+    assert.deepEqual(calls[0].body, { graduation_year: 2026, branch_id: 1, gender: "female", average: 91.4 });
+    assert.equal(saved.verification_status, "unconfirmed");
+  } finally {
+    apiClient.put = original;
+  }
+  const wizard = readFileSync("src/features/application/components/application-wizard.tsx", "utf8");
+  assert.match(wizard, /showSecondaryStage \? \(\s*<SecondaryRecordStage/);
+  assert.match(wizard, /certificateMandatory=\{secondaryRecordUnconfirmed\}/);
+  assert.match(wizard, /step === 9 && secondaryRecordUnconfirmed/);
+});
+
+test("preferences are a preview while the record is unconfirmed: a banner, and the closed programs are listed too", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.profile.secondarySchoolRecord, unconfirmedRecord);
+  queryClient.setQueryData(queryKeys.publicCatalog.faculties, [{ id: 1, name_en: "Faculty" }]);
+  queryClient.setQueryData(queryKeys.publicCatalog.facultyPrograms("1"), [
+    { id: 1, name_en: "Open program" },
+    { id: 2, name_en: "Closed program" },
+  ]);
+  const render = (provisional: boolean) => {
+    queryClient.setQueryData(queryKeys.student.eligibility(7), { eligible_program_ids: [1], provisional });
+    return renderWithProviders(
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(PreferencesStep, { admissionCycleId: 7, defaultFacultyId: "1", selectedIds: [], onChange: () => {} })),
+      { locale: "en" },
+    );
+  };
+
+  const preview = render(true);
+  assert.match(preview, /data-testid="provisional-banner"/);
+  assert.ok(preview.includes(enMessages.application.preferences.provisionalTitle));
+  assert.match(preview, /Open program/);
+  assert.match(preview, /data-testid="rejected-program"[\s\S]*Closed program/);
+  assert.ok(preview.includes(enMessages.application.preferences.provisionalRejected));
+
+  const confirmed = render(false);
+  assert.ok(!confirmed.includes('data-testid="provisional-banner"'));
+  assert.doesNotMatch(confirmed, /Closed program/);
+});
+
+test("with unconfirmed data the secondary school certificate cannot be pledged for later", () => {
+  const client = newConsentQueryClient();
+  client.setQueryData(queryKeys.publicCatalog.documentTypes, [
+    { id: 8, name: "birth_certificate", display_name_en: "Birth certificate", is_required: true },
+    { id: 5, name: "high_school_certificate", display_name_en: "Secondary school certificate", is_required: false },
+  ]);
+  const render = (certificateMandatory: boolean) => renderToStaticMarkup(
+    React.createElement(AuthProvider, { value: consentAuth },
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(NextIntlClientProvider, { locale: "en", timeZone: APP_TIME_ZONE, messages: enMessages },
+          React.createElement(DocumentsStep, { documents: [], onChange: () => {}, certificateMandatory })))),
+  );
+
+  const mandatory = render(true);
+  assert.match(mandatory, /data-testid="certificate-mandatory"/);
+  assert.ok(mandatory.includes(enMessages.application.steps.documents.certificateNoPledge));
+  // One pledge checkbox is left (the birth certificate); the secondary school certificate has none.
+  assert.equal((mandatory.match(/type="checkbox"/g) ?? []).length, 1);
+
+  const normal = render(false);
+  assert.ok(!normal.includes('data-testid="certificate-mandatory"'));
+  assert.equal((normal.match(/type="checkbox"/g) ?? []).length, 2);
+});
+
+test("the employee review card shows the actions only for the assigned employee of an application under review", () => {
+  const record = readSecondaryRecord({ secondary_school_record: { ...unconfirmedRecord, date_of_birth: "2007-05-10" } });
+  assert.ok(record);
+  const render = (props: { canReview: boolean; status: string; record?: typeof record }, locale = "ar") => {
+    const client = new QueryClient();
+    return renderWithProviders(
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(SecondaryRecordReviewCard, { applicationId: 3, record: props.record ?? record!, applicationStatus: props.status, canReview: props.canReview })),
+      { locale },
+    );
+  };
+  const review = (enMessages as unknown as { admin: { secondaryRecordReview: Record<string, string> } }).admin.secondaryRecordReview;
+
+  const actionable = render({ canReview: true, status: "under_review" }, "en");
+  for (const id of ["confirm-record", "edit-record", "return-record"]) assert.ok(actionable.includes(`data-testid="${id}"`), id);
+  assert.ok(actionable.includes(review.statusUnconfirmed));
+  assert.ok(actionable.includes("91.4%"));
+  assert.ok(actionable.includes("Aya F I Alnajjar"));
+
+  for (const props of [{ canReview: false, status: "under_review" }, { canReview: true, status: "forwarded_to_department_head" }]) {
+    const readOnly = render(props, "ar");
+    for (const id of ["confirm-record", "edit-record", "return-record"]) assert.ok(!readOnly.includes(`data-testid="${id}"`), `${JSON.stringify(props)}: ${id}`);
+  }
+
+  const confirmed = render({ canReview: true, status: "under_review", record: { ...record!, verification_status: "confirmed" } }, "en");
+  assert.ok(confirmed.includes(review.statusConfirmed));
+  assert.ok(!confirmed.includes('data-testid="confirm-record"'));
+});
+
+test("the review service calls the three employee endpoints and the edit never carries an eligibility field", async () => {
+  const { confirmSecondaryRecord, editSecondaryRecord, returnSecondaryRecordToStudent } = await import("../src/services/employee.service");
+  const post = apiClient.post;
+  const patch = apiClient.patch;
+  const calls: Array<{ method: string; url: string; body: unknown }> = [];
+  apiClient.post = (async (url: string, body: unknown) => {
+    calls.push({ method: "post", url, body });
+    return { data: { data: { returned_to_student: true, ineligible_programs: [{ program_id: 4, name_ar: "الطب", name_en: "Medicine", reason: "below_minimum" }] } } };
+  }) as typeof apiClient.post;
+  apiClient.patch = (async (url: string, body: unknown) => {
+    calls.push({ method: "patch", url, body });
+    return { data: { data: {} } };
+  }) as typeof apiClient.patch;
+  try {
+    const confirmed = await confirmSecondaryRecord(9);
+    assert.equal(confirmed.returned_to_student, true);
+    assert.equal(confirmed.ineligible_programs[0].program_id, 4);
+    await editSecondaryRecord(9, { full_name_ar: "آية النجار" });
+    await returnSecondaryRecordToStudent(9, ["average"], "The certificate shows 88.4.");
+    assert.deepEqual(calls.map((call) => `${call.method} ${call.url}`), [
+      "post /admission_employee/applications/9/secondary-record/confirm",
+      "patch /admission_employee/applications/9/secondary-record",
+      "post /admission_employee/applications/9/secondary-record/return",
+    ]);
+    assert.deepEqual(calls[2].body, { fields: ["average"], decision_reason: "The certificate shows 88.4." });
+  } finally {
+    apiClient.post = post;
+    apiClient.patch = patch;
+  }
+  const card = readFileSync("src/features/admin/application-details/components/secondary-record-review-card.tsx", "utf8");
+  const editPanel = card.slice(card.indexOf("function EditPanel"), card.indexOf("function ReturnPanel"));
+  assert.doesNotMatch(editPanel, /average|branch_id|gender|graduation_year/);
+});
+
+test("the queue can be filtered to unconfirmed secondary school data and marks those applications", () => {
+  const app = { ...mapBackendApplicationToWorkflowApplication({ id: 5, application_number: "APP-5", status: "under_review", secondary_record_status: "unconfirmed" }) };
+  assert.equal(app.secondaryRecordStatus, "unconfirmed");
+  assert.equal(mapBackendApplicationToWorkflowApplication({ id: 6, secondary_record_status: "confirmed" }).secondaryRecordStatus, "confirmed");
+  assert.equal(mapBackendApplicationToWorkflowApplication({ id: 7 }).secondaryRecordStatus, undefined);
+
+  for (const locale of ["ar", "en"]) {
+    const manual = (locale === "ar" ? arMessages : enMessages).admin.manualReview as Record<string, string>;
+    const withFilter = renderWithProviders(React.createElement(ManualReviewWorkflowQueue, {
+      applications: [app as never], search: "", onSearchChange: () => {}, unconfirmedOnly: true, onUnconfirmedOnlyChange: () => {},
+    }), { locale });
+    assert.match(withFilter, /data-testid="unconfirmed-filter"[^>]*checked=""/);
+    assert.ok(withFilter.includes(manual.unconfirmedFilter));
+    assert.ok(withFilter.includes(manual.unconfirmedBadge));
+
+    const withoutFilter = renderWithProviders(React.createElement(ManualReviewWorkflowQueue, { applications: [app as never], search: "", onSearchChange: () => {} }), { locale });
+    assert.ok(!withoutFilter.includes('data-testid="unconfirmed-filter"'));
+  }
+  const page = readFileSync("src/features/admin/manual-review/page.tsx", "utf8");
+  assert.match(page, /unconfirmed_secondary_record: 1/);
+});
+
+test("the reason codes of the new review flow have text in both languages", () => {
+  const reasons = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
+  for (const code of ["secondary_record_unconfirmed", "secondary_certificate_required", "secondary_certificate_missing", "secondary_record_locked", "secondary_record_locked_in_review", "secondary_record_already_confirmed"]) {
+    assert.match(reasons, new RegExp(`${code}: \\{\\s*ar: "[^"]{10,}",\\s*en: "[^"]{10,}"`), `${code} has ar and en text`);
   }
 });

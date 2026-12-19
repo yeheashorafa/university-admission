@@ -25,7 +25,9 @@ export function AdminManualReviewPage() {
   const isHead = role === userRoles.departmentHead;
   const isEmployee = role === userRoles.admissionEmployee;
 
-  const empQuery = useEmployeeApplicationsQuery();
+  // The filter exists for the admission employee: the backend returns only applications whose data is unconfirmed.
+  const [unconfirmedOnly, setUnconfirmedOnly] = useState(false);
+  const empQuery = useEmployeeApplicationsQuery(unconfirmedOnly ? { unconfirmed_secondary_record: 1 } : undefined);
   const headQuery = useHeadApplicationsQuery();
   const adminQuery = useAdminApplicationsQuery();
 
@@ -94,6 +96,8 @@ export function AdminManualReviewPage() {
             applications={reviewApplications}
             search={search}
             onSearchChange={setSearch}
+            unconfirmedOnly={unconfirmedOnly}
+            onUnconfirmedOnlyChange={isEmployee ? setUnconfirmedOnly : undefined}
           />
         )}
       </div>

@@ -20,6 +20,8 @@ export type WorkflowApplication = {
   admissionCycle?: string;
   faculty: string;
   average: string;
+  /** unconfirmed: the student typed the secondary school data and no employee has confirmed it yet. */
+  secondaryRecordStatus?: "confirmed" | "unconfirmed";
   currentStatus: ApplicationStatus;
   aiConfidence: number;
   aiStatus?: string;
@@ -547,6 +549,12 @@ export function mapBackendApplicationToWorkflowApplication(
     admissionCycle,
     faculty,
     average,
+    secondaryRecordStatus:
+      app.secondary_record_status === "unconfirmed" || (secRecord as Record<string, unknown> | undefined)?.verification_status === "unconfirmed"
+        ? "unconfirmed"
+        : app.secondary_record_status === "confirmed" || (secRecord as Record<string, unknown> | undefined)?.verification_status === "confirmed"
+          ? "confirmed"
+          : undefined,
     currentStatus,
     rejectionNote,
     decisionReason: rawDecisionReason,
