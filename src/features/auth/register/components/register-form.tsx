@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { routes, withLocale } from "@/constants/routes";
 import { extractApiError } from "@/lib/api/api-error";
-import { isValidNationalId, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
+import { isValidNationalId, isValidPersonName, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { formatEnglishFullName } from "@/features/application/utils/english-name";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
@@ -37,6 +37,7 @@ type Residence = "inside_gaza" | "outside_gaza";
 type FieldErrors = {
   identifier?: string;
   name?: string;
+  nameEn?: string;
   email?: string;
   phone?: string;
   password?: string;
@@ -166,6 +167,12 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
 
     if (noRecord && fullNameAr.trim().replace(/\s+/g, " ").split(" ").filter(Boolean).length < 2) {
       newFieldErrors.name = t("nameArRequired");
+    } else if (noRecord && !isValidPersonName(fullNameAr)) {
+      newFieldErrors.name = t("nameLettersOnly");
+    }
+
+    if (noRecord && fullNameEn.trim() && !isValidPersonName(fullNameEn)) {
+      newFieldErrors.nameEn = t("nameLettersOnly");
     }
 
     if (!email.trim()) {
@@ -247,6 +254,9 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         }
         if (backendErrors.name?.[0]) {
           mappedFieldErrors.name = backendErrors.name[0];
+        }
+        if (backendErrors.name_en?.[0]) {
+          mappedFieldErrors.nameEn = backendErrors.name_en[0];
         }
         // Only format problems arrive here; a linked identifier is answered with the reason code below.
         if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
@@ -490,10 +500,16 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                     type="text"
                     dir="ltr"
                     value={fullNameEn}
-                    onChange={(event) => setFullNameEn(event.target.value)}
+                    onChange={(event) => {
+                      setFullNameEn(event.target.value);
+                      clearFieldError("nameEn");
+                    }}
                     placeholder={t("nameEnPlaceholder")}
                     className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary"
                   />
+                  {fieldErrors.nameEn && (
+                    <p role="alert" className="mt-1 text-xs text-destructive font-medium">{fieldErrors.nameEn}</p>
+                  )}
                   {fullNameEn.trim() && (
                     <p data-testid="english-name-preview" dir="ltr" className="mt-2 text-xs text-muted-foreground">
                       {t("nameEnPreview")}: <span className="font-semibold text-foreground">{formatEnglishFullName(fullNameEn)}</span>

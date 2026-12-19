@@ -1,5 +1,6 @@
 "use client";
 
+import { isValidPersonName } from "@/lib/personal-data";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Save, UserRound, Loader2, AlertCircle, Lock } from "lucide-react";
@@ -145,6 +146,17 @@ export function PersonalInformationForm({
   }
 
   function validateOptionalFields(newFieldErrors: FormErrors) {
+    // Names take letters and spaces only; a stored value is checked only when it is changed.
+    const nameKeys = [
+      "first_name_ar", "father_name_ar", "grandfather_name_ar", "family_name_ar",
+      "first_name_en", "father_name_en", "grandfather_name_en", "family_name_en",
+    ] as const;
+    for (const k of nameKeys) {
+      const val = formValues[k].trim();
+      if (val && val !== (pi?.[k] ?? "") && !isValidPersonName(val)) {
+        newFieldErrors[k] = messagesT("profile.personalInformationForm.nameLetters");
+      }
+    }
     const enKeys: (keyof typeof formValues)[] = [
       "first_name_en",
       "father_name_en",

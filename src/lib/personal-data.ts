@@ -11,6 +11,11 @@ export function isValidNationalId(value: string): boolean {
   return new RegExp(`^\\d{${NATIONAL_ID_LENGTH}}$`).test(value.trim());
 }
 
+/** A person's name: letters (with their vowel marks) and spaces, no digits or symbols. */
+export function isValidPersonName(value: string): boolean {
+  return /^(?=.*\p{L})[\p{L}\p{M} ]+$/u.test(value.trim().replace(/\s+/g, " "));
+}
+
 export type BirthDateProblem = "invalid" | "tooYoung" | "tooOld";
 
 /** Why a YYYY-MM-DD date of birth is not acceptable on `today`, or null when it is. */

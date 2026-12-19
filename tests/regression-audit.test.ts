@@ -5263,7 +5263,7 @@ test("a duplicate application and a lost eligibility get different messages", ()
 
 import { createTranslator } from "next-intl";
 import { BasicDataStep } from "../src/features/application/components/steps/basic-data-step";
-import { birthDateProblem, isValidNationalId } from "../src/lib/personal-data";
+import { birthDateProblem, isValidNationalId, isValidPersonName } from "../src/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../src/features/application/utils/validation-errors";
 
 const emptyBasicData = {
@@ -5776,4 +5776,16 @@ test("decision 3: the guardian's national ID is also exactly 9 digits in the wiz
   assert.doesNotMatch(wizard, /guardianNationalId\.trim\(\)\.length > 20/);
   const step = readFileSync("src/features/application/components/steps/guardian-data-step.tsx", "utf8");
   assert.match(step, /maxLength=\{NATIONAL_ID_LENGTH\}/);
+});
+
+test("decision 5: a name takes letters and spaces only, on every form that types one", () => {
+  for (const value of ["سَارة أبو عودة", "Sara Abu Odeh", "ا م"]) assert.equal(isValidPersonName(value), true, value);
+  for (const value of ["سارة 2", "Al-Najjar", "Sara K.", "٣", "", "  "]) assert.equal(isValidPersonName(value), false, value);
+  for (const path of [
+    "src/features/auth/register/components/register-form.tsx",
+    "src/features/application/components/secondary-record-stage.tsx",
+    "src/features/admin/application-details/components/secondary-record-review-card.tsx",
+  ]) {
+    assert.match(readFileSync(path, "utf8"), /isValidPersonName\(/, path);
+  }
 });

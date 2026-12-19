@@ -1,5 +1,6 @@
 "use client";
 
+import { isValidPersonName } from "@/lib/personal-data";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, BadgeCheck, Loader2, Pencil, Undo2 } from "lucide-react";
@@ -221,6 +222,7 @@ function EditPanel({
   if (seat.trim() !== (record.student_school_id ?? "")) changes.student_school_id = seat.trim() || null;
   if (birthDate && birthDate !== (record.date_of_birth ?? "")) changes.date_of_birth = birthDate;
   const hasChanges = Object.keys(changes).length > 0;
+  const badName = [changes.full_name_ar, changes.full_name_en].some((name) => name && !isValidPersonName(name));
 
   return (
     <div data-testid="edit-panel" className="space-y-3 rounded-[18px] border border-border bg-background p-4">
@@ -243,13 +245,14 @@ function EditPanel({
           <input type="date" dir="ltr" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={INPUT_CLASS} />
         </label>
       </div>
+      {badName && <p role="alert" className="text-xs font-medium text-destructive">{t("nameLetters")}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onCancel} className="h-10 rounded-[12px] border border-border px-4 text-sm font-bold">
           {t("cancel")}
         </button>
         <button
           type="button"
-          disabled={pending || !hasChanges}
+          disabled={pending || !hasChanges || badName}
           onClick={() => void onSave(changes)}
           className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
         >

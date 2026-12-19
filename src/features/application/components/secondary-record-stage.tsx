@@ -1,5 +1,6 @@
 "use client";
 
+import { isValidPersonName } from "@/lib/personal-data";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
@@ -220,6 +221,8 @@ function SecondaryRecordForm({
       next.average = t("errors.averageDecimals");
     }
     if (nameAr.trim().split(/\s+/).filter(Boolean).length < 2) next.full_name_ar = t("errors.nameAr");
+    else if (!isValidPersonName(nameAr)) next.full_name_ar = t("errors.nameLetters");
+    if (nameEn.trim() && !isValidPersonName(nameEn)) next.full_name_en = t("errors.nameLetters");
 
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -246,7 +249,7 @@ function SecondaryRecordForm({
       }
       const backend = apiError.errors ?? {};
       const mapped: Record<string, string> = {};
-      for (const field of ["graduation_year", "branch_id", "gender", "average", "full_name_ar"]) {
+      for (const field of ["graduation_year", "branch_id", "gender", "average", "full_name_ar", "full_name_en"]) {
         const message = backend[field]?.[0];
         if (message) mapped[field] = message;
       }
@@ -350,6 +353,7 @@ function SecondaryRecordForm({
               {t("englishPreview")} <span className="font-semibold text-foreground">{formatEnglishFullName(nameEn)}</span>
             </p>
           )}
+          {fieldError("full_name_en")}
         </div>
       </div>
 

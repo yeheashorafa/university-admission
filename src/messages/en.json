@@ -260,6 +260,7 @@
       "saveAndContinue": "Save and continue",
       "saving": "Saving...",
       "errors": {
+        "nameLetters": "A name may contain letters and spaces only, no digits or symbols.",
         "required": "This field is required.",
         "average": "Enter an average between 0 and 100.",
         "averageDecimals": "The average has at most two decimals.",
@@ -787,6 +788,7 @@
     "adminPanel": "Admin Panel"
   },
   "auth": {
+    "nameLettersOnly": "A name may contain letters and spaces only, no digits or symbols.",
     "loginVisualTitle": "Manage your admission journey in one place",
     "loginVisualDescription": "Access your application, documents, notifications, and admission status from a single secure portal.",
     "welcomeBack": "Welcome back",
@@ -2180,6 +2182,7 @@
       "div2": "N/A"
     },
     "personalInformationForm": {
+      "nameLetters": "A name may contain letters and spaces only, no digits or symbols.",
       "text1": "Cannot submit empty field. Please fill or leave unchanged.",
       "text2": "Must not exceed 255 characters",
       "text3": "Date of birth must be YYYY-MM-DD format",
@@ -2880,6 +2883,7 @@
       }
     },
     "secondaryRecordReview": {
+      "nameLetters": "A name may contain letters and spaces only, no digits or symbols.",
       "title": "Secondary school data",
       "statusUnconfirmed": "Unconfirmed",
       "statusConfirmed": "Confirmed",
