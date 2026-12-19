@@ -69,7 +69,7 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
-import { birthDateProblem, MAX_AGE_YEARS, MIN_AGE_YEARS } from "@/lib/personal-data";
+import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
 import {
@@ -678,8 +678,8 @@ export function ApplicationWizard() {
         toast.error(t("wizard.requiredFields"));
         return false;
       }
-      if (guardianNationalId.trim().length > 20) {
-        toast.error(t("wizard.guardianIdMaxLength", { max: 20 }));
+      if (!isValidNationalId(guardianNationalId)) {
+        toast.error(t("wizard.guardianIdNineDigits", { length: NATIONAL_ID_LENGTH }));
         return false;
       }
     }

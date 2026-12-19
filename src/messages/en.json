@@ -628,7 +628,7 @@
       "admissionTypeRequired": "Please select study degree and student type",
       "requiredFields": "Please fill in all required fields *",
       "percentageMax": "Percentage cannot exceed {max}%",
-      "guardianIdMaxLength": "Guardian ID must not exceed {max} digits",
+      "guardianIdNineDigits": "The guardian's national ID must be exactly {length} digits.",
       "preferenceRequired": "Please select at least {count} preference",
       "photoRequired": "Please upload a personal photo",
       "documentsRequired": "Please upload required documents or toggle the pledge to submit later",

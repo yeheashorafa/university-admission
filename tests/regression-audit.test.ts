@@ -5767,3 +5767,11 @@ test("decision 1: one neutral identifier message for unknown, linked and failed 
   assert.ok(reasonCodes.includes(`ar: "${arMessages.auth.recordNotFound}"`));
   assert.ok(reasonCodes.includes(`en: "${enMessages.auth.recordNotFound}"`));
 });
+
+test("decision 3: the guardian's national ID is also exactly 9 digits in the wizard", () => {
+  const wizard = readFileSync("src/features/application/components/application-wizard.tsx", "utf8");
+  assert.match(wizard, /!isValidNationalId\(guardianNationalId\)/);
+  assert.doesNotMatch(wizard, /guardianNationalId\.trim\(\)\.length > 20/);
+  const step = readFileSync("src/features/application/components/steps/guardian-data-step.tsx", "utf8");
+  assert.match(step, /maxLength=\{NATIONAL_ID_LENGTH\}/);
+});

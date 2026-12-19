@@ -1,7 +1,7 @@
 /**
  * Limits for personal data typed into forms. The age limits mirror config/personal_data.php
- * on the backend (the backend is the one that enforces them); the national ID is checked
- * here more strictly than there, as exactly 9 digits.
+ * on the backend (the backend is the one that enforces them). A national ID is exactly
+ * 9 digits on both sides.
  */
 export const MIN_AGE_YEARS = 18;
 export const MAX_AGE_YEARS = 60;

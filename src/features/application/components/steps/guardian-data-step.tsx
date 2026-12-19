@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { PLACEHOLDER_CLASS } from "../read-only-field";
 import type { GuardianData } from "../../types/application-form.types";
 
@@ -167,12 +168,13 @@ export function GuardianDataStep({ data, onChange }: GuardianDataStepProps) {
               onChange({
                 guardianNationalId: e.target.value
                   .replace(/\D/g, "")
-                  .slice(0, 20),
+                  .slice(0, NATIONAL_ID_LENGTH),
               })
             }
             className={`w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none ${PLACEHOLDER_CLASS}`}
             placeholder={t("steps.guardianData.nationalIdPlaceholder")}
-            maxLength={20}
+            maxLength={NATIONAL_ID_LENGTH}
+            inputMode="numeric"
           />
         </div>
 

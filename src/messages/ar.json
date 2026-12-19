@@ -628,7 +628,7 @@
       "admissionTypeRequired": "يرجى اختيار درجة الدراسة ونوع الشهادة",
       "requiredFields": "يرجى تعبئة جميع الحقول المطلوبة *",
       "percentageMax": "النسبة المئوية لا يمكن أن تتجاوز {max}%",
-      "guardianIdMaxLength": "يجب ألا يتجاوز رقم هوية ولي الأمر {max} رقماً",
+      "guardianIdNineDigits": "رقم هوية ولي الأمر يجب أن يتكون من {length} أرقام بالضبط",
       "preferenceRequired": "يجب إضافة رغبة واحدة على الأقل",
       "photoRequired": "يرجى تحميل الصورة الشخصية للطالب",
       "documentsRequired": "يرجى رفع المستندات المطلوبة أو تفعيل خيار التعهد بالرفع اللاحق",
