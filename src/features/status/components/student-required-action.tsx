@@ -11,12 +11,15 @@ import {
 import { routes, withLocale } from "@/constants/routes";
 import { isRejectedStatus } from "../utils/student-status-workflow";
 import { ActionCard } from "./action-card";
+import { ReturnReason } from "@/components/common/return-reason";
 
 type StudentRequiredActionProps = {
   application: {
     currentStatus?: string;
     status?: string;
     rejectionNote?: string;
+    id: string;
+    decisionReason?: string;
   };
   locale: string;
 };
@@ -54,8 +57,12 @@ export function StudentRequiredAction({
           {t("returnedDescription")}
         </p>
 
+        <div className="mt-4 empty:hidden">
+          <ReturnReason reason={application.decisionReason} />
+        </div>
+
         <Link
-          href={withLocale(locale, routes.newApplication)}
+          href={`${withLocale(locale, routes.application)}?id=${application.id}`}
           className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[16px] bg-amber-600 text-sm font-bold text-white transition hover:bg-amber-700"
         >
           {t("editApplication")}

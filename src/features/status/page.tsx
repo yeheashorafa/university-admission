@@ -126,7 +126,10 @@ export function StatusPage({ applicationId }: StatusPageProps) {
                 currentStatus={formattedApp.currentStatus}
               />
 
-              <StudentRequiredAction application={formattedApp} locale={locale} />
+              <StudentRequiredAction
+                application={{ ...formattedApp, decisionReason: liveApp?.rejectionReason }}
+                locale={locale}
+              />
             </div>
           </>
         )}

@@ -26,6 +26,7 @@ import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { localizedValue } from "@/lib/locale";
 import { formatAppDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { ReturnReason } from "@/components/common/return-reason";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
 
 type FilterTab = "all" | "in_progress" | "action_required" | "draft" | "completed";
@@ -63,6 +64,7 @@ export function StudentApplicationsPage() {
     createdAt: app.createdAt || app.submittedAt || new Date().toISOString().split("T")[0],
     statusConfig: getStatusConfig(app.status),
     assignedReviewer: app.assignedReviewer,
+    decisionReason: app.rejectionReason,
   }));
 
   // Calculate Metrics
@@ -384,6 +386,10 @@ export function StudentApplicationsPage() {
                           </div>
                         )}
                       </div>
+
+                      {app.currentStatus === "returned_for_revision" && (
+                        <ReturnReason reason={app.decisionReason} />
+                      )}
 
                       {/* Footer Actions */}
                       <div className="flex items-center justify-end gap-3 pt-2 border-t border-border/40">

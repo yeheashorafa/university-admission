@@ -5692,3 +5692,31 @@ test("the submit button follows the saved secondary record, not the profile read
   assert.match(source, /const hasTawjihiRecord = recordStatus !== "missing";/);
   assert.doesNotMatch(source, /loadedProfile/);
 });
+
+const returnedApp = {
+  id: "54",
+  applicationNo: "APP-54",
+  status: "returned_for_revision",
+  rejectionReason: "Secondary school data to correct [average, branch]: Certificate shows 81.",
+  createdAt: "2026-12-01T10:00:00Z",
+};
+
+test("a returned application reopens itself and shows the employee's reason on the status page", () => {
+  for (const [locale, messages] of [["en", enMessages], ["ar", arMessages]] as const) {
+    const html = renderStudent(React.createElement(StatusPage, {}), (qc) => qc.setQueryData(queryKeys.student.applications, [returnedApp]), consentAuth, locale);
+    assert.ok(html.includes(`href="/${locale}/application?id=54"`), "edit button opens the returned application");
+    assert.ok(!html.includes(`/${locale}/applications/new`));
+    assert.ok(html.includes(messages.studentStatusWorkflow.returnReasonTitle));
+    assert.ok(html.includes(messages.admin.secondaryRecordReview.returnFields.average));
+    assert.ok(html.includes(messages.admin.secondaryRecordReview.returnFields.branch));
+    assert.ok(html.includes("Certificate shows 81."));
+    assert.ok(!html.includes("Secondary school data to correct"));
+  }
+});
+
+test("My Applications shows the return reason only while the application is returned", () => {
+  const render = (app: object) =>
+    renderStudent(React.createElement(StudentApplicationsPage), (qc) => qc.setQueryData(queryKeys.student.applications, [app]), consentAuth, "en");
+  assert.ok(render({ ...returnedApp, rejectionReason: "Upload a clearer ID." }).includes("Upload a clearer ID."));
+  assert.ok(!render({ ...returnedApp, status: "submitted" }).includes(enMessages.studentStatusWorkflow.returnReasonTitle));
+});
