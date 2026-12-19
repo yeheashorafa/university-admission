@@ -10,6 +10,7 @@ import {
 } from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
+import { isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
 import { AiConsentCard } from "../ai-consent-card";
 import type { ApplicationDocument } from "../../types/application-form.types";
 
@@ -24,8 +25,7 @@ type DocumentsStepProps = {
   certificateMandatory?: boolean;
 };
 
-/** Name of the secondary school certificate document type (the backend's `high_school_certificate`). */
-export const SECONDARY_CERTIFICATE_TYPE_NAME = "high_school_certificate";
+export { SECONDARY_CERTIFICATE_TYPE_NAME };
 
 export function DocumentsStep({
   documents,
@@ -49,6 +49,12 @@ export function DocumentsStep({
   const activeDocTypes = Array.isArray(documentTypes) ? documentTypes : [];
   const isMandatoryCertificate = (type: { name: string }) =>
     certificateMandatory && type.name === SECONDARY_CERTIFICATE_TYPE_NAME;
+  const isRequired = (type: { name: string; is_required?: boolean }) =>
+    isRequiredDocument(type, certificateMandatory);
+  const canPledge = (type: { name: string; is_required?: boolean }) =>
+    isRequired(type) && !isMandatoryCertificate(type);
+  const showPledgeColumn = activeDocTypes.some(isRequired);
+  const offersPledge = activeDocTypes.some(canPledge);
 
   const handleFileSelect = async (
     docTypeId: string | number,
@@ -104,7 +110,7 @@ export function DocumentsStep({
   const handlePledgeToggle = (docTypeId: string | number) => {
     const docTypeIdStr = String(docTypeId);
     const type = activeDocTypes.find((candidate) => String(candidate.id) === docTypeIdStr);
-    if (type && isMandatoryCertificate(type)) return;
+    if (type && !canPledge(type)) return;
     const nextDocs = [...documents];
     const existingIdx = nextDocs.findIndex(
       (d) => String(d.documentTypeId) === docTypeIdStr,
@@ -131,21 +137,14 @@ export function DocumentsStep({
   };
 
   const handlePledgeAll = () => {
-    const nextDocs = activeDocTypes.map((dt) => {
-      const existing = documents.find(
-        (d) => String(d.documentTypeId) === String(dt.id),
-      );
-      if (existing?.uploaded) return existing;
-      if (isMandatoryCertificate(dt)) {
-        return { documentTypeId: String(dt.id), uploaded: false, pledge: false };
-      }
-      return {
-        documentTypeId: String(dt.id),
-        uploaded: false,
-        pledge: true,
-      };
-    });
-    onChange(nextDocs);
+    const pledged = activeDocTypes
+      .filter(canPledge)
+      .map((dt) => String(dt.id))
+      .filter((id) => !documents.some((d) => String(d.documentTypeId) === id && d.uploaded));
+    onChange([
+      ...documents.filter((d) => !pledged.includes(String(d.documentTypeId))),
+      ...pledged.map((id) => ({ documentTypeId: id, uploaded: false, pledge: true })),
+    ]);
   };
 
   return (
@@ -160,13 +159,15 @@ export function DocumentsStep({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handlePledgeAll}
-          className="inline-flex h-10 items-center justify-center rounded-xl border border-primary px-4 text-xs font-bold text-primary hover:bg-primary/5 transition shrink-0"
-        >
-          {t("steps.documents.pledgeAll")}
-        </button>
+        {offersPledge && (
+          <button
+            type="button"
+            onClick={handlePledgeAll}
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-primary px-4 text-xs font-bold text-primary hover:bg-primary/5 transition shrink-0"
+          >
+            {t("steps.documents.pledgeAll")}
+          </button>
+        )}
       </div>
 
       <AiConsentCard consent={consent} />
@@ -195,9 +196,11 @@ export function DocumentsStep({
                   <th className="p-4 text-start font-bold text-muted-foreground">
                     {commonT("status")}
                   </th>
-                  <th className="p-4 text-center font-bold text-muted-foreground">
-                    {t("steps.documents.pledgeOption")}
-                  </th>
+                  {showPledgeColumn && (
+                    <th className="p-4 text-center font-bold text-muted-foreground">
+                      {t("steps.documents.pledgeOption")}
+                    </th>
+                  )}
                   <th className="p-4 text-end font-bold text-muted-foreground">
                     {t("steps.documents.action")}
                   </th>
@@ -210,7 +213,7 @@ export function DocumentsStep({
                     (d) => String(d.documentTypeId) === String(dt.id),
                   );
                   const isUploaded = !!docState?.uploaded;
-                  const isPledged = !!docState?.pledge;
+                  const isPledged = !!docState?.pledge && canPledge(dt);
                   const isUploading = loadingDocId === dt.id;
                   const mandatory = isMandatoryCertificate(dt);
 
@@ -258,32 +261,34 @@ export function DocumentsStep({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">
-                            {dt.is_required || mandatory
+                            {isRequired(dt)
                               ? documentsT("required")
                               : t("steps.documents.optional")}
                           </div>
                         )}
                       </td>
 
-                      <td className="block px-4 py-2 md:table-cell md:p-4 md:text-center">
-                        {mandatory ? (
-                          <span className="text-xs font-medium text-muted-foreground">
-                            {t("steps.documents.certificateNoPledge")}
-                          </span>
-                        ) : (
-                          <label className="inline-flex items-center gap-2 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={isPledged}
-                              onChange={() => handlePledgeToggle(dt.id)}
-                              className="size-4 rounded text-primary border-border focus:ring-primary"
-                            />
+                      {showPledgeColumn && (
+                        <td className={`${isRequired(dt) ? "block" : "hidden"} px-4 py-2 md:table-cell md:p-4 md:text-center`}>
+                          {mandatory ? (
                             <span className="text-xs font-medium text-muted-foreground">
-                              {t("steps.documents.uploadLater")}
+                              {t("steps.documents.certificateNoPledge")}
                             </span>
-                          </label>
-                        )}
-                      </td>
+                          ) : canPledge(dt) && !isUploaded ? (
+                            <label className="inline-flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={isPledged}
+                                onChange={() => handlePledgeToggle(dt.id)}
+                                className="size-4 rounded text-primary border-border focus:ring-primary"
+                              />
+                              <span className="text-xs font-medium text-muted-foreground">
+                                {t("steps.documents.uploadLater")}
+                              </span>
+                            </label>
+                          ) : null}
+                        </td>
+                      )}
 
                       <td className="block px-4 py-2 md:table-cell md:p-4 md:text-end">
                         <input
@@ -334,17 +339,19 @@ export function DocumentsStep({
       )}
 
       {/* Pledge Banner Info */}
-      <div className="flex gap-4 p-4 rounded-xl border border-yellow-100 bg-yellow-50/50">
-        <AlertCircle className="size-5 text-yellow-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h4 className="text-xs font-bold text-yellow-800">
-            {t("steps.documents.pledgeTitle")}
-          </h4>
-          <p className="text-xs text-yellow-700 leading-relaxed">
-            {t("steps.documents.pledgeDescription")}
-          </p>
+      {offersPledge && (
+        <div className="flex gap-4 p-4 rounded-xl border border-yellow-100 bg-yellow-50/50">
+          <AlertCircle className="size-5 text-yellow-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h4 className="text-xs font-bold text-yellow-800">
+              {t("steps.documents.pledgeTitle")}
+            </h4>
+            <p className="text-xs text-yellow-700 leading-relaxed">
+              {t("steps.documents.pledgeDescription")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

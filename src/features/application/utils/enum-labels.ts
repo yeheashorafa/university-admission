@@ -151,10 +151,15 @@ export function formatAddress(
   );
 }
 
-export type ReviewDocumentStatus = "uploaded" | "pledged" | "missing";
+export type ReviewDocumentStatus = "uploaded" | "pledged" | "missing" | "notAttached";
 
-export function documentStatus(doc: { uploaded: boolean; pledge: boolean }): ReviewDocumentStatus {
-  return doc.uploaded ? "uploaded" : doc.pledge ? "pledged" : "missing";
+export function documentStatus(
+  doc: { uploaded: boolean; pledge: boolean } | undefined,
+  required: boolean,
+): ReviewDocumentStatus {
+  if (doc?.uploaded) return "uploaded";
+  if (!required) return "notAttached";
+  return doc?.pledge ? "pledged" : "missing";
 }
 
 /**

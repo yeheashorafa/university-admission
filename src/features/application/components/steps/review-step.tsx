@@ -7,6 +7,7 @@ import { getProgramById } from "@/services/programs.service";
 import { useLocale, useTranslations } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
+import { isRequiredDocument } from "../../utils/document-rules";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import {
   documentStatus,
@@ -29,9 +30,11 @@ type ReviewStepProps = {
   branchName?: string;
   /** Whether the average is official, employee-confirmed or still unchecked. */
   recordOrigin?: SecondaryRecordOrigin;
+  /** The secondary school certificate is required while the typed data is unconfirmed. */
+  certificateMandatory?: boolean;
 };
 
-export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported" }: ReviewStepProps) {
+export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported", certificateMandatory = false }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
   const commonT = useTranslations("common");
@@ -508,20 +511,23 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
               </button>
             </div>
             <div className="space-y-2 text-xs">
-              {state.documents.documents.map((doc) => {
-                const status = documentStatus(doc);
+              {(documentTypes ?? []).map((type) => {
+                const doc = state.documents.documents.find(
+                  (candidate) => String(candidate.documentTypeId) === String(type.id),
+                );
+                const status = documentStatus(doc, isRequiredDocument(type, certificateMandatory));
                 return (
                   <div
-                    key={doc.documentTypeId}
-                    className="flex items-center justify-between"
+                    key={type.id}
+                    className="flex items-center justify-between gap-3"
                   >
                     <span className="font-bold text-muted-foreground">
                       {documentTypeLabel(
-                        doc.documentTypeId,
+                        type.id,
                         documentTypes,
                         locale,
                         t("steps.review.documentGeneric"),
-                        doc.fileName,
+                        doc?.fileName,
                       )}
                     </span>
                     {status === "uploaded" ? (
@@ -531,6 +537,10 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
                     ) : status === "pledged" ? (
                       <span className="text-yellow-700 font-bold">
                         {t("steps.review.pledged")}
+                      </span>
+                    ) : status === "notAttached" ? (
+                      <span className="text-muted-foreground font-bold">
+                        {t("steps.documents.notAttached")}
                       </span>
                     ) : (
                       <span className="text-red-500 font-bold">

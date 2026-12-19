@@ -23,6 +23,10 @@ import { AiProvidersTable } from "../src/features/admin/ai-providers/table";
 import { AiProviderRowActions } from "../src/features/admin/ai-providers/row-actions";
 import { AiProviderForm, takeAiProviderKey } from "../src/features/admin/ai-providers/form";
 import { DocumentsStep } from "../src/features/application/components/steps/documents-step";
+import {
+  isRequiredDocument, missingRequiredDocuments, withPhotoUpload,
+} from "../src/features/application/utils/document-rules";
+import { documentStatus } from "../src/features/application/utils/enum-labels";
 import { getStudentAiConsent, grantStudentAiConsent, withdrawStudentAiConsent, type StudentAiConsent } from "../src/services/ai-consent.service";
 
 import {
@@ -5595,7 +5599,8 @@ test("with unconfirmed data the secondary school certificate cannot be pledged f
 
   const normal = render(false);
   assert.ok(!normal.includes('data-testid="certificate-mandatory"'));
-  assert.equal((normal.match(/type="checkbox"/g) ?? []).length, 2);
+  // Once confirmed it is an optional document: nothing to pledge for it.
+  assert.equal((normal.match(/type="checkbox"/g) ?? []).length, 1);
 });
 
 test("the employee review card shows the actions only for the assigned employee of an application under review", () => {
@@ -5805,4 +5810,50 @@ test("decision 6: the program name follows the page language, and says so when t
   for (const messages of [arMessages, enMessages]) {
     assert.ok((messages.common as Record<string, unknown>).programNameArabicOnly);
   }
+});
+
+test("decision 8: only required documents ask for an upload or a pledge", () => {
+  const types = [
+    { id: 1, name: "personal_photo", is_required: false },
+    { id: 8, name: "birth_certificate", is_required: true },
+    { id: 9, name: "income_proof", is_required: false },
+  ];
+  assert.equal(isRequiredDocument(types[1], false), true);
+  assert.equal(isRequiredDocument(types[2], true), false);
+  assert.equal(isRequiredDocument({ name: "high_school_certificate" }, true), true);
+
+  // An uploaded file is "uploaded" even if it was pledged before; an optional one without a file is just not attached.
+  assert.equal(documentStatus({ uploaded: true, pledge: true }, true), "uploaded");
+  assert.equal(documentStatus({ uploaded: false, pledge: true }, true), "pledged");
+  assert.equal(documentStatus(undefined, true), "missing");
+  assert.equal(documentStatus({ uploaded: false, pledge: true }, false), "notAttached");
+  assert.equal(documentStatus(undefined, false), "notAttached");
+
+  // The photo is uploaded on its own step, so it must count as uploaded on the documents and review steps.
+  const withPhoto = withPhotoUpload([{ documentTypeId: "1", uploaded: false, pledge: true }], types, "blob:photo");
+  assert.deepEqual(withPhoto, [{ documentTypeId: "1", uploaded: true, pledge: false }]);
+  assert.deepEqual(withPhotoUpload([], types, null), []);
+
+  // Required types that were never touched still hold the step.
+  assert.equal(missingRequiredDocuments(types, [], false).length, 1);
+  assert.equal(missingRequiredDocuments(types, [{ documentTypeId: "8", uploaded: false, pledge: true }], false).length, 0);
+});
+
+test("decision 8: an optional document has no pledge box, and with nothing required there is no pledge at all", () => {
+  const client = newConsentQueryClient();
+  const render = () => renderToStaticMarkup(
+    React.createElement(AuthProvider, { value: consentAuth },
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(NextIntlClientProvider, { locale: "ar", timeZone: APP_TIME_ZONE, messages: arMessages },
+          React.createElement(DocumentsStep, { documents: [], onChange: () => {} })))),
+  );
+  client.setQueryData(queryKeys.publicCatalog.documentTypes, [{ id: 9, name: "income_proof", is_required: false }]);
+  const optionalOnly = render();
+  assert.doesNotMatch(optionalOnly, /type="checkbox"/);
+  assert.ok(!optionalOnly.includes(arMessages.application.steps.documents.pledgeAll));
+  assert.ok(!optionalOnly.includes(arMessages.application.steps.documents.pledgeTitle));
+  assert.ok(optionalOnly.includes(arMessages.application.steps.documents.uploadDocument));
+
+  const review = readFileSync("src/features/application/components/steps/review-step.tsx", "utf8");
+  assert.match(review, /steps\.documents\.notAttached/);
 });

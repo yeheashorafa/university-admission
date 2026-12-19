@@ -69,6 +69,7 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
+import { isRequiredDocument, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
 import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
@@ -282,6 +283,8 @@ export function ApplicationWizard() {
     setState((current) => ({ ...current, basicData: basicDataFromRecord(current.basicData, secondarySchoolRecord) }));
   }
 
+  const catalogTypes = Array.isArray(documentTypes) ? documentTypes : [];
+  const effectiveDocuments = withPhotoUpload(state.documents.documents, catalogTypes, state.photo.photoUrl);
   const photoDocumentId = findPhotoDocumentId(existingApplication, documentTypes);
   const restoredPhotoUrl = useRef<string | null>(null);
   useEffect(() => {
@@ -726,10 +729,7 @@ export function ApplicationWizard() {
 
     // Step 9: Documents
     if (step === 9) {
-      const uncomplete = state.documents.documents.some(
-        (doc) => !doc.uploaded && !doc.pledge,
-      );
-      if (uncomplete) {
+      if (missingRequiredDocuments(catalogTypes, effectiveDocuments, secondaryRecordUnconfirmed).length > 0) {
         toast.error(t("wizard.documentsRequired"));
         return false;
       }
@@ -798,8 +798,11 @@ export function ApplicationWizard() {
       admissionCycleId: activeCycleId ?? existingApplication?.admissionCycleId,
       applicationTypeId: activeAppTypeId,
       preferences: effectivePreferences,
-      pledges: state.documents.documents
-        .filter((document) => document.pledge && !document.uploaded)
+      // Only a required document can be pledged; an old pledge on an optional one is dropped.
+      pledges: effectiveDocuments
+        .filter((document) => document.pledge && !document.uploaded && catalogTypes.some(
+          (type) => String(type.id) === String(document.documentTypeId) && isRequiredDocument(type, secondaryRecordUnconfirmed),
+        ))
         .map((document) => document.documentTypeId),
       onDraftCreated: (draft) => {
         const id = String(draft.id);
@@ -1270,7 +1273,7 @@ export function ApplicationWizard() {
         )}
         {currentStep === 9 && (
           <DocumentsStep
-            documents={state.documents.documents}
+            documents={effectiveDocuments}
             onChange={(docs) => updateSection("documents", { documents: docs })}
             applicationId={targetId}
             certificateMandatory={secondaryRecordUnconfirmed}
@@ -1278,7 +1281,8 @@ export function ApplicationWizard() {
         )}
         {currentStep === 10 && (
           <ReviewStep
-            state={state}
+            state={{ ...state, documents: { documents: effectiveDocuments } }}
+            certificateMandatory={secondaryRecordUnconfirmed}
             branchName={
               (locale === "ar" ? secondarySchoolRecord?.branch?.name_ar : secondarySchoolRecord?.branch?.name_en) ||
               secondarySchoolRecord?.branch?.name ||

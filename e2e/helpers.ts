@@ -140,7 +140,8 @@ export async function fillStep(page: Page) {
       await uploaded;
     }
     await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: /للجميع/ }).click();
+    const pledgeAll = page.getByRole("button", { name: /للجميع/ });
+    if (await pledgeAll.count()) await pledgeAll.click();
     await page.waitForLoadState("networkidle");
     return;
   }
