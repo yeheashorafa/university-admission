@@ -8,12 +8,10 @@ export type ImportSecondarySchoolRecordsResponse = {
 };
 
 export async function importSecondarySchoolRecords(
-  file: File,
-  graduationYear: number
+  file: File
 ): Promise<ImportSecondarySchoolRecordsResponse> {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append("graduation_year", graduationYear.toString());
 
   const response = await apiClient.post<ImportSecondarySchoolRecordsResponse>(
     ENDPOINTS.admin.secondarySchoolRecordsImport,

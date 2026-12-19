@@ -5,8 +5,7 @@ export function useImportSecondarySchoolRecordsMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ file, graduationYear }: { file: File; graduationYear: number }) =>
-      importSecondarySchoolRecords(file, graduationYear),
+    mutationFn: ({ file }: { file: File }) => importSecondarySchoolRecords(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "notifications"] });
     },

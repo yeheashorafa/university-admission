@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { routes, withLocale } from "@/constants/routes";
 import { extractApiError } from "@/lib/api/api-error";
+import { isValidNationalId, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
@@ -95,6 +96,10 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     setLookupError(null);
     if (!value) {
       setLookupError(t("identifierRequired"));
+      return;
+    }
+    if (identifierType === "national_id" && !isValidNationalId(value)) {
+      setLookupError(t("nationalIdNineDigits", { length: NATIONAL_ID_LENGTH }));
       return;
     }
     setIsVerifying(true);
@@ -288,6 +293,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
               </label>
             ))}
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">{t("passportOutsideHint")}</p>
         </fieldset>
 
         <div>
@@ -305,7 +311,8 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                 id="identifier"
                 type="text"
                 dir="ltr"
-                maxLength={identifierType === "national_id" ? 20 : 50}
+                maxLength={identifierType === "national_id" ? NATIONAL_ID_LENGTH : 20}
+                inputMode={identifierType === "national_id" ? "numeric" : "text"}
                 value={identifier}
                 readOnly={Boolean(verifiedName)}
                 onChange={(event) => {
