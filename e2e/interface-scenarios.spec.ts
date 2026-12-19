@@ -45,9 +45,8 @@ test("scenario_20 the program name on /en/applications", async ({ page, request 
   await login(page, student.email);
   await page.goto("/en/applications");
 
-  // Today's behaviour (خ12): the Arabic name is shown on the English page.
-  await expect(page.getByText(name.ar, { exact: true })).toBeVisible();
-  test.skip(true, "خ12: /en/applications shows the Arabic program name; fix deferred.");
+  await expect(page.getByText(name.en, { exact: true })).toBeVisible();
+  await expect(page.getByText(name.ar, { exact: true })).toHaveCount(0);
 });
 
 async function expectNoSidewaysScroll(page: Page, path: string) {

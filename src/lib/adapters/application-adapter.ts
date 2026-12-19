@@ -115,6 +115,8 @@ export type StudentApplicationDetail = {
   applicationTypeId?: string | number;
   programId?: string | number;
   programName?: string;
+  programNameAr?: string;
+  programNameEn?: string;
   facultyName?: string;
   facultyNameAr?: string;
   facultyNameEn?: string;
@@ -165,6 +167,16 @@ export type StudentApplicationDetail = {
     status?: string;
   }>;
 };
+
+/** The program name in the page language; `arabicOnly` when an English page has only the Arabic one. */
+export function localizedProgramName(
+  app: { programName?: string; programNameAr?: string; programNameEn?: string },
+  locale: string,
+): { name: string | undefined; arabicOnly: boolean } {
+  if (locale === "ar") return { name: app.programNameAr || app.programName, arabicOnly: false };
+  if (app.programNameEn) return { name: app.programNameEn, arabicOnly: false };
+  return { name: app.programNameAr || app.programName, arabicOnly: Boolean(app.programNameAr) };
+}
 
 export function adaptBackendApplication(
   raw: BackendApplicationRaw,
@@ -231,6 +243,8 @@ export function adaptBackendApplication(
     applicationTypeId: raw.application_type_id ?? raw.applicationTypeId,
     programId: raw.program_id ?? raw.programId ?? prog?.id,
     programName,
+    programNameAr: prog?.name_ar || undefined,
+    programNameEn: prog?.name_en || undefined,
     facultyName: facultyName ?? (locale === "ar" ? facultyNameAr || facultyNameEn : facultyNameEn || facultyNameAr),
     facultyNameAr: facultyNameAr || undefined,
     facultyNameEn: facultyNameEn || undefined,

@@ -98,6 +98,7 @@
     "saveError": "تعذّر تحديث الموافقة. يرجى المحاولة مجدداً."
   },
   "common": {
+    "programNameArabicOnly": "لا يتوفر اسم إنجليزي لهذا البرنامج.",
     "dataState": {
       "verificationTitle": "مطلوب توثيق الحساب",
       "verificationDescription": "وثّق حسابك أولاً، وبعدها ستظهر طلباتك وإشعاراتك هنا.",

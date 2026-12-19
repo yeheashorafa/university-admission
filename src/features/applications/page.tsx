@@ -24,6 +24,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { localizedValue } from "@/lib/locale";
+import { localizedProgramName } from "@/lib/adapters/application-adapter";
 import { formatAppDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { ReturnReason } from "@/components/common/return-reason";
@@ -52,7 +53,8 @@ export function StudentApplicationsPage() {
   const applications = safeApiApps.map((app) => ({
     id: String(app.id),
     applicationNo: app.applicationNo || String(app.id),
-    selectedProgram: app.programName || (messagesT("profile.academicSummaryCard.div2")),
+    selectedProgram: localizedProgramName(app, locale).name || (messagesT("profile.academicSummaryCard.div2")),
+    programArabicOnly: localizedProgramName(app, locale).arabicOnly,
     faculty:
       (isAr ? app.facultyNameAr || app.facultyNameEn : app.facultyNameEn || app.facultyNameAr) ||
       app.facultyName ||
@@ -361,6 +363,12 @@ export function StudentApplicationsPage() {
                           <p className="text-base font-extrabold text-foreground">
                             {app.selectedProgram}
                           </p>
+                          {app.programArabicOnly && (
+                            <p data-testid="program-name-arabic-only" className="flex items-start gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                              {messagesT("common.programNameArabicOnly")}
+                            </p>
+                          )}
                         </div>
 
                         <div className="space-y-1">

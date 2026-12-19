@@ -40,7 +40,7 @@ import { DocumentTypesHeader } from "../src/features/admin/document-types/compon
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
 import { basicDataFromRecord, findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
-import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
+import { adaptBackendApplication, localizedProgramName } from "../src/lib/adapters/application-adapter";
 import { aiCheckStatusKey, DOCUMENT_QUEUE_PARAMS, flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
 import { toApiClientPath } from "../src/services/employee.service";
 import { useWizardSaveStore } from "../src/features/application/stores/wizard-save-status.store";
@@ -5787,5 +5787,22 @@ test("decision 5: a name takes letters and spaces only, on every form that types
     "src/features/admin/application-details/components/secondary-record-review-card.tsx",
   ]) {
     assert.match(readFileSync(path, "utf8"), /isValidPersonName\(/, path);
+  }
+});
+
+test("decision 6: the program name follows the page language, and says so when there is no English name", () => {
+  const raw = (program: object) => adaptBackendApplication({ id: 1, status: "submitted", program } as never);
+  const both = raw({ id: 2, name_ar: "علم الحاسوب", name_en: "Computer Science" });
+  assert.deepEqual(localizedProgramName(both, "en"), { name: "Computer Science", arabicOnly: false });
+  assert.deepEqual(localizedProgramName(both, "ar"), { name: "علم الحاسوب", arabicOnly: false });
+  const arabic = raw({ id: 2, name_ar: "علم الحاسوب", name_en: "" });
+  assert.deepEqual(localizedProgramName(arabic, "en"), { name: "علم الحاسوب", arabicOnly: true });
+  assert.deepEqual(localizedProgramName(arabic, "ar"), { name: "علم الحاسوب", arabicOnly: false });
+
+  const page = readFileSync("src/features/applications/page.tsx", "utf8");
+  assert.match(page, /localizedProgramName\(app, locale\)/);
+  assert.match(page, /data-testid="program-name-arabic-only"/);
+  for (const messages of [arMessages, enMessages]) {
+    assert.ok((messages.common as Record<string, unknown>).programNameArabicOnly);
   }
 });

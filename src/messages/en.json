@@ -98,6 +98,7 @@
     "saveError": "Could not update your consent. Please try again."
   },
   "common": {
+    "programNameArabicOnly": "No English name is available for this program.",
     "dataState": {
       "verificationTitle": "Account verification required",
       "verificationDescription": "Verify your account first, then your applications and notifications will appear here.",
