@@ -9,6 +9,7 @@ import { useSaveSecondarySchoolRecordMutation } from "@/hooks/queries/use-studen
 import { usePublicBranchesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import {
   isSecondaryRecordUnconfirmed,
+  secondaryRecordOrigin,
   type SecondarySchoolRecord,
 } from "@/services/student-secondary-school-records.service";
 import { ReadOnlyField, PLACEHOLDER_CLASS } from "./read-only-field";
@@ -45,6 +46,7 @@ export function SecondaryRecordStage({
   onContinue,
 }: SecondaryRecordStageProps) {
   const t = useTranslations("application.secondaryStage");
+  const originT = useTranslations("application.recordOrigin");
   const locale = useLocale();
 
   if (recordStatus === "loading") {
@@ -58,11 +60,15 @@ export function SecondaryRecordStage({
 
   const editable = !locked && (recordStatus === "missing" || isSecondaryRecordUnconfirmed(record));
 
+  const origin = secondaryRecordOrigin(record);
+  const readOnlyDescription =
+    origin === "imported" ? t("descriptionReadOnly") : originT(`stageDescription.${origin}`);
+
   return (
     <section data-testid="secondary-stage" className="rounded-3xl border border-border bg-card p-6 md:p-10 shadow-sm space-y-8">
       <div>
         <h3 className="text-xl font-bold text-foreground">{t("title")}</h3>
-        <p className="text-sm text-muted-foreground mt-1">{editable ? t("descriptionEditable") : t("descriptionReadOnly")}</p>
+        <p className="text-sm text-muted-foreground mt-1">{editable ? t("descriptionEditable") : readOnlyDescription}</p>
       </div>
 
       {editable ? (
@@ -138,7 +144,10 @@ function SecondaryRecordReadOnly({
   locale: string;
 }) {
   const t = useTranslations("application.secondaryStage");
-  const source = record?.source === "student_entered" ? t("sourceConfirmed") : t("sourceImported");
+  const originT = useTranslations("application.recordOrigin");
+  const origin = secondaryRecordOrigin(record);
+  const source =
+    origin === "imported" ? t("sourceImported") : origin === "confirmed" ? t("sourceConfirmed") : originT("source.unconfirmed");
   const average = record?.average != null ? Number(record.average) : null;
 
   return (

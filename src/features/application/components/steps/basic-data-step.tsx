@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { BasicPersonalData } from "../../types/application-form.types";
+import type { SecondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
 import { formatEnglishName } from "../../utils/english-name";
 import { PLACEHOLDER_CLASS, ReadOnlyField } from "../read-only-field";
 
@@ -12,9 +13,11 @@ type BasicDataStepProps = {
   birthDateFromRecord?: boolean;
   /** The English name comes from the imported secondary school record: shown, not asked. */
   englishNameFromRecord?: boolean;
+  /** Whether those record values are official, employee-confirmed or still unchecked. */
+  recordOrigin?: SecondaryRecordOrigin;
 };
 
-export function BasicDataStep({ data, onChange, birthDateFromRecord, englishNameFromRecord }: BasicDataStepProps) {
+export function BasicDataStep({ data, onChange, birthDateFromRecord, englishNameFromRecord, recordOrigin = "imported" }: BasicDataStepProps) {
   const t = useTranslations("application");
 
   const handleEnglishInputOnly = (
@@ -26,7 +29,8 @@ export function BasicDataStep({ data, onChange, birthDateFromRecord, englishName
     onChange({ [field]: sanitized });
   };
 
-  const sourceLabel = t("steps.basicData.fromRecord");
+  const sourceLabel =
+    recordOrigin === "imported" ? t("steps.basicData.fromRecord") : t(`recordOrigin.source.${recordOrigin}`);
   const englishName = formatEnglishName({
     first: data.firstNameEn,
     father: data.fatherNameEn,

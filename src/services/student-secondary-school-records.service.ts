@@ -52,6 +52,14 @@ export function isSecondaryRecordUnconfirmed(record: SecondarySchoolRecord | nul
   return record?.verification_status === "unconfirmed";
 }
 
+export type SecondaryRecordOrigin = "imported" | "unconfirmed" | "confirmed";
+
+/** Where the data on screen really comes from; "confirmed" means an employee checked what the student typed. */
+export function secondaryRecordOrigin(record: SecondarySchoolRecord | null | undefined): SecondaryRecordOrigin {
+  if (isSecondaryRecordUnconfirmed(record)) return "unconfirmed";
+  return record?.source === "student_entered" ? "confirmed" : "imported";
+}
+
 /** Saves the student's own secondary school data (only when no record was imported). */
 export async function saveMySecondarySchoolRecord(
   payload: SaveSecondarySchoolRecordPayload

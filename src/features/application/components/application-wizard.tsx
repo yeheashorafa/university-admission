@@ -47,7 +47,7 @@ import {
   useStudentEligibilityQuery,
 } from "@/hooks/queries/use-application-queries";
 import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
-import { isSecondaryRecordUnconfirmed } from "@/services/student-secondary-school-records.service";
+import { isSecondaryRecordUnconfirmed, secondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
 import {
   usePublicAdmissionCyclesQuery,
   useDocumentTypesQuery,
@@ -1233,6 +1233,7 @@ export function ApplicationWizard() {
             onChange={(u) => updateSection("basicData", u)}
             birthDateFromRecord={recordHasBirthDate(secondarySchoolRecord)}
             englishNameFromRecord={recordHasEnglishName(secondarySchoolRecord)}
+            recordOrigin={secondaryRecordOrigin(secondarySchoolRecord)}
           />
         )}
         {currentStep === 5 && (
@@ -1283,6 +1284,7 @@ export function ApplicationWizard() {
               secondarySchoolRecord?.branch?.name ||
               undefined
             }
+            recordOrigin={secondaryRecordOrigin(secondarySchoolRecord)}
             onGoToStep={(stepId) => setCurrentStep(stepId)}
           />
         )}

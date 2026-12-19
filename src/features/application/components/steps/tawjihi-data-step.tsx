@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { TawjihiData } from "../../types/application-form.types";
-import type { SecondarySchoolRecord } from "@/services/student-secondary-school-records.service";
+import { secondaryRecordOrigin, type SecondarySchoolRecord } from "@/services/student-secondary-school-records.service";
 import { ReadOnlyField } from "../read-only-field";
 
 type TawjihiDataStepProps = {
@@ -18,7 +18,9 @@ type TawjihiDataStepProps = {
 export function TawjihiDataStep({ data, record }: TawjihiDataStepProps) {
   const t = useTranslations("application");
   const locale = useLocale();
-  const recordSource = t("steps.qualificationData.fromRecord");
+  const origin = secondaryRecordOrigin(record);
+  const recordSource =
+    origin === "imported" ? t("steps.qualificationData.fromRecord") : t(`recordOrigin.source.${origin}`);
   const accountSource = t("steps.qualificationData.fromAccount");
 
   const branchName =
@@ -64,7 +66,7 @@ export function TawjihiDataStep({ data, record }: TawjihiDataStepProps) {
         <ReadOnlyField
           label={t("steps.tawjihiData.percentageLabel")}
           value={average !== null && !Number.isNaN(average) ? `${average}%` : data.percentage ? `${data.percentage}%` : null}
-          sourceLabel={t("steps.qualificationData.approvedAverageSource")}
+          sourceLabel={origin === "imported" ? t("steps.qualificationData.approvedAverageSource") : recordSource}
           mono
         />
         <ReadOnlyField

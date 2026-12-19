@@ -209,6 +209,26 @@
     "footerCopyright": "© 2026 Islamic University of Gaza - Admission and Registration",
     "privacyPolicy": "Privacy Policy",
     "termsAndConditions": "Terms and Conditions",
+    "recordOrigin": {
+      "source": {
+        "unconfirmed": "Entered by you, not confirmed",
+        "confirmed": "Confirmed by an employee"
+      },
+      "stageDescription": {
+        "unconfirmed": "This is the data you entered yourself. An admissions employee has not confirmed it yet.",
+        "confirmed": "This is the data you entered, confirmed by an admissions employee. It is shown for reference and cannot be edited here."
+      },
+      "note": {
+        "unconfirmed": "You entered this data yourself. It is checked against your certificate before it is approved.",
+        "confirmed": "You entered this data and an admissions employee confirmed it against your certificate. It cannot be edited here."
+      },
+      "unconfirmedAverage": "Average (not confirmed)",
+      "reviewAverage": {
+        "unconfirmed": "Average (entered by you, not confirmed)",
+        "confirmed": "Approved average (confirmed by an employee)"
+      },
+      "eligibleOnlyUnconfirmed": "The programs shown are based on the average you entered, which is not confirmed yet."
+    },
     "secondaryStage": {
       "title": "Secondary school data",
       "descriptionEditable": "We found no official imported record for you, so enter your secondary school (Tawjihi) data as it appears on your certificate. An admissions employee checks it against the certificate before it is approved.",

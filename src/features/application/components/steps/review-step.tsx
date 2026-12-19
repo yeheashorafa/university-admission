@@ -20,15 +20,18 @@ import {
   QUALIFICATION_TYPES,
   DESIRED_STUDY_LEVELS,
 } from "../../constants/qualification.constants";
+import type { SecondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
 
 type ReviewStepProps = {
   state: ApplicationWizardState;
   onGoToStep: (stepId: number) => void;
   /** Branch name from the imported record, in the UI language. */
   branchName?: string;
+  /** Whether the average is official, employee-confirmed or still unchecked. */
+  recordOrigin?: SecondaryRecordOrigin;
 };
 
-export function ReviewStep({ state, onGoToStep, branchName }: ReviewStepProps) {
+export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported" }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
   const commonT = useTranslations("common");
@@ -139,7 +142,7 @@ export function ReviewStep({ state, onGoToStep, branchName }: ReviewStepProps) {
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">
-                {t("steps.review.approvedAverage")}
+                {recordOrigin === "imported" ? t("steps.review.approvedAverage") : t(`recordOrigin.reviewAverage.${recordOrigin}`)}
               </span>
               <span className="font-bold text-foreground mt-1 block text-primary font-mono">
                 {averageText}

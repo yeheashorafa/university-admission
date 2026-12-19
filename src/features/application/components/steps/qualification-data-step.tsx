@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Loader2, AlertTriangle } from "lucide-react";
 import type { QualificationData } from "../../types/application-form.types";
-import type { SecondarySchoolRecord } from "@/services/student-secondary-school-records.service";
+import { secondaryRecordOrigin, type SecondarySchoolRecord } from "@/services/student-secondary-school-records.service";
 import {
   QUALIFICATION_TYPES,
   DESIRED_STUDY_LEVELS,
@@ -43,7 +43,9 @@ export function QualificationDataStep({
     onChange({ qualification_type: newType, desired_study_level: desired });
   };
 
-  const sourceLabel = t("steps.qualificationData.fromRecord");
+  const origin = secondaryRecordOrigin(record);
+  const sourceLabel =
+    origin === "imported" ? t("steps.qualificationData.fromRecord") : t(`recordOrigin.source.${origin}`);
   const average = record?.average != null ? Number(record.average) : null;
 
   return (
@@ -95,7 +97,7 @@ export function QualificationDataStep({
         <div className="border-t border-border pt-6 space-y-4">
           <div>
             <h4 className="text-base font-bold text-foreground">{t("steps.qualificationData.recordHeading")}</h4>
-            <p className="text-xs text-muted-foreground mt-1">{t("steps.qualificationData.recordNote")}</p>
+            <p className="text-xs text-muted-foreground mt-1">{origin === "imported" ? t("steps.qualificationData.recordNote") : t(`recordOrigin.note.${origin}`)}</p>
           </div>
 
           {recordStatus === "loading" && (
@@ -138,9 +140,13 @@ export function QualificationDataStep({
                 mono
               />
               <ReadOnlyField
-                label={t("steps.qualificationData.approvedAverageLabel")}
+                label={
+                  origin === "unconfirmed"
+                    ? t("recordOrigin.unconfirmedAverage")
+                    : t("steps.qualificationData.approvedAverageLabel")
+                }
                 value={average !== null && !Number.isNaN(average) ? `${average}%` : null}
-                sourceLabel={t("steps.qualificationData.approvedAverageSource")}
+                sourceLabel={origin === "imported" ? t("steps.qualificationData.approvedAverageSource") : sourceLabel}
                 mono
               />
             </div>

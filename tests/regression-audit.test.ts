@@ -5424,6 +5424,7 @@ test("a rejected field is named, with the reason, in Arabic and in English", () 
 // ---- Account without an imported record, unconfirmed secondary school data ----
 
 import { SecondaryRecordStage } from "../src/features/application/components/secondary-record-stage";
+import { secondaryRecordOrigin } from "../src/services/student-secondary-school-records.service";
 import { formatEnglishFullName } from "../src/features/application/utils/english-name";
 import { isSecondaryRecordUnconfirmed, type SecondarySchoolRecord } from "../src/services/student-secondary-school-records.service";
 import { SecondaryRecordReviewCard, readSecondaryRecord } from "../src/features/admin/application-details/components/secondary-record-review-card";
@@ -5719,4 +5720,35 @@ test("My Applications shows the return reason only while the application is retu
     renderStudent(React.createElement(StudentApplicationsPage), (qc) => qc.setQueryData(queryKeys.student.applications, [app]), consentAuth, "en");
   assert.ok(render({ ...returnedApp, rejectionReason: "Upload a clearer ID." }).includes("Upload a clearer ID."));
   assert.ok(!render({ ...returnedApp, status: "submitted" }).includes(enMessages.studentStatusWorkflow.returnReasonTitle));
+});
+
+test("no screen calls student-typed data official or confirmed before an employee checks it", () => {
+  const noop = () => {};
+  const confirmed: SecondarySchoolRecord = { ...unconfirmedRecord, verification_status: "confirmed", is_confirmed: true };
+  const imported: SecondarySchoolRecord = { ...confirmed, source: "imported" };
+  const tawjihi = { lastCertificate: "tawjihi", studyProgram: "", studyYear: "", seatNumber: "", totalMarks: "", percentage: "", nationalId: "400123456", firstNameAr: "آية", fatherNameAr: "", grandfatherNameAr: "", familyNameAr: "النجار" };
+
+  for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
+    const app = messages.application;
+    const screens = (record: SecondarySchoolRecord) => [
+      renderStage({ recordStatus: "found", record, locked: true }, locale),
+      renderWithProviders(React.createElement(QualificationDataStep, { data: DEFAULT_QUALIFICATION_DATA, onChange: noop, record, recordStatus: "found" }), { locale }),
+      renderWithProviders(React.createElement(TawjihiDataStep, { data: tawjihi, record }), { locale }),
+      renderWithProviders(React.createElement(BasicDataStep, { data: baseBasic(), onChange: noop, birthDateFromRecord: true, recordOrigin: secondaryRecordOrigin(record) }), { locale }),
+    ];
+    const officialClaims = [
+      app.secondaryStage.sourceImported, app.secondaryStage.descriptionReadOnly, app.steps.basicData.fromRecord,
+      app.steps.qualificationData.recordNote, app.steps.qualificationData.approvedAverageSource,
+    ];
+
+    for (const html of screens(unconfirmedRecord)) {
+      assert.ok(html.includes(app.recordOrigin.source.unconfirmed) || html.includes(app.recordOrigin.stageDescription.unconfirmed));
+      for (const claim of [...officialClaims, app.secondaryStage.sourceConfirmed]) assert.ok(!html.includes(claim), `${locale}: ${claim}`);
+    }
+    for (const html of screens(confirmed)) {
+      assert.ok(html.includes(app.recordOrigin.source.confirmed));
+      for (const claim of officialClaims) assert.ok(!html.includes(claim), `${locale}: ${claim}`);
+    }
+    assert.ok(screens(imported)[1].includes(app.steps.qualificationData.recordNote));
+  }
 });

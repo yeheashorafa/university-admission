@@ -221,7 +221,7 @@ export function PreferencesStep({
 
               {eligibility && !eligibilityError && (
                 <p role="note" className="rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
-                  {t("preferences.eligibleOnlyNote")}
+                  {isProvisional ? t("recordOrigin.eligibleOnlyUnconfirmed") : t("preferences.eligibleOnlyNote")}
                 </p>
               )}
 
