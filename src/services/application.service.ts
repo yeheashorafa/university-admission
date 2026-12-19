@@ -19,6 +19,8 @@ export type ApplicationPreference = {
 
 export type StudentEligibility = {
   eligible_program_ids: number[];
+  /** True while the secondary school record is typed by the student and not confirmed: the result is a preview. */
+  provisional?: boolean;
 };
 
 export async function getStudentEligibility(cycleId: string | number): Promise<StudentEligibility> {

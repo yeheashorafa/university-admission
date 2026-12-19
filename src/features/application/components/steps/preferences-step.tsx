@@ -103,6 +103,10 @@ export function PreferencesStep({
     : [];
   const eligibleIds = new Set(eligibleProgramIds.map(String));
   const safeAvailablePrograms = availablePrograms.filter((program) => eligibleIds.has(program.id));
+  // While the record is typed by the student and unconfirmed, the programs are a preview: the
+  // ones the data does not open are listed too, closed, so the student sees both sides.
+  const isProvisional = eligibility?.provisional === true;
+  const rejectedPrograms = isProvisional ? availablePrograms.filter((program) => !eligibleIds.has(program.id)) : [];
   const missingAverage = hasSchoolRecordResponse && secondarySchoolRecord?.average == null;
 
   const desiredLevelLabel = useMemo(() => {
@@ -132,6 +136,20 @@ export function PreferencesStep({
           </div>
         )}
       </div>
+
+      {isProvisional && (
+        <div
+          role="status"
+          data-testid="provisional-banner"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-bold">{t("preferences.provisionalTitle")}</p>
+            <p className="text-xs font-normal">{t("preferences.provisionalBody")}</p>
+          </div>
+        </div>
+      )}
 
       {removedCount > 0 && (
         <div
@@ -215,7 +233,7 @@ export function PreferencesStep({
                 <div className="flex items-center justify-center p-6 space-y-2">
                   <Loader2 className="size-6 animate-spin text-primary" />
                 </div>
-              ) : safeAvailablePrograms.length === 0 ? (
+              ) : safeAvailablePrograms.length === 0 && rejectedPrograms.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
                   {t("preferences.noAvailablePrograms")}
                 </div>
@@ -270,6 +288,25 @@ export function PreferencesStep({
                       </div>
                     );
                   })}
+                  {rejectedPrograms.map((program) => (
+                    <div
+                      key={program.id}
+                      data-testid="rejected-program"
+                      className="flex items-center justify-between rounded-xl border border-dashed border-border bg-muted/30 p-4 opacity-80"
+                    >
+                      <div>
+                        <h4 className="font-bold text-sm text-muted-foreground">
+                          {program.name || t("preferences.nameUnavailable")}
+                        </h4>
+                        {program.facultyName && (
+                          <span className="text-xs text-muted-foreground block mt-0.5">{program.facultyName}</span>
+                        )}
+                      </div>
+                      <span className="inline-flex h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-500">
+                        {t("preferences.provisionalRejected")}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

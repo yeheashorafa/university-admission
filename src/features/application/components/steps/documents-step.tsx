@@ -17,12 +17,21 @@ type DocumentsStepProps = {
   documents: ApplicationDocument[];
   onChange: (updatedDocs: ApplicationDocument[]) => void;
   applicationId?: string | number | null;
+  /**
+   * The secondary school data was typed by the student and is unconfirmed: the secondary school
+   * certificate must then be uploaded, and a pledge to upload it later is not accepted.
+   */
+  certificateMandatory?: boolean;
 };
+
+/** Name of the secondary school certificate document type (the backend's `high_school_certificate`). */
+export const SECONDARY_CERTIFICATE_TYPE_NAME = "high_school_certificate";
 
 export function DocumentsStep({
   documents,
   onChange,
   applicationId,
+  certificateMandatory = false,
 }: DocumentsStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
@@ -38,6 +47,8 @@ export function DocumentsStep({
     useDocumentTypesQuery();
 
   const activeDocTypes = Array.isArray(documentTypes) ? documentTypes : [];
+  const isMandatoryCertificate = (type: { name: string }) =>
+    certificateMandatory && type.name === SECONDARY_CERTIFICATE_TYPE_NAME;
 
   const handleFileSelect = async (
     docTypeId: string | number,
@@ -92,6 +103,8 @@ export function DocumentsStep({
 
   const handlePledgeToggle = (docTypeId: string | number) => {
     const docTypeIdStr = String(docTypeId);
+    const type = activeDocTypes.find((candidate) => String(candidate.id) === docTypeIdStr);
+    if (type && isMandatoryCertificate(type)) return;
     const nextDocs = [...documents];
     const existingIdx = nextDocs.findIndex(
       (d) => String(d.documentTypeId) === docTypeIdStr,
@@ -123,6 +136,9 @@ export function DocumentsStep({
         (d) => String(d.documentTypeId) === String(dt.id),
       );
       if (existing?.uploaded) return existing;
+      if (isMandatoryCertificate(dt)) {
+        return { documentTypeId: String(dt.id), uploaded: false, pledge: false };
+      }
       return {
         documentTypeId: String(dt.id),
         uploaded: false,
@@ -195,6 +211,7 @@ export function DocumentsStep({
                   const isUploaded = !!docState?.uploaded;
                   const isPledged = !!docState?.pledge;
                   const isUploading = loadingDocId === dt.id;
+                  const mandatory = isMandatoryCertificate(dt);
 
                   const displayName =
                     locale === "ar"
@@ -213,6 +230,11 @@ export function DocumentsStep({
                             <span className="font-bold text-foreground block">
                               {displayName}
                             </span>
+                            {mandatory && (
+                              <span data-testid="certificate-mandatory" className="text-xs font-semibold text-amber-700 block mt-0.5">
+                                {t("steps.documents.certificateMandatory")}
+                              </span>
+                            )}
                             {docState?.fileName && (
                               <span className="text-xs text-muted-foreground block mt-0.5 font-mono">
                                 {docState.fileName}
@@ -235,7 +257,7 @@ export function DocumentsStep({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">
-                            {dt.is_required
+                            {dt.is_required || mandatory
                               ? documentsT("required")
                               : t("steps.documents.optional")}
                           </div>
@@ -243,17 +265,23 @@ export function DocumentsStep({
                       </td>
 
                       <td className="p-4 text-center">
-                        <label className="inline-flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={isPledged}
-                            onChange={() => handlePledgeToggle(dt.id)}
-                            className="size-4 rounded text-primary border-border focus:ring-primary"
-                          />
+                        {mandatory ? (
                           <span className="text-xs font-medium text-muted-foreground">
-                            {t("steps.documents.uploadLater")}
+                            {t("steps.documents.certificateNoPledge")}
                           </span>
-                        </label>
+                        ) : (
+                          <label className="inline-flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isPledged}
+                              onChange={() => handlePledgeToggle(dt.id)}
+                              className="size-4 rounded text-primary border-border focus:ring-primary"
+                            />
+                            <span className="text-xs font-medium text-muted-foreground">
+                              {t("steps.documents.uploadLater")}
+                            </span>
+                          </label>
+                        )}
                       </td>
 
                       <td className="p-4 text-end">

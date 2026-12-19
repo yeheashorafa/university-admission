@@ -5,6 +5,7 @@ import { queryKeys } from "@/constants/query-keys";
 import {
   getAdmissionCycles,
   getDocumentTypes,
+  getPublicBranches,
   getPublicApplicationTypes,
   getPublicFaculties,
   getFacultyPrograms,
@@ -72,6 +73,17 @@ export function useDocumentTypesQuery() {
       const res = await getDocumentTypes();
       return Array.isArray(res) ? res : [];
     },
+  });
+}
+
+export function usePublicBranchesQuery(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: queryKeys.publicCatalog.branches,
+    queryFn: getPublicBranches,
+    enabled: options?.enabled ?? true,
+    staleTime: CATALOG_STALE_TIME,
+    gcTime: CATALOG_GC_TIME,
+    ...PUBLIC_CATALOG_RETRY,
   });
 }
 

@@ -144,6 +144,19 @@ export async function getFacultyPrograms(facultyId: string | number): Promise<Pu
   return extractArray<PublicProgram>(data);
 }
 
+export interface PublicBranch {
+  id: number;
+  code: string;
+  name_en: string;
+  name_ar: string;
+}
+
+/** Active secondary school branches, for the student who types their own secondary school data. */
+export async function getPublicBranches(): Promise<PublicBranch[]> {
+  const response = await apiClient.get(ENDPOINTS.public.branches);
+  return extractArray<PublicBranch>(response.data);
+}
+
 export async function getDocumentTypes(): Promise<PublicDocumentType[]> {
   const response = await apiClient.get(ENDPOINTS.public.documentTypes);
   return extractArray<PublicDocumentType>(response.data);

@@ -20,6 +20,7 @@ export const ENDPOINTS = {
     documentTypes: "/public/document-types",
     // Backend Gap: Check if backend provides GET /public/application-types
     applicationTypes: "/public/application-types",
+    branches: "/public/branches",
   },
   student: {
     aiConsent: "/student/ai-consent",
@@ -38,6 +39,8 @@ export const ENDPOINTS = {
       `/student/applications/${id}/document-checklist`,
     profile: "/student/profile",
     socialInformation: "/student/social-information",
+    /** Saves the secondary school data the student types when no record was imported. */
+    secondaryRecord: "/student/secondary-record",
     secondarySchoolRecords: "/student/secondary_school_records",
     secondarySchoolRecordsUpdate: (id: string | number) =>
       `/student/secondary_school_records/${id}`,
@@ -64,6 +67,12 @@ export const ENDPOINTS = {
       `/admission_employee/applications/${id}/request-revision`,
     verifyAi: (id: string | number) =>
       `/admission_employee/applications/${id}/verify-ai`,
+    confirmSecondaryRecord: (id: string | number) =>
+      `/admission_employee/applications/${id}/secondary-record/confirm`,
+    editSecondaryRecord: (id: string | number) =>
+      `/admission_employee/applications/${id}/secondary-record`,
+    returnSecondaryRecord: (id: string | number) =>
+      `/admission_employee/applications/${id}/secondary-record/return`,
     comments: (id: string | number) =>
       `/admission_employee/applications/${id}/comments`,
     verifyDocument: (documentId: string | number) =>

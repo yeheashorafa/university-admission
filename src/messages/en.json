@@ -209,6 +209,47 @@
     "footerCopyright": "© 2026 Islamic University of Gaza - Admission and Registration",
     "privacyPolicy": "Privacy Policy",
     "termsAndConditions": "Terms and Conditions",
+    "secondaryStage": {
+      "title": "Secondary school data",
+      "descriptionEditable": "We found no official imported record for you, so enter your secondary school (Tawjihi) data as it appears on your certificate. An admissions employee checks it against the certificate before it is approved.",
+      "descriptionReadOnly": "This is your data from the official secondary school record. It is shown for reference and cannot be edited here.",
+      "loading": "Loading...",
+      "unconfirmedTitle": "Unconfirmed data",
+      "unconfirmedBody": "What you enter is saved as unconfirmed data. The programs you see are a preview only, and the department head's decision cannot reach you until an employee confirms the data against your certificate. You will need to upload your secondary school certificate in the documents step.",
+      "lockedBody": "Your application is with an employee, so the secondary school data cannot be changed now. If something is wrong the employee will return the application to you to correct it.",
+      "graduationYear": "Graduation year",
+      "branch": "Branch",
+      "gender": "Gender",
+      "average": "Average",
+      "averagePlaceholder": "e.g. 91.4",
+      "seatNumber": "Seat number",
+      "nationalId": "National ID",
+      "fullNameAr": "Full name in Arabic",
+      "fullNameEn": "Full name in English",
+      "fullNameEnPlaceholder": "Aya Fadi Ibrahim Al-Najjar",
+      "englishPreview": "Saved as:",
+      "genders": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "choose": "Choose",
+      "sourceImported": "From the official record",
+      "sourceConfirmed": "Confirmed by an employee",
+      "sourceAccount": "From your account",
+      "continue": "Continue",
+      "saveAndContinue": "Save and continue",
+      "saving": "Saving...",
+      "errors": {
+        "required": "This field is required.",
+        "average": "Enter an average between 0 and 100.",
+        "averageDecimals": "The average has at most two decimals.",
+        "nameAr": "Type your full name in Arabic (at least two names).",
+        "checkFields": "Check the highlighted fields.",
+        "locked": "The secondary school data cannot be changed now: your record is confirmed or your application is under review.",
+        "saveFailed": "Could not save the secondary school data. Please try again.",
+        "branchesFailed": "Could not load the branches."
+      }
+    },
     "steps": {
       "1": "Qualification Data",
       "2": "Admission Type",
@@ -405,6 +446,9 @@
         "deleteOrChange": "Delete Photo / Change"
       },
       "documents": {
+        "certificateMandatory": "Mandatory because your secondary school data is unconfirmed",
+        "certificateNoPledge": "A pledge to upload this certificate later is not accepted.",
+        "certificateRequiredError": "Upload your secondary school certificate before continuing: your data is unconfirmed and a pledge is not accepted for it.",
         "heading": "{number}. Application Documents",
         "description": "Please upload the required files, or select the pledge option to submit later.",
         "uploadSuccess": "Document uploaded and attached successfully",
@@ -660,6 +704,9 @@
     },
     "noTawjihiRecordMessage": "No verified Tawjihi record is linked to your National ID. Please verify your National ID or contact admissions.",
     "preferences": {
+      "provisionalTitle": "Preview until an employee confirms",
+      "provisionalBody": "The programs below are worked out from the secondary school data you typed, which is not confirmed yet. They may change if the employee corrects the data or returns the application to you.",
+      "provisionalRejected": "Not eligible",
       "title": "7. Admission Preferences",
       "description": "Choose the programs you want to apply for, starting with your most preferred option.",
       "desiredDegree": "Desired Degree:",

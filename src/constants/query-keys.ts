@@ -40,6 +40,7 @@ export const queryKeys = {
     documentTypes: ["publicCatalog", "documentTypes"] as const,
     applicationTypes: ["publicCatalog", "applicationTypes"] as const,
     admissionCycles: ["publicCatalog", "admissionCycles"] as const,
+    branches: ["publicCatalog", "branches"] as const,
   },
 
   student: {

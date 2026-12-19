@@ -49,6 +49,7 @@ import {
   useStudentEligibilityQuery,
 } from "@/hooks/queries/use-application-queries";
 import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
+import { isSecondaryRecordUnconfirmed } from "@/services/student-secondary-school-records.service";
 import {
   usePublicAdmissionCyclesQuery,
   useDocumentTypesQuery,
@@ -93,7 +94,8 @@ import { GuardianDataStep } from "./steps/guardian-data-step";
 import { ContactDataStep } from "./steps/contact-data-step";
 import { PreferencesStep } from "./steps/preferences-step";
 import { PhotoStep } from "./steps/photo-step";
-import { DocumentsStep } from "./steps/documents-step";
+import { DocumentsStep, SECONDARY_CERTIFICATE_TYPE_NAME } from "./steps/documents-step";
+import { SecondaryRecordStage } from "./secondary-record-stage";
 import { ReviewStep } from "./steps/review-step";
 import { FinalConfirmationStep } from "./steps/final-confirmation-step";
 
@@ -156,6 +158,14 @@ export function ApplicationWizard() {
     : secondarySchoolRecord
       ? "found"
       : "missing";
+  // The data was typed by the student and no employee has confirmed it: the secondary school
+  // certificate becomes mandatory and the programs shown are a preview.
+  const secondaryRecordUnconfirmed = isSecondaryRecordUnconfirmed(secondarySchoolRecord);
+  // The first stage (secondary school data) is shown once per visit; a resumed application whose
+  // record is already imported or confirmed goes straight to the steps.
+  const [secondaryStageDone, setSecondaryStageDone] = useState(false);
+  const showSecondaryStage =
+    !secondaryStageDone && !(applicationId && secondarySchoolRecord && !secondaryRecordUnconfirmed);
   const { data: myApplications } = useStudentApplicationsQuery();
   // Names of the chosen programs, kept from the moment they are picked so the
   // selected list never depends on the currently displayed faculty.
@@ -605,6 +615,20 @@ export function ApplicationWizard() {
     if (step === 3 && recordStatus !== "found") {
       toast.error(t("noTawjihiRecordMessage"));
       return false;
+    }
+
+    // Step 9: with unconfirmed secondary school data the certificate must be uploaded; a pledge is not enough.
+    if (step === 9 && secondaryRecordUnconfirmed) {
+      const certificateType = (Array.isArray(documentTypes) ? documentTypes : []).find(
+        (type) => type.name === SECONDARY_CERTIFICATE_TYPE_NAME,
+      );
+      const certificate = state.documents.documents.find(
+        (document) => String(document.documentTypeId) === String(certificateType?.id),
+      );
+      if (certificateType && !certificate?.uploaded) {
+        toast.error(t("steps.documents.certificateRequiredError"));
+        return false;
+      }
     }
 
     // Step 4: Basic Personal Data
@@ -1096,6 +1120,20 @@ export function ApplicationWizard() {
         </p>
       )}
 
+      {showSecondaryStage ? (
+        <SecondaryRecordStage
+          recordStatus={recordStatus}
+          record={secondarySchoolRecord}
+          accountName={user?.name}
+          nationalId={state.tawjihi.nationalId || undefined}
+          locked={Boolean(existingApplication && !["draft", "returned_for_revision"].includes(String(existingApplication.status)))}
+          onContinue={() => {
+            setSecondaryStageDone(true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      ) : (
+      <>
       {/* Top Stepper Indicator */}
       <section className="rounded-2xl border border-border bg-card p-5 shadow-[0px_6px_25px_rgba(118,188,33,0.02)]">
         {/* Mobile Info */}
@@ -1241,6 +1279,7 @@ export function ApplicationWizard() {
             documents={state.documents.documents}
             onChange={(docs) => updateSection("documents", { documents: docs })}
             applicationId={targetId}
+            certificateMandatory={secondaryRecordUnconfirmed}
           />
         )}
         {currentStep === 10 && (
@@ -1312,6 +1351,8 @@ export function ApplicationWizard() {
           )}
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 }

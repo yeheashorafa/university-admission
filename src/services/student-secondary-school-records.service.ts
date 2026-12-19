@@ -8,7 +8,17 @@ export type SecondarySchoolRecord = {
   average?: number;
   /** Official date of birth (YYYY-MM-DD) from the results file. */
   date_of_birth?: string | null;
+  gender?: "male" | "female" | null;
+  full_name_ar?: string | null;
   full_name_en?: string | null;
+  /** imported: from the official file. student_entered: typed by the student. */
+  source?: "imported" | "student_entered";
+  /** unconfirmed: typed by the student and not checked against the certificate by an employee yet. */
+  verification_status?: "confirmed" | "unconfirmed";
+  is_confirmed?: boolean;
+  confirmed_at?: string | null;
+  confirmed_by?: number | null;
+  confirmation_document_id?: number | null;
   /** First name, first letter of the father's and the grandfather's names, family name. */
   english_name?: {
     first: string | null;
@@ -26,6 +36,29 @@ export type UpdateSecondarySchoolRecordPayload = {
   graduation_year: number;
   average: number;
 };
+
+export type SaveSecondarySchoolRecordPayload = {
+  graduation_year: number;
+  branch_id: number;
+  gender: "male" | "female";
+  average: number;
+  student_school_id?: string;
+  full_name_ar?: string;
+  full_name_en?: string;
+};
+
+/** True while an employee still has to check the record against the certificate. */
+export function isSecondaryRecordUnconfirmed(record: SecondarySchoolRecord | null | undefined): boolean {
+  return record?.verification_status === "unconfirmed";
+}
+
+/** Saves the student's own secondary school data (only when no record was imported). */
+export async function saveMySecondarySchoolRecord(
+  payload: SaveSecondarySchoolRecordPayload
+): Promise<SecondarySchoolRecord> {
+  const response = await apiClient.put(ENDPOINTS.student.secondaryRecord, payload);
+  return extractResource<SecondarySchoolRecord>(response.data);
+}
 
 export async function getMySecondarySchoolRecord(): Promise<SecondarySchoolRecord | null> {
   const response = await apiClient.get(ENDPOINTS.student.secondarySchoolRecords);
