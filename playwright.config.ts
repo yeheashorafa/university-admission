@@ -20,6 +20,8 @@ export default defineConfig({
     actionTimeout: 30_000,
     navigationTimeout: 90_000,
     screenshot: "only-on-failure",
+    // Keeps the console and network of a failed run: a page that never hydrates leaves nothing on screen.
+    trace: "retain-on-failure",
   },
   webServer: [
     {
