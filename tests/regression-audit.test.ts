@@ -5686,3 +5686,9 @@ test("the reason codes of the new review flow have text in both languages", () =
     assert.match(reasons, new RegExp(`${code}: \\{\\s*ar: "[^"]{10,}",\\s*en: "[^"]{10,}"`), `${code} has ar and en text`);
   }
 });
+
+test("the submit button follows the saved secondary record, not the profile read on mount", () => {
+  const source = readFileSync(new URL("../src/features/application/components/application-wizard.tsx", import.meta.url), "utf8");
+  assert.match(source, /const hasTawjihiRecord = recordStatus !== "missing";/);
+  assert.doesNotMatch(source, /loadedProfile/);
+});

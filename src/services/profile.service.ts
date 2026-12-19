@@ -56,10 +56,6 @@ export type StudentProfile = {
   universityNumber?: string;
 };
 
-export function hasVerifiedTawjihiRecord(profile: StudentProfile | null | undefined): boolean {
-  return hasTawjihiRecord(profile);
-}
-
 export type UpdateProfilePayload = {
   name?: string;
   phone?: string;

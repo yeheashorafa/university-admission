@@ -22,10 +22,8 @@ import { isAccountVerificationBypassed } from "@/lib/auth-verification";
 import { useAuthStore } from "@/stores/auth.store";
 import {
   getMyProfile,
-  hasVerifiedTawjihiRecord,
   getStudentNationalId,
   getSocialInformationFromProfile,
-  type StudentProfile,
 } from "@/services/profile.service";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
@@ -175,13 +173,9 @@ export function ApplicationWizard() {
   const [isSaving, setIsSaving] = useState(false);
   // State updates lag behind a fast second click; the ref blocks it immediately.
   const nextInFlightRef = useRef(false);
-  const [loadedProfile, setLoadedProfile] = useState<StudentProfile | null>(
-    null,
-  );
-
-  const hasTawjihiRecord = loadedProfile
-    ? hasVerifiedTawjihiRecord(loadedProfile)
-    : true;
+  // Read from the record query, which saving the record updates. A profile fetched on mount goes
+  // stale for a student who types the record in this visit and would keep submission disabled.
+  const hasTawjihiRecord = recordStatus !== "missing";
 
   const [currentStep, setCurrentStep] = useState(1);
   const [state, setState] = useState<ApplicationWizardState>({
@@ -365,7 +359,6 @@ export function ApplicationWizard() {
 
         if (profileRes.status === "fulfilled" && profileRes.value) {
           const p = profileRes.value;
-          setLoadedProfile(p);
           resolvedNationalId = getStudentNationalId({ profile: p, user }) || "";
           embeddedSocial = getSocialInformationFromProfile(p);
           const pi = p.personal_information;
@@ -1325,9 +1318,7 @@ export function ApplicationWizard() {
             isSaving ||
             isSubmitting ||
             applicationTypeBlocked ||
-            (currentStep === totalSteps &&
-              loadedProfile !== null &&
-              !hasTawjihiRecord)
+            (currentStep === totalSteps && !hasTawjihiRecord)
           }
           className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-extrabold text-primary-foreground shadow-md hover:bg-primary/95 transition hover:shadow-lg active:scale-95 disabled:opacity-50 w-full sm:w-auto"
         >
