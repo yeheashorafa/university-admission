@@ -5105,21 +5105,24 @@ test("the Arabic degree description has no typo", () => {
 // ---- Registration: verify the identifier against the imported record first ----
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";
-import { lookupSecondaryRecord } from "../src/services/auth.service";
+import { lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
 
 function renderRegister(locale: string, initialState?: Parameters<typeof RegisterForm>[0]["initialState"]) {
   return renderWithProviders(React.createElement(RegisterForm, { initialState }), { locale });
 }
 
-test("registration starts with the two identifier choices and nothing else to fill", () => {
+test("registration starts with the first question only and nothing else to fill", () => {
   for (const locale of ["ar", "en"]) {
     const auth = (locale === "ar" ? arMessages : enMessages).auth;
     const html = renderRegister(locale);
     assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
-    assert.ok(html.includes(auth.identifierTypeNationalId));
-    assert.ok(html.includes(auth.identifierTypePassport));
-    assert.ok(html.includes(auth.verifyIdentifier));
-    assert.match(html, /id="identifier"[^>]*dir="ltr"|dir="ltr"[^>]*id="identifier"/);
+    assert.ok(html.includes(auth.hasPalestinianIdLabel));
+    assert.ok(html.includes(auth.hasPalestinianIdYes));
+    assert.ok(html.includes(auth.hasPalestinianIdNo));
+    // Neither the identifier nor the residence question is shown before the first answer.
+    for (const hidden of ['id="identifier"', 'name="current_residence"', auth.residenceLabel]) {
+      assert.ok(!html.includes(hidden), `${locale}: ${hidden} shown before the first answer`);
+    }
     // Nothing that depends on the record is shown before the check.
     for (const hidden of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"', 'data-testid="verified-name"']) {
       assert.ok(!html.includes(hidden), `${locale}: ${hidden} shown before verification`);
@@ -5133,7 +5136,7 @@ test("registration starts with the two identifier choices and nothing else to fi
 test("after the check the name is read-only text from the record and the account fields appear", () => {
   for (const locale of ["ar", "en"]) {
     const auth = (locale === "ar" ? arMessages : enMessages).auth;
-    const html = renderRegister(locale, { identifier: "400123456", verifiedName: "آية ف... إ... ال...", verifiedNameEn: "Aya F... I... A..." });
+    const html = renderRegister(locale, { identifierType: "national_id", residence: "outside_gaza", identifier: "400123456", verifiedName: "آية ف... إ... ال...", verifiedNameEn: "Aya F... I... A..." });
     assert.match(html, /data-testid="verified-name"/);
     assert.ok(html.includes("آية ف... إ... ال..."));
     assert.ok(html.includes("Aya F... I... A..."));
@@ -5159,7 +5162,8 @@ test("a failed check shows one clear message and keeps the rest of the form hidd
     assert.ok(html.includes(auth.recordNotFound));
     assert.ok(!html.includes('id="password"'));
     assert.ok(!html.includes('data-testid="verified-name"'));
-    assert.match(html, /value="passport"[^>]*checked|checked[^>]*value="passport"/);
+    // The answer "no" (no Palestinian ID) is the one that stays selected.
+    assert.match(html, /name="has_palestinian_id"[^>]*value="false"[^>]*checked|checked[^>]*value="false"/);
   }
 });
 
@@ -5332,10 +5336,68 @@ test("the national ID is exactly 9 digits on the registration form, which tells 
   for (const value of ["40012345", "4001234567", "40012345A", "", "٤٠٠١٢٣٤٥٦"]) assert.equal(isValidNationalId(value), false, value);
 
   for (const locale of ["ar", "en"]) {
-    const auth = (locale === "ar" ? arMessages : enMessages).auth;
-    const html = renderRegister(locale);
+    const html = renderRegister(locale, { identifierType: "national_id" });
     assert.match(html, /maxLength="9"|maxlength="9"/i);
-    assert.ok(html.includes(auth.passportOutsideHint), locale);
+  }
+});
+
+test("answering yes shows the national ID field, answering no shows the passport field", () => {
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+
+    const yes = renderRegister(locale, { identifierType: "national_id" });
+    assert.match(yes, /id="identifier"/);
+    assert.match(yes, /maxLength="9"|maxlength="9"/i);
+    assert.match(yes, /inputMode="numeric"|inputmode="numeric"/i);
+    assert.ok(yes.includes(auth.nationalIdHint.replace("{length}", "9")), locale);
+    assert.ok(!yes.includes(auth.passportHint));
+
+    const no = renderRegister(locale, { identifierType: "passport" });
+    assert.match(no, /id="identifier"/);
+    assert.match(no, /maxLength="20"|maxlength="20"/i);
+    assert.ok(no.includes(auth.passportHint), locale);
+    assert.ok(!no.includes(auth.nationalIdHint.replace("{length}", "9")));
+
+    // Both answers lead to the residence question, with its two choices.
+    for (const html of [yes, no]) {
+      assert.ok(html.includes(auth.residenceLabel));
+      assert.ok(html.includes(auth.residenceInsideGaza) && html.includes(auth.residenceOutsideGaza));
+      assert.equal((html.match(/name="current_residence"/g) ?? []).length, 2);
+    }
+  }
+});
+
+test("where the student lives never changes the identifier field that is shown", () => {
+  const fieldOf = (html: string) => (html.match(/<input[^>]*id="identifier"[^>]*>/) ?? [""])[0].replace(/value="[^"]*"/, "");
+  for (const identifierType of ["national_id", "passport"] as const) {
+    const inside = renderRegister("en", { identifierType, residence: "inside_gaza" });
+    const outside = renderRegister("en", { identifierType, residence: "outside_gaza" });
+    const unanswered = renderRegister("en", { identifierType });
+    assert.equal(fieldOf(inside), fieldOf(outside));
+    assert.equal(fieldOf(inside), fieldOf(unanswered));
+    assert.notEqual(fieldOf(inside), "");
+    assert.match(inside, /name="current_residence"[^>]*value="inside_gaza"[^>]*checked|checked[^>]*value="inside_gaza"/);
+    assert.match(outside, /name="current_residence"[^>]*value="outside_gaza"[^>]*checked|checked[^>]*value="outside_gaza"/);
+  }
+});
+
+test("the registration request carries both answers", async () => {
+  const original = apiClient.post;
+  const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+  apiClient.post = (async (url: string, body: Record<string, unknown>) => {
+    calls.push({ url, body });
+    return { data: { data: { access_token: "t", user: { id: 1, name: "x", email: "e@x.test", role: "student" } } } };
+  }) as typeof apiClient.post;
+  try {
+    const base = { email: "e@x.test", phone: "0599123456", password: "password123", password_confirmation: "password123" };
+    await registerAccount({ ...base, has_palestinian_id: true, current_residence: "outside_gaza", identifier_type: "national_id", national_id: "400123456" });
+    await registerAccount({ ...base, has_palestinian_id: false, current_residence: "inside_gaza", identifier_type: "passport", passport_number: "AB12345" });
+    assert.equal(calls[0].body.has_palestinian_id, true);
+    assert.equal(calls[0].body.current_residence, "outside_gaza");
+    assert.equal(calls[1].body.has_palestinian_id, false);
+    assert.equal(calls[1].body.passport_number, "AB12345");
+  } finally {
+    apiClient.post = original;
   }
 });
 

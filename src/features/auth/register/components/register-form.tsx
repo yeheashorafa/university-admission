@@ -31,6 +31,8 @@ import {
   type RegisterPayload,
 } from "@/services/auth.service";
 
+type Residence = "inside_gaza" | "outside_gaza";
+
 type FieldErrors = {
   identifier?: string;
   email?: string;
@@ -43,6 +45,7 @@ type RegisterFormProps = {
   /** Starting state, for rendering a given stage (server render, tests). */
   initialState?: {
     identifierType?: IdentifierType;
+    residence?: Residence;
     identifier?: string;
     verifiedName?: string | null;
     verifiedNameEn?: string | null;
@@ -57,7 +60,13 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
 
   const register = useAuthStore((state) => state.register);
 
-  const [identifierType, setIdentifierType] = useState<IdentifierType>(initialState?.identifierType ?? "national_id");
+  // First question: does the student hold a Palestinian ID? It decides the identifier asked for.
+  const [hasPalestinianId, setHasPalestinianId] = useState<boolean | null>(
+    initialState?.identifierType === undefined ? null : initialState.identifierType === "national_id",
+  );
+  // Second question: where the student lives now. Extra information; it never changes the identifier.
+  const [residence, setResidence] = useState<Residence | null>(initialState?.residence ?? null);
+  const identifierType: IdentifierType = hasPalestinianId === false ? "passport" : "national_id";
   const [identifier, setIdentifier] = useState(initialState?.identifier ?? "");
   // The name comes from the record found for the identifier; the form shows it, never asks for it.
   const [verifiedName, setVerifiedName] = useState<string | null>(initialState?.verifiedName ?? null);
@@ -94,8 +103,16 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   async function handleVerify() {
     const value = identifier.trim();
     setLookupError(null);
+    if (hasPalestinianId === null) {
+      setLookupError(t("hasPalestinianIdRequired"));
+      return;
+    }
     if (!value) {
       setLookupError(t("identifierRequired"));
+      return;
+    }
+    if (!residence) {
+      setLookupError(t("residenceRequired"));
       return;
     }
     if (identifierType === "national_id" && !isValidNationalId(value)) {
@@ -171,6 +188,8 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     setIsSubmitting(true);
 
     const payload: RegisterPayload = {
+      has_palestinian_id: hasPalestinianId === true,
+      current_residence: residence ?? "inside_gaza",
       identifier_type: identifierType,
       ...(identifierType === "passport"
         ? { passport_number: identifier.trim() }
@@ -264,38 +283,38 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <fieldset>
           <legend className="mb-2 block text-sm font-medium text-muted-foreground">
-            {t("identifierTypeLabel")}
+            {t("hasPalestinianIdLabel")}
           </legend>
-          <div className="grid grid-cols-2 gap-3" role="radiogroup">
-            {(["national_id", "passport"] as const).map((type) => (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
+            {([true, false] as const).map((answer) => (
               <label
-                key={type}
-                className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold transition ${
-                  identifierType === type
+                key={String(answer)}
+                className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-center text-sm font-semibold transition ${
+                  hasPalestinianId === answer
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-input text-muted-foreground hover:border-primary/40"
                 } ${verifiedName ? "pointer-events-none opacity-60" : ""}`}
               >
                 <input
                   type="radio"
-                  name="identifier_type"
-                  value={type}
-                  checked={identifierType === type}
+                  name="has_palestinian_id"
+                  value={String(answer)}
+                  checked={hasPalestinianId === answer}
                   disabled={Boolean(verifiedName)}
                   onChange={() => {
-                    setIdentifierType(type);
+                    setHasPalestinianId(answer);
                     setIdentifier("");
                     resetVerification();
                   }}
                   className="size-4 accent-primary"
                 />
-                {type === "national_id" ? t("identifierTypeNationalId") : t("identifierTypePassport")}
+                {answer ? t("hasPalestinianIdYes") : t("hasPalestinianIdNo")}
               </label>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{t("passportOutsideHint")}</p>
         </fieldset>
 
+        {hasPalestinianId !== null && (
         <div>
           <label
             htmlFor="identifier"
@@ -355,12 +374,51 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
               </button>
             )}
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {hasPalestinianId ? t("nationalIdHint", { length: NATIONAL_ID_LENGTH }) : t("passportHint")}
+          </p>
           {(lookupError || fieldErrors.identifier) && (
             <p role="alert" className="mt-2 text-sm font-medium text-destructive">
               {lookupError || fieldErrors.identifier}
             </p>
           )}
         </div>
+        )}
+
+        {hasPalestinianId !== null && (
+          <fieldset>
+            <legend className="mb-2 block text-sm font-medium text-muted-foreground">
+              {t("residenceLabel")}
+            </legend>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
+              {(["inside_gaza", "outside_gaza"] as const).map((place) => (
+                <label
+                  key={place}
+                  className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-center text-sm font-semibold transition ${
+                    residence === place
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-input text-muted-foreground hover:border-primary/40"
+                  } ${verifiedName ? "pointer-events-none opacity-60" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="current_residence"
+                    value={place}
+                    checked={residence === place}
+                    disabled={Boolean(verifiedName)}
+                    onChange={() => {
+                      setResidence(place);
+                      setLookupError(null);
+                    }}
+                    className="size-4 accent-primary"
+                  />
+                  {place === "inside_gaza" ? t("residenceInsideGaza") : t("residenceOutsideGaza")}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
 
         {verifiedName && (
           <>

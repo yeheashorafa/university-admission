@@ -32,6 +32,10 @@ export type IdentifierType = "national_id" | "passport";
  * school record; the name is never sent, the backend takes it from that record.
  */
 export type RegisterPayload = {
+  /** First question: does the student hold a Palestinian ID? Decides the identifier. */
+  has_palestinian_id: boolean;
+  /** Second question: where the student lives now. Extra information only. */
+  current_residence: "inside_gaza" | "outside_gaza";
   identifier_type: IdentifierType;
   national_id?: string;
   passport_number?: string;
