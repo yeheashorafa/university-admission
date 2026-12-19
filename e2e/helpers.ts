@@ -58,7 +58,7 @@ export async function registerStudent(request: APIRequestContext): Promise<Stude
   const unique = `${Date.now() % 1_000_000}${sequence}`.padStart(8, "0").slice(-8);
   const email = `student${unique}@e2e.test`;
   const nationalId = `9${unique}`;
-  const data = await api<{ access_token: string }>(request, "post", "/auth/register", null, {
+  await api(request, "post", "/auth/register", null, {
     data: {
       has_palestinian_id: true,
       current_residence: "inside_gaza",
@@ -71,6 +71,8 @@ export async function registerStudent(request: APIRequestContext): Promise<Stude
       name_en: "Reem Khaled Sami Haddad",
     },
   });
+  // Registering returns no token; the new student signs in.
+  const data = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: { email, password: STUDENT_PASSWORD } });
   return { email, token: data.access_token, nationalId };
 }
 
@@ -138,6 +140,7 @@ export async function fillStep(page: Page) {
       const uploaded = page.waitForResponse((response) => response.url().includes("/student/documents") && response.request().method() === "POST");
       await certificate.setInputFiles(fixture("certificate.pdf"));
       await uploaded;
+      await expect(page.locator("tr", { hasText: "شهادة الثانوية العامة" })).toContainText(ar.application.steps.documents.uploaded);
     }
     await page.waitForLoadState("networkidle");
     const pledgeAll = page.getByRole("button", { name: /للجميع/ });
@@ -212,6 +215,9 @@ export async function submittedApplication(request: APIRequestContext, student: 
     multipart: { document_type_id: String(certificate), file: { name: "certificate.pdf", mimeType: "application/pdf", buffer: readFileSync(fixture("certificate.pdf")) } },
   });
   await api(request, "post", `/student/applications/${application.id}/documents/${document.id}/attach`, student.token);
+  // The ID card is required too: pledged here, to be uploaded later.
+  const idCard = fromDatabase<number[]>("App\\Models\\DocumentType::whereIn('name', ['national_id_front', 'national_id_back'])->pluck('id')");
+  await api(request, "put", `/student/applications/${application.id}/document-pledges`, student.token, { data: { document_type_ids: idCard } });
   await api(request, "post", `/student/applications/${application.id}/submit`, student.token);
   return application.id;
 }
