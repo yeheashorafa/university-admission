@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
-  ar, expect, fillSecondaryStage, fillStep, fromDatabase, goNext, login, registerStudent, saveRecord,
+  advanceTo, ar, expect, fillSecondaryStage, fillStep, fromDatabase, goNext, login, registerStudent, saveRecord,
   stepHeading, submittedApplication, test,
 } from "./helpers";
 
@@ -93,5 +93,29 @@ test("scenario_21 the wizard steps do not scroll sideways on a phone", async ({ 
     if (title.includes("الاعتماد النهائي")) return;
     await fillStep(page);
     await goNext(page);
+  }
+});
+
+test("decision 07 the documents table fits a phone and its upload buttons stay visible", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await saveRecord(request, student);
+  await login(page, student.email);
+  await page.goto("/ar/application");
+  await fillSecondaryStage(page, "91");
+  await advanceTo(page, "المستندات");
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const table = page.locator("table");
+  await expect(table).toBeVisible();
+  const extra = await table.evaluate((element) => element.parentElement!.scrollWidth - element.parentElement!.clientWidth);
+  expect(extra, `the documents table is ${extra}px wider than its card`).toBeLessThanOrEqual(0);
+
+  const buttons = page.getByRole("button", { name: ar.application.steps.documents.uploadDocument });
+  expect(await buttons.count()).toBeGreaterThan(0);
+  for (const button of await buttons.all()) {
+    await button.scrollIntoViewIfNeeded();
+    const box = (await button.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
 });

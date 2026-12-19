@@ -185,8 +185,9 @@ export function DocumentsStep({
       ) : (
         <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-start border-collapse text-sm">
-              <thead>
+            {/* On a phone every row is a card: the cells stack, so nothing is wider than the screen. */}
+            <table className="block w-full text-start border-collapse text-sm md:table">
+              <thead className="hidden md:table-header-group">
                 <tr className="border-b border-border bg-muted/30">
                   <th className="p-4 text-start font-bold text-muted-foreground w-1/2">
                     {t("steps.documents.documentName")}
@@ -203,7 +204,7 @@ export function DocumentsStep({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-border">
+              <tbody className="block divide-y divide-border md:table-row-group">
                 {activeDocTypes.map((dt) => {
                   const docState = documents.find(
                     (d) => String(d.documentTypeId) === String(dt.id),
@@ -221,9 +222,9 @@ export function DocumentsStep({
                   return (
                     <tr
                       key={dt.id}
-                      className="hover:bg-muted/10 transition"
+                      className="block py-2 hover:bg-muted/10 transition md:table-row md:py-0"
                     >
-                      <td className="p-4">
+                      <td className="block px-4 py-2 md:table-cell md:p-4">
                         <div className="flex items-center gap-3">
                           <FileText className="size-5 text-primary shrink-0" />
                           <div>
@@ -244,7 +245,7 @@ export function DocumentsStep({
                         </div>
                       </td>
 
-                      <td className="p-4">
+                      <td className="block px-4 py-2 md:table-cell md:p-4">
                         {isUploaded ? (
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
                             <Check className="size-3.5" />
@@ -264,7 +265,7 @@ export function DocumentsStep({
                         )}
                       </td>
 
-                      <td className="p-4 text-center">
+                      <td className="block px-4 py-2 md:table-cell md:p-4 md:text-center">
                         {mandatory ? (
                           <span className="text-xs font-medium text-muted-foreground">
                             {t("steps.documents.certificateNoPledge")}
@@ -284,7 +285,7 @@ export function DocumentsStep({
                         )}
                       </td>
 
-                      <td className="p-4 text-end">
+                      <td className="block px-4 py-2 md:table-cell md:p-4 md:text-end">
                         <input
                           ref={(el) => {
                             fileInputRefs.current[String(dt.id)] = el;
