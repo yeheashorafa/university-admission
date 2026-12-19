@@ -14,8 +14,8 @@ const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
     en: "Too many verification attempts. Please try again later.",
   },
   secondary_record_not_found: {
-    ar: "لم نعثر على سجل ثانوية عامة مطابق. يرجى مراجعة الجامعة (دائرة القبول والتسجيل) لإضافة سجلك.",
-    en: "No matching secondary school record was found. Please contact the university (Admissions and Registration) to have your record added.",
+    ar: "تعذّر التحقق من هذا المعرّف تلقائياً. تأكد من صحته، وإن استمرت المشكلة فراجع دائرة القبول والتسجيل.",
+    en: "This identifier could not be verified automatically. Check it, and if the problem continues contact Admissions and Registration.",
   },
   secondary_record_unconfirmed: {
     ar: "بيانات الثانوية التي أدخلها الطالب غير مؤكدة. أكّدها بمطابقتها مع الشهادة قبل تحويل الطلب أو اتخاذ القرار.",

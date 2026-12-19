@@ -146,7 +146,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         // No imported record is not a refusal any more: the account is created and the student types the name.
         setNoRecord(true);
       } else {
-        setLookupError(t("lookupFailed"));
+        setLookupError(t("recordNotFound"));
       }
     } finally {
       setIsVerifying(false);
@@ -248,8 +248,9 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         if (backendErrors.name?.[0]) {
           mappedFieldErrors.name = backendErrors.name[0];
         }
+        // Only format problems arrive here; a linked identifier is answered with the reason code below.
         if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
-          mappedFieldErrors.identifier = t("identifierAlreadyLinked");
+          mappedFieldErrors.identifier = backendErrors.national_id?.[0] ?? backendErrors.passport_number?.[0];
         }
         if (backendErrors.password?.[0]) {
           mappedFieldErrors.password = backendErrors.password[0];
@@ -261,7 +262,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       }
 
       if (apiError.reasonCode === "secondary_record_not_found") {
-        // The identifier already belongs to an account: go back to the verification step.
+        // Refused identifier: back to the verification step with the same neutral message.
         setVerifiedName(null);
         setVerifiedNameEn(null);
         setNoRecord(false);

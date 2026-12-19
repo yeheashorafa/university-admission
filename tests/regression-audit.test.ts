@@ -5752,3 +5752,18 @@ test("no screen calls student-typed data official or confirmed before an employe
     assert.ok(screens(imported)[1].includes(app.steps.qualificationData.recordNote));
   }
 });
+
+test("decision 1: one neutral identifier message for unknown, linked and failed checks", () => {
+  for (const messages of [arMessages, enMessages]) {
+    const auth = messages.auth as Record<string, string>;
+    assert.equal(auth.identifierAlreadyLinked, undefined);
+    assert.equal(auth.lookupFailed, undefined);
+    assert.ok(auth.noRecordNote.startsWith(auth.recordNotFound), "the no-record note opens with the same sentence");
+    assert.doesNotMatch(auth.recordNotFound, /حساب|account|مرتبط|linked|سجل|record/i);
+  }
+  const form = readFileSync("src/features/auth/register/components/register-form.tsx", "utf8");
+  assert.doesNotMatch(form, /identifierAlreadyLinked|lookupFailed/);
+  const reasonCodes = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
+  assert.ok(reasonCodes.includes(`ar: "${arMessages.auth.recordNotFound}"`));
+  assert.ok(reasonCodes.includes(`en: "${enMessages.auth.recordNotFound}"`));
+});
