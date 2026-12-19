@@ -10,29 +10,39 @@ type TypedDocumentType = RequirableType & { id: string | number };
 /** The two faces of the national ID card (the backend's constants of the same names). */
 const NATIONAL_ID_TYPE_NAMES = ["national_id_front", "national_id_back"];
 
+/** The backend's `passport` type: required from a student without a national ID. */
+const PASSPORT_TYPE_NAME = "passport";
+
 export type DocumentRules = {
-  /** A passport holder has no national ID card to upload. */
+  /** Decides the identity image: the ID card, or otherwise the passport. */
   hasNationalId: boolean;
-  /** The secondary school data was typed by the student: the certificate cannot be pledged. */
-  certificateUnconfirmed: boolean;
+  /** The secondary school data is not from an imported record: the certificate cannot be pledged. */
+  certificateNeedsUpload: boolean;
 };
 
+/** The catalog without the identity document that does not apply to this student. */
+export function documentTypesFor<T extends RequirableType>(types: ReadonlyArray<T>, hasNationalId: boolean): T[] {
+  return types.filter((type) =>
+    hasNationalId ? type.name !== PASSPORT_TYPE_NAME : !NATIONAL_ID_TYPE_NAMES.includes(type.name),
+  );
+}
+
 /**
- * Required in the catalog, the secondary school certificate, or the national ID card of a student
- * who has one (the same rule as the backend). Only a required document asks for an upload or a pledge.
+ * Required in the catalog, the secondary school certificate, or the identity image: the national ID
+ * card of a student who has one, otherwise the passport (the same rule as the backend). Only a required document asks for an upload or a pledge.
  */
 export function isRequiredDocument(type: RequirableType, hasNationalId: boolean): boolean {
   return (
     Boolean(type.is_required) ||
     type.name === SECONDARY_CERTIFICATE_TYPE_NAME ||
-    (hasNationalId && NATIONAL_ID_TYPE_NAMES.includes(type.name))
+    (hasNationalId ? NATIONAL_ID_TYPE_NAMES.includes(type.name) : type.name === PASSPORT_TYPE_NAME)
   );
 }
 
 export function canPledgeDocument(type: RequirableType, rules: DocumentRules): boolean {
   return (
     isRequiredDocument(type, rules.hasNationalId) &&
-    !(rules.certificateUnconfirmed && type.name === SECONDARY_CERTIFICATE_TYPE_NAME)
+    !(rules.certificateNeedsUpload && type.name === SECONDARY_CERTIFICATE_TYPE_NAME)
   );
 }
 

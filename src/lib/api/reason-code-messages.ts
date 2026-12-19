@@ -34,8 +34,8 @@ const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
     en: "The secondary school data the student typed is unconfirmed. Confirm it against the certificate before forwarding or deciding.",
   },
   secondary_certificate_required: {
-    ar: "ارفع شهادة الثانوية العامة قبل التقديم: بياناتك غير مؤكدة ولا يُقبل التعهد بها.",
-    en: "Upload your secondary school certificate before submitting: your data is unconfirmed and a pledge is not accepted for it.",
+    ar: "ارفع شهادة الثانوية العامة قبل التقديم: لا يوجد لك سجل مستورد ولا يُقبل التعهد بها.",
+    en: "Upload your secondary school certificate before submitting: there is no imported record for you, so a pledge is not accepted.",
   },
   secondary_certificate_missing: {
     ar: "أرفق شهادة الثانوية العامة بالطلب قبل تأكيد السجل.",

@@ -47,7 +47,7 @@ import {
   useStudentEligibilityQuery,
 } from "@/hooks/queries/use-application-queries";
 import { useMySecondarySchoolRecordQuery } from "@/hooks/queries/use-student-secondary-school-records";
-import { isSecondaryRecordUnconfirmed, secondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
+import { isCertificatePledgeable, isSecondaryRecordUnconfirmed, secondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
 import {
   usePublicAdmissionCyclesQuery,
   useDocumentTypesQuery,
@@ -69,7 +69,7 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
-import { canPledgeDocument, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
+import { canPledgeDocument, documentTypesFor, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
 import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
@@ -157,9 +157,10 @@ export function ApplicationWizard() {
     : secondarySchoolRecord
       ? "found"
       : "missing";
-  // The data was typed by the student and no employee has confirmed it: the secondary school
-  // certificate becomes mandatory and the programs shown are a preview.
+  // The data was typed by the student and no employee has confirmed it: the programs shown are a preview.
   const secondaryRecordUnconfirmed = isSecondaryRecordUnconfirmed(secondarySchoolRecord);
+  // Without an imported record the certificate itself is needed: a pledge is not accepted for it.
+  const certificateNeedsUpload = !isCertificatePledgeable(secondarySchoolRecord);
   // The first stage (secondary school data) is shown once per visit; a resumed application whose
   // record is already imported or confirmed goes straight to the steps.
   const [secondaryStageDone, setSecondaryStageDone] = useState(false);
@@ -283,10 +284,10 @@ export function ApplicationWizard() {
     setState((current) => ({ ...current, basicData: basicDataFromRecord(current.basicData, secondarySchoolRecord) }));
   }
 
-  const catalogTypes = Array.isArray(documentTypes) ? documentTypes : [];
+  const catalogTypes = documentTypesFor(Array.isArray(documentTypes) ? documentTypes : [], Boolean(state.tawjihi.nationalId));
   const documentRules = {
     hasNationalId: Boolean(state.tawjihi.nationalId),
-    certificateUnconfirmed: secondaryRecordUnconfirmed,
+    certificateNeedsUpload,
   };
   const effectiveDocuments = withPhotoUpload(state.documents.documents, catalogTypes, state.photo.photoUrl);
   const photoDocumentId = findPhotoDocumentId(existingApplication, documentTypes);
@@ -617,8 +618,8 @@ export function ApplicationWizard() {
       return false;
     }
 
-    // Step 9: with unconfirmed secondary school data the certificate must be uploaded; a pledge is not enough.
-    if (step === 9 && secondaryRecordUnconfirmed) {
+    // Step 9: without an imported record the certificate must be uploaded; a pledge is not enough.
+    if (step === 9 && certificateNeedsUpload) {
       const certificateType = (Array.isArray(documentTypes) ? documentTypes : []).find(
         (type) => type.name === SECONDARY_CERTIFICATE_TYPE_NAME,
       );
@@ -913,7 +914,7 @@ export function ApplicationWizard() {
         const unsatisfiedRequired = checklist.filter((item) => {
           // A saved pledge stands in for the file, except where the backend refuses one.
           const pledgeCounts = item.isPledged &&
-            !(secondaryRecordUnconfirmed && item.documentTypeName === SECONDARY_CERTIFICATE_TYPE_NAME);
+            !(certificateNeedsUpload && item.documentTypeName === SECONDARY_CERTIFICATE_TYPE_NAME);
           return item.isRequired && !item.satisfied && !pledgeCounts;
         });
 
@@ -1284,7 +1285,7 @@ export function ApplicationWizard() {
             hasNationalId={documentRules.hasNationalId}
             onChange={(docs) => updateSection("documents", { documents: docs })}
             applicationId={targetId}
-            certificateMandatory={secondaryRecordUnconfirmed}
+            certificateMandatory={certificateNeedsUpload}
           />
         )}
         {currentStep === 10 && (

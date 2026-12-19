@@ -10,7 +10,7 @@ import {
 } from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
-import { canPledgeDocument, isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
+import { canPledgeDocument, documentTypesFor, isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
 import { AiConsentCard } from "../ai-consent-card";
 import type { ApplicationDocument } from "../../types/application-form.types";
 
@@ -49,13 +49,13 @@ export function DocumentsStep({
   const { data: documentTypes, isLoading: isLoadingTypes } =
     useDocumentTypesQuery();
 
-  const activeDocTypes = Array.isArray(documentTypes) ? documentTypes : [];
+  const activeDocTypes = documentTypesFor(Array.isArray(documentTypes) ? documentTypes : [], hasNationalId);
   const isMandatoryCertificate = (type: { name: string }) =>
     certificateMandatory && type.name === SECONDARY_CERTIFICATE_TYPE_NAME;
   const isRequired = (type: { name: string; is_required?: boolean }) =>
     isRequiredDocument(type, hasNationalId);
   const canPledge = (type: { name: string; is_required?: boolean }) =>
-    canPledgeDocument(type, { hasNationalId, certificateUnconfirmed: certificateMandatory });
+    canPledgeDocument(type, { hasNationalId, certificateNeedsUpload: certificateMandatory });
   const showPledgeColumn = activeDocTypes.some(isRequired);
   const offersPledge = activeDocTypes.some(canPledge);
 

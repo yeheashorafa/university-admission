@@ -468,9 +468,9 @@
         "deleteOrChange": "Delete Photo / Change"
       },
       "documents": {
-        "certificateMandatory": "Mandatory because your secondary school data is unconfirmed",
+        "certificateMandatory": "Mandatory because there is no imported secondary school record for you",
         "certificateNoPledge": "A pledge to upload this certificate later is not accepted.",
-        "certificateRequiredError": "Upload your secondary school certificate before continuing: your data is unconfirmed and a pledge is not accepted for it.",
+        "certificateRequiredError": "Upload your secondary school certificate before continuing: there is no imported record for you, so a pledge is not accepted.",
         "heading": "{number}. Application Documents",
         "description": "Please upload the required files, or select the pledge option to submit later.",
         "uploadSuccess": "Document uploaded and attached successfully",

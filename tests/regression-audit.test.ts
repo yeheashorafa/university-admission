@@ -23,7 +23,7 @@ import { AiProvidersTable } from "../src/features/admin/ai-providers/table";
 import { AiProviderRowActions } from "../src/features/admin/ai-providers/row-actions";
 import { AiProviderForm, takeAiProviderKey } from "../src/features/admin/ai-providers/form";
 import { DocumentsStep } from "../src/features/application/components/steps/documents-step";
-import {
+import { documentTypesFor,
   isRequiredDocument, missingRequiredDocuments, withPhotoUpload,
 } from "../src/features/application/utils/document-rules";
 import { documentStatus } from "../src/features/application/utils/enum-labels";
@@ -5434,7 +5434,7 @@ test("a rejected field is named, with the reason, in Arabic and in English", () 
 import { SecondaryRecordStage } from "../src/features/application/components/secondary-record-stage";
 import { secondaryRecordOrigin } from "../src/services/student-secondary-school-records.service";
 import { formatEnglishFullName } from "../src/features/application/utils/english-name";
-import { isSecondaryRecordUnconfirmed, type SecondarySchoolRecord } from "../src/services/student-secondary-school-records.service";
+import { isCertificatePledgeable, isSecondaryRecordUnconfirmed, type SecondarySchoolRecord } from "../src/services/student-secondary-school-records.service";
 import { SecondaryRecordReviewCard, readSecondaryRecord } from "../src/features/admin/application-details/components/secondary-record-review-card";
 import { mapBackendApplicationToWorkflowApplication } from "../src/features/admin/applications/data/applications-workflow.data";
 
@@ -5547,8 +5547,8 @@ test("the stage saves through the dedicated endpoint and the wizard shows it bef
   }
   const wizard = readFileSync("src/features/application/components/application-wizard.tsx", "utf8");
   assert.match(wizard, /showSecondaryStage \? \(\s*<SecondaryRecordStage/);
-  assert.match(wizard, /certificateMandatory=\{secondaryRecordUnconfirmed\}/);
-  assert.match(wizard, /step === 9 && secondaryRecordUnconfirmed/);
+  assert.match(wizard, /certificateMandatory=\{certificateNeedsUpload\}/);
+  assert.match(wizard, /step === 9 && certificateNeedsUpload/);
 });
 
 test("preferences are a preview while the record is unconfirmed: a banner, and the closed programs are listed too", () => {
@@ -5840,14 +5840,14 @@ test("decision 8: only required documents ask for an upload or a pledge", () => 
   assert.deepEqual(withPhotoUpload([], types, null), []);
 
   // Required types that were never touched still hold the step.
-  const rules = { hasNationalId: true, certificateUnconfirmed: false };
+  const rules = { hasNationalId: true, certificateNeedsUpload: false };
   assert.equal(missingRequiredDocuments(types, [], rules).length, 1);
   assert.equal(missingRequiredDocuments(types, [{ documentTypeId: "8", uploaded: false, pledge: true }], rules).length, 0);
   // A pledge does not count for the certificate while the typed record is unconfirmed.
   const certificate = [{ id: 5, name: "high_school_certificate" }];
   const pledged = [{ documentTypeId: "5", uploaded: false, pledge: true }];
   assert.equal(missingRequiredDocuments(certificate, pledged, rules).length, 0);
-  assert.equal(missingRequiredDocuments(certificate, pledged, { ...rules, certificateUnconfirmed: true }).length, 1);
+  assert.equal(missingRequiredDocuments(certificate, pledged, { ...rules, certificateNeedsUpload: true }).length, 1);
 });
 
 test("decision 8: an optional document has no pledge box, and with nothing required there is no pledge at all", () => {
@@ -5934,4 +5934,25 @@ test("a dead or expired confirmation link is explained in both languages", () =>
     const source = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
     assert.match(source, new RegExp(`${code}: \\{\\s*ar: ".+",\\s*en: ".+",`));
   }
+});
+
+// ---- Documents: the certificate pledge follows where the record came from; passport holders upload the passport ----
+
+test("only an imported, confirmed record lets the certificate be pledged", () => {
+  const record = (source: string, verification_status: string) => ({ source, verification_status }) as unknown as SecondarySchoolRecord;
+  assert.equal(isCertificatePledgeable(record("imported", "confirmed")), true);
+  assert.equal(isCertificatePledgeable(record("student_entered", "confirmed")), false);
+  assert.equal(isCertificatePledgeable(record("student_entered", "unconfirmed")), false);
+  assert.equal(isCertificatePledgeable(null), false);
+  const wizard = readFileSync("src/features/application/components/application-wizard.tsx", "utf8");
+  assert.match(wizard, /certificateMandatory=\{certificateNeedsUpload\}/);
+  assert.match(wizard, /step === 9 && certificateNeedsUpload/);
+});
+
+test("a passport holder uploads the passport instead of the ID card", () => {
+  const types = [{ id: 1, name: "national_id_front" }, { id: 2, name: "national_id_back" }, { id: 3, name: "passport" }, { id: 4, name: "income_proof" }];
+  assert.equal(isRequiredDocument({ name: "passport" }, false), true);
+  assert.equal(isRequiredDocument({ name: "passport" }, true), false);
+  assert.deepEqual(documentTypesFor(types, false).map((type) => type.name), ["passport", "income_proof"]);
+  assert.deepEqual(documentTypesFor(types, true).map((type) => type.name), ["national_id_front", "national_id_back", "income_proof"]);
 });

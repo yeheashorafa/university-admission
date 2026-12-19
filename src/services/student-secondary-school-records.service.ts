@@ -52,6 +52,11 @@ export function isSecondaryRecordUnconfirmed(record: SecondarySchoolRecord | nul
   return record?.verification_status === "unconfirmed";
 }
 
+/** Only an imported, confirmed record lets the certificate be uploaded later (the backend's rule). */
+export function isCertificatePledgeable(record: SecondarySchoolRecord | null | undefined): boolean {
+  return record?.source === "imported" && record.verification_status === "confirmed";
+}
+
 export type SecondaryRecordOrigin = "imported" | "unconfirmed" | "confirmed";
 
 /** Where the data on screen really comes from; "confirmed" means an employee checked what the student typed. */

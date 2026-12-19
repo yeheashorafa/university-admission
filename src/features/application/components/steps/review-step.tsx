@@ -7,7 +7,7 @@ import { getProgramById } from "@/services/programs.service";
 import { useLocale, useTranslations } from "next-intl";
 import { Edit2, AlertTriangle } from "lucide-react";
 import type { ApplicationWizardState } from "../../types/application-form.types";
-import { isRequiredDocument } from "../../utils/document-rules";
+import { documentTypesFor, isRequiredDocument } from "../../utils/document-rules";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import {
   documentStatus,
@@ -509,7 +509,7 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
               </button>
             </div>
             <div className="space-y-2 text-xs">
-              {(documentTypes ?? []).map((type) => {
+              {documentTypesFor(documentTypes ?? [], Boolean(state.tawjihi.nationalId)).map((type) => {
                 const doc = state.documents.documents.find(
                   (candidate) => String(candidate.documentTypeId) === String(type.id),
                 );
