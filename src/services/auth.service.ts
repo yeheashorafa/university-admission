@@ -29,7 +29,8 @@ export type IdentifierType = "national_id" | "passport";
 
 /**
  * The account is created from one identifier that matches an imported secondary
- * school record; the name is never sent, the backend takes it from that record.
+ * school record; the name is sent only when the identifier has no such record (otherwise the backend
+ * takes it from the record).
  */
 export type RegisterPayload = {
   /** First question: does the student hold a Palestinian ID? Decides the identifier. */
@@ -39,6 +40,10 @@ export type RegisterPayload = {
   identifier_type: IdentifierType;
   national_id?: string;
   passport_number?: string;
+  /** Arabic full name, sent only when no imported record exists for the identifier. */
+  name?: string;
+  /** English full name (optional); stored as first name, initials and family name. */
+  name_en?: string;
   email: string;
   phone: string;
   password: string;

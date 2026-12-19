@@ -876,7 +876,14 @@
     "identifierAlreadyLinked": "This identifier is linked to another account.",
     "phonePlaceholder": "e.g. 059XXXXXXX",
     "verifyFirstNote": "Verify your identifier first to continue with the form.",
-    "maskedNameNote": "Part of the name is hidden to protect you. Your full name from the record appears after the account is created."
+    "maskedNameNote": "Part of the name is hidden to protect you. Your full name from the record appears after the account is created.",
+    "noRecordNote": "No imported secondary school record was found for this identifier. You can still create your account: type your name yourself, enter your secondary school data in the first stage of the application, and an admissions employee will check it against your certificate.",
+    "nameArLabel": "Full name in Arabic",
+    "nameArPlaceholder": "First, father, grandfather and family name",
+    "nameArRequired": "Type your full name in Arabic (at least two names).",
+    "nameEnLabel": "Full name in English (optional)",
+    "nameEnPlaceholder": "Aya Fadi Ibrahim Al-Najjar",
+    "nameEnPreview": "Saved as"
   },
   "landing": {
     "nav": {

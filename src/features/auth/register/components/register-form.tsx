@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { routes, withLocale } from "@/constants/routes";
 import { extractApiError } from "@/lib/api/api-error";
 import { isValidNationalId, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
+import { formatEnglishFullName } from "@/features/application/utils/english-name";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
@@ -35,6 +36,7 @@ type Residence = "inside_gaza" | "outside_gaza";
 
 type FieldErrors = {
   identifier?: string;
+  name?: string;
   email?: string;
   phone?: string;
   password?: string;
@@ -49,6 +51,8 @@ type RegisterFormProps = {
     identifier?: string;
     verifiedName?: string | null;
     verifiedNameEn?: string | null;
+    /** The identifier was checked and has no imported record: the student types the name. */
+    noRecord?: boolean;
     lookupError?: string | null;
   };
 };
@@ -71,6 +75,11 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   // The name comes from the record found for the identifier; the form shows it, never asks for it.
   const [verifiedName, setVerifiedName] = useState<string | null>(initialState?.verifiedName ?? null);
   const [verifiedNameEn, setVerifiedNameEn] = useState<string | null>(initialState?.verifiedNameEn ?? null);
+  // No imported record for the identifier: the account is still created and the student types the name.
+  const [noRecord, setNoRecord] = useState(initialState?.noRecord ?? false);
+  const [fullNameAr, setFullNameAr] = useState("");
+  const [fullNameEn, setFullNameEn] = useState("");
+  const identifierChecked = Boolean(verifiedName) || noRecord;
   const [isVerifying, setIsVerifying] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(initialState?.lookupError ?? null);
   const [email, setEmail] = useState("");
@@ -95,6 +104,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   const resetVerification = () => {
     setVerifiedName(null);
     setVerifiedNameEn(null);
+    setNoRecord(false);
     setLookupError(null);
     setFormError(null);
     setFieldErrors({});
@@ -123,7 +133,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     try {
       const { maskedName, maskedNameEn } = await lookupSecondaryRecord(identifierType, value);
       if (!maskedName) {
-        setLookupError(t("recordNotFound"));
+        setNoRecord(true);
         return;
       }
       setVerifiedName(maskedName);
@@ -133,8 +143,8 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       if (apiError.status === 429 || apiError.reasonCode === "secondary_record_lookup_blocked") {
         setLookupError(t("lookupRateLimited"));
       } else if (apiError.reasonCode === "secondary_record_not_found" || apiError.status === 404) {
-        // One message for every "no record" case; nothing else is revealed.
-        setLookupError(t("recordNotFound"));
+        // No imported record is not a refusal any more: the account is created and the student types the name.
+        setNoRecord(true);
       } else {
         setLookupError(t("lookupFailed"));
       }
@@ -150,8 +160,12 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
 
     const newFieldErrors: FieldErrors = {};
 
-    if (!verifiedName) {
+    if (!identifierChecked) {
       newFieldErrors.identifier = t("verifyFirstNote");
+    }
+
+    if (noRecord && fullNameAr.trim().replace(/\s+/g, " ").split(" ").filter(Boolean).length < 2) {
+      newFieldErrors.name = t("nameArRequired");
     }
 
     if (!email.trim()) {
@@ -194,6 +208,12 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       ...(identifierType === "passport"
         ? { passport_number: identifier.trim() }
         : { national_id: identifier.trim() }),
+      ...(noRecord
+        ? {
+            name: fullNameAr.trim().replace(/\s+/g, " "),
+            ...(fullNameEn.trim() ? { name_en: fullNameEn.trim().replace(/\s+/g, " ") } : {}),
+          }
+        : {}),
       email: email.trim(),
       phone: phone.trim(),
       password: password,
@@ -225,6 +245,9 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         if (backendErrors.phone?.[0]) {
           mappedFieldErrors.phone = backendErrors.phone[0];
         }
+        if (backendErrors.name?.[0]) {
+          mappedFieldErrors.name = backendErrors.name[0];
+        }
         if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
           mappedFieldErrors.identifier = t("identifierAlreadyLinked");
         }
@@ -238,9 +261,10 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       }
 
       if (apiError.reasonCode === "secondary_record_not_found") {
-        // The record is gone since the check: go back to the verification step.
+        // The identifier already belongs to an account: go back to the verification step.
         setVerifiedName(null);
         setVerifiedNameEn(null);
+        setNoRecord(false);
         setLookupError(t("recordNotFound"));
         setFieldErrors({});
         setFormError(null);
@@ -293,14 +317,14 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                   hasPalestinianId === answer
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-input text-muted-foreground hover:border-primary/40"
-                } ${verifiedName ? "pointer-events-none opacity-60" : ""}`}
+                } ${identifierChecked ? "pointer-events-none opacity-60" : ""}`}
               >
                 <input
                   type="radio"
                   name="has_palestinian_id"
                   value={String(answer)}
                   checked={hasPalestinianId === answer}
-                  disabled={Boolean(verifiedName)}
+                  disabled={identifierChecked}
                   onChange={() => {
                     setHasPalestinianId(answer);
                     setIdentifier("");
@@ -333,7 +357,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                 maxLength={identifierType === "national_id" ? NATIONAL_ID_LENGTH : 20}
                 inputMode={identifierType === "national_id" ? "numeric" : "text"}
                 value={identifier}
-                readOnly={Boolean(verifiedName)}
+                readOnly={identifierChecked}
                 onChange={(event) => {
                   setIdentifier(event.target.value);
                   setLookupError(null);
@@ -348,10 +372,10 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                   lookupError || fieldErrors.identifier
                     ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
                     : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
-                } ${verifiedName ? "bg-muted text-muted-foreground" : ""}`}
+                } ${identifierChecked ? "bg-muted text-muted-foreground" : ""}`}
               />
             </div>
-            {verifiedName ? (
+            {identifierChecked ? (
               <button
                 type="button"
                 onClick={() => {
@@ -398,14 +422,14 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
                     residence === place
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-input text-muted-foreground hover:border-primary/40"
-                  } ${verifiedName ? "pointer-events-none opacity-60" : ""}`}
+                  } ${identifierChecked ? "pointer-events-none opacity-60" : ""}`}
                 >
                   <input
                     type="radio"
                     name="current_residence"
                     value={place}
                     checked={residence === place}
-                    disabled={Boolean(verifiedName)}
+                    disabled={identifierChecked}
                     onChange={() => {
                       setResidence(place);
                       setLookupError(null);
@@ -420,8 +444,64 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         )}
 
 
-        {verifiedName && (
+        {identifierChecked && (
           <>
+            {noRecord && (
+              <div data-testid="typed-name" className="space-y-4">
+                <div
+                  role="note"
+                  className="flex items-start gap-2.5 rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
+                >
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>{t("noRecordNote")}</span>
+                </div>
+                <div>
+                  <label htmlFor="full-name-ar" className="mb-2 block text-sm font-medium text-muted-foreground">
+                    {t("nameArLabel")}
+                  </label>
+                  <input
+                    id="full-name-ar"
+                    type="text"
+                    dir="rtl"
+                    autoComplete="name"
+                    value={fullNameAr}
+                    onChange={(event) => {
+                      setFullNameAr(event.target.value);
+                      clearFieldError("name");
+                    }}
+                    placeholder={t("nameArPlaceholder")}
+                    className={`h-12 w-full rounded-lg border bg-card px-4 text-base outline-none transition placeholder:text-muted-foreground/50 ${
+                      fieldErrors.name
+                        ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
+                        : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
+                    }`}
+                  />
+                  {fieldErrors.name && (
+                    <p className="mt-1 text-xs text-destructive font-medium">{fieldErrors.name}</p>
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="full-name-en" className="mb-2 block text-sm font-medium text-muted-foreground">
+                    {t("nameEnLabel")}
+                  </label>
+                  <input
+                    id="full-name-en"
+                    type="text"
+                    dir="ltr"
+                    value={fullNameEn}
+                    onChange={(event) => setFullNameEn(event.target.value)}
+                    placeholder={t("nameEnPlaceholder")}
+                    className="h-12 w-full rounded-lg border border-input bg-card px-4 text-base outline-none transition placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {fullNameEn.trim() && (
+                    <p data-testid="english-name-preview" dir="ltr" className="mt-2 text-xs text-muted-foreground">
+                      {t("nameEnPreview")}: <span className="font-semibold text-foreground">{formatEnglishFullName(fullNameEn)}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+            {verifiedName && (
             <div data-testid="verified-name">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-muted-foreground">{t("verifiedNameLabel")}</span>
@@ -448,6 +528,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
               )}
               <p className="mt-2 text-xs text-muted-foreground">{t("maskedNameNote")}</p>
             </div>
+            )}
 
         <div>
           <label
@@ -605,7 +686,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
 
         <button
           type="submit"
-          disabled={isSubmitting || !verifiedName}
+          disabled={isSubmitting || !identifierChecked}
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? (
