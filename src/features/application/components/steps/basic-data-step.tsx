@@ -3,14 +3,18 @@
 import { useTranslations } from "next-intl";
 import type { BasicPersonalData } from "../../types/application-form.types";
 import { formatEnglishName } from "../../utils/english-name";
-import { PLACEHOLDER_CLASS } from "../read-only-field";
+import { PLACEHOLDER_CLASS, ReadOnlyField } from "../read-only-field";
 
 type BasicDataStepProps = {
   data: BasicPersonalData;
   onChange: (updated: Partial<BasicPersonalData>) => void;
+  /** The date of birth comes from the imported secondary school record: shown, not asked. */
+  birthDateFromRecord?: boolean;
+  /** The English name comes from the imported secondary school record: shown, not asked. */
+  englishNameFromRecord?: boolean;
 };
 
-export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
+export function BasicDataStep({ data, onChange, birthDateFromRecord, englishNameFromRecord }: BasicDataStepProps) {
   const t = useTranslations("application");
 
   const handleEnglishInputOnly = (
@@ -22,6 +26,7 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
     onChange({ [field]: sanitized });
   };
 
+  const sourceLabel = t("steps.basicData.fromRecord");
   const englishName = formatEnglishName({
     first: data.firstNameEn,
     father: data.fatherNameEn,
@@ -88,20 +93,38 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
           </select>
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-foreground block">
-            {t("steps.basicData.birthDateLabel")}
-          </label>
-          <input
-            type="date"
+        {birthDateFromRecord ? (
+          <ReadOnlyField
+            label={t("steps.basicData.birthDateLabel")}
             value={data.birthDate}
-            onChange={(e) => onChange({ birthDate: e.target.value })}
-            className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            sourceLabel={sourceLabel}
+            mono
           />
-        </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-foreground block">
+              {t("steps.basicData.birthDateLabel")}
+            </label>
+            <input
+              type="date"
+              value={data.birthDate}
+              onChange={(e) => onChange({ birthDate: e.target.value })}
+              className="w-full h-11 rounded-xl border border-input bg-card px-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            />
+          </div>
+        )}
 
         <div className="hidden sm:block" />
 
+        {englishNameFromRecord ? (
+          <>
+            <ReadOnlyField label={t("steps.basicData.firstNameLabel")} value={data.firstNameEn} sourceLabel={sourceLabel} />
+            <ReadOnlyField label={t("steps.basicData.fatherNameLabel")} value={data.fatherNameEn} sourceLabel={sourceLabel} />
+            <ReadOnlyField label={t("steps.basicData.grandfatherNameLabel")} value={data.grandfatherNameEn} sourceLabel={sourceLabel} />
+            <ReadOnlyField label={t("steps.basicData.familyNameLabel")} value={data.lastNameEn} sourceLabel={sourceLabel} />
+          </>
+        ) : (
+          <>
         <div className="space-y-2">
           <label className="text-sm font-bold text-foreground block">
             {t("steps.basicData.firstNameLabel")}
@@ -161,6 +184,9 @@ export function BasicDataStep({ data, onChange }: BasicDataStepProps) {
             placeholder={t("steps.basicData.placeholders.familyName")}
           />
         </div>
+
+          </>
+        )}
 
         <div className="sm:col-span-2 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm space-y-1">
           <p className="text-xs text-muted-foreground">{t("steps.basicData.englishNameFormatHint")}</p>

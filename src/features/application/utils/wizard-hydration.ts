@@ -1,6 +1,6 @@
 import type { StudentApplicationDetail } from "@/services/application.service";
 import type { SecondarySchoolRecord } from "@/services/student-secondary-school-records.service";
-import type { ApplicationWizardState } from "../types/application-form.types";
+import type { ApplicationWizardState, BasicPersonalData } from "../types/application-form.types";
 
 export type WizardHydrationSource = {
   /** The student's imported secondary school (Tawjihi) record. */
@@ -14,6 +14,37 @@ export type HydratedWizard = {
   /** Program names of the saved preferences, keyed by program id. */
   preferenceNames: Record<string, string>;
 };
+
+/** The record holds the official date of birth: the form shows it and does not ask for it. */
+export const recordHasBirthDate = (record?: SecondarySchoolRecord | null): boolean => Boolean(record?.date_of_birth);
+
+/** The record holds the English name: the form shows it and does not ask for it. */
+export const recordHasEnglishName = (record?: SecondarySchoolRecord | null): boolean => Boolean(record?.english_name?.first);
+
+/**
+ * The basic data with the record's official date of birth and English name put over
+ * whatever else was entered or loaded. Returns the same object when nothing changes.
+ */
+export function basicDataFromRecord(
+  basic: BasicPersonalData,
+  record?: SecondarySchoolRecord | null,
+): BasicPersonalData {
+  if (!record) return basic;
+  const next = { ...basic };
+
+  if (recordHasBirthDate(record)) next.birthDate = String(record.date_of_birth);
+
+  if (recordHasEnglishName(record)) {
+    const name = record.english_name;
+    next.firstNameEn = name?.first ?? "";
+    next.fatherNameEn = name?.father ?? "";
+    next.grandfatherNameEn = name?.grandfather ?? "";
+    next.lastNameEn = name?.family ?? "";
+  }
+
+  const unchanged = (Object.keys(next) as (keyof BasicPersonalData)[]).every((key) => next[key] === basic[key]);
+  return unchanged ? basic : next;
+}
 
 /**
  * Fills the wizard from what the backend already holds (application, secondary
@@ -41,6 +72,7 @@ export function hydrateWizardState(
 
     next = {
       ...next,
+      basicData: basicDataFromRecord(next.basicData, record),
       qualificationData: {
         ...q,
         qualification_year: year || q.qualification_year,

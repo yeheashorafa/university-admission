@@ -70,11 +70,16 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
+import { birthDateProblem, MAX_AGE_YEARS, MIN_AGE_YEARS } from "@/lib/personal-data";
+import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
 import {
   findPhotoDocumentId,
+  basicDataFromRecord,
   hydrateUploadedDocuments,
   hydrateWizardState,
+  recordHasBirthDate,
+  recordHasEnglishName,
 } from "../utils/wizard-hydration";
 import { useWizardSaveStore } from "../stores/wizard-save-status.store";
 import { splitEligiblePreferences } from "../utils/eligible-preferences";
@@ -265,6 +270,12 @@ export function ApplicationWizard() {
   if (existingApplication !== documentsSource) {
     setDocumentsSource(existingApplication);
     setState((current) => hydrateUploadedDocuments(current, existingApplication));
+  }
+
+  // The record's date of birth and English name outrank anything else loaded or typed.
+  const basicFromRecord = basicDataFromRecord(state.basicData, secondarySchoolRecord);
+  if (basicFromRecord !== state.basicData) {
+    setState((current) => ({ ...current, basicData: basicDataFromRecord(current.basicData, secondarySchoolRecord) }));
   }
 
   const photoDocumentId = findPhotoDocumentId(existingApplication, documentTypes);
@@ -617,6 +628,16 @@ export function ApplicationWizard() {
         toast.error(t("wizard.requiredFields"));
         return false;
       }
+      const problem = birthDateProblem(birthDate);
+      if (problem) {
+        toast.error(
+          t(`wizard.birthDate${problem === "invalid" ? "Invalid" : problem === "tooYoung" ? "TooYoung" : "TooOld"}`, {
+            min: MIN_AGE_YEARS,
+            max: MAX_AGE_YEARS,
+          }),
+        );
+        return false;
+      }
     }
 
     // Step 5: Guardian Data
@@ -818,6 +839,11 @@ export function ApplicationWizard() {
         if (isPreferencesEligibilityError(error)) {
           await refreshEligibility();
           toast.error(t("preferences.eligibilityRejected"));
+          return;
+        }
+        const failure = firstValidationFailure(error);
+        if (failure) {
+          toast.error(rejectedFieldMessage(failure, messagesT as unknown as Parameters<typeof rejectedFieldMessage>[1]));
           return;
         }
         if (apiError.status === 422) {
@@ -1174,6 +1200,8 @@ export function ApplicationWizard() {
           <BasicDataStep
             data={state.basicData}
             onChange={(u) => updateSection("basicData", u)}
+            birthDateFromRecord={recordHasBirthDate(secondarySchoolRecord)}
+            englishNameFromRecord={recordHasEnglishName(secondarySchoolRecord)}
           />
         )}
         {currentStep === 5 && (

@@ -6,6 +6,16 @@ export type SecondarySchoolRecord = {
   student_school_id?: string;
   graduation_year?: number;
   average?: number;
+  /** Official date of birth (YYYY-MM-DD) from the results file. */
+  date_of_birth?: string | null;
+  full_name_en?: string | null;
+  /** First name, first letter of the father's and the grandfather's names, family name. */
+  english_name?: {
+    first: string | null;
+    father: string | null;
+    grandfather: string | null;
+    family: string | null;
+  } | null;
   branch?: { id: number; name?: string; name_ar?: string | null; name_en?: string | null } | null;
   created_at?: string;
   updated_at?: string;

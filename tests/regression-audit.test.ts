@@ -39,7 +39,7 @@ import { ApplicationTypesHeader } from "../src/features/admin/application-types/
 import { DocumentTypesHeader } from "../src/features/admin/document-types/components/document-types-header";
 import { AdminDashboardHeader } from "../src/features/admin/dashboard/components/admin-dashboard-header";
 import { persistWizardStep } from "../src/features/application/utils/wizard-persistence";
-import { findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
+import { basicDataFromRecord, findPhotoDocumentId, hydrateUploadedDocuments, hydrateWizardState } from "../src/features/application/utils/wizard-hydration";
 import { adaptBackendApplication } from "../src/lib/adapters/application-adapter";
 import { aiCheckStatusKey, DOCUMENT_QUEUE_PARAMS, flattenPendingDocumentQueue } from "../src/features/admin/document-verification/utils/document-verification-filter";
 import { toApiClientPath } from "../src/services/employee.service";
@@ -3537,17 +3537,15 @@ test("admin reports page has no date range: it renders no date fields and sends 
   assert.match(service, /if \(range\?\.from\) params\.from = range\.from;/);
 });
 
-test("secondary school records: graduation years are listed without any admission cycle", async () => {
+test("secondary school records: the upload asks for no year, each row of the file carries it", async () => {
   const { AdminSecondarySchoolRecordsPage } = await import("../src/features/admin/secondary-school-records/page");
   const html = renderWithProviders(
     React.createElement(QueryClientProvider, { client: new QueryClient() }, React.createElement(AdminSecondarySchoolRecordsPage)),
     { locale: "ar" },
   );
-  // 1990 (the backend's minimum) up to the current year, plus the placeholder.
-  const currentYear = new Date().getFullYear();
-  assert.equal((html.match(/<option/g) ?? []).length, currentYear - 1990 + 2);
-  assert.ok(html.includes(`value="${currentYear}"`));
-  assert.ok(html.includes('value="1990"'));
+  assert.equal((html.match(/<select/g) ?? []).length, 0);
+  assert.ok(!html.includes('value="1990"'));
+  assert.match(html, /type="file"/);
 });
 
 test("gitignore: only the root reports folder is ignored", () => {
@@ -5252,5 +5250,108 @@ test("a duplicate application and a lost eligibility get different messages", ()
   for (const messages of [arMessages, enMessages]) {
     assert.ok(messages.application.wizard.activeApplicationExists);
     assert.notEqual(messages.application.wizard.activeApplicationExists, messages.application.preferences.eligibilityRejected);
+  }
+});
+
+// ---- Decisions: record-driven step 3, age and id limits, field-named rejections ----
+
+import { createTranslator } from "next-intl";
+import { BasicDataStep } from "../src/features/application/components/steps/basic-data-step";
+import { birthDateProblem, isValidNationalId } from "../src/lib/personal-data";
+import { firstValidationFailure, rejectedFieldMessage } from "../src/features/application/utils/validation-errors";
+
+const emptyBasicData = {
+  birthPlace: "", birthCountry: "Palestine", birthDate: "",
+  firstNameEn: "", fatherNameEn: "", grandfatherNameEn: "", lastNameEn: "",
+};
+const importedRecord = {
+  id: 1,
+  date_of_birth: "2007-05-10",
+  english_name: { first: "Sami", father: "K", grandfather: "M", family: "Al-Najjar" },
+};
+
+test("step 3 takes the birth date and the English name from the imported record", () => {
+  const base = { qualificationData: { ...DEFAULT_QUALIFICATION_DATA }, tawjihi: {}, preferences: { preferences: [] }, basicData: emptyBasicData } as unknown as Parameters<typeof hydrateWizardState>[0];
+  const { state } = hydrateWizardState(base, { record: importedRecord });
+
+  assert.equal(state.basicData.birthDate, "2007-05-10");
+  assert.deepEqual(
+    [state.basicData.firstNameEn, state.basicData.fatherNameEn, state.basicData.grandfatherNameEn, state.basicData.lastNameEn],
+    ["Sami", "K", "M", "Al-Najjar"],
+  );
+
+  // Something typed or loaded from elsewhere never outranks the record.
+  const typed = basicDataFromRecord({ ...emptyBasicData, birthDate: "1999-01-01", firstNameEn: "Other", birthPlace: "inside_palestine" }, importedRecord);
+  assert.equal(typed.birthDate, "2007-05-10");
+  assert.equal(typed.firstNameEn, "Sami");
+  assert.equal(typed.birthPlace, "inside_palestine");
+
+  // Nothing to change: the same object comes back, so a state update is not triggered again.
+  assert.equal(basicDataFromRecord(typed, importedRecord), typed);
+  // A record without these values leaves the step editable and untouched.
+  assert.equal(basicDataFromRecord(emptyBasicData, { id: 2 }), emptyBasicData);
+});
+
+test("step 3 shows the record values as read-only text with their source", () => {
+  for (const locale of ["ar", "en"]) {
+    const messages = locale === "ar" ? arMessages : enMessages;
+    const source = messages.application.steps.basicData.fromRecord;
+    const filled = { ...emptyBasicData, ...basicDataFromRecord(emptyBasicData, importedRecord) };
+    const html = renderWithProviders(
+      React.createElement(BasicDataStep, { data: filled, onChange: () => {}, birthDateFromRecord: true, englishNameFromRecord: true }),
+      { locale },
+    );
+    assert.equal((html.match(/data-readonly-field/g) ?? []).length, 5, locale);
+    assert.ok(html.includes(source), locale);
+    assert.ok(html.includes("2007-05-10") && html.includes("Al-Najjar"), locale);
+    assert.doesNotMatch(html, /type="date"/);
+
+    const editable = renderWithProviders(React.createElement(BasicDataStep, { data: emptyBasicData, onChange: () => {} }), { locale });
+    assert.match(editable, /type="date"/);
+    assert.ok(!editable.includes(source));
+  }
+});
+
+test("a date of birth must make the applicant between 18 and 60 years old", () => {
+  const today = new Date(2026, 11, 18);
+  assert.equal(birthDateProblem("2008-12-18", today), null);
+  assert.equal(birthDateProblem("2008-12-19", today), "tooYoung");
+  assert.equal(birthDateProblem("1966-12-18", today), null);
+  assert.equal(birthDateProblem("1966-12-17", today), "tooOld");
+  assert.equal(birthDateProblem("2007-02-30", today), "invalid");
+  assert.equal(birthDateProblem("", today), "invalid");
+  for (const messages of [arMessages, enMessages]) {
+    for (const key of ["birthDateInvalid", "birthDateTooYoung", "birthDateTooOld"] as const) {
+      assert.ok(messages.application.wizard[key]);
+    }
+  }
+});
+
+test("the national ID is exactly 9 digits on the registration form, which tells students outside Palestine to use the passport", () => {
+  for (const value of ["400123456", " 400123456 "]) assert.equal(isValidNationalId(value), true);
+  for (const value of ["40012345", "4001234567", "40012345A", "", "٤٠٠١٢٣٤٥٦"]) assert.equal(isValidNationalId(value), false, value);
+
+  for (const locale of ["ar", "en"]) {
+    const auth = (locale === "ar" ? arMessages : enMessages).auth;
+    const html = renderRegister(locale);
+    assert.match(html, /maxLength="9"|maxlength="9"/i);
+    assert.ok(html.includes(auth.passportOutsideHint), locale);
+  }
+});
+
+test("a rejected field is named, with the reason, in Arabic and in English", () => {
+  const rejected = new ApiError("Validation failed.", { status: 422, errors: { guardian_phone: ["رقم غير صالح"] } });
+  const failure = firstValidationFailure(rejected);
+  assert.deepEqual(failure, { field: "guardian_phone", reason: "رقم غير صالح" });
+  assert.equal(firstValidationFailure(new ApiError("Boom", { status: 500 })), null);
+  assert.equal(firstValidationFailure(new ApiError("No fields", { status: 422 })), null);
+
+  for (const [locale, messages, label] of [["ar", arMessages, "رقم جوال ولي الأمر"], ["en", enMessages, "Guardian phone"]] as const) {
+    const translate = createTranslator({ locale, messages }) as unknown as Parameters<typeof rejectedFieldMessage>[1];
+    const text = rejectedFieldMessage(failure!, translate);
+    assert.ok(text.includes(label), `${locale}: ${text}`);
+    assert.ok(text.includes("رقم غير صالح"), `${locale}: ${text}`);
+    // A field without a label still shows its backend name rather than nothing.
+    assert.ok(rejectedFieldMessage({ field: "unknown_field", reason: "x" }, translate).includes("unknown_field"));
   }
 });
