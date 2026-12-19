@@ -5322,8 +5322,10 @@ test("a date of birth must make the applicant between 18 and 60 years old", () =
   const today = new Date(2026, 11, 18);
   assert.equal(birthDateProblem("2008-12-18", today), null);
   assert.equal(birthDateProblem("2008-12-19", today), "tooYoung");
-  assert.equal(birthDateProblem("1966-12-18", today), null);
-  assert.equal(birthDateProblem("1966-12-17", today), "tooOld");
+  // Sixty full years is accepted; the 61st birthday is not.
+  assert.equal(birthDateProblem("1966-12-17", today), null);
+  assert.equal(birthDateProblem("1965-12-19", today), null);
+  assert.equal(birthDateProblem("1965-12-18", today), "tooOld");
   assert.equal(birthDateProblem("2007-02-30", today), "invalid");
   assert.equal(birthDateProblem("", today), "invalid");
   for (const messages of [arMessages, enMessages]) {

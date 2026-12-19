@@ -28,6 +28,7 @@ export function birthDateProblem(value: string, today: Date = new Date()): Birth
   const edge = (years: number) =>
     Date.UTC(today.getFullYear() - years, today.getMonth(), today.getDate());
   if (born.getTime() > edge(MIN_AGE_YEARS)) return "tooYoung";
-  if (born.getTime() < edge(MAX_AGE_YEARS)) return "tooOld";
+  // The maximum is inclusive: someone aged 60 is accepted until the 61st birthday.
+  if (born.getTime() <= edge(MAX_AGE_YEARS + 1)) return "tooOld";
   return null;
 }
