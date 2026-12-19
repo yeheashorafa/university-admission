@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -24,9 +23,7 @@ import { formatEnglishFullName } from "@/features/application/utils/english-name
 import { useAuthStore } from "@/stores/auth.store";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
-import { getDashboardRouteByRole } from "@/constants/role-navigation";
 import {
-  isUserVerified,
   lookupSecondaryRecord,
   type IdentifierType,
   type RegisterPayload,
@@ -55,15 +52,17 @@ type RegisterFormProps = {
     /** The identifier was checked and has no imported record: the student types the name. */
     noRecord?: boolean;
     lookupError?: string | null;
+    /** The request was sent: the one page every registration ends on. */
+    received?: boolean;
   };
 };
 
 export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   const t = useTranslations("auth");
   const locale = useLocale();
-  const router = useRouter();
 
   const register = useAuthStore((state) => state.register);
+  const [received, setReceived] = useState(initialState?.received ?? false);
 
   // First question: does the student hold a Palestinian ID? It decides the identifier asked for.
   const [hasPalestinianId, setHasPalestinianId] = useState<boolean | null>(
@@ -228,17 +227,8 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     };
 
     try {
-      const user = await register(payload);
-
-      toast.success(t("accountCreatedSuccessfully"));
-
-      if (isUserVerified(user) === false) {
-        router.replace(withLocale(locale, routes.verifyOtp));
-        return;
-      }
-
-      const targetRoute = getDashboardRouteByRole(user.role);
-      router.replace(withLocale(locale, targetRoute));
+      await register(payload);
+      setReceived(true);
     } catch (error) {
       const apiError = extractApiError(error);
       const backendErrors = apiError.errors;
@@ -258,7 +248,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         if (backendErrors.name_en?.[0]) {
           mappedFieldErrors.nameEn = backendErrors.name_en[0];
         }
-        // Only format problems arrive here; a linked identifier is answered with the reason code below.
+        // Only format problems arrive here.
         if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
           mappedFieldErrors.identifier = backendErrors.national_id?.[0] ?? backendErrors.passport_number?.[0];
         }
@@ -269,17 +259,6 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
           mappedFieldErrors.passwordConfirmation =
             backendErrors.password_confirmation[0];
         }
-      }
-
-      if (apiError.reasonCode === "secondary_record_not_found") {
-        // Refused identifier: back to the verification step with the same neutral message.
-        setVerifiedName(null);
-        setVerifiedNameEn(null);
-        setNoRecord(false);
-        setLookupError(t("recordNotFound"));
-        setFieldErrors({});
-        setFormError(null);
-        return;
       }
 
       setFieldErrors(mappedFieldErrors);
@@ -294,6 +273,20 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (received) {
+    return (
+      <section data-testid="registration-received" role="status" className="w-full space-y-5 rounded-3xl border border-border bg-card p-6 text-center shadow-[0px_10px_35px_rgba(0,77,64,0.08)] md:p-8">
+        <h1 className="text-2xl font-bold text-primary">{t("registrationReceived")}</h1>
+        <Link
+          href={withLocale(locale, routes.login)}
+          className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-bold text-primary-foreground hover:bg-primary/95"
+        >
+          {t("backToLogin")}
+        </Link>
+      </section>
+    );
   }
 
   return (

@@ -790,6 +790,7 @@
     "adminPanel": "Admin Panel"
   },
   "auth": {
+    "registrationReceived": "Your request has been received. Check your email.",
     "nameLettersOnly": "A name may contain letters and spaces only, no digits or symbols.",
     "loginVisualTitle": "Manage your admission journey in one place",
     "loginVisualDescription": "Access your application, documents, notifications, and admission status from a single secure portal.",

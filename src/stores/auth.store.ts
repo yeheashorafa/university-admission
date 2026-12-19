@@ -34,7 +34,7 @@ export type AuthState = {
   clearAuth: () => void;
 
   login: (payload: LoginPayload) => Promise<AuthUser>;
-  register: (payload: RegisterPayload) => Promise<AuthUser>;
+  register: (payload: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
   fetchCurrentUser: () => Promise<AuthUser | null>;
   refreshSession: () => Promise<string | null>;
@@ -108,33 +108,9 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
+      // Registering signs nobody in: the student signs in afterwards.
       register: async (payload) => {
-        set({ status: "loading" });
-
-        try {
-          const authResponse = await registerService(payload);
-
-          setAccessToken(authResponse.token);
-          setStoredUser(authResponse.user);
-
-          set({
-            user: authResponse.user,
-            token: authResponse.token,
-            status: "authenticated",
-          });
-
-          return authResponse.user;
-        } catch (error) {
-          clearAuthStorage();
-
-          set({
-            user: null,
-            token: null,
-            status: "guest",
-          });
-
-          throw error;
-        }
+        await registerService(payload);
       },
 
       logout: async () => {

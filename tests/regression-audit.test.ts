@@ -28,6 +28,7 @@ import {
 } from "../src/features/application/utils/document-rules";
 import { documentStatus } from "../src/features/application/utils/enum-labels";
 import { pledgedDocumentTypeIds } from "../src/features/status/utils/pledged-documents";
+import { register as registerService } from "../src/services/auth.service";
 import { getStudentAiConsent, grantStudentAiConsent, withdrawStudentAiConsent, type StudentAiConsent } from "../src/services/ai-consent.service";
 
 import {
@@ -5866,6 +5867,26 @@ test("decision 8: an optional document has no pledge box, and with nothing requi
 
   const review = readFileSync("src/features/application/components/steps/review-step.tsx", "utf8");
   assert.match(review, /steps\.documents\.notAttached/);
+});
+
+test("registration shows one received page with the same sentence for everyone, and signs nobody in", async () => {
+  for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
+    const html = renderRegister(locale, { received: true });
+    assert.ok(html.includes((messages.auth as Record<string, string>).registrationReceived), locale);
+    assert.doesNotMatch(html, /<form/);
+    assert.match(html, /href="\/(ar|en)\/login"/);
+  }
+  assert.equal((arMessages.auth as Record<string, string>).registrationReceived, "تم استلام طلبك، تحقق من بريدك الإلكتروني");
+  const original = apiClient.post;
+  apiClient.post = (async () => ({ data: { success: true, data: null } })) as typeof apiClient.post;
+  try {
+    assert.equal(await registerService({ email: "a@b.test" } as never), undefined);
+  } finally {
+    apiClient.post = original;
+  }
+  const store = readFileSync("src/stores/auth.store.ts", "utf8");
+  const register = store.slice(store.indexOf("register: async"), store.indexOf("logout: async"));
+  assert.doesNotMatch(register, /setAccessToken|setStoredUser|authenticated/);
 });
 
 test("a pledged document can be uploaded from the status page after submission only", () => {

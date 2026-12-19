@@ -190,13 +190,12 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   return { user, token };
 }
 
-export async function register(payload: RegisterPayload): Promise<AuthResponse> {
-  const response = await apiClient.post(ENDPOINTS.auth.register, payload);
-  const dataPayload = response.data?.data ?? response.data;
-  const token = dataPayload?.access_token || dataPayload?.token || "";
-  const rawUser = dataPayload?.user ?? dataPayload;
-  const user = normalizeAuthUser(rawUser, dataPayload);
-  return { user, token };
+/**
+ * The backend answers every registration the same way and returns no token, so that the
+ * response never tells whether the identifier already has an account.
+ */
+export async function register(payload: RegisterPayload): Promise<void> {
+  await apiClient.post(ENDPOINTS.auth.register, payload);
 }
 
 export async function getCurrentUser(): Promise<AuthUser> {
