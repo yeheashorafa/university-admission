@@ -257,6 +257,11 @@ export async function resendVerificationEmail(): Promise<void> {
   await apiClient.post(ENDPOINTS.auth.emailVerificationNotification);
 }
 
+/** Creates the account of a waiting registration. The token is single use. */
+export async function confirmRegistration(token: string): Promise<void> {
+  await apiClient.post(ENDPOINTS.auth.registerConfirm, { token });
+}
+
 export async function verifyEmailLink(
   id: string | number,
   hash: string

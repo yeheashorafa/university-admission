@@ -9,6 +9,18 @@
 type Locale = "ar" | "en";
 
 const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
+  confirmation_link_invalid: {
+    ar: "رابط التأكيد غير صالح أو استُخدم من قبل.",
+    en: "This confirmation link is not valid or was already used.",
+  },
+  confirmation_link_expired: {
+    ar: "انتهت صلاحية رابط التأكيد. سجّل من جديد.",
+    en: "This confirmation link has expired. Register again.",
+  },
+  registration_details_taken: {
+    ar: "تعذّر إنشاء الحساب بهذه البيانات. سجّل من جديد.",
+    en: "The account could not be created with these details. Register again.",
+  },
   secondary_record_lookup_blocked: {
     ar: "عدد محاولات التحقق كبير. يرجى المحاولة لاحقاً.",
     en: "Too many verification attempts. Please try again later.",

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import ar from "../src/messages/ar.json";
@@ -52,6 +53,16 @@ export async function api<T = Record<string, unknown>>(
   return (text ? JSON.parse(text).data : null) as T;
 }
 
+/** The path of the confirmation link emailed to the address: the queued email is sent to the log, then read. */
+export function confirmationPath(email: string): string {
+  execFileSync("php", ["artisan", "queue:work", "database", "--stop-when-empty"], { cwd: BACKEND_DIR, env: { ...process.env, ...BACKEND_ENV } });
+  const log = readFileSync(path.join(BACKEND_DIR, "storage/logs/laravel.log"), "utf8");
+  const mail = log.slice(log.lastIndexOf(`To: ${email}`)).replace(/=\r?\n/g, "").replace(/=3D/g, "=");
+  const token = /\/verify-email\?token=([A-Za-z0-9]{64})/.exec(mail);
+  expect(token, `no confirmation email for ${email}`).not.toBeNull();
+  return `/ar/verify-email?token=${token![1]}`;
+}
+
 /** A new account with no imported record. */
 export async function registerStudent(request: APIRequestContext): Promise<Student> {
   sequence += 1;
@@ -71,7 +82,9 @@ export async function registerStudent(request: APIRequestContext): Promise<Stude
       name_en: "Reem Khaled Sami Haddad",
     },
   });
-  // Registering returns no token; the new student signs in.
+  // The account exists once the emailed link is opened; then the new student signs in.
+  const token = confirmationPath(email).split("token=")[1];
+  await api(request, "post", "/auth/register/confirm", null, { data: { token } });
   const data = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: { email, password: STUDENT_PASSWORD } });
   return { email, token: data.access_token, nationalId };
 }
@@ -210,7 +223,6 @@ export async function submittedApplication(request: APIRequestContext, student: 
   const eligibility = await api<{ eligible_program_ids: number[] }>(request, "get", `/student/eligibility?admission_cycle_id=${cycle}`, student.token);
   await api(request, "put", `/student/applications/${application.id}/preferences`, student.token, { data: { program_ids: eligibility.eligible_program_ids.slice(0, 1) } });
   const certificate = fromDatabase<number>("App\\Models\\DocumentType::where('name', 'high_school_certificate')->value('id')");
-  const { readFileSync } = await import("node:fs");
   const document = await api<{ id: number }>(request, "post", "/student/documents", student.token, {
     multipart: { document_type_id: String(certificate), file: { name: "certificate.pdf", mimeType: "application/pdf", buffer: readFileSync(fixture("certificate.pdf")) } },
   });

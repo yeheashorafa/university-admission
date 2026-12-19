@@ -1,5 +1,5 @@
 import {
-  advanceTo, ar, confirmAndSubmit, expect, fillSecondaryStage, fixture, fromDatabase, login, registerStudent,
+  advanceTo, ar, confirmAndSubmit, confirmationPath, expect, fillSecondaryStage, fixture, fromDatabase, login, registerStudent,
   submittedApplication, test,
 } from "./helpers";
 
@@ -7,9 +7,11 @@ test("decision 2 registering a used identity ends on the same page as a new one"
   const taken = await registerStudent(request);
   const fresh = `8${String(Date.now()).slice(-8)}`;
   const texts: string[] = [];
+  const emails: string[] = [];
 
   for (const [index, identifier] of [fresh, taken.nationalId].entries()) {
     const email = `page${Date.now()}${index}@e2e.test`;
+    emails.push(email);
     await page.goto("/ar/register");
     await page.waitForLoadState("networkidle");
     await page.locator('input[name="has_palestinian_id"]').first().check();
@@ -30,6 +32,14 @@ test("decision 2 registering a used identity ends on the same page as a new one"
   }
 
   expect(texts[1]).toBe(texts[0]);
+
+  // The account of the new identity appears only when the emailed link is opened.
+  const accounts = () => fromDatabase<number>(`App\\Models\\User::where('email', '${emails[0]}')->count()`);
+  expect(accounts()).toBe(0);
+  await page.goto(confirmationPath(emails[0]));
+  await expect(page.getByRole("heading", { name: ar.auth.emailVerified })).toBeVisible();
+  expect(accounts()).toBe(1);
+  await login(page, emails[0], "password123");
 });
 
 test("decision 1 an application is submitted on pledges and the files are uploaded afterwards", async ({ page, request }) => {

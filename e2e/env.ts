@@ -18,6 +18,7 @@ export const BACKEND_ENV: Record<string, string> = {
   DB_DATABASE: E2E_DATABASE,
   DB_URL: "",
   MAIL_MAILER: "log",
+  FRONTEND_URL: APP_URL,
   SENTRY_LARAVEL_DSN: "",
   CACHE_STORE: "array",
   SESSION_DRIVER: "array",

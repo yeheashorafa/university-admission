@@ -5111,7 +5111,7 @@ test("the Arabic degree description has no typo", () => {
 // ---- Registration: verify the identifier against the imported record first ----
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";
-import { lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
+import { confirmRegistration, lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
 
 function renderRegister(locale: string, initialState?: Parameters<typeof RegisterForm>[0]["initialState"]) {
   return renderWithProviders(React.createElement(RegisterForm, { initialState }), { locale });
@@ -5901,4 +5901,37 @@ test("a pledge cannot be toggled while a file is uploading, or the upload would 
   const step = readFileSync("src/features/application/components/steps/documents-step.tsx", "utf8");
   assert.match(step, /onClick=\{handlePledgeAll\}[\s\S]{0,200}disabled=\{loadingDocId !== null\}/);
   assert.match(step, /checked=\{isPledged\}\s*disabled=\{loadingDocId !== null\}/);
+});
+
+// ---- Registration: the account is created by the emailed link ----
+
+test("confirming a registration posts the emailed token", async () => {
+  const original = apiClient.post;
+  const calls: Array<{ url: string; body: unknown }> = [];
+  apiClient.post = (async (url: string, body: unknown) => {
+    calls.push({ url, body });
+    return { data: { data: null } };
+  }) as typeof apiClient.post;
+  try {
+    await confirmRegistration("abc123");
+    assert.deepEqual(calls, [{ url: "/auth/register/confirm", body: { token: "abc123" } }]);
+  } finally {
+    apiClient.post = original;
+  }
+});
+
+test("the verify-email page opens a registration link once and keeps the old account links", () => {
+  const page = readFileSync("src/features/auth/verify-email/components/verify-email-content.tsx", "utf8");
+  assert.match(page, /searchParams\.get\("token"\)/);
+  assert.match(page, /confirmRegistration\(token\)/);
+  // The link is single use: the request is kept so a repeated effect run does not send it again.
+  assert.match(page, /useRef/);
+  assert.match(page, /verifyEmailLink\(id!, hash\)/);
+});
+
+test("a dead or expired confirmation link is explained in both languages", () => {
+  for (const code of ["confirmation_link_invalid", "confirmation_link_expired", "registration_details_taken"]) {
+    const source = readFileSync("src/lib/api/reason-code-messages.ts", "utf8");
+    assert.match(source, new RegExp(`${code}: \\{\\s*ar: ".+",\\s*en: ".+",`));
+  }
 });
