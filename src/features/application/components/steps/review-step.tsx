@@ -30,11 +30,9 @@ type ReviewStepProps = {
   branchName?: string;
   /** Whether the average is official, employee-confirmed or still unchecked. */
   recordOrigin?: SecondaryRecordOrigin;
-  /** The secondary school certificate is required while the typed data is unconfirmed. */
-  certificateMandatory?: boolean;
 };
 
-export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported", certificateMandatory = false }: ReviewStepProps) {
+export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported" }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
   const commonT = useTranslations("common");
@@ -515,7 +513,7 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
                 const doc = state.documents.documents.find(
                   (candidate) => String(candidate.documentTypeId) === String(type.id),
                 );
-                const status = documentStatus(doc, isRequiredDocument(type, certificateMandatory));
+                const status = documentStatus(doc, isRequiredDocument(type, Boolean(state.tawjihi.nationalId)));
                 return (
                   <div
                     key={type.id}

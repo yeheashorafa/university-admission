@@ -488,7 +488,7 @@
         "replaceFile": "Replace File",
         "uploadDocument": "Upload Document",
         "pledgeTitle": "Pledge of Commitment to Upload Required Documents",
-        "pledgeDescription": "If you don't have a required document yet, check 'Upload Later' to continue filling in the application. It must be uploaded before you submit; the application is not accepted without it.",
+        "pledgeDescription": "If you don't have a required document yet, check 'Upload Later', submit your application, then upload it from the application status page. Your application is not forwarded to the department head until it is uploaded and verified.",
         "notAttached": "Not attached"
       },
       "finalConfirmation": {
@@ -1987,6 +1987,14 @@
     "home": "Back to Home"
   },
   "studentStatusWorkflow": {
+    "pledgedDocuments": {
+      "title": "Documents you pledged to upload",
+      "hint": "Upload them here. Your application is not forwarded to the department head until they are uploaded and verified.",
+      "upload": "Upload document",
+      "uploaded": "Document uploaded",
+      "failed": "The document could not be uploaded",
+      "document": "Document"
+    },
     "notFoundTitle": "Application not found",
     "notFoundDescription": "This application does not exist or does not belong to your account.",
     "badge": "Admission Application Tracking",

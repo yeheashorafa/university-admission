@@ -1,5 +1,7 @@
 "use client";
 
+import { PledgedDocumentsCard } from "./components/pledged-documents-card";
+import { pledgedDocumentTypeIds } from "./utils/pledged-documents";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -119,6 +121,14 @@ export function StatusPage({ applicationId }: StatusPageProps) {
             <StudentStatusHeader application={formattedApp} locale={locale} />
             <StudentStatusSummary application={formattedApp} />
             <StudentWorkflowProgress application={formattedApp} />
+
+            {liveApp && (
+              <PledgedDocumentsCard
+                applicationId={liveApp.id}
+                documentTypeIds={pledgedDocumentTypeIds(liveApp)}
+                onUploaded={refetch}
+              />
+            )}
 
             <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
               <StudentWorkflowTimeline

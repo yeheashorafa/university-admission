@@ -174,6 +174,7 @@ export async function submitStudentApplication(
 }
 
 export type ApplicationDocumentChecklistItem = {
+  isPledged?: boolean;
   id: string | number;
   documentTypeId: string | number;
   documentTypeName: string;
@@ -197,6 +198,7 @@ export function mapDocumentChecklistItem(item: Record<string, unknown>): Applica
     isRequired: Boolean(item.is_required ?? item.isRequired ?? true),
     isUploaded: isSatisfied,
     satisfied: isSatisfied,
+    isPledged: Boolean(item.pledged),
     documentId: (item.document_id ?? item.documentId) as string | number | undefined,
   };
 }

@@ -69,7 +69,7 @@ import type { ApplicationWizardState } from "../types/application-form.types";
 import { DEFAULT_QUALIFICATION_DATA } from "../constants/qualification.constants";
 import { isActiveApplicationError, isPreferencesEligibilityError } from "../utils/preferences-errors";
 import { isApplicationSubmitted } from "../utils/submission-outcome";
-import { isRequiredDocument, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
+import { canPledgeDocument, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
 import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
@@ -284,6 +284,10 @@ export function ApplicationWizard() {
   }
 
   const catalogTypes = Array.isArray(documentTypes) ? documentTypes : [];
+  const documentRules = {
+    hasNationalId: Boolean(state.tawjihi.nationalId),
+    certificateUnconfirmed: secondaryRecordUnconfirmed,
+  };
   const effectiveDocuments = withPhotoUpload(state.documents.documents, catalogTypes, state.photo.photoUrl);
   const photoDocumentId = findPhotoDocumentId(existingApplication, documentTypes);
   const restoredPhotoUrl = useRef<string | null>(null);
@@ -729,7 +733,7 @@ export function ApplicationWizard() {
 
     // Step 9: Documents
     if (step === 9) {
-      if (missingRequiredDocuments(catalogTypes, effectiveDocuments, secondaryRecordUnconfirmed).length > 0) {
+      if (missingRequiredDocuments(catalogTypes, effectiveDocuments, documentRules).length > 0) {
         toast.error(t("wizard.documentsRequired"));
         return false;
       }
@@ -798,10 +802,10 @@ export function ApplicationWizard() {
       admissionCycleId: activeCycleId ?? existingApplication?.admissionCycleId,
       applicationTypeId: activeAppTypeId,
       preferences: effectivePreferences,
-      // Only a required document can be pledged; an old pledge on an optional one is dropped.
+      // Only a pledge the backend accepts is saved; one on an optional document is dropped.
       pledges: effectiveDocuments
         .filter((document) => document.pledge && !document.uploaded && catalogTypes.some(
-          (type) => String(type.id) === String(document.documentTypeId) && isRequiredDocument(type, secondaryRecordUnconfirmed),
+          (type) => String(type.id) === String(document.documentTypeId) && canPledgeDocument(type, documentRules),
         ))
         .map((document) => document.documentTypeId),
       onDraftCreated: (draft) => {
@@ -907,7 +911,10 @@ export function ApplicationWizard() {
         }
 
         const unsatisfiedRequired = checklist.filter((item) => {
-          return item.isRequired && !item.satisfied;
+          // A saved pledge stands in for the file, except where the backend refuses one.
+          const pledgeCounts = item.isPledged &&
+            !(secondaryRecordUnconfirmed && item.documentTypeName === SECONDARY_CERTIFICATE_TYPE_NAME);
+          return item.isRequired && !item.satisfied && !pledgeCounts;
         });
 
         if (unsatisfiedRequired.length > 0) {
@@ -1274,6 +1281,7 @@ export function ApplicationWizard() {
         {currentStep === 9 && (
           <DocumentsStep
             documents={effectiveDocuments}
+            hasNationalId={documentRules.hasNationalId}
             onChange={(docs) => updateSection("documents", { documents: docs })}
             applicationId={targetId}
             certificateMandatory={secondaryRecordUnconfirmed}
@@ -1282,7 +1290,6 @@ export function ApplicationWizard() {
         {currentStep === 10 && (
           <ReviewStep
             state={{ ...state, documents: { documents: effectiveDocuments } }}
-            certificateMandatory={secondaryRecordUnconfirmed}
             branchName={
               (locale === "ar" ? secondarySchoolRecord?.branch?.name_ar : secondarySchoolRecord?.branch?.name_en) ||
               secondarySchoolRecord?.branch?.name ||

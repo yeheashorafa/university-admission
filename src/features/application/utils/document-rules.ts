@@ -7,12 +7,33 @@ export const SECONDARY_CERTIFICATE_TYPE_NAME = "high_school_certificate";
 type RequirableType = { name: string; is_required?: boolean };
 type TypedDocumentType = RequirableType & { id: string | number };
 
+/** The two faces of the national ID card (the backend's constants of the same names). */
+const NATIONAL_ID_TYPE_NAMES = ["national_id_front", "national_id_back"];
+
+export type DocumentRules = {
+  /** A passport holder has no national ID card to upload. */
+  hasNationalId: boolean;
+  /** The secondary school data was typed by the student: the certificate cannot be pledged. */
+  certificateUnconfirmed: boolean;
+};
+
 /**
- * Required in the catalog, or the certificate while the secondary school data is unconfirmed.
- * Only a required document asks for an upload or a pledge.
+ * Required in the catalog, the secondary school certificate, or the national ID card of a student
+ * who has one (the same rule as the backend). Only a required document asks for an upload or a pledge.
  */
-export function isRequiredDocument(type: RequirableType, certificateMandatory: boolean): boolean {
-  return Boolean(type.is_required) || (certificateMandatory && type.name === SECONDARY_CERTIFICATE_TYPE_NAME);
+export function isRequiredDocument(type: RequirableType, hasNationalId: boolean): boolean {
+  return (
+    Boolean(type.is_required) ||
+    type.name === SECONDARY_CERTIFICATE_TYPE_NAME ||
+    (hasNationalId && NATIONAL_ID_TYPE_NAMES.includes(type.name))
+  );
+}
+
+export function canPledgeDocument(type: RequirableType, rules: DocumentRules): boolean {
+  return (
+    isRequiredDocument(type, rules.hasNationalId) &&
+    !(rules.certificateUnconfirmed && type.name === SECONDARY_CERTIFICATE_TYPE_NAME)
+  );
 }
 
 /** The photo is uploaded on its own step; here it counts as an uploaded document. */
@@ -31,15 +52,15 @@ export function withPhotoUpload(
     : [...documents, uploaded];
 }
 
-/** Required types with neither a file nor a pledge. */
+/** Required types with neither a file nor an accepted pledge. */
 export function missingRequiredDocuments<T extends TypedDocumentType>(
   documentTypes: ReadonlyArray<T>,
   documents: ApplicationDocument[],
-  certificateMandatory: boolean,
+  rules: DocumentRules,
 ): T[] {
   return documentTypes.filter((type) => {
-    if (!isRequiredDocument(type, certificateMandatory)) return false;
+    if (!isRequiredDocument(type, rules.hasNationalId)) return false;
     const document = documents.find((candidate) => String(candidate.documentTypeId) === String(type.id));
-    return !document?.uploaded && !document?.pledge;
+    return !document?.uploaded && !(document?.pledge && canPledgeDocument(type, rules));
   });
 }

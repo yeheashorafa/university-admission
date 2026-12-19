@@ -10,7 +10,7 @@ import {
 } from "@/services/documents.service";
 import { toast } from "sonner";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
-import { isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
+import { canPledgeDocument, isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
 import { AiConsentCard } from "../ai-consent-card";
 import type { ApplicationDocument } from "../../types/application-form.types";
 
@@ -23,6 +23,8 @@ type DocumentsStepProps = {
    * certificate must then be uploaded, and a pledge to upload it later is not accepted.
    */
   certificateMandatory?: boolean;
+  /** A student with a national ID also owes the two faces of the ID card. */
+  hasNationalId?: boolean;
 };
 
 export { SECONDARY_CERTIFICATE_TYPE_NAME };
@@ -32,6 +34,7 @@ export function DocumentsStep({
   onChange,
   applicationId,
   certificateMandatory = false,
+  hasNationalId = true,
 }: DocumentsStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
@@ -50,9 +53,9 @@ export function DocumentsStep({
   const isMandatoryCertificate = (type: { name: string }) =>
     certificateMandatory && type.name === SECONDARY_CERTIFICATE_TYPE_NAME;
   const isRequired = (type: { name: string; is_required?: boolean }) =>
-    isRequiredDocument(type, certificateMandatory);
+    isRequiredDocument(type, hasNationalId);
   const canPledge = (type: { name: string; is_required?: boolean }) =>
-    isRequired(type) && !isMandatoryCertificate(type);
+    canPledgeDocument(type, { hasNationalId, certificateUnconfirmed: certificateMandatory });
   const showPledgeColumn = activeDocTypes.some(isRequired);
   const offersPledge = activeDocTypes.some(canPledge);
 

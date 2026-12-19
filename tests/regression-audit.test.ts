@@ -27,6 +27,7 @@ import {
   isRequiredDocument, missingRequiredDocuments, withPhotoUpload,
 } from "../src/features/application/utils/document-rules";
 import { documentStatus } from "../src/features/application/utils/enum-labels";
+import { pledgedDocumentTypeIds } from "../src/features/status/utils/pledged-documents";
 import { getStudentAiConsent, grantStudentAiConsent, withdrawStudentAiConsent, type StudentAiConsent } from "../src/services/ai-consent.service";
 
 import {
@@ -5599,8 +5600,8 @@ test("with unconfirmed data the secondary school certificate cannot be pledged f
 
   const normal = render(false);
   assert.ok(!normal.includes('data-testid="certificate-mandatory"'));
-  // Once confirmed it is an optional document: nothing to pledge for it.
-  assert.equal((normal.match(/type="checkbox"/g) ?? []).length, 1);
+  // Once confirmed it is required like any other, and can be pledged.
+  assert.equal((normal.match(/type="checkbox"/g) ?? []).length, 2);
 });
 
 test("the employee review card shows the actions only for the assigned employee of an application under review", () => {
@@ -5820,7 +5821,10 @@ test("decision 8: only required documents ask for an upload or a pledge", () => 
   ];
   assert.equal(isRequiredDocument(types[1], false), true);
   assert.equal(isRequiredDocument(types[2], true), false);
-  assert.equal(isRequiredDocument({ name: "high_school_certificate" }, true), true);
+  // The certificate always; the ID card only for a student who has a national ID.
+  assert.equal(isRequiredDocument({ name: "high_school_certificate" }, false), true);
+  assert.equal(isRequiredDocument({ name: "national_id_front" }, true), true);
+  assert.equal(isRequiredDocument({ name: "national_id_back" }, false), false);
 
   // An uploaded file is "uploaded" even if it was pledged before; an optional one without a file is just not attached.
   assert.equal(documentStatus({ uploaded: true, pledge: true }, true), "uploaded");
@@ -5835,8 +5839,14 @@ test("decision 8: only required documents ask for an upload or a pledge", () => 
   assert.deepEqual(withPhotoUpload([], types, null), []);
 
   // Required types that were never touched still hold the step.
-  assert.equal(missingRequiredDocuments(types, [], false).length, 1);
-  assert.equal(missingRequiredDocuments(types, [{ documentTypeId: "8", uploaded: false, pledge: true }], false).length, 0);
+  const rules = { hasNationalId: true, certificateUnconfirmed: false };
+  assert.equal(missingRequiredDocuments(types, [], rules).length, 1);
+  assert.equal(missingRequiredDocuments(types, [{ documentTypeId: "8", uploaded: false, pledge: true }], rules).length, 0);
+  // A pledge does not count for the certificate while the typed record is unconfirmed.
+  const certificate = [{ id: 5, name: "high_school_certificate" }];
+  const pledged = [{ documentTypeId: "5", uploaded: false, pledge: true }];
+  assert.equal(missingRequiredDocuments(certificate, pledged, rules).length, 0);
+  assert.equal(missingRequiredDocuments(certificate, pledged, { ...rules, certificateUnconfirmed: true }).length, 1);
 });
 
 test("decision 8: an optional document has no pledge box, and with nothing required there is no pledge at all", () => {
@@ -5856,4 +5866,12 @@ test("decision 8: an optional document has no pledge box, and with nothing requi
 
   const review = readFileSync("src/features/application/components/steps/review-step.tsx", "utf8");
   assert.match(review, /steps\.documents\.notAttached/);
+});
+
+test("a pledged document can be uploaded from the status page after submission only", () => {
+  assert.deepEqual(pledgedDocumentTypeIds({ status: "submitted", documentPledges: ["2"] }), ["2"]);
+  assert.deepEqual(pledgedDocumentTypeIds({ status: "under_review", documentPledges: ["2", "3"] }), ["2", "3"]);
+  assert.deepEqual(pledgedDocumentTypeIds({ status: "draft", documentPledges: ["2"] }), []);
+  assert.deepEqual(pledgedDocumentTypeIds({ status: "accepted", documentPledges: ["2"] }), []);
+  assert.match(readFileSync("src/features/status/page.tsx", "utf8"), /<PledgedDocumentsCard/);
 });
