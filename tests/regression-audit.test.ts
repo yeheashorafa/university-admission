@@ -5896,3 +5896,9 @@ test("a pledged document can be uploaded from the status page after submission o
   assert.deepEqual(pledgedDocumentTypeIds({ status: "accepted", documentPledges: ["2"] }), []);
   assert.match(readFileSync("src/features/status/page.tsx", "utf8"), /<PledgedDocumentsCard/);
 });
+
+test("a pledge cannot be toggled while a file is uploading, or the upload would overwrite it", () => {
+  const step = readFileSync("src/features/application/components/steps/documents-step.tsx", "utf8");
+  assert.match(step, /onClick=\{handlePledgeAll\}[\s\S]{0,200}disabled=\{loadingDocId !== null\}/);
+  assert.match(step, /checked=\{isPledged\}\s*disabled=\{loadingDocId !== null\}/);
+});

@@ -166,6 +166,8 @@ export function DocumentsStep({
           <button
             type="button"
             onClick={handlePledgeAll}
+            // An upload in progress writes the list it started with: a pledge made meanwhile would be lost.
+            disabled={loadingDocId !== null}
             className="inline-flex h-10 items-center justify-center rounded-xl border border-primary px-4 text-xs font-bold text-primary hover:bg-primary/5 transition shrink-0"
           >
             {t("steps.documents.pledgeAll")}
@@ -282,6 +284,7 @@ export function DocumentsStep({
                               <input
                                 type="checkbox"
                                 checked={isPledged}
+                                disabled={loadingDocId !== null}
                                 onChange={() => handlePledgeToggle(dt.id)}
                                 className="size-4 rounded text-primary border-border focus:ring-primary"
                               />
