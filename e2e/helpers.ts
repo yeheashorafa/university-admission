@@ -4,6 +4,7 @@ import path from "node:path";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import ar from "../src/messages/ar.json";
 import { API_URL, BACKEND_DIR, BACKEND_ENV, STUDENT_PASSWORD } from "./env";
+import { confirmationToken } from "./confirmation-token";
 
 export { expect, ar };
 
@@ -57,10 +58,9 @@ export async function api<T = Record<string, unknown>>(
 export function confirmationPath(email: string): string {
   execFileSync("php", ["artisan", "queue:work", "database", "--stop-when-empty"], { cwd: BACKEND_DIR, env: { ...process.env, ...BACKEND_ENV } });
   const log = readFileSync(path.join(BACKEND_DIR, "storage/logs/laravel.log"), "utf8");
-  const mail = log.slice(log.lastIndexOf(`To: ${email}`)).replace(/=\r?\n/g, "").replace(/=3D/g, "=");
-  const token = /\/verify-email\?token=([A-Za-z0-9]{64})/.exec(mail);
+  const token = confirmationToken(log, email);
   expect(token, `no confirmation email for ${email}`).not.toBeNull();
-  return `/ar/verify-email?token=${token![1]}`;
+  return `/ar/verify-email?token=${token}`;
 }
 
 /** A new account with no imported record. */
