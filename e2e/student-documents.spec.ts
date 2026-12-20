@@ -1,0 +1,193 @@
+import type { Page } from "@playwright/test";
+import { API_URL } from "./env";
+import {
+  advanceTo, ar, expect, fillSecondaryStage, fixture, goNext, login, nextButton, registerStudent, saveRecord, stepHeading, test,
+} from "./helpers";
+import {
+  applicationOf, attachedTo, createDraft, documentsOf, LIMITED_API, pdf, png, rawUpload, registerImportedStudent, registerPassportStudent,
+  startPersistentCacheBackend, toast, typeId,
+} from "./student-helpers";
+
+const step = ar.application.steps.documents;
+const row = (page: Page, name: string) => page.locator("tbody tr", { hasText: name });
+const ID_FRONT = "الهوية الشخصية (الوجه الأمامي)";
+const ID_BACK = "الهوية الشخصية (الوجه الخلفي)";
+const CERTIFICATE = "شهادة الثانوية العامة";
+const PASSPORT = "جواز السفر";
+
+async function toDocumentsStep(page: Page, email: string) {
+  await login(page, email);
+  await page.goto("/ar/application");
+  await fillSecondaryStage(page, "91");
+  await advanceTo(page, "المستندات");
+}
+
+async function upload(page: Page, name: string, file: string | { name: string; mimeType: string; buffer: Buffer }) {
+  await row(page, name).locator('input[type="file"]').setInputFiles(typeof file === "string" ? fixture(file) : file);
+  await expect(row(page, name)).toContainText(step.uploaded);
+}
+
+test("item 09 both faces of the ID card, the certificate and the photo are uploaded and attached", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await toDocumentsStep(page, student.email);
+  await expect(row(page, PASSPORT)).toHaveCount(0);
+  await upload(page, ID_FRONT, "photo.png");
+  await upload(page, ID_BACK, "certificate.pdf");
+  await upload(page, CERTIFICATE, "certificate.pdf");
+  const id = applicationOf(student.email)!.id;
+  expect(attachedTo(id).map((d) => d.type).sort()).toEqual(["high_school_certificate", "national_id_back", "national_id_front", "personal_photo"]);
+  await goNext(page);
+});
+
+test("item 09 a student without an ID uploads the passport instead", async ({ page, request }) => {
+  const student = await registerPassportStudent(request);
+  await toDocumentsStep(page, student.email);
+  await expect(row(page, ID_FRONT)).toHaveCount(0);
+  await expect(row(page, ID_BACK)).toHaveCount(0);
+  await expect(row(page, PASSPORT)).toContainText(ar.documents.required);
+  await upload(page, PASSPORT, "photo.png");
+  await upload(page, CERTIFICATE, "certificate.pdf");
+  expect(attachedTo(applicationOf(student.email)!.id).map((d) => d.type)).toContain("passport");
+  await goNext(page);
+});
+
+const BAD_FILES = [
+  { label: "exe", file: { name: "virus.exe", mimeType: "application/x-msdownload", buffer: Buffer.from("MZ\x90\x00 program") } },
+  { label: "txt", file: { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("plain text") } },
+  { label: "text renamed to pdf", file: { name: "fake.pdf", mimeType: "application/pdf", buffer: Buffer.from("plain text") } },
+  { label: "empty", file: { name: "empty.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(0) } },
+];
+
+test("item 10 the server refuses wrong types, empty files and files over 50 MB", async ({ request }) => {
+  const student = await registerStudent(request);
+  for (const { label, file } of BAD_FILES) {
+    const response = await rawUpload(request, student.token, typeId("other"), file);
+    expect(response.status(), label).toBe(422);
+  }
+  const huge = await rawUpload(request, student.token, typeId("other"), { name: "huge.png", mimeType: "image/png", buffer: Buffer.concat([png(), Buffer.alloc(51 * 1024 * 1024)]) });
+  expect(huge.status()).toBe(422);
+  expect(documentsOf(student.email)).toEqual([]);
+});
+
+for (const { label, file } of BAD_FILES) {
+  test(`item 10 the wizard refuses a ${label} file with a message`, async ({ page, request }) => {
+    const student = await registerStudent(request);
+    await saveRecord(request, student);
+    await toDocumentsStep(page, student.email);
+    await page.waitForLoadState("networkidle");
+    await row(page, ID_FRONT).locator('input[type="file"]').setInputFiles(file);
+    await expect(toast(page, step.uploadError)).toBeVisible();
+    await expect(row(page, ID_FRONT)).not.toContainText(step.uploaded);
+    expect(documentsOf(student.email).map((d) => d.type)).not.toContain("national_id_front");
+  });
+}
+
+test("item 11 an uploaded file shows as uploaded, can be replaced, and survives a reload", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await saveRecord(request, student);
+  await toDocumentsStep(page, student.email);
+  await upload(page, ID_FRONT, { name: "first.png", mimeType: "image/png", buffer: png() });
+  const id = applicationOf(student.email)!.id;
+  const first = attachedTo(id).find((d) => d.type === "national_id_front")!.id;
+
+  await expect(row(page, ID_FRONT).getByRole("button", { name: step.replaceFile })).toBeVisible();
+  await row(page, ID_FRONT).locator('input[type="file"]').setInputFiles({ name: "second.pdf", mimeType: "application/pdf", buffer: pdf() });
+  await expect(row(page, ID_FRONT)).toContainText("second.pdf");
+  const attached = attachedTo(id).filter((d) => d.type === "national_id_front");
+  expect(attached).toHaveLength(1);
+  expect(attached[0].id).not.toBe(first);
+
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("secondary-stage").locator('button[type="submit"]').click();
+  await advanceTo(page, "المستندات");
+  await expect(row(page, ID_FRONT)).toContainText(step.uploaded);
+});
+
+for (const section of ["main list", "additional documents"] as const) {
+  test(`item 11 a document is listed with its state and can be deleted from the ${section}`, async ({ page, request }) => {
+    const student = await registerStudent(request);
+    await rawUpload(request, student.token, typeId("medical_report"), { name: "report.pdf", mimeType: "application/pdf", buffer: pdf() });
+    await login(page, student.email);
+    await page.goto("/ar/documents");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText("قيد المراجعة").first()).toBeVisible();
+    const buttons = page.locator(`button[title="${ar.documents.page.button2}"]`);
+    await expect(buttons).toHaveCount(2);
+    await buttons.nth(section === "main list" ? 0 : 1).click();
+    if (section === "additional documents") await page.locator(".swal2-confirm").click();
+    await expect(buttons).toHaveCount(0);
+    expect(documentsOf(student.email)).toEqual([]);
+  });
+}
+
+test("item 12 typed data: the certificate cannot be pledged and must be uploaded, the ID card can be pledged", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await toDocumentsStep(page, student.email);
+  await expect(row(page, CERTIFICATE).locator('input[type="checkbox"]')).toHaveCount(0);
+  await expect(row(page, CERTIFICATE)).toContainText(step.certificateNoPledge);
+  await page.getByRole("button", { name: step.pledgeAll }).click();
+  await nextButton(page).click();
+  await expect(toast(page, step.certificateRequiredError)).toBeVisible();
+  await expect(stepHeading(page)).toContainText("المستندات");
+
+  // The server says the same.
+  const id = applicationOf(student.email)!.id;
+  const response = await request.put(`${API_URL}/api/v1/student/applications/${id}/document-pledges`, {
+    headers: { Accept: "application/json", Authorization: `Bearer ${student.token}` },
+    data: { document_type_ids: [typeId("high_school_certificate")] },
+  });
+  expect(response.status()).toBe(422);
+
+  await upload(page, CERTIFICATE, "certificate.pdf");
+  await goNext(page);
+});
+
+test("item 12 imported record: every required document, the certificate included, accepts a pledge", async ({ page, request }) => {
+  const student = await registerImportedStudent(request);
+  await login(page, student.email);
+  await page.goto("/ar/application");
+  await page.getByTestId("secondary-stage").locator("button").last().click();
+  await advanceTo(page, "المستندات");
+  for (const name of [CERTIFICATE, ID_FRONT, ID_BACK]) await expect(row(page, name).locator('input[type="checkbox"]')).toHaveCount(1);
+  await page.getByRole("button", { name: step.pledgeAll }).click();
+  await goNext(page);
+});
+
+test("item 13 optional documents ask for nothing and may still be uploaded", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await toDocumentsStep(page, student.email);
+  const optional = row(page, "تقرير طبي");
+  await expect(optional).toContainText(step.optional);
+  await expect(optional.locator('input[type="checkbox"]')).toHaveCount(0);
+  await upload(page, CERTIFICATE, "certificate.pdf");
+  await page.getByRole("button", { name: step.pledgeAll }).click();
+  await upload(page, "تقرير طبي", "certificate.pdf");
+  await goNext(page);
+  expect(attachedTo(applicationOf(student.email)!.id).map((d) => d.type)).toContain("medical_report");
+});
+
+test.describe("with the production rate limits", () => {
+  let stop: () => void;
+  test.beforeAll(async () => {
+    stop = await startPersistentCacheBackend();
+  });
+  test.afterAll(() => stop());
+
+  test("item 09 a student can upload all of the wizard documents within one minute", async ({ page, request }) => {
+    const student = await registerStudent(request);
+    await saveRecord(request, student);
+    await createDraft(request, student);
+    await page.route(`${API_URL}/api/v1/**`, (route) => route.continue({ url: route.request().url().replace(API_URL, LIMITED_API) }));
+    const limited: string[] = [];
+    page.on("response", (response) => {
+      if (response.status() === 429) limited.push(`${response.request().method()} ${new URL(response.url()).pathname}`);
+    });
+    await toDocumentsStep(page, student.email);
+    for (const name of [ID_FRONT, ID_BACK, CERTIFICATE, "تقرير طبي", "شهادة الميلاد", "إثبات دخل"]) {
+      await row(page, name).locator('input[type="file"]').setInputFiles(fixture("certificate.pdf"));
+      await expect(row(page, name), `${name}; refused: ${limited.join(", ")}`).toContainText(step.uploaded, { timeout: 8_000 });
+    }
+    expect(limited).toEqual([]);
+  });
+});

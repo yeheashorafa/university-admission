@@ -26,6 +26,8 @@ export const BACKEND_ENV: Record<string, string> = {
   TELESCOPE_ENABLED: "false",
   ACCOUNT_VERIFICATION_BYPASS: "true",
   CORS_ALLOWED_ORIGINS: APP_URL,
+  // The upload limits of the production image (docker/uploads.ini) instead of PHP's 2M default.
+  PHP_INI_SCAN_DIR: `:${BACKEND_DIR}/docker`,
 };
 
 export const STUDENT_PASSWORD = "e2e-Student-pass-1";
