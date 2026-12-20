@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import {
   advanceTo, api, ar, confirmAndSubmit, expect, fillSecondaryStage, fixture, fromDatabase, goNext, login, nextButton, registerStudent, saveRecord,
   stepHeading, submitButton, submittedApplication, test,
@@ -43,6 +44,49 @@ test("item 15 the server refuses an empty draft", async ({ request }) => {
   const response = await rawPost(request, `/student/applications/${id}/submit`, student.token);
   expect(response.status()).toBe(422);
   expect(applicationOf(student.email)!.status).toBe("draft");
+});
+
+const applicationNumber = (id: number) => fromDatabase<string>(`App\\Models\\Application::find(${id})->application_number`);
+
+/** The student with a submitted application is told so on the application page, instead of getting a form. */
+async function expectSubmittedNotice(page: Page, id: number) {
+  const notice = page.getByTestId("submitted-application-notice");
+  await expect(notice).toContainText(`لديك طلب مقدَّم برقم ${applicationNumber(id)}، لا يمكن تعديل بيانات الثانوية الآن.`);
+  await expect(notice.getByRole("link")).toHaveAttribute("href", `/ar/status/${id}`);
+  await expect(page.getByTestId("secondary-stage")).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
+}
+
+test("item 16 typed data and a submitted application: a notice and a link, no form and no error", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  const id = await submittedApplication(request, student);
+  const cycle = fromDatabase<number>("App\\Models\\AdmissionCycle::where('is_active', true)->value('id')");
+  const type = fromDatabase<number>("App\\Models\\ApplicationType::query()->value('id')");
+  const response = await rawPost(request, "/student/applications", student.token, { admission_cycle_id: cycle, application_type_id: type });
+  expect(response.status()).toBe(422);
+
+  await login(page, student.email);
+  for (const url of ["/ar/application", `/ar/application?id=${id}`]) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+    await expectSubmittedNotice(page, id);
+  }
+  await page.getByTestId("submitted-application-notice").getByRole("link").click();
+  await page.waitForURL(new RegExp(`/ar/status/${id}`));
+  expect(count(student.email)).toBe(1);
+});
+
+test("item 16 an imported record and a submitted application: the same notice", async ({ page, request }) => {
+  const student = await registerImportedStudent(request);
+  await login(page, student.email);
+  await page.goto("/ar/application");
+  await page.getByTestId("secondary-stage").locator("button").last().click();
+  await advanceTo(page, "الاعتماد النهائي");
+  await confirmAndSubmit(page);
+  const id = applicationOf(student.email)!.id;
+  await page.goto("/ar/application");
+  await page.waitForLoadState("networkidle");
+  await expectSubmittedNotice(page, id);
 });
 
 test("item 17 My Applications shows the status and tracking shows the return reason", async ({ page, request }) => {

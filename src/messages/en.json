@@ -170,6 +170,11 @@
     }
   },
   "application": {
+    "submittedNotice": {
+      "title": "Your application is submitted",
+      "message": "You have a submitted application, number {number}. The secondary school data cannot be changed now.",
+      "link": "Track the application"
+    },
     "applicationHeader": "Bachelor Admission",
     "applicationTitle": "Admission Application",
     "description": "Complete your personal, academic, and program selection information.",

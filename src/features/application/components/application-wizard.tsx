@@ -73,6 +73,7 @@ import { canPledgeDocument, documentTypesFor, missingRequiredDocuments, withPhot
 import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
+import { SubmittedApplicationNotice } from "./submitted-application-notice";
 import {
   findPhotoDocumentId,
   basicDataFromRecord,
@@ -97,6 +98,9 @@ import { DocumentsStep, SECONDARY_CERTIFICATE_TYPE_NAME } from "./steps/document
 import { SecondaryRecordStage } from "./secondary-record-stage";
 import { ReviewStep } from "./steps/review-step";
 import { FinalConfirmationStep } from "./steps/final-confirmation-step";
+
+/** The statuses the backend locks the secondary school data in (StudentSecondaryRecordService). */
+const SUBMITTED_STATUSES: string[] = ["submitted", "under_review", "forwarded_to_department_head", "accepted"];
 
 export function ApplicationWizard() {
   const messagesT = useTranslations();
@@ -166,7 +170,14 @@ export function ApplicationWizard() {
   const [secondaryStageDone, setSecondaryStageDone] = useState(false);
   const showSecondaryStage =
     !secondaryStageDone && !(applicationId && secondarySchoolRecord && !secondaryRecordUnconfirmed);
-  const { data: myApplications } = useStudentApplicationsQuery();
+  const { data: myApplications, isPending: isLoadingApplications } = useStudentApplicationsQuery();
+  // A submitted application leaves nothing to type here: a second one is refused in the same cycle,
+  // and the server refuses to change unconfirmed secondary school data in any cycle.
+  const submittedApplication = myApplications?.find(
+    (app) =>
+      SUBMITTED_STATUSES.includes(app.status) &&
+      (String(app.admissionCycleId) === String(activeCycleId) || secondaryRecordUnconfirmed),
+  );
   // Names of the chosen programs, kept from the moment they are picked so the
   // selected list never depends on the currently displayed faculty.
   const [preferenceNames, setPreferenceNames] = useState<Record<string, string>>({});
@@ -1124,7 +1135,13 @@ export function ApplicationWizard() {
         </p>
       )}
 
-      {showSecondaryStage ? (
+      {showSecondaryStage && (isLoadingApplications || isLoadingCycles) ? (
+        <div role="status" className="flex justify-center p-12">
+          <Loader2 className="size-8 animate-spin text-primary" />
+        </div>
+      ) : showSecondaryStage && submittedApplication ? (
+        <SubmittedApplicationNotice id={submittedApplication.id} number={submittedApplication.applicationNo} />
+      ) : showSecondaryStage ? (
         <SecondaryRecordStage
           recordStatus={recordStatus}
           record={secondarySchoolRecord}
