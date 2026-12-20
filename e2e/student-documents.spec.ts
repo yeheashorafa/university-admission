@@ -82,6 +82,50 @@ for (const { label, file } of BAD_FILES) {
   });
 }
 
+/** A valid PNG padded to the wanted size. */
+const sizedPng = (megabytes: number) => {
+  const buffer = Buffer.alloc(megabytes * 1024 * 1024);
+  png().copy(buffer);
+  return { name: `${megabytes}mb.png`, mimeType: "image/png", buffer };
+};
+
+async function uploadOptional(page: Page, file: { name: string; mimeType: string; buffer: Buffer }) {
+  const form = page.locator("form", { has: page.locator('input[type="file"]') });
+  await form.locator("select").selectOption({ value: String(typeId("other")) });
+  await form.locator('input[type="file"]').setInputFiles(file);
+  await form.locator('button[type="submit"]').click();
+}
+
+async function openDocuments(page: Page, email: string, locale = "ar") {
+  await login(page, email);
+  await page.goto(`/${locale}/documents`);
+  await page.waitForLoadState("networkidle");
+}
+
+test("item 10 a 14 MB file is accepted and a 16 MB file is refused", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await openDocuments(page, student.email);
+  await uploadOptional(page, sizedPng(14));
+  await expect(page.locator(".swal2-icon-success")).toBeVisible();
+  await page.locator(".swal2-confirm").click();
+  await uploadOptional(page, sizedPng(16));
+  await expect(page.locator(".swal2-icon-error")).toBeVisible();
+  expect(documentsOf(student.email)).toHaveLength(1);
+});
+
+test("item 10 the documents page and the photo step both say 15 MB", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await saveRecord(request, student);
+  await openDocuments(page, student.email);
+  await expect(page.getByText(ar.documents.supportedFormats).first()).toBeVisible();
+  expect(ar.documents.supportedFormats).toContain("15MB");
+  await page.goto("/ar/application");
+  await fillSecondaryStage(page, "91");
+  await advanceTo(page, "الصورة");
+  await expect(page.getByText(ar.application.steps.photo.guidelines.fileSize)).toBeVisible();
+  expect(ar.application.steps.photo.guidelines.fileSize).toContain("15");
+});
+
 test("item 11 an uploaded file shows as uploaded, can be replaced, and survives a reload", async ({ page, request }) => {
   const student = await registerStudent(request);
   await saveRecord(request, student);

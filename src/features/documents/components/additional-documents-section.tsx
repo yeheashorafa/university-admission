@@ -168,6 +168,7 @@ export function AdditionalDocumentsSection() {
             onChange={handleFileChange}
             className="w-full rounded-xl border border-border bg-background p-1.5 text-xs text-muted-foreground file:me-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-primary hover:file:bg-primary/20"
           />
+          <p className="mt-1 text-xs text-muted-foreground">{messagesT("documents.supportedFormats")}</p>
         </div>
 
         <div className="flex items-end lg:col-span-2">

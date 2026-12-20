@@ -146,6 +146,7 @@ export function DocumentsPage() {
                       onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
                       className="w-full text-xs text-muted-foreground file:mr-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
                     />
+                    <p className="mt-1 text-2xs text-muted-foreground">{messagesT("documents.supportedFormats")}</p>
                   </div>
                 </div>
 

@@ -460,7 +460,7 @@
           "clear": "The photo must be clear and recently taken.",
           "background": "A solid white background is preferred.",
           "face": "The face must be centered, fully visible, and facing the camera.",
-          "fileSize": "Maximum file size is 5MB in JPG or PNG format."
+          "fileSize": "Maximum file size is 15MB in JPG or PNG format."
         },
         "uploading": "Uploading...",
         "selectPhoto": "Select Personal Photo",
@@ -1910,7 +1910,7 @@
     "dragDropFile": "Drag and drop the file here",
     "clickToChoose": "Or click to choose a file from your device",
     "browseFiles": "Browse Files",
-    "supportedFormats": "Supported formats: JPG, PNG, PDF. Maximum size: 5MB.",
+    "supportedFormats": "Supported formats: JPG, PNG, PDF. Maximum size: 15MB.",
     "guidelinesTitle": "Guidelines for Clear Uploads",
     "guidelines": [
       "Make sure the lighting is good and avoid reflections on the document.",
