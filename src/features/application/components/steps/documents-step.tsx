@@ -65,6 +65,8 @@ export function DocumentsStep({
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
+    // The File is kept; the field is emptied so that choosing the same file again fires a change.
+    e.target.value = "";
     if (!file) return;
 
     setLoadingDocId(docTypeId);

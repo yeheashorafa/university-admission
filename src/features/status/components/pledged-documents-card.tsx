@@ -59,7 +59,12 @@ export function PledgedDocumentsCard({ applicationId, documentTypeIds, onUploade
               accept=".pdf,.jpg,.jpeg,.png"
               className="hidden"
               disabled={uploadingId !== null}
-              onChange={(event) => void upload(typeId, event.target.files?.[0])}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                // The File is kept; the field is emptied so that choosing the same file again fires a change.
+                event.target.value = "";
+                void upload(typeId, file);
+              }}
             />
             <button
               type="button"

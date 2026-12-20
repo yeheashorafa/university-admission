@@ -38,11 +38,12 @@ export function PhotoStep({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // The File is kept; the field is emptied so that choosing the same file again fires a change.
+    e.target.value = "";
     if (!file) return;
 
     if (!photoDocType) {
       toast.error(t("steps.photo.documentTypeUnavailable"));
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -71,7 +72,6 @@ export function PhotoStep({
 
   const handleClear = () => {
     onChange(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   return (
