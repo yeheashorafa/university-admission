@@ -219,6 +219,25 @@ test("item 11 both upload forms of the documents page are emptied after a succes
   }
 });
 
+test("the additional documents section offers and lists optional documents only", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  for (const type of ["national_id_front", "high_school_certificate", "medical_report"]) {
+    expect((await rawUpload(request, student.token, typeId(type), { name: `${type}.pdf`, mimeType: "application/pdf", buffer: pdf() })).status()).toBe(201);
+  }
+  await openDocuments(page, student.email);
+
+  const section = page.locator("section", { has: page.locator("form") }).last();
+  const options = await section.locator("select option").allInnerTexts();
+  for (const required of [ID_FRONT, ID_BACK, CERTIFICATE, PASSPORT]) expect(options).not.toContain(required);
+  expect(options).toContain("تقرير طبي");
+  await expect(section).toContainText("تقرير طبي");
+  await expect(section.locator("p.font-bold")).toHaveText(["تقرير طبي"]);
+
+  // The required ones are still listed, once, in the main list.
+  const buttons = page.locator(`button[title="${ar.documents.page.button2}"]`);
+  await expect(buttons).toHaveCount(4);
+});
+
 test("item 12 typed data: the certificate cannot be pledged and must be uploaded, the ID card can be pledged", async ({ page, request }) => {
   const student = await registerStudent(request);
   await toDocumentsStep(page, student.email);

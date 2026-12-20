@@ -17,6 +17,7 @@ import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-querie
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { isVerificationError } from "@/lib/api/api-error";
 import { uploadLimitKey } from "@/lib/upload-limits";
+import { isRequiredDocument } from "@/features/application/utils/document-rules";
 import { documentStatusClass, documentStatusKey, documentTypeLabel } from "../data/document-display";
 
 export function AdditionalDocumentsSection() {
@@ -32,6 +33,21 @@ export function AdditionalDocumentsSection() {
   const [selectedTypeId, setSelectedTypeId] = useState<string | number>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // Required documents, whichever identity document applies, belong to the main list above.
+  const isOptional = ({ name = "", is_required }: { name?: string; is_required?: boolean }) =>
+    !isRequiredDocument({ name, is_required }, true) && !isRequiredDocument({ name, is_required }, false);
+
+  const activeDocTypes = (
+    documentTypes || [
+      { id: 1, name: "Other Document", display_name_ar: "مستند إضافي آخر", display_name_en: "Other Document" },
+    ]
+  ).filter(isOptional);
+
+  const optionalDocs = (myDocs ?? []).filter((doc) => {
+    const type = documentTypes?.find((entry) => String(entry.id) === String(doc.document_type_id)) ?? doc.document_type;
+    return !type || isOptional(type);
+  });
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files[0]) {
@@ -51,7 +67,7 @@ export function AdditionalDocumentsSection() {
       return;
     }
 
-    const typeIdToUse = selectedTypeId || documentTypes?.[0]?.id || 1;
+    const typeIdToUse = selectedTypeId || activeDocTypes[0]?.id || 1;
 
     try {
       await uploadMutation.mutateAsync({
@@ -114,10 +130,6 @@ export function AdditionalDocumentsSection() {
       }
     }
   }
-
-  const activeDocTypes = documentTypes || [
-    { id: 1, name: "Other Document", display_name_ar: "مستند إضافي آخر", display_name_en: "Other Document" }
-  ];
 
   return (
     <section className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)] md:p-8">
@@ -190,16 +202,16 @@ export function AdditionalDocumentsSection() {
       {/* Uploaded Optional Documents Table / List */}
       <div className="mt-6 space-y-3">
         <h3 className="text-sm font-bold text-primary">
-          {messagesT("documents.additionalDocumentsSection.h31")} ({myDocs?.length || 0})
+          {messagesT("documents.additionalDocumentsSection.h31")} ({optionalDocs.length})
         </h3>
 
-        {(!myDocs || myDocs.length === 0) ? (
+        {optionalDocs.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border bg-muted/40 p-5 text-center text-xs text-muted-foreground">
             {messagesT("documents.additionalDocumentsSection.p2")}
           </p>
         ) : (
           <div className="divide-y divide-border rounded-xl border border-border bg-background">
-            {myDocs.map((doc) => (
+            {optionalDocs.map((doc) => (
               <div
                 key={doc.id}
                 className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
