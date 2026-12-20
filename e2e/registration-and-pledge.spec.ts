@@ -1,5 +1,5 @@
 import {
-  advanceTo, ar, confirmAndSubmit, confirmationPath, expect, fillSecondaryStage, fixture, fromDatabase, login, registerStudent,
+  advanceTo, api, ar, confirmAndSubmit, confirmationPath, expect, fillSecondaryStage, fixture, fromDatabase, login, registerStudent,
   submittedApplication, test,
 } from "./helpers";
 
@@ -21,8 +21,6 @@ test("decision 2 registering a used identity ends on the same page as a new one"
     await page.locator("#full-name-ar").fill("ريم خالد سامي حداد");
     await page.locator("#email").fill(email);
     await page.locator("#phone").fill(`056${String(Date.now()).slice(-7)}`);
-    await page.locator("#password").fill("password123");
-    await page.locator("#password-confirmation").fill("password123");
     await page.locator('button[type="submit"]').click();
 
     const received = page.getByTestId("registration-received");
@@ -37,6 +35,12 @@ test("decision 2 registering a used identity ends on the same page as a new one"
   const accounts = () => fromDatabase<number>(`App\\Models\\User::where('email', '${emails[0]}')->count()`);
   expect(accounts()).toBe(0);
   await page.goto(confirmationPath(emails[0]));
+  await page.waitForLoadState("networkidle");
+  // Opening the link creates nothing: the owner of the address chooses the password first.
+  expect(accounts()).toBe(0);
+  await page.locator("#confirm-password").fill("password123");
+  await page.locator("#confirm-password-confirmation").fill("password123");
+  await page.getByRole("button", { name: ar.auth.finishRegistration }).click();
   await expect(page.getByRole("heading", { name: ar.auth.emailVerified })).toBeVisible();
   expect(accounts()).toBe(1);
   await login(page, emails[0], "password123");
@@ -64,4 +68,23 @@ test("decision 1 a submitted application built on pledges is listed with what is
   await login(page, student.email);
   await page.goto(`/en/status/${id}`);
   await expect(page.getByTestId("pledged-documents").getByRole("listitem")).toHaveCount(2);
+});
+
+test("the cancel link of the email drops the waiting registration", async ({ page, request }) => {
+  const email = `cancel${Date.now()}@e2e.test`;
+  await api(request, "post", "/auth/register", null, {
+    data: {
+      has_palestinian_id: true, current_residence: "inside_gaza", national_id: `7${String(Date.now()).slice(-8)}`,
+      email, phone: `057${String(Date.now()).slice(-7)}`, name: "ريم خالد سامي حداد",
+    },
+  });
+  const link = confirmationPath(email);
+  const waiting = () => fromDatabase<number>(`App\\Models\\PendingRegistration::where('email', '${email}')->count()`);
+
+  await page.goto(`${link}&action=cancel`);
+  await page.waitForLoadState("networkidle");
+  expect(waiting()).toBe(1);
+  await page.getByRole("button", { name: ar.auth.notMyRequest }).click();
+  await expect(page.getByRole("heading", { name: ar.auth.requestCancelled })).toBeVisible();
+  expect(waiting()).toBe(0);
 });

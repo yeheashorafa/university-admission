@@ -76,15 +76,13 @@ export async function registerStudent(request: APIRequestContext): Promise<Stude
       national_id: nationalId,
       email,
       phone: `059${unique.slice(-7)}`,
-      password: STUDENT_PASSWORD,
-      password_confirmation: STUDENT_PASSWORD,
       name: "ريم خالد سامي حداد",
       name_en: "Reem Khaled Sami Haddad",
     },
   });
   // The account exists once the emailed link is opened; then the new student signs in.
   const token = confirmationPath(email).split("token=")[1];
-  await api(request, "post", "/auth/register/confirm", null, { data: { token } });
+  await api(request, "post", "/auth/register/confirm", null, { data: { token, password: STUDENT_PASSWORD, password_confirmation: STUDENT_PASSWORD } });
   const data = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: { email, password: STUDENT_PASSWORD } });
   return { email, token: data.access_token, nationalId };
 }

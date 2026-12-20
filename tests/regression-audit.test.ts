@@ -5111,7 +5111,8 @@ test("the Arabic degree description has no typo", () => {
 // ---- Registration: verify the identifier against the imported record first ----
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";
-import { confirmRegistration, lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
+import { RegistrationConfirmation } from "../src/features/auth/verify-email/components/registration-confirmation";
+import { cancelRegistration, confirmRegistration, lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
 
 function renderRegister(locale: string, initialState?: Parameters<typeof RegisterForm>[0]["initialState"]) {
   return renderWithProviders(React.createElement(RegisterForm, { initialState }), { locale });
@@ -5151,9 +5152,12 @@ test("after the check the name is read-only text from the record and the account
     assert.ok(html.includes(auth.verifiedNameSource));
     assert.doesNotMatch(html, /<input[^>]*value="آية ف\.\.\./);
     assert.match(html, /aria-readonly="true"[^>]*>آية ف\.\.\. إ\.\.\. ال\.\.\.</);
-    for (const shown of ['id="email"', 'id="phone"', 'id="password"', 'id="password-confirmation"']) {
+    for (const shown of ['id="email"', 'id="phone"']) {
       assert.ok(html.includes(shown), `${locale}: ${shown} missing after verification`);
     }
+    // The password is chosen on the confirmation page, by whoever owns the address.
+    assert.ok(!html.includes('type="password"'));
+    assert.ok(html.includes(auth.passwordChosenLater));
     assert.match(html, /id="identifier"[^>]*readOnly=""|readOnly=""[^>]*id="identifier"/);
     assert.ok(html.includes(auth.changeIdentifier));
     assert.doesNotMatch(html, /<button[^>]*type="submit"[^>]*disabled=""/);
@@ -5399,7 +5403,7 @@ test("the registration request carries both answers", async () => {
     return { data: { data: { access_token: "t", user: { id: 1, name: "x", email: "e@x.test", role: "student" } } } };
   }) as typeof apiClient.post;
   try {
-    const base = { email: "e@x.test", phone: "0599123456", password: "password123", password_confirmation: "password123" };
+    const base = { email: "e@x.test", phone: "0599123456" };
     await registerAccount({ ...base, has_palestinian_id: true, current_residence: "outside_gaza", identifier_type: "national_id", national_id: "400123456" });
     await registerAccount({ ...base, has_palestinian_id: false, current_residence: "inside_gaza", identifier_type: "passport", passport_number: "AB12345" });
     assert.equal(calls[0].body.has_palestinian_id, true);
@@ -5447,7 +5451,7 @@ test("an identifier with no record asks for the name and previews the English fo
     assert.match(typed, /id="full-name-en"/);
     assert.ok(typed.includes(auth.noRecordNote));
     assert.ok(!typed.includes('data-testid="verified-name"'));
-    for (const shown of ['id="email"', 'id="phone"', 'id="password"']) assert.ok(typed.includes(shown), `${locale}: ${shown} missing`);
+    for (const shown of ['id="email"', 'id="phone"']) assert.ok(typed.includes(shown), `${locale}: ${shown} missing`);
     assert.doesNotMatch(typed, /<button[^>]*type="submit"[^>]*disabled=""/);
 
     const withRecord = renderRegister(locale, { identifierType: "national_id", residence: "inside_gaza", identifier: "400123456", verifiedName: "آية ف... إ... ال..." });
@@ -5905,7 +5909,7 @@ test("a pledge cannot be toggled while a file is uploading, or the upload would 
 
 // ---- Registration: the account is created by the emailed link ----
 
-test("confirming a registration posts the emailed token", async () => {
+test("confirming posts the token with the chosen password, and cancelling posts the token alone", async () => {
   const original = apiClient.post;
   const calls: Array<{ url: string; body: unknown }> = [];
   apiClient.post = (async (url: string, body: unknown) => {
@@ -5913,20 +5917,43 @@ test("confirming a registration posts the emailed token", async () => {
     return { data: { data: null } };
   }) as typeof apiClient.post;
   try {
-    await confirmRegistration("abc123");
-    assert.deepEqual(calls, [{ url: "/auth/register/confirm", body: { token: "abc123" } }]);
+    await confirmRegistration("abc123", "password123", "password123");
+    await cancelRegistration("abc123");
+    assert.deepEqual(calls, [
+      { url: "/auth/register/confirm", body: { token: "abc123", password: "password123", password_confirmation: "password123" } },
+      { url: "/auth/register/cancel", body: { token: "abc123" } },
+    ]);
   } finally {
     apiClient.post = original;
   }
 });
 
-test("the verify-email page opens a registration link once and keeps the old account links", () => {
+test("the confirmation page asks for a password, and nothing is sent by merely opening the link", () => {
+  for (const locale of ["ar", "en"] as const) {
+    const messages = locale === "ar" ? arMessages : enMessages;
+    const render = (cancelRequested: boolean) => renderToStaticMarkup(
+      React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages },
+        React.createElement(RegistrationConfirmation, { token: "abc123", cancelRequested })),
+    );
+    const form = render(false);
+    assert.match(form, /id="confirm-password"[^>]*type="password"|type="password"[^>]*id="confirm-password"/);
+    assert.match(form, /id="confirm-password-confirmation"/);
+    assert.ok(form.includes(messages.auth.notMyRequest));
+    const cancelling = render(true);
+    assert.ok(!cancelling.includes('type="password"'));
+    assert.ok(cancelling.includes(messages.auth.cancelRequestDescription));
+    assert.ok(cancelling.includes(messages.auth.notMyRequest));
+  }
+  const source = readFileSync("src/features/auth/verify-email/components/registration-confirmation.tsx", "utf8");
+  // A mail scanner that opens the link must not confirm or cancel anything.
+  assert.doesNotMatch(source, /useEffect/);
+});
+
+test("the verify-email page shows the registration form for a token and keeps the old account links", () => {
   const page = readFileSync("src/features/auth/verify-email/components/verify-email-content.tsx", "utf8");
   assert.match(page, /searchParams\.get\("token"\)/);
-  assert.match(page, /confirmRegistration\(token\)/);
-  // The link is single use: the request is kept so a repeated effect run does not send it again.
-  assert.match(page, /useRef/);
-  assert.match(page, /verifyEmailLink\(id!, hash\)/);
+  assert.match(page, /<RegistrationConfirmation/);
+  assert.match(page, /verifyEmailLink\(id, hash\)/);
 });
 
 test("a dead or expired confirmation link is explained in both languages", () => {

@@ -46,8 +46,6 @@ export type RegisterPayload = {
   name_en?: string;
   email: string;
   phone: string;
-  password: string;
-  password_confirmation: string;
 };
 
 /** A masked name from the matching secondary school record: the full name is only known after registration. */
@@ -257,9 +255,14 @@ export async function resendVerificationEmail(): Promise<void> {
   await apiClient.post(ENDPOINTS.auth.emailVerificationNotification);
 }
 
-/** Creates the account of a waiting registration. The token is single use. */
-export async function confirmRegistration(token: string): Promise<void> {
-  await apiClient.post(ENDPOINTS.auth.registerConfirm, { token });
+/** Creates the account of a waiting registration with the password chosen now. The token is single use. */
+export async function confirmRegistration(token: string, password: string, passwordConfirmation: string): Promise<void> {
+  await apiClient.post(ENDPOINTS.auth.registerConfirm, { token, password, password_confirmation: passwordConfirmation });
+}
+
+/** Drops a waiting registration the owner of the address did not ask for. */
+export async function cancelRegistration(token: string): Promise<void> {
+  await apiClient.post(ENDPOINTS.auth.registerCancel, { token });
 }
 
 export async function verifyEmailLink(

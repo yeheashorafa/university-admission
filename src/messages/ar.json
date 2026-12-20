@@ -790,6 +790,13 @@
     "adminPanel": "لوحة الإدارة"
   },
   "auth": {
+    "passwordChosenLater": "ستختار كلمة المرور من رابط التأكيد الذي يصلك على بريدك.",
+    "choosePasswordTitle": "أكمل إنشاء حسابك",
+    "choosePasswordDescription": "اختر كلمة المرور لحسابك. لا يُنشأ الحساب قبل ذلك.",
+    "finishRegistration": "إنشاء الحساب",
+    "notMyRequest": "لم أطلب هذا",
+    "cancelRequestDescription": "إن لم تطلب التسجيل، ألغِ الطلب وسيُحذف.",
+    "requestCancelled": "تم إلغاء طلب التسجيل",
     "registrationReceived": "تم استلام طلبك، تحقق من بريدك الإلكتروني",
     "nameLettersOnly": "يجب أن يحتوي الاسم على حروف ومسافات فقط، دون أرقام أو رموز.",
     "loginVisualTitle": "أدر رحلة القبول الخاصة بك من مكان واحد",

@@ -1,15 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
-import { confirmRegistration, verifyEmailLink } from "@/services/auth.service";
+import { verifyEmailLink } from "@/services/auth.service";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { RegistrationConfirmation } from "./registration-confirmation";
 
 export function VerifyEmailContent() {
+  const searchParams = useSearchParams();
+  // A new registration arrives with ?token=; ?id=&hash= verifies an account that already exists.
+  const token = searchParams.get("token");
+
+  return token
+    ? <RegistrationConfirmation key={token} token={token} cancelRequested={searchParams.get("action") === "cancel"} />
+    : <AccountVerification />;
+}
+
+function AccountVerification() {
   const messagesT = useTranslations();
   const locale = useLocale();
   const t = useTranslations("auth");
@@ -17,11 +28,8 @@ export function VerifyEmailContent() {
 
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = useState("");
-  const confirmation = useRef<{ token: string; request: Promise<void> } | null>(null);
 
   useEffect(() => {
-    // A new registration arrives with ?token=; ?id=&hash= verifies an account that already exists.
-    const token = searchParams.get("token");
     const id = searchParams.get("id") ?? searchParams.get("user");
     const hash = searchParams.get("hash") ?? "";
     let cancelled = false;
@@ -33,7 +41,7 @@ export function VerifyEmailContent() {
       }
     };
 
-    if (!token && (!id || !hash)) {
+    if (!id || !hash) {
       Promise.resolve().then(() =>
         fail(
           messagesT("auth.verifyEmailContent.text1")
@@ -44,13 +52,7 @@ export function VerifyEmailContent() {
       };
     }
 
-    // The token works once, so a repeated effect run reuses the request already sent.
-    if (token && confirmation.current?.token !== token) {
-      confirmation.current = { token, request: confirmRegistration(token) };
-    }
-    const request = token ? confirmation.current!.request : verifyEmailLink(id!, hash);
-
-    request
+    verifyEmailLink(id, hash)
       .then(() => {
         if (!cancelled) setStatus("success");
       })

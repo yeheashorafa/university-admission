@@ -4,11 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   AlertCircle,
-  Eye,
-  EyeOff,
   IdCard,
   Loader2,
-  LockKeyhole,
   Mail,
   Phone,
   UserPlus,
@@ -37,8 +34,6 @@ type FieldErrors = {
   nameEn?: string;
   email?: string;
   phone?: string;
-  password?: string;
-  passwordConfirmation?: string;
 };
 
 type RegisterFormProps = {
@@ -84,9 +79,6 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
   const [lookupError, setLookupError] = useState<string | null>(initialState?.lookupError ?? null);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -185,18 +177,6 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
       newFieldErrors.phone = t("phoneNumberRequired");
     }
 
-    if (!password) {
-      newFieldErrors.password = t("passwordRequired");
-    } else if (password.length < 8) {
-      newFieldErrors.password = t("passwordMin");
-    }
-
-    if (!passwordConfirmation) {
-      newFieldErrors.passwordConfirmation = t("passwordConfirmationRequired");
-    } else if (password !== passwordConfirmation) {
-      newFieldErrors.passwordConfirmation = t("passwordsDoNotMatch");
-    }
-
     if (Object.keys(newFieldErrors).length > 0) {
       setFieldErrors(newFieldErrors);
       const generalMsg = t("checkHighlightedFields");
@@ -222,8 +202,6 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         : {}),
       email: email.trim(),
       phone: phone.trim(),
-      password: password,
-      password_confirmation: passwordConfirmation,
     };
 
     try {
@@ -251,13 +229,6 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
         // Only format problems arrive here.
         if (backendErrors.national_id?.[0] || backendErrors.passport_number?.[0]) {
           mappedFieldErrors.identifier = backendErrors.national_id?.[0] ?? backendErrors.passport_number?.[0];
-        }
-        if (backendErrors.password?.[0]) {
-          mappedFieldErrors.password = backendErrors.password[0];
-        }
-        if (backendErrors.password_confirmation?.[0]) {
-          mappedFieldErrors.passwordConfirmation =
-            backendErrors.password_confirmation[0];
         }
       }
 
@@ -610,86 +581,7 @@ export function RegisterForm({ initialState }: RegisterFormProps = {}) {
           )}
         </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium text-muted-foreground"
-          >
-            {t("password")}
-          </label>
-
-          <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-
-            <input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                clearFieldError("password");
-              }}
-              placeholder={t("passwordHint")}
-              className={`h-12 w-full rounded-lg border bg-card px-4 pe-11 ps-10 text-base outline-none transition ${
-                fieldErrors.password
-                  ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
-                  : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
-              }`}
-            />
-
-            <button
-              type="button"
-              onClick={() => setShowPassword((current) => !current)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground transition hover:text-foreground"
-              aria-label={t("togglePasswordVisibility")}
-            >
-              {showPassword ? (
-                <EyeOff className="size-5" />
-              ) : (
-                <Eye className="size-5" />
-              )}
-            </button>
-          </div>
-          {fieldErrors.password && (
-            <p className="mt-1 text-xs text-destructive font-medium">
-              {fieldErrors.password}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="password-confirmation"
-            className="mb-2 block text-sm font-medium text-muted-foreground"
-          >
-            {t("confirmPassword")}
-          </label>
-
-          <div className="relative">
-            <LockKeyhole className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-
-            <input
-              id="password-confirmation"
-              type={showPassword ? "text" : "password"}
-              value={passwordConfirmation}
-              onChange={(event) => {
-                setPasswordConfirmation(event.target.value);
-                clearFieldError("passwordConfirmation");
-              }}
-              placeholder={t("reEnterPassword")}
-              className={`h-12 w-full rounded-lg border bg-card px-4 ps-10 text-base outline-none transition ${
-                fieldErrors.passwordConfirmation
-                  ? "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive"
-                  : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
-              }`}
-            />
-          </div>
-          {fieldErrors.passwordConfirmation && (
-            <p className="mt-1 text-xs text-destructive font-medium">
-              {fieldErrors.passwordConfirmation}
-            </p>
-          )}
-        </div>
+        <p className="text-sm leading-6 text-muted-foreground">{t("passwordChosenLater")}</p>
 
         </>
         )}
