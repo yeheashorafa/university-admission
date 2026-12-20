@@ -1881,6 +1881,9 @@
     }
   },
   "documents": {
+    "errors": {
+      "tooManyAttempts": "محاولات كثيرة. يرجى المحاولة لاحقاً."
+    },
     "statusLabels": {
       "uploaded": "تم الرفع",
       "pending": "قيد المراجعة",

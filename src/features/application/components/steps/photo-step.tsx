@@ -10,6 +10,7 @@ import {
   attachDocumentToApplication,
 } from "@/services/documents.service";
 import { toast } from "sonner";
+import { uploadLimitKey } from "@/lib/upload-limits";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 import { AiConsentCard } from "../ai-consent-card";
 import { isPhotoDocumentType } from "../../utils/wizard-hydration";
@@ -26,6 +27,7 @@ export function PhotoStep({
   applicationId,
 }: PhotoStepProps) {
   const t = useTranslations("application");
+  const documentsT = useTranslations("documents");
   const consent = useStudentAiConsent();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,8 +61,9 @@ export function PhotoStep({
 
       onChange(doc.fileUrl || URL.createObjectURL(file));
       toast.success(t("steps.photo.uploadSuccess"));
-    } catch {
-      toast.error(t("steps.photo.uploadError"));
+    } catch (error) {
+      const limitKey = uploadLimitKey(error);
+      toast.error(limitKey ? documentsT(limitKey) : t("steps.photo.uploadError"));
     } finally {
       setIsUploading(false);
     }

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { uploadLimitKey } from "@/lib/upload-limits";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { attachDocumentToApplication, uploadDocument } from "@/services/documents.service";
 import { documentTypeLabel } from "@/features/application/utils/enum-labels";
@@ -17,6 +18,7 @@ type PledgedDocumentsCardProps = {
 export function PledgedDocumentsCard({ applicationId, documentTypeIds, onUploaded }: PledgedDocumentsCardProps) {
   const locale = useLocale();
   const t = useTranslations("studentStatusWorkflow.pledgedDocuments");
+  const documentsT = useTranslations("documents");
   const { data: documentTypes } = useDocumentTypesQuery();
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -29,8 +31,9 @@ export function PledgedDocumentsCard({ applicationId, documentTypeIds, onUploade
       await attachDocumentToApplication(applicationId, document.id);
       toast.success(t("uploaded"));
       onUploaded();
-    } catch {
-      toast.error(t("failed"));
+    } catch (error) {
+      const limitKey = uploadLimitKey(error);
+      toast.error(limitKey ? documentsT(limitKey) : t("failed"));
     } finally {
       setUploadingId(null);
     }

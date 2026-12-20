@@ -9,6 +9,7 @@ import {
   attachDocumentToApplication,
 } from "@/services/documents.service";
 import { toast } from "sonner";
+import { uploadLimitKey } from "@/lib/upload-limits";
 import { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries";
 import { canPledgeDocument, documentTypesFor, isRequiredDocument, SECONDARY_CERTIFICATE_TYPE_NAME } from "../../utils/document-rules";
 import { AiConsentCard } from "../ai-consent-card";
@@ -103,8 +104,9 @@ export function DocumentsStep({
 
       onChange(nextDocs);
       toast.success(t("steps.documents.uploadSuccess"));
-    } catch {
-      toast.error(t("steps.documents.uploadError"));
+    } catch (error) {
+      const limitKey = uploadLimitKey(error);
+      toast.error(limitKey ? documentsT(limitKey) : t("steps.documents.uploadError"));
     } finally {
       setLoadingDocId(null);
     }

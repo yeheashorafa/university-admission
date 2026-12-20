@@ -190,4 +190,55 @@ test.describe("with the production rate limits", () => {
     }
     expect(limited).toEqual([]);
   });
+
+  /** Sends the requests of the page to the backend that enforces the rate limits. */
+  async function onLimitedBackend(page: Page) {
+    await page.route(`${API_URL}/api/v1/**`, (route) => route.continue({ url: route.request().url().replace(API_URL, LIMITED_API) }));
+  }
+
+  async function uploadOnDocumentsPage(page: Page, type: string) {
+    const form = page.locator("form", { has: page.locator('input[type="file"]') });
+    await form.locator("select").selectOption({ value: String(typeId(type)) });
+    await form.locator('input[type="file"]').setInputFiles([]);
+    await form.locator('input[type="file"]').setInputFiles(fixture("certificate.pdf"));
+    await form.locator('button[type="submit"]').click();
+    await expect(page.locator(".swal2-popup")).toBeVisible();
+  }
+
+  test("item 09 five uploads in a row on the documents page within one minute all succeed", async ({ page, request }) => {
+    const student = await registerStudent(request);
+    await onLimitedBackend(page);
+    await login(page, student.email);
+    await page.goto("/ar/documents");
+    await page.waitForLoadState("networkidle");
+    const types = ["birth_certificate", "medical_report", "other", "death_certificate", "income_proof"];
+    for (const [index, type] of types.entries()) {
+      await uploadOnDocumentsPage(page, type);
+      await expect(page.locator(".swal2-icon-success"), `upload ${index + 1}`).toBeVisible({ timeout: 3_000 });
+      await page.locator(".swal2-confirm").click();
+      await expect(page.locator(".swal2-popup")).toHaveCount(0);
+      await page.waitForLoadState("networkidle");
+    }
+    expect(documentsOf(student.email)).toHaveLength(types.length);
+  });
+
+  test("item 09 ten uploads a minute are taken, the eleventh is refused in Arabic", async ({ page, request }) => {
+    const student = await registerStudent(request);
+    const headers = { Accept: "application/json", Authorization: `Bearer ${student.token}` };
+    for (let upload = 1; upload <= 10; upload += 1) {
+      const response = await request.post(`${LIMITED_API}/api/v1/student/documents`, {
+        headers,
+        multipart: { document_type_id: String(typeId("other")), file: { name: "certificate.pdf", mimeType: "application/pdf", buffer: pdf() } },
+      });
+      expect(response.status(), `upload ${upload}`).toBe(201);
+    }
+    await onLimitedBackend(page);
+    await login(page, student.email);
+    await page.goto("/ar/documents");
+    await page.waitForLoadState("networkidle");
+    await uploadOnDocumentsPage(page, "other");
+    await expect(page.locator(".swal2-popup")).toContainText("محاولات كثيرة. يرجى المحاولة لاحقاً.");
+    await expect(page.locator(".swal2-popup")).not.toContainText("Too Many");
+    expect(documentsOf(student.email)).toHaveLength(10);
+  });
 });

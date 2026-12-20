@@ -16,6 +16,7 @@ import Swal from "sweetalert2";
 import { useDocumentTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
 import { useMyDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useCanDeleteDocuments } from "@/hooks/queries/use-documents-queries";
 import { isVerificationError } from "@/lib/api/api-error";
+import { uploadLimitKey } from "@/lib/upload-limits";
 import { documentStatusClass, documentStatusKey, documentTypeLabel } from "../data/document-display";
 
 export function AdditionalDocumentsSection() {
@@ -70,7 +71,10 @@ export function AdditionalDocumentsSection() {
       const isVerification = isVerificationError(err);
       let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
 
-      if (status === 403) {
+      const limitKey = uploadLimitKey(err);
+      if (limitKey) {
+        errorMsg = messagesT(`documents.${limitKey}`);
+      } else if (status === 403) {
         if (isVerification) {
           errorMsg = messagesT("documents.additionalDocumentsSection.text8");
         } else {

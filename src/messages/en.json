@@ -1881,6 +1881,9 @@
     }
   },
   "documents": {
+    "errors": {
+      "tooManyAttempts": "Too many attempts. Please try again later."
+    },
     "statusLabels": {
       "uploaded": "Uploaded",
       "pending": "Pending review",
