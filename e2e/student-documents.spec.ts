@@ -194,6 +194,31 @@ for (const section of ["main list", "additional documents"] as const) {
   });
 }
 
+test("item 11 both upload forms of the documents page are emptied after a success and take the next file", async ({ page, request }) => {
+  const student = await registerStudent(request);
+  await openDocuments(page, student.email);
+
+  const form = page.locator("form", { has: page.locator('input[type="file"]') });
+  for (const [index, type] of ["other", "medical_report"].entries()) {
+    await form.locator("select").selectOption({ value: String(typeId(type)) });
+    await form.locator('input[type="file"]').setInputFiles(fixture("certificate.pdf"));
+    await form.locator('button[type="submit"]').click();
+    await page.locator(".swal2-confirm").click();
+    await expect(form.locator('input[type="file"]')).toHaveValue("");
+    await expect.poll(() => documentsOf(student.email).length).toBe(index + 1);
+  }
+
+  const card = page.locator("div.rounded-2xl", { has: page.locator('input[type="file"]') }).filter({ hasNot: page.locator("form") }).first();
+  await card.locator("select").selectOption({ value: String(typeId("other")) });
+  for (const count of [3, 4]) {
+    // The same file twice: an emptied field takes it again.
+    await card.locator('input[type="file"]').setInputFiles(fixture("certificate.pdf"));
+    await card.locator("button").last().click();
+    await expect(card.locator('input[type="file"]')).toHaveValue("");
+    await expect.poll(() => documentsOf(student.email).length).toBe(count);
+  }
+});
+
 test("item 12 typed data: the certificate cannot be pledged and must be uploaded, the ID card can be pledged", async ({ page, request }) => {
   const student = await registerStudent(request);
   await toDocumentsStep(page, student.email);

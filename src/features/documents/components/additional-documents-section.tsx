@@ -3,7 +3,7 @@
 import { localizedValue } from "@/lib/locale";
 import { useTranslations } from "next-intl";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import {
   FilePlus,
@@ -31,6 +31,7 @@ export function AdditionalDocumentsSection() {
 
   const [selectedTypeId, setSelectedTypeId] = useState<string | number>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files[0]) {
@@ -57,14 +58,15 @@ export function AdditionalDocumentsSection() {
         documentType: String(typeIdToUse),
         file: selectedFile,
       });
-      setSelectedFile(null);
-
       await Swal.fire({
         title: messagesT("documents.additionalDocumentsSection.text4"),
         text: messagesT("documents.additionalDocumentsSection.text5"),
         icon: "success",
         confirmButtonText: messagesT("documents.additionalDocumentsSection.text6"),
       });
+      // Ready for the next file once the message is closed. The input is emptied with the state.
+      setSelectedFile(null);
+      if (fileInput.current) fileInput.current.value = "";
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
       const isVerification = isVerificationError(err);
@@ -160,6 +162,7 @@ export function AdditionalDocumentsSection() {
             {messagesT("documents.additionalDocumentsSection.label2")}
           </label>
           <input
+            ref={fileInput}
             type="file"
             accept=".pdf,.png,.jpg,.jpeg"
             onChange={handleFileChange}

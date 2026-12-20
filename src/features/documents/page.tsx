@@ -2,7 +2,7 @@
 
 import { useLocale , useTranslations} from "next-intl";
 import { Loader2, FileText, Upload, Check, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { DocumentsHeader } from "./components/documents-header";
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
@@ -31,6 +31,7 @@ export function DocumentsPage() {
 
   const [selectedTypeId, setSelectedTypeId] = useState<string | number>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   async function handleUpload() {
     if (!selectedTypeId || !selectedFile) {
@@ -45,6 +46,8 @@ export function DocumentsPage() {
       });
       toast.success(messagesT("documents.page.text2"));
       setSelectedFile(null);
+      // The input keeps the name of the sent file unless it is emptied too.
+      if (fileInput.current) fileInput.current.value = "";
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
       const isVerification = isVerificationError(err);
@@ -138,6 +141,7 @@ export function DocumentsPage() {
                       {messagesT("documents.page.label2")}
                     </label>
                     <input
+                      ref={fileInput}
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
                       onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
