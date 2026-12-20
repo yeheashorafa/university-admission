@@ -1,5 +1,5 @@
 import { AxiosError } from "axios";
-import { getReasonCodeMessage, readReasonCode } from "./reason-code-messages";
+import { getReasonCodeMessage, getServerErrorMessage, readReasonCode } from "./reason-code-messages";
 
 export type ValidationErrors = Record<string, string[]>;
 
@@ -84,6 +84,8 @@ export function extractApiError(error: unknown): ApiError {
       message =
         responseData?.message ||
         "Too many requests. Please wait a moment and try again.";
+    } else if (status && status >= 500) {
+      message = getServerErrorMessage();
     }
 
     // A known reason_code wins over the generic status-based message; an unknown

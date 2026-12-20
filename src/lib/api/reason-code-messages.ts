@@ -108,6 +108,16 @@ export function getReasonCodeMessage(reasonCode?: string | null): string | undef
   return REASON_CODE_MESSAGES[reasonCode][currentLocale()];
 }
 
+const SERVER_ERROR_MESSAGES: Record<Locale, string> = {
+  ar: "حدث خطأ في الخادم. يرجى المحاولة لاحقاً.",
+  en: "Something went wrong on the server. Please try again later.",
+};
+
+/** For a 5xx answer: whatever the server wrote there is not meant for the user. */
+export function getServerErrorMessage(): string {
+  return SERVER_ERROR_MESSAGES[currentLocale()];
+}
+
 /** Reads `errors.reason_code`, which may arrive as a string or a string array. */
 export function readReasonCode(errors: unknown): string | undefined {
   if (!errors || typeof errors !== "object") return undefined;

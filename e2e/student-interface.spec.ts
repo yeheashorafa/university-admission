@@ -128,13 +128,11 @@ for (const { label, handle } of FAILURES) {
     await page.waitForURL(/\/dashboard/);
   });
 
-  // A 500 while loading shows the server text: tested with its fix.
-  if (label === "a lost connection") test(`item 22 ${label} while loading student pages shows a message with retry, not a blank page`, async ({ page, request }) => {
+  test(`item 22 ${label} while loading student pages shows a message with retry, not a blank page`, async ({ page, request }) => {
     const student = await registerStudent(request);
     const id = await submittedApplication(request, student);
     await login(page, student.email);
     const silent: string[] = [];
-    const untranslated: string[] = [];
     for (const path of ["dashboard", "applications", `status/${id}`, "documents", "profile", "notifications"]) {
       await page.route(`${API_URL}/api/v1/student/**`, handle);
       await page.goto(`/ar/${path}`);
@@ -142,10 +140,9 @@ for (const { label, handle } of FAILURES) {
       const shown = await retry.waitFor({ timeout: 20_000 }).then(() => true).catch(() => false);
       await page.unroute(`${API_URL}/api/v1/student/**`);
       if (!shown) silent.push(path);
-      if (shown && (await page.locator("main").first().innerText()).includes("Server Error")) untranslated.push(path);
+      await expect(page.locator("body"), path).not.toContainText("Server Error");
     }
-    expect.soft(silent, "no error message with a retry button").toEqual([]);
-    expect(untranslated, "the server's English text is shown on the Arabic page").toEqual([]);
+    expect(silent, "no error message with a retry button").toEqual([]);
   });
 
   test(`item 22 ${label} while saving a wizard step keeps the data and lets the student retry`, async ({ page, request }) => {
@@ -181,5 +178,28 @@ for (const { label, handle } of FAILURES) {
     await line.locator('input[type="file"]').setInputFiles([]);
     await line.locator('input[type="file"]').setInputFiles(fixture("certificate.pdf"));
     await expect(line).toContainText(ar.application.steps.documents.uploaded);
+  });
+}
+
+const SERVER_MESSAGES = { ar: "حدث خطأ في الخادم. يرجى المحاولة لاحقاً.", en: "Something went wrong on the server. Please try again later." };
+
+for (const locale of ["ar", "en"] as const) {
+  test(`item 22 a 500 answer is worded by the page in /${locale}, never with the server text`, async ({ page, request }) => {
+    const student = await registerStudent(request);
+    const id = await submittedApplication(request, student);
+    await login(page, student.email);
+    const fail = (route: import("@playwright/test").Route) => route.fulfill({ status: 500, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"message":"Server Error"}' });
+    for (const scope of ["student", "public"]) await page.route(`${API_URL}/api/v1/${scope}/**`, fail);
+
+    for (const path of ["applications", "documents", "dashboard", `status/${id}`, "profile", "notifications", "application", "faculties"]) {
+      await page.goto(`/${locale}/${path}`);
+      await page.waitForLoadState("networkidle");
+      if (path === "applications" || path === "documents") {
+        await expect(page.getByText(SERVER_MESSAGES[locale]).first(), path).toBeVisible();
+        await expect(page.getByRole("button", { name: locale === "ar" ? /إعادة المحاولة/ : /retry|try again/i }).first(), path).toBeVisible();
+      }
+      await page.waitForTimeout(1000);
+      await expect(page.locator("body"), path).not.toContainText("Server Error");
+    }
   });
 }
