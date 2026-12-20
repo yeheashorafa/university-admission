@@ -173,6 +173,7 @@ test("item 11 an uploaded file shows as uploaded, can be replaced, and survives 
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.getByTestId("secondary-stage").locator('button[type="submit"]').click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   await advanceTo(page, "المستندات");
   await expect(row(page, ID_FRONT)).toContainText(step.uploaded);
 });
@@ -265,6 +266,7 @@ test("item 12 imported record: every required document, the certificate included
   await login(page, student.email);
   await page.goto("/ar/application");
   await page.getByTestId("secondary-stage").locator("button").last().click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   await advanceTo(page, "المستندات");
   for (const name of [CERTIFICATE, ID_FRONT, ID_BACK]) await expect(row(page, name).locator('input[type="checkbox"]')).toHaveCount(1);
   await page.getByRole("button", { name: step.pledgeAll }).click();

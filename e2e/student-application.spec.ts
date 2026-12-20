@@ -31,6 +31,7 @@ test("item 05 an imported record is shown read only and leads into the wizard", 
   await expect(stage.locator("input:not([readonly]):not([disabled]), select:not([disabled])")).toHaveCount(0);
   await expect(stage.getByTestId("unconfirmed-notice")).toHaveCount(0);
   await stage.locator("button").last().click();
+  await expect(stage).toBeHidden();
   await expect(stepHeading(page)).toBeVisible();
   expect(record(student.email).verification_status).toBe("confirmed");
 });
@@ -114,6 +115,7 @@ test("item 08 a draft is left, the student signs in again and continues it from 
   await page.goto("/ar/applications");
   await page.locator(`a[href$="/application?id=${id}"]`).click();
   await page.getByTestId("secondary-stage").locator('button[type="submit"]').click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   while (!(await stepHeading(page).innerText()).includes("ولي الأمر")) await goNext(page);
   await expect(page.locator('input[type="text"]:visible').first()).toHaveValue("سامي حداد");
   await expect(page.locator('input[placeholder*="059"]').first()).toHaveValue("0599000111");

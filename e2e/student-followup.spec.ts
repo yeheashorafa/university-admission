@@ -81,6 +81,7 @@ test("item 16 an imported record and a submitted application: the same notice", 
   await login(page, student.email);
   await page.goto("/ar/application");
   await page.getByTestId("secondary-stage").locator("button").last().click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   await advanceTo(page, "الاعتماد النهائي");
   await confirmAndSubmit(page);
   const id = applicationOf(student.email)!.id;
@@ -117,6 +118,7 @@ test("item 18 a returned application is opened with the edit button, changed and
   await page.getByRole("link", { name: ar.studentStatusWorkflow.editApplication }).click();
   await page.waitForURL(new RegExp(`/application\\?id=${id}`));
   await page.getByTestId("secondary-stage").locator("button").last().click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   await advanceTo(page, "الاعتماد النهائي");
   await confirmAndSubmit(page);
   expect(applicationOf(student.email)).toEqual({ id, status: "under_review" });
@@ -128,6 +130,7 @@ test("item 19 every pledged document is uploaded from the status page after subm
   await login(page, student.email);
   await page.goto("/ar/application");
   await page.getByTestId("secondary-stage").locator("button").last().click();
+  await expect(page.getByTestId("secondary-stage")).toBeHidden();
   await advanceTo(page, "المستندات");
   // Pledge all three here: the helper that walks the steps would upload the certificate.
   await page.getByRole("button", { name: ar.application.steps.documents.pledgeAll }).click();
