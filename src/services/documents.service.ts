@@ -1,3 +1,5 @@
+import { ApiError } from "@/lib/api/api-error";
+import { assertUploadSize } from "@/lib/upload-limits";
 import { apiClient, extractArray, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 
@@ -67,15 +69,17 @@ export async function uploadDocument(
 
   if (typeof paramOrType === "object" && paramOrType !== null && "file" in paramOrType) {
     if (!isAllowedFileType(paramOrType.file)) {
-      throw new Error("نوع الملف غير مسموح. يرجى اختيار ملف PDF أو JPG أو PNG.");
+      throw new ApiError("The file type is not allowed.", { status: 422 });
     }
+    assertUploadSize(paramOrType.file);
     formData.append("file", paramOrType.file);
     formData.append("document_type_id", String(paramOrType.document_type_id));
     formData.append("notes", paramOrType.notes || "");
   } else {
     if (maybeFile && !isAllowedFileType(maybeFile)) {
-      throw new Error("نوع الملف غير مسموح. يرجى اختيار ملف PDF أو JPG أو PNG.");
+      throw new ApiError("The file type is not allowed.", { status: 422 });
     }
+    if (maybeFile) assertUploadSize(maybeFile);
     formData.append("document_type_id", String(paramOrType));
     if (maybeFile) {
       formData.append("file", maybeFile);

@@ -1882,6 +1882,8 @@
   },
   "documents": {
     "errors": {
+      "fileTooLarge": "The file is larger than the 15MB limit.",
+      "invalidFile": "The file was not accepted. Check that it is a valid PDF, JPG or PNG.",
       "tooManyAttempts": "Too many attempts. Please try again later."
     },
     "statusLabels": {

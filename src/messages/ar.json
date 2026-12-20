@@ -1882,6 +1882,8 @@
   },
   "documents": {
     "errors": {
+      "fileTooLarge": "حجم الملف أكبر من الحد المسموح (15 ميجابايت).",
+      "invalidFile": "لم يُقبل الملف. تأكد من أنه ملف PDF أو JPG أو PNG سليم.",
       "tooManyAttempts": "محاولات كثيرة. يرجى المحاولة لاحقاً."
     },
     "statusLabels": {

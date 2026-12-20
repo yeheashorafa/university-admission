@@ -66,10 +66,9 @@ export function AdditionalDocumentsSection() {
         confirmButtonText: messagesT("documents.additionalDocumentsSection.text6"),
       });
     } catch (err: unknown) {
-      const typedErr = err as { status?: number; message?: string };
-      const status = typedErr?.status;
+      const status = (err as { status?: number })?.status;
       const isVerification = isVerificationError(err);
-      let errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text7"));
+      let errorMsg = messagesT("documents.additionalDocumentsSection.text7");
 
       const limitKey = uploadLimitKey(err);
       if (limitKey) {
@@ -81,9 +80,7 @@ export function AdditionalDocumentsSection() {
           errorMsg = messagesT("documents.additionalDocumentsSection.text9");
         }
       } else if (status === 422) {
-        errorMsg = typedErr?.message || (messagesT("documents.additionalDocumentsSection.text10"));
-      } else if (status === 413) {
-        errorMsg = messagesT("documents.additionalDocumentsSection.text11");
+        errorMsg = messagesT("documents.errors.invalidFile");
       } else if ((status ?? 0) >= 500 || !status) {
         errorMsg = messagesT("documents.additionalDocumentsSection.text12");
       }

@@ -126,6 +126,35 @@ test("item 10 the documents page and the photo step both say 15 MB", async ({ pa
   expect(ar.application.steps.photo.guidelines.fileSize).toContain("15");
 });
 
+const UPLOAD_MESSAGES = {
+  ar: { tooLarge: "حجم الملف أكبر من الحد المسموح (15 ميجابايت).", invalid: "لم يُقبل الملف. تأكد من أنه ملف PDF أو JPG أو PNG سليم." },
+  en: { tooLarge: "The file is larger than the 15MB limit.", invalid: "The file was not accepted. Check that it is a valid PDF, JPG or PNG." },
+};
+
+for (const locale of ["ar", "en"] as const) {
+  test(`item 10 a refused file is explained in the language of /${locale}/documents, on both forms`, async ({ page, request }) => {
+    const student = await registerStudent(request);
+    await openDocuments(page, student.email, locale);
+    const popup = page.locator(".swal2-popup");
+    for (const [file, message] of [[sizedPng(16), UPLOAD_MESSAGES[locale].tooLarge], [BAD_FILES[2].file, UPLOAD_MESSAGES[locale].invalid]] as const) {
+      // The additional documents form.
+      await uploadOptional(page, file);
+      await expect(popup).toContainText(message);
+      await expect(popup).not.toContainText(/kilobytes|The file field/);
+      await page.locator(".swal2-confirm").click();
+      await expect(popup).toHaveCount(0);
+
+      // The upload card at the top of the page.
+      const card = page.locator("div.rounded-2xl", { has: page.locator('input[type="file"]') }).filter({ hasNot: page.locator("form") }).first();
+      await card.locator("select").selectOption({ value: String(typeId("other")) });
+      await card.locator('input[type="file"]').setInputFiles(file);
+      await card.locator("button").last().click();
+      await expect(toast(page, message)).toBeVisible();
+    }
+    expect(documentsOf(student.email)).toEqual([]);
+  });
+}
+
 test("item 11 an uploaded file shows as uploaded, can be replaced, and survives a reload", async ({ page, request }) => {
   const student = await registerStudent(request);
   await saveRecord(request, student);
