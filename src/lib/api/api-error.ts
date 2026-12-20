@@ -1,4 +1,5 @@
 import { AxiosError } from "axios";
+import { getNetworkErrorMessage } from "./network-error-message";
 import { getReasonCodeMessage, getServerErrorMessage, readReasonCode } from "./reason-code-messages";
 
 export type ValidationErrors = Record<string, string[]>;
@@ -92,12 +93,16 @@ export function extractApiError(error: unknown): ApiError {
     // code keeps the original backend message computed above.
     message = getReasonCodeMessage(reasonCode) ?? message;
 
+    // No response at all: the library's own text ("Network Error") is never shown.
+    const isNetworkError = !error.response && error.code !== AxiosError.ERR_CANCELED;
+    if (isNetworkError) message = getNetworkErrorMessage() || message;
+
     return new ApiError(message, {
       status,
       errors: responseData?.errors,
       data: error.response?.data,
       reasonCode,
-      isNetworkError: !error.response && error.code !== AxiosError.ERR_CANCELED,
+      isNetworkError,
     });
   }
 

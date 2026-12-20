@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ibmPlexSansArabic, ibmPlexSansEnglish } from "@/lib/fonts";
 import { routing } from "@/i18n/routing";
 import { AppProviders } from "@/components/providers/app-providers";
+import { NetworkErrorMessage } from "@/components/providers/network-error-message";
 import { APP_TIME_ZONE } from "@/lib/datetime";
 import { cookies } from "next/headers";
 import "../globals.css";
@@ -44,6 +45,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages} timeZone={APP_TIME_ZONE}>
+          <NetworkErrorMessage />
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

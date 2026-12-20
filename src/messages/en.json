@@ -4257,6 +4257,7 @@
     "unavailableDescription": "This service is not available at the moment. You can return to your application status to continue."
   },
   "errors": {
+    "network": "Could not connect to the server. Please check your internet connection.",
     "unauthorizedTitle": "You do not have permission to access this page",
     "unauthorizedDescription": "This area is restricted to authorized users only. Please return to your dashboard or contact the admissions office if you believe this is a mistake.",
     "notFoundTitle": "The page you are looking for does not exist",
