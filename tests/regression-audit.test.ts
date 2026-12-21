@@ -6099,3 +6099,27 @@ test("the administrator sidebar links to the programs page in both languages", (
   const route = readFileSync(new URL(`../src/app/[locale]${routes.adminPrograms}/page.tsx`, import.meta.url), "utf8");
   assert.match(route, /allowedRoles=\{\[userRoles\.admin\]\}/, "the page opens for the same role as the link");
 });
+
+// ---- Sign in: return to the page that asked for it ----
+
+test("next is followed only when it is a path inside the application", async () => {
+  const { loginPathFor, safeNextPath } = await import("../src/lib/auth/next-path");
+
+  for (const inside of ["/ar/applications/24/status", "/en/documents?tab=optional#top", "/applications/24/status"]) {
+    assert.equal(safeNextPath(inside), inside);
+  }
+  for (const outside of [
+    "https://example.com", "http://example.com/ar/dashboard", "//example.com", "///example.com", "/\\example.com", "\\\\example.com",
+    "/\t/example.com", "/\n/example.com", "/.//example.com", "/ar/..//example.com", "javascript:alert(1)", "example.com", "ar/dashboard",
+  ]) {
+    assert.equal(safeNextPath(outside), null, JSON.stringify(outside));
+  }
+  for (const empty of ["", " ", null, undefined]) assert.equal(safeNextPath(empty), null);
+  // The login page itself would leave the user where they started.
+  for (const login of ["/login", "/ar/login", "/en/login?next=/en/login"]) assert.equal(safeNextPath(login), null, login);
+
+  const address = loginPathFor("ar", "/ar/documents?tab=optional");
+  assert.equal(address, "/ar/login?next=%2Far%2Fdocuments%3Ftab%3Doptional");
+  assert.equal(safeNextPath(new URL(address, "http://app.test").searchParams.get("next")), "/ar/documents?tab=optional");
+  assert.equal(loginPathFor("en", "//example.com"), "/en/login");
+});
