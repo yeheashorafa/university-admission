@@ -11,6 +11,7 @@ import { getDashboardRouteByRole } from "@/constants/role-navigation";
 
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import { getLogoutInProgress } from "@/lib/auth/logout-state";
+import { loginPathFor } from "@/lib/auth/next-path";
 
 type RoleGuardProps = {
   children: React.ReactNode;
@@ -34,7 +35,7 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
 
     if (!isAuthenticated) {
       didRedirectRef.current = true;
-      if (router) router.replace(withLocale(locale, routes.login));
+      if (router) router.replace(loginPathFor(locale, window.location.pathname + window.location.search));
       return;
     }
 

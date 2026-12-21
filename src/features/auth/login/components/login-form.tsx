@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { SubmitHandler } from "@/lib/utils";
 import { getDashboardRouteByRole } from "@/constants/role-navigation";
 import { isUserVerified } from "@/services/auth.service";
+import { safeNextPath } from "@/lib/auth/next-path";
 
 
 export function LoginForm() {
@@ -29,7 +30,13 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
 
-  function redirectByRole(role: string) {
+  function redirectAfterLogin(role: string) {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    if (next) {
+      router.replace(next);
+      return;
+    }
+
     const targetRoute = getDashboardRouteByRole(role);
     router.replace(withLocale(locale, targetRoute));
   }
@@ -63,7 +70,7 @@ export function LoginForm() {
         return;
       }
 
-      redirectByRole(user.role);
+      redirectAfterLogin(user.role);
     } catch (error) {
       const { messageKey, fields } = getLoginError(error, { email, password });
       const errorMessage = messagesT(messageKey);
