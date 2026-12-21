@@ -90,3 +90,24 @@ test("item 02 'this is not me' deletes the waiting request and kills the link", 
   await expect(page.getByRole("heading", { name: ar.auth.emailVerifyFailed })).toBeVisible();
   expect(accounts(email)).toBe(0);
 });
+
+test("item 02 the link shows the imported record read-only, or the typed name when there is none", async ({ page, request }) => {
+  const id = unique();
+  const nationalId = `7${id}`;
+  const email = `record${id}@e2e.test`;
+  fromDatabase(
+    `App\\Models\\PendingSecondarySchoolRecord::factory()->create(['national_id' => '${nationalId}', 'passport_number' => null, 'average' => 92.5, 'first_name_ar' => 'ليان', 'father_name_ar' => 'محمود', 'grandfather_name_ar' => 'علي', 'family_name_ar' => 'النجار'])->id`,
+  );
+  await api(request, "post", "/auth/register", null, {
+    data: { has_palestinian_id: true, current_residence: "inside_gaza", national_id: nationalId, email, phone: `057${id.slice(-7)}` },
+  });
+  await page.goto(confirmationPath(email));
+  const details = page.getByTestId("registration-details");
+  for (const shown of ["ليان محمود علي النجار", nationalId, "92.5%", ar.auth.verifiedNameSource]) await expect(details).toContainText(shown);
+  await expect(details.locator("input, textarea, select, button, [contenteditable]")).toHaveCount(0);
+  await expect(page.locator("input")).toHaveCount(2);
+
+  await page.goto(confirmationPath(await requestRegistration(request)));
+  await expect(details).toContainText("ريم خالد سامي حداد");
+  await expect(details).not.toContainText(ar.auth.verifiedNameSource);
+});

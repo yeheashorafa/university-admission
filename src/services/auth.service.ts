@@ -255,6 +255,28 @@ export async function resendVerificationEmail(): Promise<void> {
   await apiClient.post(ENDPOINTS.auth.emailVerificationNotification);
 }
 
+/** The identifier and the average come from the imported record only. */
+export type RegistrationDetails = {
+  fromRecord: boolean;
+  name: string | null;
+  identifierType: IdentifierType | null;
+  identifier: string | null;
+  average: number | null;
+};
+
+/** What a confirmation link belongs to. Reading it changes nothing. */
+export async function getRegistrationDetails(token: string): Promise<RegistrationDetails> {
+  const response = await apiClient.post(ENDPOINTS.auth.registerDetails, { token });
+  const data = response.data?.data;
+  return {
+    fromRecord: Boolean(data?.from_record),
+    name: data?.name ?? null,
+    identifierType: data?.identifier_type ?? null,
+    identifier: data?.identifier ?? null,
+    average: data?.average ?? null,
+  };
+}
+
 /** Creates the account of a waiting registration with the password chosen now. The token is single use. */
 export async function confirmRegistration(token: string, password: string, passwordConfirmation: string): Promise<void> {
   await apiClient.post(ENDPOINTS.auth.registerConfirm, { token, password, password_confirmation: passwordConfirmation });

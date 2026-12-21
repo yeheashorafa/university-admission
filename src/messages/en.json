@@ -797,6 +797,8 @@
   "auth": {
     "passwordChosenLater": "You will choose your password from the confirmation link sent to your email.",
     "choosePasswordTitle": "Finish creating your account",
+    "detailsName": "Name",
+    "detailsAverage": "Average",
     "choosePasswordDescription": "Choose the password of your account. No account is created before that.",
     "finishRegistration": "Create account",
     "notMyRequest": "I did not ask for this",

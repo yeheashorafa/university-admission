@@ -8,6 +8,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { cancelRegistration, confirmRegistration } from "@/services/auth.service";
 import { extractApiError, getApiErrorMessage } from "@/lib/api/api-error";
 import { SubmitHandler } from "@/lib/utils";
+import { RegistrationDetailsSection } from "./registration-details";
 
 type Props = {
   token: string;
@@ -102,6 +103,7 @@ export function RegistrationConfirmation({ token, cancelRequested }: Props) {
           <>
             <h1 className="text-xl font-bold text-primary">{t("choosePasswordTitle")}</h1>
             <p className="text-sm text-muted-foreground">{t("choosePasswordDescription")}</p>
+            <RegistrationDetailsSection token={token} />
             <form noValidate onSubmit={handleSubmit} className="space-y-4 text-start">
               <div>
                 <label htmlFor="confirm-password" className="mb-2 block text-sm font-medium text-muted-foreground">{t("password")}</label>

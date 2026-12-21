@@ -5112,6 +5112,8 @@ test("the Arabic degree description has no typo", () => {
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";
 import { RegistrationConfirmation } from "../src/features/auth/verify-email/components/registration-confirmation";
+import { RegistrationDetailsCard } from "../src/features/auth/verify-email/components/registration-details";
+import { getRegistrationDetails, type RegistrationDetails } from "../src/services/auth.service";
 import { cancelRegistration, confirmRegistration, lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
 
 function renderRegister(locale: string, initialState?: Parameters<typeof RegisterForm>[0]["initialState"]) {
@@ -5982,4 +5984,48 @@ test("a passport holder uploads the passport instead of the ID card", () => {
   assert.equal(isRequiredDocument({ name: "passport" }, true), false);
   assert.deepEqual(documentTypesFor(types, false).map((type) => type.name), ["passport", "income_proof"]);
   assert.deepEqual(documentTypesFor(types, true).map((type) => type.name), ["national_id_front", "national_id_back", "income_proof"]);
+});
+
+// ---- Registration: the confirmation page shows whose account is being created ----
+
+const recordDetails = { fromRecord: true, name: "آية فتحي إبراهيم النجار", identifierType: "national_id" as const, identifier: "900000001", average: 88.5 };
+
+test("the imported record is shown as text before the password, with nothing to edit", () => {
+  for (const locale of ["ar", "en"] as const) {
+    const messages = locale === "ar" ? arMessages : enMessages;
+    const render = (details: RegistrationDetails) => renderToStaticMarkup(
+      React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages },
+        React.createElement(RegistrationDetailsCard, { details })),
+    );
+    const record = render(recordDetails);
+    for (const shown of [recordDetails.name, recordDetails.identifier, "88.5%", messages.auth.nationalId, messages.auth.verifiedNameSource]) {
+      assert.ok(record.includes(shown), `${locale}: ${shown}`);
+    }
+    assert.doesNotMatch(record, /<(input|textarea|select|button)|contenteditable/i);
+
+    const typed = render({ fromRecord: false, name: "سارة خالد النجار", identifierType: null, identifier: null, average: null });
+    assert.ok(typed.includes("سارة خالد النجار"));
+    assert.ok(!typed.includes(messages.auth.verifiedNameSource) && !typed.includes(messages.auth.nationalId) && !typed.includes("%"));
+    assert.doesNotMatch(typed, /<(input|textarea|select|button)|contenteditable/i);
+
+    const passport = render({ ...recordDetails, identifierType: "passport", identifier: "A1234567", average: null });
+    assert.ok(passport.includes(messages.auth.identifierTypePassport) && passport.includes("A1234567") && !passport.includes("%"));
+  }
+  const page = readFileSync("src/features/auth/verify-email/components/registration-confirmation.tsx", "utf8");
+  assert.ok(page.indexOf("<RegistrationDetailsSection") > 0 && page.indexOf("<RegistrationDetailsSection") < page.indexOf('id="confirm-password"'));
+});
+
+test("the details are read with the token in the body, not in the address", async () => {
+  const original = apiClient.post;
+  const calls: unknown[] = [];
+  apiClient.post = (async (url: string, body: unknown) => {
+    calls.push({ url, body });
+    return { data: { data: { from_record: true, name: recordDetails.name, identifier_type: "national_id", identifier: "900000001", average: 88.5 } } };
+  }) as typeof apiClient.post;
+  try {
+    assert.deepEqual(await getRegistrationDetails("abc123"), recordDetails);
+    assert.deepEqual(calls, [{ url: "/auth/register/details", body: { token: "abc123" } }]);
+  } finally {
+    apiClient.post = original;
+  }
 });

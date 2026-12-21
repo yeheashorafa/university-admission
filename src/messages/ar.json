@@ -797,6 +797,8 @@
   "auth": {
     "passwordChosenLater": "ستختار كلمة المرور من رابط التأكيد الذي يصلك على بريدك.",
     "choosePasswordTitle": "أكمل إنشاء حسابك",
+    "detailsName": "الاسم",
+    "detailsAverage": "المعدل",
     "choosePasswordDescription": "اختر كلمة المرور لحسابك. لا يُنشأ الحساب قبل ذلك.",
     "finishRegistration": "إنشاء الحساب",
     "notMyRequest": "لم أطلب هذا",
