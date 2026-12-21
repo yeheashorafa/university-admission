@@ -58,6 +58,7 @@ import { splitEligiblePreferences } from "../src/features/application/utils/elig
 import { StatusEmptyState } from "../src/features/status/components/status-empty-state";
 import { StatusPage } from "../src/features/status/page";
 import { ApplicationChangeProgram } from "../src/features/admin/applications/components/application-change-program";
+import { ApplicationAdminActions } from "../src/features/admin/applications/components/application-admin-actions";
 import { changeApplicationProgramByAdmin } from "../src/services/admin.service";
 import { ApplicationWorkflowActions } from "../src/features/admin/applications/components/application-workflow-actions";
 import {
@@ -6050,4 +6051,35 @@ test("a phone number that was only entered is not shown as verified", () => {
   assert.deepEqual(phoneStatus("0599000001", "phone"), { label: "phoneVerified", checked: true });
   assert.deepEqual(phoneStatus("0599000001", "email"), { label: "phoneEntered", checked: true });
   assert.deepEqual(phoneStatus(undefined, "email"), { label: "phoneEntered", checked: false });
+});
+
+// ---- Admin: cancelling an application ----
+
+test("the administrator can press cancel for every status the API lets them cancel", () => {
+  const adminAuth: CurrentAuthState = {
+    isHydrated: true,
+    user: { id: 1, name: "Admin", email: "admin@example.test", role: "admin" },
+    token: "test-token",
+    isAuthenticated: true,
+    role: "admin",
+  };
+  const cancelButton = (status: string, locale: "ar" | "en") => {
+    const client = new QueryClient();
+    const markup = renderWithProviders(
+      React.createElement(QueryClientProvider, { client }, React.createElement(ApplicationAdminActions, { applicationId: 9, status })),
+      { locale, auth: adminAuth },
+    );
+    const label = (locale === "ar" ? arMessages : enMessages).admin.applicationWorkflow.cancelApplication;
+    const button = (markup.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((item) => item.includes(label));
+    assert.ok(button, `${locale}/${status}: the cancel button is shown`);
+    return button;
+  };
+
+  for (const locale of ["ar", "en"] as const) {
+    // ApplicationPolicy::cancel and the admin endpoint refuse an administrator only once the application is cancelled.
+    for (const status of ["draft", "submitted", "under_review", "returned_for_revision", "forwarded_to_department_head", "accepted", "rejected"]) {
+      assert.doesNotMatch(cancelButton(status, locale), /<button[^>]* disabled=""/, `${locale}/${status}: enabled`);
+    }
+    assert.match(cancelButton("cancelled", locale), /<button[^>]* disabled=""/, `${locale}/cancelled: disabled`);
+  }
 });

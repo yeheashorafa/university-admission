@@ -16,15 +16,6 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 
 const CANCEL_REASON_MAX_LENGTH = 1000;
 
-const CANCELLABLE_STATUSES = new Set([
-  "draft",
-  "under_review",
-  "returned_for_revision",
-  "forwarded_to_department_head",
-  "accepted",
-  "rejected",
-]);
-
 type ApplicationAdminActionsProps = {
   applicationId: string | number;
   status: string;
@@ -48,7 +39,8 @@ export function ApplicationAdminActions({
 
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const canCancel = CANCELLABLE_STATUSES.has(status);
+  // The API refuses an administrator only when the application is already cancelled.
+  const canCancel = status !== "cancelled";
 
   async function handleAssignReviewer() {
     if (!reviewerId.trim()) {
