@@ -5112,6 +5112,7 @@ test("the Arabic degree description has no typo", () => {
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";
 import { RegistrationConfirmation } from "../src/features/auth/verify-email/components/registration-confirmation";
+import { AccountSecurityCard, phoneStatus } from "../src/features/profile/components/account-security-card";
 import { RegistrationDetailsCard } from "../src/features/auth/verify-email/components/registration-details";
 import { getRegistrationDetails, type RegistrationDetails } from "../src/services/auth.service";
 import { cancelRegistration, confirmRegistration, lookupSecondaryRecord, register as registerAccount } from "../src/services/auth.service";
@@ -6028,4 +6029,25 @@ test("the details are read with the token in the body, not in the address", asyn
   } finally {
     apiClient.post = original;
   }
+});
+
+// ---- Profile: a phone number is called verified only when it was ----
+
+test("a phone number that was only entered is not shown as verified", () => {
+  assert.equal(arMessages.profile.phoneEntered, "تم إدخال الرقم");
+  for (const locale of ["ar", "en"] as const) {
+    const messages = locale === "ar" ? arMessages : enMessages;
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.profile.myProfile, { email: "student@example.test", phone: "0599000001" });
+    const card = renderToStaticMarkup(
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages }, React.createElement(AccountSecurityCard))),
+    );
+    assert.ok(card.includes(messages.profile.phoneEntered), locale);
+    assert.ok(!card.includes(messages.profile.phoneVerified), locale);
+  }
+  // The account was verified by a code sent to the phone, by email, or there is no number.
+  assert.deepEqual(phoneStatus("0599000001", "phone"), { label: "phoneVerified", checked: true });
+  assert.deepEqual(phoneStatus("0599000001", "email"), { label: "phoneEntered", checked: true });
+  assert.deepEqual(phoneStatus(undefined, "email"), { label: "phoneEntered", checked: false });
 });

@@ -3,15 +3,25 @@
 import { useTranslations } from "next-intl";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useMyProfileQuery } from "@/hooks/queries/use-profile-queries";
+import { useCurrentAuth } from "@/hooks/use-current-auth";
+
+/** A number is verified only when a code sent to it verified the account; registering just enters it. */
+export function phoneStatus(phone: string | undefined, verificationMethod: string | null | undefined) {
+  return {
+    label: phone && verificationMethod === "phone" ? ("phoneVerified" as const) : ("phoneEntered" as const),
+    checked: Boolean(phone),
+  };
+}
 
 export function AccountSecurityCard() {
   const messagesT = useTranslations();
   const t = useTranslations("profile");
 
   const { data: profile } = useMyProfileQuery();
+  const { user } = useCurrentAuth();
 
   const isEmailVerified = Boolean(profile?.email);
-  const isPhoneVerified = Boolean(profile?.phone);
+  const phone = phoneStatus(profile?.phone, user?.verification_method);
 
   const lastLoginDisplay = messagesT("profile.academicSummaryCard.div2");
   const accountCreatedDisplay = messagesT("profile.academicSummaryCard.div2");
@@ -30,8 +40,8 @@ export function AccountSecurityCard() {
         />
 
         <SecurityStatus
-          label={t("phoneVerified")}
-          checked={isPhoneVerified}
+          label={t(phone.label)}
+          checked={phone.checked}
         />
       </div>
 
