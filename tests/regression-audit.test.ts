@@ -6083,3 +6083,19 @@ test("the administrator can press cancel for every status the API lets them canc
     assert.match(cancelButton("cancelled", locale), /<button[^>]* disabled=""/, `${locale}/cancelled: disabled`);
   }
 });
+
+// ---- Admin: the programs page is reachable from the sidebar ----
+
+test("the administrator sidebar links to the programs page in both languages", () => {
+  const item = getAdminNavigationItems("admin").find(({ href }) => href === routes.adminPrograms);
+  assert.ok(item, "the administrator has a programs entry");
+  for (const [messages, label] of [[arMessages, "البرامج"], [enMessages, "Programs"]] as const) {
+    const text = item.labelKey.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], messages.admin.sidebar);
+    assert.equal(text, label);
+  }
+  for (const role of ["admission_employee", "department_head", "admission_dean"]) {
+    assert.ok(!getAdminNavigationItems(role).some(({ href }) => href === routes.adminPrograms), `${role} has no programs entry`);
+  }
+  const route = readFileSync(new URL(`../src/app/[locale]${routes.adminPrograms}/page.tsx`, import.meta.url), "utf8");
+  assert.match(route, /allowedRoles=\{\[userRoles\.admin\]\}/, "the page opens for the same role as the link");
+});

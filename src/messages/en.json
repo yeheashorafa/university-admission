@@ -2525,6 +2525,7 @@
       "aiProviders": "AI providers",
       "masterData": {
         "faculties": "Faculties",
+        "programs": "Programs",
         "documentTypes": "Document Types",
         "applicationTypes": "Application Types",
         "branches": "Branches",

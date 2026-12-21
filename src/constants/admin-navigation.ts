@@ -8,6 +8,7 @@ import {
   FileSearch,
   FileSpreadsheet,
   FileText,
+  GraduationCap,
   Users,
   LayoutDashboard,
   ShieldCheck,
@@ -104,6 +105,12 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     labelKey: "masterData.faculties",
     href: routes.adminFaculties,
     icon: Building2,
+    allowedRoles: [userRoles.admin],
+  },
+  {
+    labelKey: "masterData.programs",
+    href: routes.adminPrograms,
+    icon: GraduationCap,
     allowedRoles: [userRoles.admin],
   },
   {

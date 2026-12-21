@@ -2525,6 +2525,7 @@
       "aiProviders": "مزوّدو الذكاء الاصطناعي",
       "masterData": {
         "faculties": "الكليات",
+        "programs": "البرامج",
         "documentTypes": "أنواع المستندات",
         "applicationTypes": "أنواع الطلبات",
         "branches": "الفروع",
