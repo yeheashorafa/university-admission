@@ -5,6 +5,9 @@ export type NotificationType =
   | "document"
   | "application_status"
   | "admission"
+  | "document_rejected"
+  | "program_changed"
+  | "dean_decision"
   | "general";
 
 export type NotificationItem = {
@@ -28,6 +31,12 @@ export function getNotificationTitle(item: NotificationItem, isAr: boolean = tru
       return isAr ? "تحديث حالة الطلب" : "Status Update";
     case "admission":
       return isAr ? "إشعار قبول" : "Admission Alert";
+    case "document_rejected":
+      return isAr ? "مستند مرفوض" : "Document Rejected";
+    case "program_changed":
+      return isAr ? "تغيير البرنامج" : "Program Changed";
+    case "dean_decision":
+      return isAr ? "قرار نهائي في طلب" : "Final Decision";
     default:
       return isAr ? "إشعار عام" : "Notification";
   }

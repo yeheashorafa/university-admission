@@ -6165,3 +6165,25 @@ test("the dean has a notifications page in the sidebar, limited to the dean, wit
   }
 });
 
+test("document, program and dean notices get their own titles in both languages", async () => {
+  const { getNotificationTitle } = await import("../src/services/notifications.service");
+  const titles = new Set<string>();
+
+  for (const type of ["document_rejected", "program_changed", "dean_decision"] as const) {
+    const ar = getNotificationTitle({ id: 1, message: "x", type } as never, true);
+    const en = getNotificationTitle({ id: 1, message: "x", type } as never, false);
+    assert.doesNotMatch(en, /^Notification$/, `${type} has an English title of its own`);
+    assert.doesNotMatch(ar, /^إشعار عام$/, `${type} has an Arabic title of its own`);
+    assert.match(ar, /\p{Script=Arabic}/u);
+    assert.doesNotMatch(en, /\p{Script=Arabic}/u);
+    titles.add(ar);
+  }
+  assert.equal(titles.size, 3, "the three titles differ");
+});
+
+test("the dashboard notification card never shows an empty title", () => {
+  const source = readFileSync(new URL("../src/features/student/dashboard/components/notifications-card.tsx", import.meta.url), "utf8");
+  assert.match(source, /getNotificationTitle\(/);
+  assert.doesNotMatch(source, /: notification\.title\}/);
+});
+

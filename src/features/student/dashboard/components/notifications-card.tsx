@@ -8,6 +8,7 @@ import { VerificationRequired, useStudentNeedsVerification } from "@/components/
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
 import { studentTitleKey } from "@/features/notifications/data/student-notification-title";
+import { getNotificationTitle } from "@/services/notifications.service";
 
 export function NotificationsCard() {
   const messagesT = useTranslations();
@@ -63,7 +64,7 @@ export function NotificationsCard() {
             >
               <Link href={withLocale(locale, routes.notifications)}>
                 <p className="text-sm font-medium leading-6 text-foreground">
-                  {titleKey ? messagesT(titleKey) : notification.title}
+                  {titleKey ? messagesT(titleKey) : getNotificationTitle(notification, locale === "ar")}
                 </p>
                 {!titleKey && (
                   <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
