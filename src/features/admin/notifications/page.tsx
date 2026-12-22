@@ -27,6 +27,7 @@ import type { AdminNotification, NotificationType } from "./data/admin-notificat
 
 export function AdminNotificationsPage() {
   const t = useTranslations("admin");
+  const tNotifications = useTranslations("notifications");
   const { role } = useCurrentAuth();
 
   const isAdmin = role === "admin";
@@ -64,7 +65,7 @@ export function AdminNotificationsPage() {
       const list = Array.isArray(staffQuery.data) ? staffQuery.data : [];
       return list.map((n) => ({
         id: String(n.id),
-        title: getNotificationTitle(n, true),
+        title: getNotificationTitle(n, tNotifications),
         message: n.message,
         type: (n.type as NotificationType) || "general",
         audience: t("states.notifications.systemNotifications"),
@@ -74,7 +75,7 @@ export function AdminNotificationsPage() {
       }));
     }
     return [];
-  }, [isAdmin, isStaff, adminQuery.data, staffQuery.data, t]);
+  }, [isAdmin, isStaff, adminQuery.data, staffQuery.data, t, tNotifications]);
 
   async function handleChangeStatus(notificationId: string) {
     try {

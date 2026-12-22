@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { BellOff } from "lucide-react";
 import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useSearchParams } from "next/navigation";
@@ -14,8 +14,6 @@ import { VerificationRequired, useStudentNeedsVerification } from "@/components/
 export function NotificationsList() {
   const messagesT = useTranslations();
   const t = useTranslations("notifications");
-  const locale = useLocale();
-  const isAr = locale === "ar";
 
   const searchParams = useSearchParams();
   const search = searchParams?.get("q")?.toLowerCase() || "";
@@ -36,7 +34,7 @@ export function NotificationsList() {
     const key = studentTitleKey(notification);
     return key
       ? { title: messagesT(key), message: "" }
-      : { title: getNotificationTitle(notification, isAr), message: notification.message };
+      : { title: getNotificationTitle(notification, t), message: notification.message };
   };
 
   const filteredNotifications = safeNotifications.filter((notification) => {

@@ -46,6 +46,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
   const locale = useLocale();
   const tCommon = useTranslations("common");
   const tNav = useTranslations("navigation");
+  const tNotifications = useTranslations("notifications");
 
   const storeToken = useAuthStore((state) => state.token);
   const storeUser = useAuthStore((state) => state.user);
@@ -345,10 +346,7 @@ export function PortalNavbar({ activePath = routes.home }: PortalNavbarProps) {
                         >
                           <div className="mb-1 flex items-start justify-between gap-3">
                             <p className="text-sm font-bold text-foreground">
-                              {getNotificationTitle(
-                                notification,
-                                locale === "ar"
-                              )}
+                              {getNotificationTitle(notification, tNotifications)}
                             </p>
 
                             {(notification.createdAt ||

@@ -6165,13 +6165,16 @@ test("the dean has a notifications page in the sidebar, limited to the dean, wit
   }
 });
 
+const noticeTranslator = (locale: "ar" | "en") =>
+  createTranslator({ locale, messages: locale === "ar" ? arMessages : enMessages, namespace: "notifications" });
+
 test("document, program and dean notices get their own titles in both languages", async () => {
   const { getNotificationTitle } = await import("../src/services/notifications.service");
   const titles = new Set<string>();
 
   for (const type of ["document_rejected", "program_changed", "dean_decision", "dean_daily_summary"] as const) {
-    const ar = getNotificationTitle({ id: 1, message: "x", type } as never, true);
-    const en = getNotificationTitle({ id: 1, message: "x", type } as never, false);
+    const ar = getNotificationTitle({ id: 1, message: "x", type } as never, noticeTranslator("ar"));
+    const en = getNotificationTitle({ id: 1, message: "x", type } as never, noticeTranslator("en"));
     assert.doesNotMatch(en, /^Notification$/, `${type} has an English title of its own`);
     assert.doesNotMatch(ar, /^إشعار عام$/, `${type} has an Arabic title of its own`);
     assert.match(ar, /\p{Script=Arabic}/u);
@@ -6205,12 +6208,32 @@ test("every notification type has its title in both message files, and the title
   for (const [type, [ar, en]] of Object.entries(expected)) {
     assert.equal((arMessages.notifications.titles as Record<string, string>)[type], ar, `${type} in Arabic`);
     assert.equal((enMessages.notifications.titles as Record<string, string>)[type], en, `${type} in English`);
-    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, true), ar);
-    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, false), en);
+    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, noticeTranslator("ar")), ar);
+    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, noticeTranslator("en")), en);
   }
-  assert.equal(getNotificationTitle({ id: 1, message: "x", type: "unknown" } as never, true), "إشعار عام");
-  assert.equal(getNotificationTitle({ id: 1, message: "x" }, false), "Notification");
-  assert.equal(getNotificationTitle({ id: 1, message: "x", title: "Given" }, false), "Given");
+  assert.equal(getNotificationTitle({ id: 1, message: "x", type: "unknown" } as never, noticeTranslator("ar")), "إشعار عام");
+  assert.equal(getNotificationTitle({ id: 1, message: "x" }, noticeTranslator("en")), "Notification");
+  assert.equal(getNotificationTitle({ id: 1, message: "x", title: "Given" }, noticeTranslator("en")), "Given");
   assert.ok(!("deanDailySummaryTitle" in arMessages.notifications) && !("deanDailySummaryTitle" in enMessages.notifications));
+});
+
+test("every caller gives getNotificationTitle the page's translator, and the service imports no message file", () => {
+  const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+  assert.doesNotMatch(read("services/notifications.service.ts"), /messages\/(ar|en)\.json/);
+
+  for (const path of [
+    "components/layouts/portal-navbar.tsx",
+    "features/student/dashboard/components/notifications-card.tsx",
+    "features/notifications/components/notifications-list.tsx",
+    "features/admin/notifications/page.tsx",
+    "features/admin/employee-notifications/page.tsx",
+    "features/admin/head-notifications/page.tsx",
+    "features/admin/dean-notifications/page.tsx",
+  ]) {
+    const source = read(path);
+    assert.match(source, /getNotificationTitle\([^)]*\bt(Notifications)?\b/s, `${path} passes the translator`);
+    assert.doesNotMatch(source, /getNotificationTitle\([^)]*(\btrue\b|isAr|locale === "ar")/s, `${path} no longer passes a fixed language`);
+    assert.match(source, /useTranslations\("notifications"\)/, `${path} reads the notifications messages`);
+  }
 });
 

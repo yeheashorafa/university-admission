@@ -18,6 +18,7 @@ import type { AdminNotification, NotificationType } from "@/features/admin/notif
 
 export function DeanNotificationsPage() {
   const t = useTranslations("admin");
+  const tNotifications = useTranslations("notifications");
 
   const query = useDeanNotificationsQuery();
 
@@ -30,7 +31,7 @@ export function DeanNotificationsPage() {
     const list = Array.isArray(query.data) ? query.data : [];
     return list.map((n) => ({
       id: String(n.id),
-      title: getNotificationTitle(n as NotificationItem, true),
+      title: getNotificationTitle(n as NotificationItem, tNotifications),
       message: n.message || "",
       type: (n.type as NotificationType) || "general",
       audience: t("states.notifications.systemNotifications"),
@@ -39,7 +40,7 @@ export function DeanNotificationsPage() {
       data: ((n as Record<string, unknown>).data as NotificationDataSummary) || null,
       readAt: n.readAt || n.read_at || null,
     }));
-  }, [query.data, t]);
+  }, [query.data, t, tNotifications]);
 
   async function handleChangeStatus(notificationId: string) {
     try {

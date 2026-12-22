@@ -1,7 +1,5 @@
 import { apiClient, extractArray } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
-import arMessages from "@/messages/ar.json";
-import enMessages from "@/messages/en.json";
 
 export type NotificationType =
   | "document"
@@ -25,13 +23,25 @@ export type NotificationItem = {
   created_at?: string;
 };
 
-const titles = { ar: arMessages.notifications.titles, en: enMessages.notifications.titles };
+/** The message translator of the `notifications` namespace (`useTranslations("notifications")`). */
+export type NotificationTranslator = (key: string) => string;
 
-/** The notice's own title when it has one, else the title of its type from the message files (`notifications.titles`). */
-export function getNotificationTitle(item: NotificationItem, isAr: boolean = true): string {
+const TITLE_TYPES = [
+  "document",
+  "application_status",
+  "admission",
+  "general",
+  "document_rejected",
+  "program_changed",
+  "dean_decision",
+  "dean_daily_summary",
+] as const;
+
+/** The notice's own title when it has one, else the title of its type in the language of `t` (`notifications.titles`). */
+export function getNotificationTitle(item: NotificationItem, t: NotificationTranslator): string {
   if (item.title && item.title.trim()) return item.title;
-  const byType: Record<string, string> = isAr ? titles.ar : titles.en;
-  return (item.type && byType[item.type]) || byType.general;
+  const known = TITLE_TYPES.find((type) => type === item.type);
+  return t(`titles.${known ?? "general"}`);
 }
 
 export async function getMyNotifications(params?: {

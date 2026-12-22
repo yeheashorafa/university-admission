@@ -25,6 +25,7 @@ const STAFF_MESSAGE_KEYS: Record<string, string> = {
 
 export function EmployeeNotificationsPage() {
   const t = useTranslations("admin");
+  const tNotifications = useTranslations("notifications");
   const locale = useLocale();
 
   const query = useEmployeeNotificationsQuery();
@@ -40,7 +41,7 @@ export function EmployeeNotificationsPage() {
       const staffKey = STAFF_MESSAGE_KEYS[`${n.type}:${n.data?.old_status}:${n.data?.new_status}`];
       return {
         id: String(n.id),
-        title: getNotificationTitle(n as NotificationItem, true),
+        title: getNotificationTitle(n as NotificationItem, tNotifications),
         message: staffKey ? t(`notifications.staffMessages.${staffKey}`) : n.message || "",
         type: (n.type as NotificationType) || "general",
         audience: t("states.notifications.systemNotifications"),
@@ -52,7 +53,7 @@ export function EmployeeNotificationsPage() {
         readAt: n.readAt || n.read_at || null,
       };
     });
-  }, [query.data, t, locale]);
+  }, [query.data, t, tNotifications, locale]);
 
   async function handleChangeStatus(notificationId: string) {
     try {

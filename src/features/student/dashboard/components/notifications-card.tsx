@@ -13,6 +13,7 @@ import { getNotificationTitle } from "@/services/notifications.service";
 export function NotificationsCard() {
   const messagesT = useTranslations();
   const t = useTranslations("dashboard");
+  const tNotifications = useTranslations("notifications");
   const locale = useLocale();
 
   const { data: notifications, isPending, isError, error, refetch } = useMyNotificationsQuery();
@@ -64,7 +65,7 @@ export function NotificationsCard() {
             >
               <Link href={withLocale(locale, routes.notifications)}>
                 <p className="text-sm font-medium leading-6 text-foreground">
-                  {titleKey ? messagesT(titleKey) : getNotificationTitle(notification, locale === "ar")}
+                  {titleKey ? messagesT(titleKey) : getNotificationTitle(notification, tNotifications)}
                 </p>
                 {!titleKey && (
                   <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
