@@ -2763,6 +2763,12 @@
       "changeProgramConfirmTitle": "تغيير البرنامج",
       "changeProgramConfirmDescription": "هل أنت متأكد من تغيير برنامج هذا الطلب؟",
       "changeProgramSuccess": "تم تغيير برنامج الطلب بنجاح.",
+      "eligibilityLine": "البرنامج {program}: {reason}",
+      "eligibilityBranchNotAccepted": "الفرع غير مقبول في هذا البرنامج",
+      "eligibilityGenderNotAccepted": "الجنس غير مقبول في هذا البرنامج",
+      "eligibilityMissingThreshold": "لا يوجد حد أدنى للقبول لهذا الفرع وهذا الجنس",
+      "eligibilityMissingAverage": "معدل الثانوية العامة مطلوب",
+      "eligibilityBelowMinimum": "المعدل أقل من {minimum}%",
       "errorTitle": "خطأ"
     },
     "applicationDetails": {

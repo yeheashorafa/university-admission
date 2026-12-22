@@ -12,6 +12,7 @@ import { useAllPublicProgramsQuery } from "@/hooks/queries/use-public-catalog-qu
 import { changeApplicationProgramByAdmin } from "@/services/admin.service";
 import { extractApiError } from "@/lib/api/api-error";
 import { localizedValue } from "@/lib/locale";
+import { localizeEligibilityMessage } from "../utils/eligibility-message";
 
 const CHANGE_REASON_MAX_LENGTH = 1000;
 
@@ -34,11 +35,11 @@ type ApplicationChangeProgramProps = {
  * Validation failures (e.g. the student is not eligible for the chosen program) come
  * back as field errors without a reason_code, so surface the first field message.
  */
-function getChangeFailureMessage(error: unknown): string {
+function getChangeFailureMessage(error: unknown, t: Parameters<typeof localizeEligibilityMessage>[1]): string {
   const apiError = extractApiError(error);
   if (!apiError.reasonCode) {
     const fieldMessage = Object.values(apiError.errors ?? {}).flat()[0];
-    if (fieldMessage) return fieldMessage;
+    if (fieldMessage) return localizeEligibilityMessage(fieldMessage, t);
   }
   return apiError.message;
 }
@@ -89,7 +90,7 @@ export function ApplicationChangeProgram({ applicationId, status }: ApplicationC
       setReason("");
       await Swal.fire({ title: t("successTitle"), text: t("changeProgramSuccess"), icon: "success" });
     } catch (err) {
-      await Swal.fire({ title: t("errorTitle"), text: getChangeFailureMessage(err), icon: "error" });
+      await Swal.fire({ title: t("errorTitle"), text: getChangeFailureMessage(err, t), icon: "error" });
     } finally {
       setIsSubmitting(false);
     }

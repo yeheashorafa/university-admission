@@ -2763,6 +2763,12 @@
       "changeProgramConfirmTitle": "Change Program",
       "changeProgramConfirmDescription": "Are you sure you want to change the program of this application?",
       "changeProgramSuccess": "The application program was changed successfully.",
+      "eligibilityLine": "Program {program}: {reason}",
+      "eligibilityBranchNotAccepted": "branch not accepted by this program",
+      "eligibilityGenderNotAccepted": "gender not accepted by this program",
+      "eligibilityMissingThreshold": "no admission threshold for this branch and gender",
+      "eligibilityMissingAverage": "a secondary-school average is required",
+      "eligibilityBelowMinimum": "average below {minimum}%",
       "errorTitle": "Error"
     },
     "applicationDetails": {
