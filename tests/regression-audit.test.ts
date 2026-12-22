@@ -6123,3 +6123,23 @@ test("next is followed only when it is a path inside the application", async () 
   assert.equal(safeNextPath(new URL(address, "http://app.test").searchParams.get("next")), "/ar/documents?tab=optional");
   assert.equal(loginPathFor("en", "//example.com"), "/en/login");
 });
+
+test("a path that does not exist under /ar shows the Arabic not-found page, and under /en the English one", async () => {
+  const { default: LocaleNotFound } = await import("../src/app/[locale]/not-found");
+
+  const arabic = renderWithProviders(React.createElement(LocaleNotFound), { locale: "ar" });
+  assert.match(arabic, /الصفحة غير موجودة/);
+  assert.match(arabic, /href="\/ar"/);
+  const visibleArabic = arabic.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/g, " ");
+  assert.doesNotMatch(visibleArabic, /Page Not Found|does not exist|Back to Home/i);
+  assert.doesNotMatch(visibleArabic.replace(/404/g, ""), /[A-Za-z]/);
+
+  const english = renderWithProviders(React.createElement(LocaleNotFound), { locale: "en" });
+  assert.match(english, /Page Not Found/);
+  assert.match(english, /href="\/en"/);
+  assert.doesNotMatch(english, /\p{Script=Arabic}/u);
+});
+
+test("both languages have the same not-found texts", () => {
+  assert.deepEqual(Object.keys(arMessages.notFoundPage).sort(), Object.keys(enMessages.notFoundPage).sort());
+});
