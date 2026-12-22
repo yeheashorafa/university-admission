@@ -2249,6 +2249,7 @@
     }
   },
   "notifications": {
+    "deanDailySummaryTitle": "ملخص القرارات اليومي",
     "studentTitles": {
       "draft": "تم إنشاء الطلب",
       "submitted": "تم تقديم الطلب",

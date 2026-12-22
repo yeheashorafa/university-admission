@@ -2249,6 +2249,7 @@
     }
   },
   "notifications": {
+    "deanDailySummaryTitle": "Daily decisions summary",
     "studentTitles": {
       "draft": "Application created",
       "submitted": "Your application was submitted",

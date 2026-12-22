@@ -8,6 +8,7 @@ export type NotificationType =
   | "document_rejected"
   | "program_changed"
   | "dean_decision"
+  | "dean_daily_summary"
   | "general";
 
 export type NotificationItem = {
@@ -37,6 +38,8 @@ export function getNotificationTitle(item: NotificationItem, isAr: boolean = tru
       return isAr ? "تغيير البرنامج" : "Program Changed";
     case "dean_decision":
       return isAr ? "قرار نهائي في طلب" : "Final Decision";
+    case "dean_daily_summary":
+      return isAr ? "ملخص القرارات اليومي" : "Daily decisions summary";
     default:
       return isAr ? "إشعار عام" : "Notification";
   }

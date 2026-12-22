@@ -22,6 +22,7 @@ export function cardTypeOf(type?: string): NotificationType {
     case "application_status":
     case "program_changed":
     case "dean_decision":
+    case "dean_daily_summary":
       return "application_status";
     case "admission":
       return "admission";

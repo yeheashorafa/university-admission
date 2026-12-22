@@ -6169,7 +6169,7 @@ test("document, program and dean notices get their own titles in both languages"
   const { getNotificationTitle } = await import("../src/services/notifications.service");
   const titles = new Set<string>();
 
-  for (const type of ["document_rejected", "program_changed", "dean_decision"] as const) {
+  for (const type of ["document_rejected", "program_changed", "dean_decision", "dean_daily_summary"] as const) {
     const ar = getNotificationTitle({ id: 1, message: "x", type } as never, true);
     const en = getNotificationTitle({ id: 1, message: "x", type } as never, false);
     assert.doesNotMatch(en, /^Notification$/, `${type} has an English title of its own`);
@@ -6178,7 +6178,7 @@ test("document, program and dean notices get their own titles in both languages"
     assert.doesNotMatch(en, /\p{Script=Arabic}/u);
     titles.add(ar);
   }
-  assert.equal(titles.size, 3, "the three titles differ");
+  assert.equal(titles.size, 4, "the four titles differ");
 });
 
 test("the dashboard notification card never shows an empty title", () => {
