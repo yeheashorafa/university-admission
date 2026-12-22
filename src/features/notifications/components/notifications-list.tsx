@@ -6,7 +6,7 @@ import { ListSkeleton } from "@/components/common/loading/list-skeleton";
 import { useSearchParams } from "next/navigation";
 import { getNotificationTitle } from "@/services/notifications.service";
 import { useMyNotificationsQuery } from "@/hooks/queries/use-notifications-queries";
-import { NotificationCard } from "./notification-card";
+import { NotificationCard, cardTypeOf } from "./notification-card";
 import { studentTitleKey } from "../data/student-notification-title";
 import { AlertTriangle } from "lucide-react";
 import { VerificationRequired, useStudentNeedsVerification } from "@/components/common/verification-required";
@@ -98,7 +98,7 @@ export function NotificationsList() {
               notification={{
                 id: notification.id,
                 ...displayText(notification),
-                type: notification.type || "general",
+                type: cardTypeOf(notification.type),
                 status: notification.readAt || notification.read_at ? "read" : "unread",
                 createdAt: notification.createdAt || notification.created_at || new Date().toISOString(),
               }}

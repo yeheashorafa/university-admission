@@ -13,6 +13,23 @@ import { cn } from "@/lib/utils";
 
 export type NotificationType = "document" | "application_status" | "admission" | "general";
 
+/** The card kinds are the four above: a rejected document reads as a document notice, a program or final decision as a status notice. */
+export function cardTypeOf(type?: string): NotificationType {
+  switch (type) {
+    case "document":
+    case "document_rejected":
+      return "document";
+    case "application_status":
+    case "program_changed":
+    case "dean_decision":
+      return "application_status";
+    case "admission":
+      return "admission";
+    default:
+      return "general";
+  }
+}
+
 type NotificationCardProps = {
   notification: {
     id: string | number;
