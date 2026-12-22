@@ -1,5 +1,7 @@
 import { apiClient, extractArray } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
+import arMessages from "@/messages/ar.json";
+import enMessages from "@/messages/en.json";
 
 export type NotificationType =
   | "document"
@@ -23,26 +25,13 @@ export type NotificationItem = {
   created_at?: string;
 };
 
+const titles = { ar: arMessages.notifications.titles, en: enMessages.notifications.titles };
+
+/** The notice's own title when it has one, else the title of its type from the message files (`notifications.titles`). */
 export function getNotificationTitle(item: NotificationItem, isAr: boolean = true): string {
   if (item.title && item.title.trim()) return item.title;
-  switch (item.type) {
-    case "document":
-      return isAr ? "تنبيه مستندات" : "Document Alert";
-    case "application_status":
-      return isAr ? "تحديث حالة الطلب" : "Status Update";
-    case "admission":
-      return isAr ? "إشعار قبول" : "Admission Alert";
-    case "document_rejected":
-      return isAr ? "مستند مرفوض" : "Document Rejected";
-    case "program_changed":
-      return isAr ? "تغيير البرنامج" : "Program Changed";
-    case "dean_decision":
-      return isAr ? "قرار نهائي في طلب" : "Final Decision";
-    case "dean_daily_summary":
-      return isAr ? "ملخص القرارات اليومي" : "Daily decisions summary";
-    default:
-      return isAr ? "إشعار عام" : "Notification";
-  }
+  const byType: Record<string, string> = isAr ? titles.ar : titles.en;
+  return (item.type && byType[item.type]) || byType.general;
 }
 
 export async function getMyNotifications(params?: {

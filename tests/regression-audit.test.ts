@@ -6187,3 +6187,30 @@ test("the dashboard notification card never shows an empty title", () => {
   assert.doesNotMatch(source, /: notification\.title\}/);
 });
 
+test("every notification type has its title in both message files, and the titles are the ones users already see", async () => {
+  const { getNotificationTitle } = await import("../src/services/notifications.service");
+  const expected: Record<string, [string, string]> = {
+    document: ["تنبيه مستندات", "Document Alert"],
+    application_status: ["تحديث حالة الطلب", "Status Update"],
+    admission: ["إشعار قبول", "Admission Alert"],
+    general: ["إشعار عام", "Notification"],
+    document_rejected: ["مستند مرفوض", "Document Rejected"],
+    program_changed: ["تغيير البرنامج", "Program Changed"],
+    dean_decision: ["قرار نهائي في طلب", "Final Decision"],
+    dean_daily_summary: ["ملخص القرارات اليومي", "Daily decisions summary"],
+  };
+
+  assert.deepEqual(Object.keys(arMessages.notifications.titles).sort(), Object.keys(expected).sort());
+  assert.deepEqual(Object.keys(enMessages.notifications.titles).sort(), Object.keys(expected).sort());
+  for (const [type, [ar, en]] of Object.entries(expected)) {
+    assert.equal((arMessages.notifications.titles as Record<string, string>)[type], ar, `${type} in Arabic`);
+    assert.equal((enMessages.notifications.titles as Record<string, string>)[type], en, `${type} in English`);
+    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, true), ar);
+    assert.equal(getNotificationTitle({ id: 1, message: "x", type } as never, false), en);
+  }
+  assert.equal(getNotificationTitle({ id: 1, message: "x", type: "unknown" } as never, true), "إشعار عام");
+  assert.equal(getNotificationTitle({ id: 1, message: "x" }, false), "Notification");
+  assert.equal(getNotificationTitle({ id: 1, message: "x", title: "Given" }, false), "Given");
+  assert.ok(!("deanDailySummaryTitle" in arMessages.notifications) && !("deanDailySummaryTitle" in enMessages.notifications));
+});
+

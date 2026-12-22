@@ -2249,7 +2249,16 @@
     }
   },
   "notifications": {
-    "deanDailySummaryTitle": "Daily decisions summary",
+    "titles": {
+      "document": "Document Alert",
+      "application_status": "Status Update",
+      "admission": "Admission Alert",
+      "general": "Notification",
+      "document_rejected": "Document Rejected",
+      "program_changed": "Program Changed",
+      "dean_decision": "Final Decision",
+      "dean_daily_summary": "Daily decisions summary"
+    },
     "studentTitles": {
       "draft": "Application created",
       "submitted": "Your application was submitted",

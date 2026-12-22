@@ -2249,7 +2249,16 @@
     }
   },
   "notifications": {
-    "deanDailySummaryTitle": "ملخص القرارات اليومي",
+    "titles": {
+      "document": "تنبيه مستندات",
+      "application_status": "تحديث حالة الطلب",
+      "admission": "إشعار قبول",
+      "general": "إشعار عام",
+      "document_rejected": "مستند مرفوض",
+      "program_changed": "تغيير البرنامج",
+      "dean_decision": "قرار نهائي في طلب",
+      "dean_daily_summary": "ملخص القرارات اليومي"
+    },
     "studentTitles": {
       "draft": "تم إنشاء الطلب",
       "submitted": "تم تقديم الطلب",
