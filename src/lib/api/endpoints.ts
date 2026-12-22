@@ -7,6 +7,7 @@ export const ENDPOINTS = {
     registerCancel: "/auth/register/cancel",
     lookupSecondaryRecord: "/auth/secondary-record/lookup",
     me: "/auth/me",
+    locale: "/auth/locale",
     refresh: "/auth/refresh",
     logout: "/auth/logout",
     sendOtp: "/auth/send-otp",

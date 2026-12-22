@@ -6124,6 +6124,44 @@ test("next is followed only when it is a path inside the application", async () 
   assert.equal(loginPathFor("en", "//example.com"), "/en/login");
 });
 
+test("after signing in the saved language wins, and a user with none keeps the page language", async () => {
+  const { inLocale, localeAfterLogin } = await import("../src/lib/auth/user-locale");
+
+  assert.equal(localeAfterLogin({ locale: "en" }, "ar"), "en");
+  assert.equal(localeAfterLogin({ locale: "ar" }, "en"), "ar");
+  assert.equal(localeAfterLogin({ locale: null }, "en"), "en");
+  assert.equal(localeAfterLogin({}, "ar"), "ar");
+
+  assert.equal(inLocale("/ar/applications/24/status", "en"), "/en/applications/24/status");
+  assert.equal(inLocale("/en/documents?tab=optional#top", "ar"), "/ar/documents?tab=optional#top");
+  assert.equal(inLocale("/applications/24", "en"), "/en/applications/24");
+  assert.equal(inLocale("/ar", "en"), "/en");
+});
+
+test("the department head's application keeps the secondary school record and the documents", async () => {
+  const source = readFileSync(new URL("../src/services/department-head.service.ts", import.meta.url), "utf8");
+  const byId = source.slice(source.indexOf("export async function getHeadApplicationById"), source.indexOf("export async function acceptApplicationByHead"));
+
+  assert.match(byId, /secondary_school_record: raw\.secondary_school_record/);
+  assert.match(byId, /uploaded_documents: raw\.uploaded_documents/);
+});
+
+test("forwarding does not ask for the application again, because it is the head's and would answer 403", async () => {
+  const hooks = readFileSync(new URL("../src/hooks/queries/use-admin-queries.ts", import.meta.url), "utf8");
+  const forward = hooks.slice(hooks.indexOf("const forwardMutation"), hooks.indexOf("const requestRevisionMutation"));
+  assert.match(forward, /refetchActive: false/);
+
+  const actions = readFileSync(new URL("../src/features/admin/applications/components/application-workflow-actions.tsx", import.meta.url), "utf8");
+  const handler = actions.slice(actions.indexOf("async function handleEmployeeForward"), actions.indexOf("async function handleEmployeeRequestRevision"));
+  assert.match(handler, /router\.replace\(withLocale\(locale, routes\.adminApplications\)\)/);
+});
+
+test("a new employee comment keeps its id, so it can be edited at once", async () => {
+  const source = readFileSync(new URL("../src/services/employee.service.ts", import.meta.url), "utf8");
+  const add = source.slice(source.indexOf("export async function addEmployeeComment"), source.indexOf("export async function updateEmployeeComment"));
+  assert.match(add, /extractResource</);
+});
+
 test("a path that does not exist under /ar shows the Arabic not-found page, and under /en the English one", async () => {
   const { default: LocaleNotFound } = await import("../src/app/[locale]/not-found");
 

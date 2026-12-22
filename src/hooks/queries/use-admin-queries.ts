@@ -173,24 +173,33 @@ export function useHeadApplicationDetailQuery(id: string | number) {
 export function useEmployeeWorkflowMutations() {
   const queryClient = useQueryClient();
 
-  const invalidateAllWorkflowQueries = (applicationId?: string | number) => {
-    queryClient.invalidateQueries({ queryKey: ["admin", "applications"] });
-    queryClient.invalidateQueries({ queryKey: ["employee"] });
-    queryClient.invalidateQueries({ queryKey: ["departmentHead"] });
-    queryClient.invalidateQueries({ queryKey: ["documentVerification"] });
+  /**
+   * Marks the workflow queries as stale. With `refetchActive: false` nothing is asked from the server now: the page
+   * that is open keeps what it has and the lists refresh when they are opened again.
+   */
+  const invalidateAllWorkflowQueries = (applicationId?: string | number, { refetchActive = true } = {}) => {
+    const options = { refetchType: refetchActive ? ("active" as const) : ("none" as const) };
+    queryClient.invalidateQueries({ queryKey: ["admin", "applications"], ...options });
+    queryClient.invalidateQueries({ queryKey: ["employee"], ...options });
+    queryClient.invalidateQueries({ queryKey: ["departmentHead"], ...options });
+    queryClient.invalidateQueries({ queryKey: ["documentVerification"], ...options });
     if (applicationId) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.admin.applicationDetails(applicationId),
+        ...options,
       });
       queryClient.invalidateQueries({
         queryKey: queryKeys.employee.applicationDetail(applicationId),
+        ...options,
       });
     }
   };
 
   const forwardMutation = useMutation({
     mutationFn: ({ id }: { id: string | number }) => forwardApplicationToDepartment(id),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+    // The application now belongs to the department head: asking for its details again would answer 403
+    // and send the employee to the unauthorized page, so nothing is refetched while the page is open.
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id, { refetchActive: false }),
   });
 
   const requestRevisionMutation = useMutation({

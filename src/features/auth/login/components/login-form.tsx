@@ -13,6 +13,8 @@ import { SubmitHandler } from "@/lib/utils";
 import { getDashboardRouteByRole } from "@/constants/role-navigation";
 import { isUserVerified } from "@/services/auth.service";
 import { safeNextPath } from "@/lib/auth/next-path";
+import { inLocale, localeAfterLogin } from "@/lib/auth/user-locale";
+import { saveLocale } from "@/services/auth.service";
 
 
 export function LoginForm() {
@@ -30,15 +32,19 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
 
-  function redirectAfterLogin(role: string) {
+  /** Opens the page in the language the user saved; a user with none keeps the language of this page and saves it. */
+  function redirectAfterLogin(user: Awaited<ReturnType<typeof login>>, targetLocale: string) {
     const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
     if (next) {
-      router.replace(next);
+      const path = inLocale(next, targetLocale);
+      if (targetLocale === locale) router.replace(path);
+      else window.location.assign(path);
       return;
     }
 
-    const targetRoute = getDashboardRouteByRole(role);
-    router.replace(withLocale(locale, targetRoute));
+    const path = withLocale(targetLocale, getDashboardRouteByRole(user.role));
+    if (targetLocale === locale) router.replace(path);
+    else window.location.assign(path);
   }
 
 
@@ -65,12 +71,18 @@ export function LoginForm() {
 
       toast.success(t("loggedInSuccessfully"));
 
+      const targetLocale = localeAfterLogin(user, locale);
+      if (!user.locale) {
+        // First sign-in: the language the browser opened the page in becomes the saved one.
+        await saveLocale(targetLocale).catch(() => undefined);
+      }
+
       if (isUserVerified(user) === false) {
-        router.replace(withLocale(locale, routes.verifyOtp));
+        router.replace(withLocale(targetLocale, routes.verifyOtp));
         return;
       }
 
-      redirectAfterLogin(user.role);
+      redirectAfterLogin(user, targetLocale);
     } catch (error) {
       const { messageKey, fields } = getLoginError(error, { email, password });
       const errorMessage = messagesT(messageKey);

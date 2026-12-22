@@ -159,11 +159,12 @@ export async function addEmployeeComment(
   id: string | number,
   comment: string
 ): Promise<{ id: string | number; comment: string; created_at: string }> {
-  const response = await apiClient.post<{ id: string | number; comment: string; created_at: string }>(
+  const response = await apiClient.post<{ id: string | number; comment: string; created_at: string } | { data: { id: string | number; comment: string; created_at: string } }>(
     ENDPOINTS.admissionEmployee.comments(id),
     { comment }
   );
-  return response.data;
+  // The comment is inside the data of the answer; without it the new comment has no id until the page reloads.
+  return extractResource<{ id: string | number; comment: string; created_at: string }>(response.data);
 }
 
 export async function updateEmployeeComment(
@@ -171,11 +172,11 @@ export async function updateEmployeeComment(
   commentId: string | number,
   comment: string
 ): Promise<{ id: string | number; comment: string; created_at: string }> {
-  const response = await apiClient.put<{ id: string | number; comment: string; created_at: string }>(
+  const response = await apiClient.put<{ id: string | number; comment: string; created_at: string } | { data: { id: string | number; comment: string; created_at: string } }>(
     ENDPOINTS.admissionEmployee.updateComment(applicationId, commentId),
     { comment }
   );
-  return response.data;
+  return extractResource<{ id: string | number; comment: string; created_at: string }>(response.data);
 }
 
 export async function deleteEmployeeComment(

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { routes, withLocale } from "@/constants/routes";
 import Swal from "sweetalert2";
 import { userRoles } from "@/constants/roles";
 import {
@@ -30,6 +32,8 @@ export function ApplicationWorkflowActions({
 }: ApplicationWorkflowActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
   const tStates = useTranslations("admin.states");
+  const router = useRouter();
+  const locale = useLocale();
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -78,6 +82,8 @@ export function ApplicationWorkflowActions({
       await forwardMutation.mutateAsync({ id: applicationId });
       await Swal.fire({ title: t("successTitle"), text: tStates("workflow.forwardedSuccess"), icon: "success" });
       onSuccessAction?.();
+      // The application is the head's now; the employee goes back to their list.
+      router.replace(withLocale(locale, routes.adminApplications));
     } catch (err) {
       await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {

@@ -18,6 +18,8 @@ export type AuthUser = {
   verified?: boolean;
   email_verified_at?: string | null;
   verification_method?: string | null;
+  /** The language the user saved; null until one is saved. */
+  locale?: "ar" | "en" | null;
 };
 
 export type LoginPayload = {
@@ -176,6 +178,7 @@ export function normalizeAuthUser(
     verified: is_verified,
     email_verified_at,
     verification_method: rawVerificationMethod,
+    locale: rawUser?.locale === "ar" || rawUser?.locale === "en" ? rawUser.locale : null,
   };
 }
 
@@ -186,6 +189,11 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   const rawUser = dataPayload?.user ?? dataPayload;
   const user = normalizeAuthUser(rawUser, dataPayload);
   return { user, token };
+}
+
+/** Saves the language the signed-in user chose, so emails and the next sign-ins use it. */
+export async function saveLocale(locale: "ar" | "en"): Promise<void> {
+  await apiClient.put(ENDPOINTS.auth.locale, { locale });
 }
 
 /**

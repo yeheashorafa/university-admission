@@ -236,7 +236,11 @@ export async function getHeadApplicationById(
     ENDPOINTS.departmentHead.applicationDetail(id)
   );
   const raw = extractResource<Record<string, unknown>>(response.data);
-  return normalizeHeadApplication(raw);
+  // The details page reads the secondary school record and the documents from the top level of the application.
+  return Object.assign(normalizeHeadApplication(raw), {
+    secondary_school_record: raw.secondary_school_record,
+    uploaded_documents: raw.uploaded_documents,
+  });
 }
 
 export async function acceptApplicationByHead(
