@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx tests/regression-audit.test.ts && tsx tests/message-scopes.test.ts",
+    "test": "tsx tests/regression-audit.test.ts && tsx tests/message-scopes.test.ts && tsx tests/task-fixes.test.ts",
     "test:e2e": "playwright test",
     "test:all": "npm test && playwright test"
   },

@@ -236,7 +236,7 @@ function UserFormModalContent({
 
           <div className="grid gap-5">
             <AdminCustomSelect
-              id="role"
+              id="users-role-select"
               label={t("users.form.role")}
               value={role}
               onChange={(value) => setRole(value as UserRole)}

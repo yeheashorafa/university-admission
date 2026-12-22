@@ -50,7 +50,7 @@ export function UsersFilterBar({
 
         <FilterSelect
           className="lg:col-span-3"
-          id="role"
+          id="users-role-filter"
           label={t("users.role")}
           value={role || "all"}
           onChange={(value) => onFilterChange("role", value)}

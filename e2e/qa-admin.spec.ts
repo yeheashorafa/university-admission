@@ -20,7 +20,7 @@ test.describe("admin", () => {
     await page.getByLabel(ar.admin.users.form.phone).fill(`059${stamp.replace(/\D/g, "").padEnd(7, "1").slice(0, 7)}`);
     await page.getByLabel(ar.admin.users.form.password, { exact: true }).fill("qa-Created-pass-1");
     await page.getByLabel(ar.admin.users.form.passwordConfirmation).fill("qa-Created-pass-1");
-    await page.locator("#role").last().click();
+    await page.locator("#users-role-select").last().click();
     await page.getByRole("button", { name: "admission_employee", exact: true }).click();
     await page.getByRole("button", { name: ar.admin.users.create, exact: true }).click();
     await expect(page.getByText(ar.admin.users.createdSuccessfully)).toBeVisible();
