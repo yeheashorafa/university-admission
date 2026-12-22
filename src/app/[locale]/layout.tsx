@@ -7,6 +7,8 @@ import { routing } from "@/i18n/routing";
 import { AppProviders } from "@/components/providers/app-providers";
 import { NetworkErrorMessage } from "@/components/providers/network-error-message";
 import { APP_TIME_ZONE } from "@/lib/datetime";
+import { AREA_MESSAGES, SHARED_MESSAGES } from "@/i18n/message-scopes";
+import { pickMessages } from "@/i18n/pick-messages";
 import { cookies } from "next/headers";
 import "../globals.css";
 
@@ -29,7 +31,8 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
   const isRTL = locale === "ar";
-  const messages = await getMessages({ locale });
+  // Only the groups every page needs: each page area adds its own through <ScopedMessages>.
+  const messages = pickMessages(await getMessages({ locale }), [...SHARED_MESSAGES, ...AREA_MESSAGES.root]);
   const cookieStore = await cookies();
   const theme = cookieStore.get("app_theme")?.value;
   const isDark = theme === "dark";
@@ -44,7 +47,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider messages={messages} timeZone={APP_TIME_ZONE}>
+        <NextIntlClientProvider locale={locale} messages={messages} timeZone={APP_TIME_ZONE}>
           <NetworkErrorMessage />
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>

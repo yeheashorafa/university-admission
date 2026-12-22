@@ -1,5 +1,10 @@
+import { ScopedMessages } from "@/components/providers/scoped-messages";
 import { LandingPage } from "@/features/landing/page";
 
 export default function HomePage() {
-  return <LandingPage />;
+  return (
+    <ScopedMessages area="landing">
+      <LandingPage />
+    </ScopedMessages>
+  );
 }

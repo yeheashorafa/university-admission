@@ -1,4 +1,5 @@
 import { StudentGuard } from "@/components/auth/student-guard";
+import { ScopedMessages } from "@/components/providers/scoped-messages";
 import { StudentLayout } from "@/components/layouts/student-layout";
 
 // The guard wraps the navbar and footer too, so nothing of the student shell is
@@ -9,8 +10,10 @@ export default function StudentRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <StudentGuard>
-      <StudentLayout>{children}</StudentLayout>
-    </StudentGuard>
+    <ScopedMessages area="student">
+      <StudentGuard>
+        <StudentLayout>{children}</StudentLayout>
+      </StudentGuard>
+    </ScopedMessages>
   );
 }
