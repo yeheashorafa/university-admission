@@ -27,6 +27,7 @@ export const routes = {
   adminNotifications: "/admin/notifications",
   adminEmployeeNotifications: "/admin/employee-notifications",
   adminHeadNotifications: "/admin/head-notifications",
+  adminDeanNotifications: "/admin/dean-notifications",
   adminUsers: "/admin/users",
   adminPrograms: "/admin/programs",
   adminFaculties: "/admin/faculties",

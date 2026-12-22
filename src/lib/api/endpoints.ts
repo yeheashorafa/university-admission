@@ -108,6 +108,12 @@ export const ENDPOINTS = {
   },
   admissionDean: {
     dashboard: "/admission_dean/dashboard",
+    notifications: "/admission_dean/notifications",
+    readNotification: (id: string | number) =>
+      `/admission_dean/notifications/${id}/read`,
+    readAllNotifications: "/admission_dean/notifications/read-all",
+    deleteNotification: (id: string | number) =>
+      `/admission_dean/notifications/${id}`,
     reports: {
       byStatus: "/admission_dean/reports/applications/by-status",
       byFaculty: "/admission_dean/reports/applications/by-faculty",

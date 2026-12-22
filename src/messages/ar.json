@@ -2528,6 +2528,7 @@
       "notifications": "الإشعارات",
       "employeeNotifications": "إشعارات الموظفين",
       "headNotifications": "إشعارات رئيس الكلية",
+      "deanNotifications": "إشعارات العميد",
       "aiProviders": "مزوّدو الذكاء الاصطناعي",
       "masterData": {
         "faculties": "الكليات",

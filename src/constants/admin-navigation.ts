@@ -96,6 +96,12 @@ export const adminNavigationItems: AdminNavigationItem[] = [
     allowedRoles: [userRoles.departmentHead],
   },
   {
+    labelKey: "deanNotifications",
+    href: routes.adminDeanNotifications,
+    icon: Bell,
+    allowedRoles: [userRoles.admissionDean],
+  },
+  {
     labelKey: "aiProviders",
     href: routes.adminAiProviders,
     icon: ShieldCheck,

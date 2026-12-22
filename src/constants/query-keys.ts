@@ -92,6 +92,7 @@ export const queryKeys = {
 
   admissionDean: {
     dashboard: ["admissionDean", "dashboard"] as const,
+    notifications: ["admissionDean", "notifications"] as const,
     reports: {
       byStatus: (range?: { from?: string; to?: string }) =>
         ["admissionDean", "reports", "byStatus", range?.from ?? "all", range?.to ?? "all"] as const,

@@ -2528,6 +2528,7 @@
       "notifications": "Notifications",
       "employeeNotifications": "Employee Notifications",
       "headNotifications": "Head Notifications",
+      "deanNotifications": "Dean Notifications",
       "aiProviders": "AI providers",
       "masterData": {
         "faculties": "Faculties",

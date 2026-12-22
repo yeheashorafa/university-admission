@@ -6143,3 +6143,25 @@ test("a path that does not exist under /ar shows the Arabic not-found page, and 
 test("both languages have the same not-found texts", () => {
   assert.deepEqual(Object.keys(arMessages.notFoundPage).sort(), Object.keys(enMessages.notFoundPage).sort());
 });
+
+test("the dean has a notifications page in the sidebar, limited to the dean, with its own endpoints", async () => {
+  const { ENDPOINTS } = await import("../src/lib/api/endpoints");
+
+  assert.ok(getAdminNavigationItems("admission_dean").some((item) => item.href === routes.adminDeanNotifications));
+  for (const role of ["admin", "admission_employee", "department_head", "student"]) {
+    assert.ok(!getAdminNavigationItems(role).some((item) => item.href === routes.adminDeanNotifications), `${role} has no dean notifications entry`);
+  }
+
+  const route = readFileSync(new URL("../src/app/[locale]/admin/dean-notifications/page.tsx", import.meta.url), "utf8");
+  assert.match(route, /allowedRoles=\{\[userRoles\.admissionDean\]\}/, "the route is dean-only");
+
+  assert.equal(ENDPOINTS.admissionDean.notifications, "/admission_dean/notifications");
+  assert.equal(ENDPOINTS.admissionDean.readNotification(7), "/admission_dean/notifications/7/read");
+  assert.equal(ENDPOINTS.admissionDean.readAllNotifications, "/admission_dean/notifications/read-all");
+  assert.equal(ENDPOINTS.admissionDean.deleteNotification(7), "/admission_dean/notifications/7");
+
+  for (const messages of [enMessages, arMessages]) {
+    assert.ok(messages.admin.sidebar.deanNotifications.trim());
+  }
+});
+
