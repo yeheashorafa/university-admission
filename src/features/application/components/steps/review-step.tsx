@@ -480,7 +480,7 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
                     alt="Student Photo"
                     className="size-16 rounded-full object-cover border"
                   />
-                  <span className="text-sm text-green-700 font-bold">
+                  <span className="text-sm text-green-700 font-bold dark:text-green-300">
                     {t("steps.review.photoUploaded")}
                   </span>
                 </>
@@ -529,11 +529,11 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
                       )}
                     </span>
                     {status === "uploaded" ? (
-                      <span className="text-green-700 font-bold">
+                      <span className="text-green-700 font-bold dark:text-green-300">
                         {t("steps.documents.uploaded")}
                       </span>
                     ) : status === "pledged" ? (
-                      <span className="text-yellow-700 font-bold">
+                      <span className="text-yellow-700 font-bold dark:text-yellow-300">
                         {t("steps.review.pledged")}
                       </span>
                     ) : status === "notAttached" ? (

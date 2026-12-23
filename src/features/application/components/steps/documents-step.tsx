@@ -244,7 +244,7 @@ export function DocumentsStep({
                               {displayName}
                             </span>
                             {mandatory && (
-                              <span data-testid="certificate-mandatory" className="text-xs font-semibold text-amber-700 block mt-0.5">
+                              <span data-testid="certificate-mandatory" className="text-xs font-semibold text-amber-700 block mt-0.5 dark:text-amber-300">
                                 {t("steps.documents.certificateMandatory")}
                               </span>
                             )}
@@ -259,12 +259,12 @@ export function DocumentsStep({
 
                       <td className="block px-4 py-2 md:table-cell md:p-4">
                         {isUploaded ? (
-                          <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                          <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700 dark:bg-green-500/10 dark:text-green-300">
                             <Check className="size-3.5" />
                             {t("steps.documents.uploaded")}
                           </div>
                         ) : isPledged ? (
-                          <div className="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-2.5 py-1 text-xs font-bold text-yellow-700 border border-yellow-200">
+                          <div className="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-2.5 py-1 text-xs font-bold text-yellow-700 border border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/30">
                             <AlertCircle className="size-3.5" />
                             {t("steps.documents.pledgeToUpload")}
                           </div>
@@ -350,13 +350,13 @@ export function DocumentsStep({
 
       {/* Pledge Banner Info */}
       {offersPledge && (
-        <div className="flex gap-4 p-4 rounded-xl border border-yellow-100 bg-yellow-50/50">
-          <AlertCircle className="size-5 text-yellow-600 shrink-0 mt-0.5" />
+        <div className="flex gap-4 p-4 rounded-xl border border-yellow-100 bg-yellow-50/50 dark:border-yellow-500/30 dark:bg-yellow-500/10">
+          <AlertCircle className="size-5 text-yellow-600 shrink-0 mt-0.5 dark:text-yellow-400" />
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-yellow-800">
+            <h4 className="text-xs font-bold text-yellow-800 dark:text-yellow-300">
               {t("steps.documents.pledgeTitle")}
             </h4>
-            <p className="text-xs text-yellow-700 leading-relaxed">
+            <p className="text-xs text-yellow-700 leading-relaxed dark:text-yellow-300">
               {t("steps.documents.pledgeDescription")}
             </p>
           </div>

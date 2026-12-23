@@ -26,3 +26,11 @@ test("the student status and dashboard cards follow the dark theme", () => {
     [],
   );
 });
+
+test("the application wizard steps follow the dark theme", () => {
+  assert.deepEqual(
+    ["documents", "final-confirmation", "photo", "preferences", "review"]
+      .flatMap((step) => missingDarkVariants(`features/application/components/steps/${step}-step.tsx`)),
+    [],
+  );
+});

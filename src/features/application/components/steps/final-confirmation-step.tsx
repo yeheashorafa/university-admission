@@ -44,13 +44,13 @@ export function FinalConfirmationStep({
 
       <div className="space-y-6">
         {/* Pledge Box */}
-        <div className="flex gap-4 p-5 rounded-2xl border border-yellow-100 bg-yellow-50/30">
-          <AlertTriangle className="size-5 text-yellow-600 shrink-0 mt-0.5" />
+        <div className="flex gap-4 p-5 rounded-2xl border border-yellow-100 bg-yellow-50/30 dark:border-yellow-500/30 dark:bg-yellow-500/10">
+          <AlertTriangle className="size-5 text-yellow-600 shrink-0 mt-0.5 dark:text-yellow-400" />
           <div className="space-y-2">
-            <h4 className="text-sm font-bold text-yellow-800">
+            <h4 className="text-sm font-bold text-yellow-800 dark:text-yellow-300">
               {t("steps.finalConfirmation.pledgeTitle")}
             </h4>
-            <p className="text-sm text-yellow-700 leading-relaxed">
+            <p className="text-sm text-yellow-700 leading-relaxed dark:text-yellow-300">
               {t("steps.finalConfirmation.pledgeDescription")}
             </p>
           </div>

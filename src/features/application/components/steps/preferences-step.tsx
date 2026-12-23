@@ -274,7 +274,7 @@ export function PreferencesStep({
                               isSelected
                                 ? "bg-muted text-muted-foreground cursor-default"
                                 : !program.isActive
-                                ? "bg-red-50 text-red-500 border border-red-200 cursor-not-allowed"
+                                ? "bg-red-50 text-red-500 border border-red-200 cursor-not-allowed dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30"
                                 : "bg-primary text-primary-foreground hover:bg-primary/95"
                             }`}
                           >
@@ -302,7 +302,7 @@ export function PreferencesStep({
                           <span className="text-xs text-muted-foreground block mt-0.5">{program.facultyName}</span>
                         )}
                       </div>
-                      <span className="inline-flex h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-500">
+                      <span className="inline-flex h-9 items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-500 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
                         {t("preferences.provisionalRejected")}
                       </span>
                     </div>
@@ -371,7 +371,7 @@ export function PreferencesStep({
                       <button
                         type="button"
                         onClick={() => handleRemove(id)}
-                        className="p-1 rounded hover:bg-red-50 text-red-500 transition"
+                        className="p-1 rounded hover:bg-red-50 text-red-500 transition dark:hover:bg-red-500/10 dark:text-red-400"
                         title={t("preferences.remove")}
                       >
                         <Trash2 className="size-3.5" />

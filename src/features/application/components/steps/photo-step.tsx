@@ -155,7 +155,7 @@ export function PhotoStep({
               </button>
             ) : (
               <div className="space-y-2 w-full">
-                <div className="h-11 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center justify-center gap-2 text-sm font-bold">
+                <div className="h-11 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center justify-center gap-2 text-sm font-bold dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-300">
                   <Check className="size-5" />
                   {t("steps.photo.photoSelected")}
                 </div>
