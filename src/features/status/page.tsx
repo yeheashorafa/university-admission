@@ -26,14 +26,15 @@ type StatusPageProps = {
 export function StatusPage({ applicationId }: StatusPageProps) {
   const locale = useLocale();
   const t = useTranslations("studentStatusWorkflow");
-  const workflowT = useTranslations("admin.applicationWorkflow");
   const searchParams = useSearchParams();
   const targetId = applicationId ?? searchParams?.get("id") ?? undefined;
 
-  const detailQuery = useStudentApplicationDetailsQuery(targetId);
   const listQuery = useStudentApplicationsQuery();
-  const detailApp = detailQuery.data;
   const appsList = listQuery.data;
+  const listedApp = targetId ? null : selectVisibleStatusApplication(appsList);
+  // The status history comes with the details only, so they are loaded for the listed application too.
+  const detailQuery = useStudentApplicationDetailsQuery(targetId ?? listedApp?.id);
+  const detailApp = detailQuery.data;
   const activeQuery = targetId ? detailQuery : listQuery;
   const needsVerification = useStudentNeedsVerification(activeQuery.error);
   const isNotFound = Boolean(targetId) && detailQuery.isError && extractApiError(detailQuery.error).status === 404;
@@ -44,7 +45,7 @@ export function StatusPage({ applicationId }: StatusPageProps) {
     ? detailApp && isStatusApplicationVisible(detailApp.status)
       ? detailApp
       : null
-    : selectVisibleStatusApplication(appsList);
+    : listedApp;
   // isPending (not isLoading) so a not-yet-enabled query shows the skeleton, never the empty state.
   const isLoading = activeQuery.isPending && !needsVerification;
 
@@ -63,19 +64,15 @@ export function StatusPage({ applicationId }: StatusPageProps) {
         aiConfidence: 0,
         createdAt: liveApp.createdAt || liveApp.submittedAt || new Date().toISOString().split("T")[0],
         socialResearchStatus: "not_required",
-        workflowLogs: [
-          {
-            id: "1",
-            status: liveApp.status || "submitted",
-            actor: "student",
-            decision: "submitted",
-            actorName: workflowT("actors.student"),
-            note: `${t("currentStatus")}: ${workflowT(`statuses.${liveApp.status || "submitted"}`)}`,
-            createdAt: (liveApp.createdAt ? new Date(liveApp.createdAt) : new Date()).toLocaleString(locale, {
-              timeZone: APP_TIME_ZONE,
-            }),
-          },
-        ],
+        workflowLogs: (detailApp?.statusHistory ?? []).map((event, index) => ({
+          id: String(index),
+          status: event.status,
+          actor: event.actor,
+          note: event.reason,
+          createdAt: event.createdAt
+            ? new Date(event.createdAt).toLocaleString(locale, { timeZone: APP_TIME_ZONE })
+            : "",
+        })),
       } as WorkflowApplication)
     : null;
 

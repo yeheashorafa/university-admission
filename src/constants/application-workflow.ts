@@ -52,7 +52,8 @@ export type WorkflowActor =
   | "ai"
   | "admission_employee"
   | "department_head"
-  | "system";
+  | "system"
+  | "university";
 
 export type WorkflowDecision =
   | "approved"
@@ -150,4 +151,4 @@ export function isProfileCompletionAllowed(
   return ALLOWED_PROFILE_COMPLETION_STATUSES.includes(
     appOrStatus as ApplicationStatus
   );
-}
+}

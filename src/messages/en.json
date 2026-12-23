@@ -2707,7 +2707,8 @@
         "ai": "Artificial Intelligence",
         "admission_employee": "Admission Employee",
         "department_head": "Faculty Head",
-        "system": "System"
+        "system": "System",
+        "university": "University"
       },
       "decisions": {
         "approved": "Approved",

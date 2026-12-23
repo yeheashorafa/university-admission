@@ -2707,7 +2707,8 @@
         "ai": "الذكاء الاصطناعي",
         "admission_employee": "موظف القبول",
         "department_head": "رئيس الكلية",
-        "system": "النظام"
+        "system": "النظام",
+        "university": "الجامعة"
       },
       "decisions": {
         "approved": "مقبول",

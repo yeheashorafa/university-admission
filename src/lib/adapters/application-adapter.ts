@@ -94,6 +94,12 @@ export type BackendApplicationRaw = {
     status?: string;
   }>;
   document_pledges?: Array<string | number>;
+  /** Only the detail response sends it. `changed_by` is a user id and is deliberately not read. */
+  status_history?: Array<{
+    new_status: string;
+    reason?: string | null;
+    created_at?: string | null;
+  }>;
   preferences?: Array<{
     id?: string | number;
     program_id?: string | number;
@@ -106,6 +112,17 @@ export type BackendApplicationRaw = {
     };
   }>;
 };
+
+export type StudentStatusEvent = {
+  status: BackendApplicationStatus;
+  /** Submitting is the only step a student takes; every other change is the university's. */
+  actor: "student" | "university";
+  reason?: string;
+  createdAt?: string;
+};
+
+/** The backend stores the AI score as the reason of an automatic forward. That is for staff only. */
+const STAFF_ONLY_REASON = /^ai_/;
 
 export type StudentApplicationDetail = {
   id: string | number;
@@ -161,6 +178,7 @@ export type StudentApplicationDetail = {
   /** Documents attached to the application; only the detail response sends them. */
   /** Ids of the document types the student undertook to upload later. */
   documentPledges?: string[];
+  statusHistory?: StudentStatusEvent[];
   documents?: Array<{
     id: string | number;
     documentTypeId: string | number;
@@ -268,6 +286,18 @@ export function adaptBackendApplication(
       : undefined,
     preferences: preferencesMapped,
     documentPledges: raw.document_pledges?.map(String),
+    statusHistory: raw.status_history
+      ?.map((entry): StudentStatusEvent => {
+        const newStatus = normalizeStatus(entry.new_status);
+        return {
+          status: newStatus,
+          actor: newStatus === "submitted" ? "student" : "university",
+          reason: entry.reason && !STAFF_ONLY_REASON.test(entry.reason) ? entry.reason : undefined,
+          createdAt: entry.created_at ?? undefined,
+        };
+      })
+      // Oldest first; events of the same instant keep the order the backend sent.
+      .sort((a, b) => Date.parse(a.createdAt ?? "") - Date.parse(b.createdAt ?? "") || 0),
     documents: raw.uploaded_documents?.map((document) => ({
       id: document.id,
       documentTypeId: document.document_type_id,

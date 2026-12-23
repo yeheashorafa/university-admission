@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import {
   Bot,
+  Building2,
   CheckCircle2,
   FileText,
   IdCard,
@@ -29,6 +30,7 @@ const actorIcons: Record<WorkflowActor, typeof FileText> = {
   admission_employee: UserCog,
   department_head: UserCheck,
   system: IdCard,
+  university: Building2,
 };
 
 export function StudentWorkflowTimeline({
