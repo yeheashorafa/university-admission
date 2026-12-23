@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, FileText, Loader2 } from "lucide-react";
 import { getDocumentTypeName, type RawBackendDocument } from "@/features/admin/document-verification/utils/document-verification-filter";
 import { formatDateTime } from "@/lib/utils/application-formatters";
-import { getStaffDocumentFileUrl } from "@/services/employee.service";
+import { openStaffDocumentFile } from "../../document-verification/utils/open-document-file";
 
 export type ApplicationDocument = RawBackendDocument & {
   /** Original file name, when the API provides it. */
@@ -79,16 +79,9 @@ function DocumentRow({ doc, locale }: { doc: ApplicationDocument; locale: string
   async function openDocument() {
     setIsOpening(true);
     setOpenFailed(false);
-    // The tab is opened first, from the click, so the browser does not treat it as a popup.
-    const tab = window.open("", "_blank");
-    if (tab) tab.opener = null;
     try {
-      // The API answers with a temporary signed link that needs no headers.
-      const url = await getStaffDocumentFileUrl(doc.id);
-      if (tab) tab.location.href = url;
-      else window.open(url, "_blank", "noopener,noreferrer");
+      await openStaffDocumentFile(doc.id);
     } catch {
-      tab?.close();
       setOpenFailed(true);
     } finally {
       setIsOpening(false);

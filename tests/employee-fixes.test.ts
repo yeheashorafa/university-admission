@@ -11,6 +11,7 @@ import { ApplicationEmployeeActions } from "../src/features/admin/applications/c
 import { apiClient } from "../src/lib/api/client";
 import { useEmployeeWorkflowMutations } from "../src/hooks/queries/use-admin-queries";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { StudentApplicationDocumentsTable } from "../src/features/admin/document-verification/components/student-application-documents-table";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 
 const employeeAuth: CurrentAuthState = {
@@ -90,4 +91,68 @@ test("an AI check that forwards the application does not ask for it again", asyn
 
 test("an AI check that leaves the application with the employee refreshes it", async () => {
   assert.deepEqual(await refetchTypesAfterAiCheck("under_review"), ["active"]);
+});
+
+function findByTitle(node: React.ReactNode, title: string): React.ReactElement<{ onClick: () => unknown }> | undefined {
+  for (const child of Array.isArray(node) ? node : [node]) {
+    if (!React.isValidElement<{ title?: string; children?: React.ReactNode; onClick: () => unknown }>(child)) continue;
+    if (child.props.title === title) return child;
+    const found = findByTitle(child.props.children, title);
+    if (found) return found;
+  }
+}
+
+test("the eye button opens the document with a freshly signed link on every click", async () => {
+  let tree: React.ReactNode;
+  function Capture() {
+    tree = StudentApplicationDocumentsTable({
+      applicationNo: "APP-1",
+      studentName: "Test Student",
+      documents: [{ id: 77, status: "pending" }],
+    });
+    return null;
+  }
+  render(React.createElement(Capture));
+
+  const requested: string[] = [];
+  const originalAdapter = apiClient.defaults.adapter;
+  apiClient.defaults.adapter = async (config) => {
+    requested.push(config.url ?? "");
+    return {
+      data: { success: true, data: { download_url: `https://files.test/signed-${requested.length}` } },
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+    };
+  };
+  const tabs: { location: { href: string }; opener: unknown; close(): void }[] = [];
+  const originalWindow = globalThis.window;
+  const originalStorage = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => null } as unknown as Storage;
+  globalThis.window = {
+    location: { pathname: "/ar/admin" },
+    open: () => {
+      const tab = { location: { href: "" }, opener: {}, close() {} };
+      tabs.push(tab);
+      return tab;
+    },
+  } as unknown as typeof window;
+
+  try {
+    const eye = findByTitle(tree, arMessages.admin.documentVerification.studentApplicationDocumentsTable.button2);
+    assert.ok(eye);
+    for (let click = 0; click < 2; click++) {
+      eye.props.onClick();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  } finally {
+    globalThis.window = originalWindow;
+    globalThis.localStorage = originalStorage;
+    apiClient.defaults.adapter = originalAdapter;
+  }
+
+  assert.equal(requested.length, 2);
+  assert.match(requested[0], /documents\/77/);
+  assert.deepEqual(tabs.map((tab) => tab.location.href), ["https://files.test/signed-1", "https://files.test/signed-2"]);
 });

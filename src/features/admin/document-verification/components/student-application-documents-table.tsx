@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { formatDateTime } from "@/lib/utils/application-formatters";
+import { openStaffDocumentFile } from "../utils/open-document-file";
 import { getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
 
 type StudentApplicationDocumentsTableProps = {
@@ -47,6 +48,18 @@ export function StudentApplicationDocumentsTable({
         text: messagesT("admin.documentVerification.studentApplicationDocumentsTable.text6", { value0: actionText, value1: status }),
         icon: "success",
       });
+    } catch (err) {
+      await Swal.fire({
+        title: messagesT("admin.applicationWorkflow.errorTitle"),
+        text: getApiErrorMessage(err),
+        icon: "error",
+      });
+    }
+  }
+
+  async function handlePreview(docId: string | number) {
+    try {
+      await openStaffDocumentFile(docId);
     } catch (err) {
       await Swal.fire({
         title: messagesT("admin.applicationWorkflow.errorTitle"),
@@ -108,13 +121,7 @@ export function StudentApplicationDocumentsTable({
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            Swal.fire({
-                              title: docName,
-                              text: `${messagesT("admin.documentVerification.studentApplicationDocumentsTable.button1")} ${fileName}`,
-                              icon: "info",
-                            })
-                          }
+                          onClick={() => handlePreview(doc.id)}
                           className="rounded-lg border border-border bg-background p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                           title={messagesT("admin.documentVerification.studentApplicationDocumentsTable.button2")}
                         >
