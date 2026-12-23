@@ -187,3 +187,10 @@ The following endpoints are referenced by the frontend but are **not documented*
 When the backend confirms these routes, replace the `PENDING_BACKEND_API` stubs with the
 real calls following the patterns in `src/services/admin.service.ts` and
 `src/hooks/queries/use-admin-queries.ts`.
+
+## Hydration warning in development (`cz-shortcut-listen`)
+
+The dev overlay may report a hydration mismatch whose only difference is
+`cz-shortcut-listen="true"` on `<body>`. A browser extension (ColorZilla) adds that attribute before
+React loads; the HTML sent by the server does not contain it. It is not a bug in this app: check in a
+browser profile without extensions before investigating. A mismatch that lists anything else is ours.
