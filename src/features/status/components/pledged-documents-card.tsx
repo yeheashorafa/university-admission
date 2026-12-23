@@ -42,7 +42,7 @@ export function PledgedDocumentsCard({ applicationId, documentTypeIds, onUploade
   if (documentTypeIds.length === 0) return null;
 
   return (
-    <section data-testid="pledged-documents" className="space-y-3 rounded-2xl border border-amber-300/60 bg-amber-50/40 p-5">
+    <section data-testid="pledged-documents" className="space-y-3 rounded-2xl border border-amber-300/60 bg-amber-50/40 p-5 dark:border-amber-500/30 dark:bg-amber-500/10">
       <h2 className="text-base font-bold text-foreground">{t("title")}</h2>
       <p className="text-xs leading-5 text-muted-foreground">{t("hint")}</p>
       <ul className="space-y-2">

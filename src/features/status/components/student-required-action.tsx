@@ -44,16 +44,16 @@ export function StudentRequiredAction({
 
   if (currentStatus === "returned_for_revision") {
     return (
-      <section className="rounded-[28px] border border-amber-200 bg-amber-50/50 p-6 shadow-sm">
-        <div className="mb-4 flex size-12 items-center justify-center rounded-[18px] bg-amber-100 text-amber-700">
+      <section className="rounded-[28px] border border-amber-200 bg-amber-50/50 p-6 shadow-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-[18px] bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
           <FileWarning className="size-6" />
         </div>
 
-        <h2 className="text-xl font-bold text-amber-900">
+        <h2 className="text-xl font-bold text-amber-900 dark:text-amber-200">
           {t("returnedTitle")}
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-amber-800">
+        <p className="mt-2 text-sm leading-6 text-amber-800 dark:text-amber-300">
           {t("returnedDescription")}
         </p>
 
@@ -73,16 +73,16 @@ export function StudentRequiredAction({
 
   if (currentStatus === "accepted") {
     return (
-      <section className="rounded-[28px] border border-emerald-200 bg-emerald-50/50 p-6 shadow-sm">
-        <div className="mb-4 flex size-12 items-center justify-center rounded-[18px] bg-emerald-100 text-emerald-700">
+      <section className="rounded-[28px] border border-emerald-200 bg-emerald-50/50 p-6 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-500/10">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-[18px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
           <CheckCircle2 className="size-6" />
         </div>
 
-        <h2 className="text-xl font-bold text-emerald-900">
+        <h2 className="text-xl font-bold text-emerald-900 dark:text-emerald-200">
           {t("acceptedTitle")}
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-emerald-800">
+        <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-300">
           {t("acceptedDescription")}
         </p>
 

@@ -75,7 +75,7 @@ export function CurrentApplicationCard() {
               <p className="text-xl font-black text-foreground mt-0.5">{totalCount}</p>
             </div>
 
-            <div className="rounded-xl border border-amber-200/60 bg-amber-500/5 p-3.5 text-center">
+            <div className="rounded-xl border border-amber-200/60 bg-amber-500/5 p-3.5 text-center dark:border-amber-500/30">
               <p className="text-2xs font-bold text-amber-700 dark:text-amber-400">
                 {messagesT("dashboard.currentApplicationCard.p2")}
               </p>
@@ -84,7 +84,7 @@ export function CurrentApplicationCard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200/60 bg-emerald-500/5 p-3.5 text-center">
+            <div className="rounded-xl border border-emerald-200/60 bg-emerald-500/5 p-3.5 text-center dark:border-emerald-500/30">
               <p className="text-2xs font-bold text-emerald-700 dark:text-emerald-400">
                 {messagesT("dashboard.currentApplicationCard.p3")}
               </p>
@@ -93,7 +93,7 @@ export function CurrentApplicationCard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-green-200/60 bg-green-500/5 p-3.5 text-center">
+            <div className="rounded-xl border border-green-200/60 bg-green-500/5 p-3.5 text-center dark:border-green-500/30">
               <p className="text-2xs font-bold text-green-700 dark:text-green-400">
                 {messagesT("dashboard.currentApplicationCard.p4")}
               </p>
