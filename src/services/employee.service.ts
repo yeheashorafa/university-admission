@@ -12,9 +12,8 @@ import type { BackendApplicationStatus } from "@/lib/adapters/status-adapter";
 export type EmployeeComment = {
   id: string | number;
   comment: string;
-  author?: string;
   /** Owner of the comment, as returned by the API (`comments.user`). */
-  user?: { id: string | number } | null;
+  user?: { id: string | number; name?: string } | null;
   created_at?: string;
 };
 

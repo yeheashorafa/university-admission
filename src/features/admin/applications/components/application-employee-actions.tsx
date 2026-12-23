@@ -79,7 +79,7 @@ export function ApplicationEmployeeActions({
           comment: created.comment,
           created_at: created.created_at,
           // The create response does not include the owner; it is the current user.
-          user: currentUser ? { id: currentUser.id } : null,
+          user: currentUser ? { id: currentUser.id, name: currentUser.name } : null,
         },
       ]);
       setNewComment("");
@@ -183,7 +183,7 @@ export function ApplicationEmployeeActions({
               <p className="text-sm leading-6 text-foreground">{comment.comment}</p>
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">
-                  {comment.author ? `${comment.author} · ` : ""}
+                  {comment.user?.name ? `${comment.user.name} · ` : ""}
                   {comment.created_at ? formatDateTime(comment.created_at, locale) : ""}
                 </span>
                 {canManage && (
