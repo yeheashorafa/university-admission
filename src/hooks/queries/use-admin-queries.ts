@@ -229,7 +229,11 @@ export function useEmployeeWorkflowMutations() {
   const verifyAiMutation = useMutation({
     mutationFn: ({ id, notes }: { id: string | number; notes?: string }) =>
       verifyAiCheck(id, notes),
-    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+    // A passing score can forward the application, and then it is no longer the employee's to ask for.
+    onSuccess: (application, variables) =>
+      invalidateAllWorkflowQueries(variables.id, {
+        refetchActive: application.status !== "forwarded_to_department_head",
+      }),
   });
 
   const verifyDocumentMutation = useMutation({

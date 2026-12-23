@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, MessageSquare, Sparkles, Trash2, Pencil } from "lucide-react";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import { routes, withLocale } from "@/constants/routes";
 import { userRoles } from "@/constants/roles";
 import {
   useEmployeeWorkflowMutations,
@@ -25,6 +27,8 @@ export function ApplicationEmployeeActions({
   comments: initialComments,
 }: ApplicationEmployeeActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
+  const tStates = useTranslations("admin.states");
+  const router = useRouter();
   const locale = useLocale();
   const { role, user: currentUser } = useCurrentAuth();
   const isEmployee = role === userRoles.admissionEmployee;
@@ -54,12 +58,15 @@ export function ApplicationEmployeeActions({
     if (!res.isConfirmed) return;
 
     try {
-      await verifyAiMutation.mutateAsync({ id: applicationId });
+      const application = await verifyAiMutation.mutateAsync({ id: applicationId });
+      const forwarded = application.status === "forwarded_to_department_head";
       await Swal.fire({
         title: t("successTitle"),
-        text: t("verifyAiSuccess"),
+        text: forwarded ? tStates("workflow.forwardedSuccess") : t("verifyAiSuccess"),
         icon: "success",
       });
+      // Same as forwarding by hand: the employee goes back to their list.
+      if (forwarded) router.replace(withLocale(locale, routes.adminApplications));
     } catch (err) {
       await Swal.fire({ title: t("errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     }
