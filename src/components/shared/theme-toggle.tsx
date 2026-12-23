@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import {
   THEME_COOKIE_NAME,
@@ -74,7 +75,14 @@ function applyTheme(theme: AppTheme) {
   window.dispatchEvent(new Event("theme-change"));
 }
 
+/** next-themes must hear about the change too: the toasts read the theme from it. */
+export function switchTheme(theme: AppTheme, setProviderTheme: (theme: AppTheme) => void) {
+  setProviderTheme(theme);
+  applyTheme(theme);
+}
+
 export function ThemeToggle() {
+  const { setTheme } = useTheme();
   const theme = useSyncExternalStore(
     subscribe,
     getThemeSnapshot,
@@ -84,7 +92,7 @@ export function ThemeToggle() {
   const isDark = theme === "dark";
 
   function toggleTheme() {
-    applyTheme(isDark ? "light" : "dark");
+    switchTheme(isDark ? "light" : "dark", setTheme);
   }
 
 return (
