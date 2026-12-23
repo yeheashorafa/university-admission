@@ -266,3 +266,42 @@ test("the documents table shows the upload date and no made-up file name", () =>
   assert.ok(markup.includes(formatDateTime("2026-12-20T10:00:00Z", "ar")));
   assert.ok(!markup.includes("document.pdf"));
 });
+
+test("the documents table shows the original file name, and a dash for older documents", () => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.admin.applicationDetails("54"), {
+    id: 54,
+    uploaded_documents: [
+      { id: 1, created_at: "2026-12-20T10:00:00Z", original_name: "كشف العلامات.pdf" },
+      { id: 2, created_at: "2026-12-20T10:00:00Z", original_name: null },
+    ],
+  });
+  const markup = renderToStaticMarkup(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(
+        NextIntlClientProvider,
+        { locale: "ar", timeZone: APP_TIME_ZONE, messages: arMessages },
+        React.createElement(
+          AuthProvider,
+          { value: employeeAuth },
+          React.createElement(StudentApplicationDocumentsTable, {
+            applicationId: "54",
+            applicationNo: "APP-54",
+            studentName: "Test Student",
+            documents: [
+              { id: 1, status: "pending" },
+              { id: 2, status: "pending" },
+            ],
+          }),
+        ),
+      ),
+    ),
+  );
+  const rows = markup.split("<tbody")[1].split("<tr").slice(1);
+  const nameCell = (row: string) => row.split("</td>")[1].replace(/<[^>]+>/g, "");
+  assert.ok(markup.includes(`>${arMessages.admin.applicationDetails.documentsSection.fileName}</th>`));
+  assert.equal(nameCell(rows[0]), "كشف العلامات.pdf");
+  assert.equal(nameCell(rows[1]), "—");
+});

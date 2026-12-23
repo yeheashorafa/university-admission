@@ -26,10 +26,10 @@ export function StudentApplicationDocumentsTable({
   const messagesT = useTranslations();
   const locale = useLocale();
   const { verifyDocumentMutation } = useEmployeeWorkflowMutations();
-  // The verification queue sends no upload date; the application details do.
+  // The verification queue sends no upload date or file name; the application details do.
   const { data: application } = useAdminApplicationDetailsQuery(applicationId);
-  const uploadDates = new Map(
-    readApplicationDocuments(application).map((doc) => [String(doc.id), doc.created_at]),
+  const details = new Map(
+    readApplicationDocuments(application).map((doc) => [String(doc.id), doc]),
   );
 
   async function handleVerify(docId: string | number, status: "verified" | "rejected") {
@@ -101,6 +101,7 @@ export function StudentApplicationDocumentsTable({
             <thead>
               <tr className="border-b border-border bg-muted/60 text-muted-foreground">
                 <th className="p-3 text-start">{messagesT("application.steps.documents.documentName")}</th>
+                <th className="p-3 text-start">{messagesT("admin.applicationDetails.documentsSection.fileName")}</th>
                 <th className="p-3 text-start">{messagesT("admin.applicationDetails.documentsSection.uploadedAt")}</th>
                 <th className="p-3 text-start">{messagesT("admin.documentVerification.studentApplicationDocumentsTable.th2")}</th>
                 <th className="p-3 text-center">{messagesT("admin.documentVerification.studentApplicationDocumentsTable.th3")}</th>
@@ -109,12 +110,18 @@ export function StudentApplicationDocumentsTable({
             <tbody className="divide-y divide-border">
               {documents.map((doc) => {
                 const docName = getDocumentTypeName(doc, locale) || messagesT("notifications.typeDocument");
-                const uploadDate = formatDateTime(uploadDates.get(String(doc.id)), locale);
+                const detail = details.get(String(doc.id));
+                const uploadDate = formatDateTime(detail?.created_at, locale);
                 const docStatus = doc.verification_status || doc.status || "pending";
 
                 return (
                   <tr key={doc.id} className="hover:bg-muted/30">
                     <td className="p-3 font-bold text-foreground">{docName}</td>
+                    <td className="p-3 text-xs text-muted-foreground">
+                      <span className={detail?.original_name ? "block min-w-36 max-w-56 wrap-anywhere" : undefined}>
+                        <bdi>{detail?.original_name || "—"}</bdi>
+                      </span>
+                    </td>
                     <td className="p-3 text-xs text-muted-foreground">{uploadDate}</td>
                     <td className="p-3 text-xs font-bold">
                       <span className="inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary">

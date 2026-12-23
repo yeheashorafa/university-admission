@@ -2818,6 +2818,7 @@
         "error": "Could not load the documents.",
         "type": "Document type",
         "status": "Status",
+        "fileName": "File name",
         "uploadedAt": "Uploaded",
         "view": "View",
         "opening": "Opening...",
