@@ -7,6 +7,13 @@ import type {
   VerificationStatus,
 } from "../data/document-verification.data";
 
+const KNOWN_DOCUMENT_STATUSES = new Set(["pending", "uploaded", "verified", "rejected", "reupload_requested"]);
+
+/** The key of a document status under `admin.applicationDetails.documentsSection.statuses`. */
+export function documentStatusKey(status: unknown): string {
+  return typeof status === "string" && KNOWN_DOCUMENT_STATUSES.has(status) ? status : "unknown";
+}
+
 export type RawBackendDocument = {
   id: string | number;
   document_type_id?: string | number;

@@ -214,3 +214,23 @@ test("the employee notifications page marks every notification as read", async (
 test("the mark-all button is disabled when nothing is unread", () => {
   assert.equal(renderNotificationsPage("2026-12-23T10:00:00Z")?.props.disabled, true);
 });
+
+test("the documents table shows the document status in Arabic", () => {
+  const markup = render(
+    React.createElement(StudentApplicationDocumentsTable, {
+      applicationNo: "APP-1",
+      studentName: "Test Student",
+      documents: [
+        { id: 1, status: "pending" },
+        { id: 2, status: "verified" },
+        { id: 3, status: "rejected" },
+        { id: 4, status: "something_new" },
+      ],
+    }),
+  );
+  const labels = arMessages.admin.applicationDetails.documentsSection.statuses;
+  for (const status of ["pending", "verified", "rejected", "unknown"] as const) {
+    assert.ok(markup.includes(`>${labels[status]}<`), status);
+  }
+  assert.doesNotMatch(markup, />(pending|verified|rejected|something_new)</);
+});

@@ -7,7 +7,7 @@ import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries"
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import { openStaffDocumentFile } from "../utils/open-document-file";
-import { getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
+import { documentStatusKey, getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
 
 type StudentApplicationDocumentsTableProps = {
   applicationNo: string;
@@ -114,7 +114,7 @@ export function StudentApplicationDocumentsTable({
                     </td>
                     <td className="p-3 text-xs font-bold">
                       <span className="inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary">
-                        {docStatus}
+                        {messagesT(`admin.applicationDetails.documentsSection.statuses.${documentStatusKey(docStatus)}`)}
                       </span>
                     </td>
                     <td className="p-3">

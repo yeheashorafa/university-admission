@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, FileText, Loader2 } from "lucide-react";
-import { getDocumentTypeName, type RawBackendDocument } from "@/features/admin/document-verification/utils/document-verification-filter";
+import { documentStatusKey, getDocumentTypeName, type RawBackendDocument } from "@/features/admin/document-verification/utils/document-verification-filter";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import { openStaffDocumentFile } from "../../document-verification/utils/open-document-file";
 
@@ -12,8 +12,6 @@ export type ApplicationDocument = RawBackendDocument & {
   original_name?: string;
   file_name?: string;
 };
-
-const KNOWN_STATUSES = new Set(["pending", "uploaded", "verified", "rejected", "reupload_requested"]);
 
 /** The documents the details response carries, whichever key the role's endpoint uses. */
 export function readApplicationDocuments(application: unknown): ApplicationDocument[] {
@@ -73,7 +71,7 @@ function DocumentRow({ doc, locale }: { doc: ApplicationDocument; locale: string
 
   const typeName = getDocumentTypeName(doc, locale);
   const name = fileNameOf(doc) ?? typeName ?? t("unnamed", { id: String(doc.id) });
-  const status = typeof doc.status === "string" && KNOWN_STATUSES.has(doc.status) ? doc.status : "unknown";
+  const status = documentStatusKey(doc.status);
   const uploadedAt = doc.created_at || doc.uploadedAt;
 
   async function openDocument() {
