@@ -14,6 +14,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { StudentApplicationDocumentsTable } from "../src/features/admin/document-verification/components/student-application-documents-table";
 import { EmployeeNotificationsPage } from "../src/features/admin/employee-notifications/page";
 import { queryKeys } from "../src/constants/query-keys";
+import { formatDateTime } from "../src/lib/utils/application-formatters";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 
 const employeeAuth: CurrentAuthState = {
@@ -233,4 +234,35 @@ test("the documents table shows the document status in Arabic", () => {
     assert.ok(markup.includes(`>${labels[status]}<`), status);
   }
   assert.doesNotMatch(markup, />(pending|verified|rejected|something_new)</);
+});
+
+test("the documents table shows the upload date and no made-up file name", () => {
+  const queryClient = new QueryClient();
+  // The verification queue sends neither field; the date comes from the application details.
+  queryClient.setQueryData(queryKeys.admin.applicationDetails("54"), {
+    id: 54,
+    uploaded_documents: [{ id: 1, created_at: "2026-12-20T10:00:00Z" }],
+  });
+  const markup = renderToStaticMarkup(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(
+        NextIntlClientProvider,
+        { locale: "ar", timeZone: APP_TIME_ZONE, messages: arMessages },
+        React.createElement(
+          AuthProvider,
+          { value: employeeAuth },
+          React.createElement(StudentApplicationDocumentsTable, {
+            applicationId: "54",
+            applicationNo: "APP-54",
+            studentName: "Test Student",
+            documents: [{ id: 1, status: "pending" }],
+          }),
+        ),
+      ),
+    ),
+  );
+  assert.ok(markup.includes(formatDateTime("2026-12-20T10:00:00Z", "ar")));
+  assert.ok(!markup.includes("document.pdf"));
 });

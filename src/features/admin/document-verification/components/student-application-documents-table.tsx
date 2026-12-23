@@ -3,19 +3,22 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Check, X, Eye, FileCheck } from "lucide-react";
 import Swal from "sweetalert2";
-import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
+import { readApplicationDocuments } from "@/features/admin/application-details/components/application-documents-card";
+import { useAdminApplicationDetailsQuery, useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { formatDateTime } from "@/lib/utils/application-formatters";
 import { openStaffDocumentFile } from "../utils/open-document-file";
 import { documentStatusKey, getDocumentTypeName, type RawBackendDocument } from "../utils/document-verification-filter";
 
 type StudentApplicationDocumentsTableProps = {
+  applicationId?: string;
   applicationNo: string;
   studentName: string;
   documents?: RawBackendDocument[];
 };
 
 export function StudentApplicationDocumentsTable({
+  applicationId = "",
   applicationNo,
   studentName,
   documents = [],
@@ -23,6 +26,11 @@ export function StudentApplicationDocumentsTable({
   const messagesT = useTranslations();
   const locale = useLocale();
   const { verifyDocumentMutation } = useEmployeeWorkflowMutations();
+  // The verification queue sends no upload date; the application details do.
+  const { data: application } = useAdminApplicationDetailsQuery(applicationId);
+  const uploadDates = new Map(
+    readApplicationDocuments(application).map((doc) => [String(doc.id), doc.created_at]),
+  );
 
   async function handleVerify(docId: string | number, status: "verified" | "rejected") {
     const actionText = status === "verified" ? (messagesT("admin.documentVerification.studentApplicationDocumentsTable.text1")) : (messagesT("admin.documentVerification.studentApplicationDocumentsTable.text2"));
@@ -93,7 +101,7 @@ export function StudentApplicationDocumentsTable({
             <thead>
               <tr className="border-b border-border bg-muted/60 text-muted-foreground">
                 <th className="p-3 text-start">{messagesT("application.steps.documents.documentName")}</th>
-                <th className="p-3 text-start">{messagesT("admin.documentVerification.studentApplicationDocumentsTable.th1")}</th>
+                <th className="p-3 text-start">{messagesT("admin.applicationDetails.documentsSection.uploadedAt")}</th>
                 <th className="p-3 text-start">{messagesT("admin.documentVerification.studentApplicationDocumentsTable.th2")}</th>
                 <th className="p-3 text-center">{messagesT("admin.documentVerification.studentApplicationDocumentsTable.th3")}</th>
               </tr>
@@ -101,17 +109,13 @@ export function StudentApplicationDocumentsTable({
             <tbody className="divide-y divide-border">
               {documents.map((doc) => {
                 const docName = getDocumentTypeName(doc, locale) || messagesT("notifications.typeDocument");
-                const fileName = doc.fileUrl || doc.file_path || "document.pdf";
-                const uploadDate = formatDateTime(doc.uploadedAt || doc.created_at, locale);
+                const uploadDate = formatDateTime(uploadDates.get(String(doc.id)), locale);
                 const docStatus = doc.verification_status || doc.status || "pending";
 
                 return (
                   <tr key={doc.id} className="hover:bg-muted/30">
                     <td className="p-3 font-bold text-foreground">{docName}</td>
-                    <td className="p-3 text-xs text-muted-foreground">
-                      <p className="font-mono text-foreground">{fileName}</p>
-                      <p className="mt-0.5">{uploadDate}</p>
-                    </td>
+                    <td className="p-3 text-xs text-muted-foreground">{uploadDate}</td>
                     <td className="p-3 text-xs font-bold">
                       <span className="inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary">
                         {messagesT(`admin.applicationDetails.documentsSection.statuses.${documentStatusKey(docStatus)}`)}

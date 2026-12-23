@@ -76,6 +76,7 @@ export function DocumentComparisonPanel({
 
       {/* Student Uploaded Documents Verification Table */}
       <StudentApplicationDocumentsTable
+        applicationId={item.applicationId === undefined ? undefined : String(item.applicationId)}
         applicationNo={item.applicationNo}
         studentName={studentNameStr}
         documents={
