@@ -27,6 +27,9 @@ export type HeadApplication = {
   reviewerName?: string;
   reviewerId?: string | number;
   decisionReason?: string;
+  /** As the backend sends them; the workflow mapper reads these names. */
+  average?: number | string | null;
+  secondary_record_status?: string | null;
   raw?: Record<string, unknown>;
 };
 
@@ -87,6 +90,7 @@ export function normalizeHeadApplication(
     (typeof raw.nationalId === "string" && raw.nationalId.trim()) ||
     (typeof raw.national_id === "string" && raw.national_id.trim()) ||
     (applicantObj && typeof applicantObj.national_id === "string" && applicantObj.national_id.trim()) ||
+    (raw.applicant as { personal_information?: { national_id?: string | null } | null } | undefined)?.personal_information?.national_id?.trim() ||
     "—";
 
   const secRecord =
@@ -202,6 +206,8 @@ export function normalizeHeadApplication(
     reviewerName,
     reviewerId,
     decisionReason,
+    average: raw.average as HeadApplication["average"],
+    secondary_record_status: raw.secondary_record_status as HeadApplication["secondary_record_status"],
     raw,
   };
 }
