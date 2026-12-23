@@ -45,3 +45,7 @@ test("the employee's secondary record review follows the dark theme", () => {
     [],
   );
 });
+
+test("the admin programs header badge follows the dark theme", () => {
+  assert.deepEqual(missingDarkVariants("features/admin/programs/components/admin-programs-header.tsx"), []);
+});
