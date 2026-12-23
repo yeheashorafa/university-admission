@@ -170,7 +170,7 @@ function ManualReviewApplicationCard({
         {application.secondaryRecordStatus === "unconfirmed" && (
           <span
             data-testid="unconfirmed-badge"
-            className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800"
+            className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300"
           >
             {t("unconfirmedBadge")}
           </span>

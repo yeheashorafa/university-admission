@@ -88,7 +88,7 @@ export function SecondaryRecordReviewCard({ applicationId, record, applicationSt
         <span
           data-testid="record-status"
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold ${
-            unconfirmed ? "border-amber-300 bg-amber-100 text-amber-800" : "border-primary/30 bg-primary/10 text-primary"
+            unconfirmed ? "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300" : "border-primary/30 bg-primary/10 text-primary"
           }`}
         >
           {unconfirmed ? <AlertTriangle className="size-3.5" aria-hidden="true" /> : <BadgeCheck className="size-3.5" aria-hidden="true" />}
@@ -140,7 +140,7 @@ export function SecondaryRecordReviewCard({ applicationId, record, applicationSt
               data-testid="return-record"
               disabled={busy}
               onClick={() => setPanel(panel === "return" ? null : "return")}
-              className="inline-flex h-11 items-center gap-2 rounded-[14px] border border-amber-300 px-5 text-sm font-bold text-amber-800 transition hover:bg-amber-50 disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-[14px] border border-amber-300 px-5 text-sm font-bold text-amber-800 transition hover:bg-amber-50 disabled:opacity-50 dark:border-amber-500/30 dark:text-amber-300 dark:hover:bg-amber-500/10"
             >
               <Undo2 className="size-4" />
               {t("returnToStudent")}
@@ -281,7 +281,7 @@ function ReturnPanel({
     setFields((current) => (current.includes(field) ? current.filter((value) => value !== field) : [...current, field]));
 
   return (
-    <div data-testid="return-panel" className="space-y-3 rounded-[18px] border border-amber-300/60 bg-amber-50/40 p-4">
+    <div data-testid="return-panel" className="space-y-3 rounded-[18px] border border-amber-300/60 bg-amber-50/40 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
       <p className="text-xs leading-5 text-muted-foreground">{t("returnHint")}</p>
       <fieldset className="grid gap-2 sm:grid-cols-2">
         <legend className="mb-1 text-xs font-bold text-foreground">{t("wrongFields")}</legend>

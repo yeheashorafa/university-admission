@@ -34,3 +34,14 @@ test("the application wizard steps follow the dark theme", () => {
     [],
   );
 });
+
+test("the employee's secondary record review follows the dark theme", () => {
+  assert.deepEqual(
+    [
+      "features/admin/application-details/components/secondary-record-review-card.tsx",
+      "features/admin/application-details/page.tsx",
+      "features/admin/manual-review/components/manual-review-workflow-queue.tsx",
+    ].flatMap(missingDarkVariants),
+    [],
+  );
+});
