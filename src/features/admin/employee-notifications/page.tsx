@@ -2,10 +2,12 @@
 
 import { useMemo } from "react";
 import Swal from "sweetalert2";
+import { CheckCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useEmployeeNotificationsQuery,
   useMarkEmployeeNotificationAsReadMutation,
+  useMarkAllEmployeeNotificationsAsReadMutation,
   useDeleteEmployeeNotificationMutation,
 } from "@/hooks/queries/use-employee-notifications-queries";
 import { getApiErrorMessage } from "@/lib/api/api-error";
@@ -31,6 +33,7 @@ export function EmployeeNotificationsPage() {
   const query = useEmployeeNotificationsQuery();
 
   const markRead = useMarkEmployeeNotificationAsReadMutation();
+  const markAllRead = useMarkAllEmployeeNotificationsAsReadMutation();
   const deleteNotif = useDeleteEmployeeNotificationMutation();
 
   const isLoading = query.isLoading;
@@ -58,6 +61,25 @@ export function EmployeeNotificationsPage() {
   async function handleChangeStatus(notificationId: string) {
     try {
       await markRead.mutateAsync(notificationId);
+      await Swal.fire({
+        title: t("notifications.successTitle"),
+        text: t("states.notifications.statusUpdated"),
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      await Swal.fire({
+        title: t("states.common.errorTitle"),
+        text: getApiErrorMessage(err),
+        icon: "error",
+      });
+    }
+  }
+
+  async function handleMarkAllAsRead() {
+    try {
+      await markAllRead.mutateAsync();
       await Swal.fire({
         title: t("notifications.successTitle"),
         text: t("states.notifications.statusUpdated"),
@@ -112,7 +134,17 @@ export function EmployeeNotificationsPage() {
         <NotificationStats notifications={notifications} showRecipients={false} />
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <section className="xl:col-span-12">
+          <section className="flex flex-col gap-3 xl:col-span-12">
+            <button
+              type="button"
+              data-testid="mark-all-read"
+              onClick={handleMarkAllAsRead}
+              disabled={markAllRead.isPending || !notifications.some((n) => n.status === "unread")}
+              className="flex h-10 items-center gap-2 self-end rounded-[14px] bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+            >
+              <CheckCheck className="size-4" />
+              {t("notifications.markAllRead")}
+            </button>
             {isLoading ? (
               <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground font-semibold">
                 {t("states.notifications.loading")}

@@ -3528,6 +3528,7 @@
       }
     },
     "notifications": {
+      "markAllRead": "Mark all as read",
       "staffMessages": {
         "assigned": "A new application has been assigned to you for review."
       },

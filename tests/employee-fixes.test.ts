@@ -12,6 +12,8 @@ import { apiClient } from "../src/lib/api/client";
 import { useEmployeeWorkflowMutations } from "../src/hooks/queries/use-admin-queries";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { StudentApplicationDocumentsTable } from "../src/features/admin/document-verification/components/student-application-documents-table";
+import { EmployeeNotificationsPage } from "../src/features/admin/employee-notifications/page";
+import { queryKeys } from "../src/constants/query-keys";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 
 const employeeAuth: CurrentAuthState = {
@@ -155,4 +157,60 @@ test("the eye button opens the document with a freshly signed link on every clic
   assert.equal(requested.length, 2);
   assert.match(requested[0], /documents\/77/);
   assert.deepEqual(tabs.map((tab) => tab.location.href), ["https://files.test/signed-1", "https://files.test/signed-2"]);
+});
+
+function findByTestId(node: React.ReactNode, testId: string): React.ReactElement<{ onClick: () => unknown; disabled?: boolean }> | undefined {
+  for (const child of Array.isArray(node) ? node : [node]) {
+    if (!React.isValidElement<{ "data-testid"?: string; children?: React.ReactNode; onClick: () => unknown }>(child)) continue;
+    if (child.props["data-testid"] === testId) return child;
+    const found = findByTestId(child.props.children, testId);
+    if (found) return found;
+  }
+}
+
+function renderNotificationsPage(readAt: string | null) {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(queryKeys.employee.notifications, [{ id: 1, type: "staff", message: "note", read_at: readAt }]);
+  let tree: React.ReactNode;
+  function Capture() {
+    tree = EmployeeNotificationsPage();
+    return null;
+  }
+  renderToStaticMarkup(
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(
+        NextIntlClientProvider,
+        { locale: "ar", timeZone: APP_TIME_ZONE, messages: arMessages },
+        React.createElement(AuthProvider, { value: employeeAuth }, React.createElement(Capture)),
+      ),
+    ),
+  );
+  return findByTestId(tree, "mark-all-read");
+}
+
+test("the employee notifications page marks every notification as read", async () => {
+  const button = renderNotificationsPage(null);
+  assert.ok(button);
+  assert.equal(button.props.disabled, false);
+
+  const requested: string[] = [];
+  const originalAdapter = apiClient.defaults.adapter;
+  apiClient.defaults.adapter = async (config) => {
+    requested.push(`${config.method} ${config.url}`);
+    return { data: { success: true }, status: 200, statusText: "OK", headers: {}, config };
+  };
+  try {
+    // The success dialog needs a real page; only the request is under test.
+    Promise.resolve(button.props.onClick()).catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  } finally {
+    apiClient.defaults.adapter = originalAdapter;
+  }
+  assert.deepEqual(requested, ["patch /admission_employee/notifications/read-all"]);
+});
+
+test("the mark-all button is disabled when nothing is unread", () => {
+  assert.equal(renderNotificationsPage("2026-12-23T10:00:00Z")?.props.disabled, true);
 });

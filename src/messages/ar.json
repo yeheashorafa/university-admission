@@ -3528,6 +3528,7 @@
       }
     },
     "notifications": {
+      "markAllRead": "تعليم الكل كمقروء",
       "staffMessages": {
         "assigned": "تم إسناد طلب جديد إليك للمراجعة."
       },
