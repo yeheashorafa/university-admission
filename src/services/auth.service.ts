@@ -259,8 +259,8 @@ export async function verifyOtp(payload: { code: string }): Promise<void> {
   await apiClient.post(ENDPOINTS.auth.verifyOtp, payload);
 }
 
-export async function resendVerificationEmail(): Promise<void> {
-  await apiClient.post(ENDPOINTS.auth.emailVerificationNotification);
+export async function resendVerificationEmail(email: string): Promise<void> {
+  await apiClient.post(ENDPOINTS.auth.emailVerificationNotification, { email });
 }
 
 /** The identifier and the average come from the imported record only. */
