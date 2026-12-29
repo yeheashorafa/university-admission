@@ -3180,6 +3180,8 @@
       "confirmActionTitle": "تأكيد العملية",
       "confirmApprove": "هل تريد اعتماد هذا المستند وتحديث بيانات الطلب؟",
       "confirmReject": "هل تريد رفض هذا المستند؟",
+      "rejectionReasonPlaceholder": "اكتب سبب رفض المستند (يظهر للطالب)...",
+      "rejectionReasonRequired": "سبب رفض المستند مطلوب.",
       "confirmReupload": "هل تريد طلب إعادة رفع هذا المستند من الطالب؟",
       "confirm": "تأكيد",
       "cancel": "إلغاء",

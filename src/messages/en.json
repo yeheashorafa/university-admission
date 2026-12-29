@@ -3180,6 +3180,8 @@
       "confirmActionTitle": "Confirm action",
       "confirmApprove": "Approve this document and update the application data?",
       "confirmReject": "Reject this document?",
+      "rejectionReasonPlaceholder": "Why is the document rejected? The student sees this...",
+      "rejectionReasonRequired": "A reason for rejecting the document is required.",
       "confirmReupload": "Request the student to re-upload this document?",
       "confirm": "Confirm",
       "cancel": "Cancel",
