@@ -133,6 +133,8 @@ export const ENDPOINTS = {
     dashboard: "/admin/dashboard",
     aiProviders: "/admin/ai-providers",
     aiProvider: (id: number) => `/admin/ai-providers/${id}`,
+    aiAutoApproval: "/admin/ai-providers/auto-approval",
+    aiQueueManualReview: "/admin/applications/ai-queue/manual-review",
     applications: "/admin/applications",
     applicationDetail: (id: string | number) => `/admin/applications/${id}`,
     assignReviewer: (id: string | number) =>

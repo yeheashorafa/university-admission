@@ -1,5 +1,16 @@
 {
   "adminAiProviders": {
+    "autoApproval": {
+      "label": "Automatic approval by AI",
+      "description": "When on, the AI accepts applications that meet every condition. It never rejects or forwards. Off by default.",
+      "moveQueue": "Move waiting applications to manual review",
+      "moveConfirmTitle": "Empty the AI queue",
+      "moveConfirmText": "The AI will no longer decide the waiting applications. Continue?",
+      "moveConfirm": "Move",
+      "cancel": "Cancel",
+      "moved": "Moved to manual review: {count}",
+      "error": "The action could not be completed. Try again."
+    },
     "title": "AI providers",
     "createTitle": "Add provider",
     "editTitle": "Edit provider",
