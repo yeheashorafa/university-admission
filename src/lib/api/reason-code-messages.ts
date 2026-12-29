@@ -53,6 +53,34 @@ const REASON_CODE_MESSAGES: Record<string, Record<Locale, string>> = {
     ar: "سجل الثانوية مؤكد مسبقاً.",
     en: "The secondary school record is already confirmed.",
   },
+  application_type_required: {
+    ar: "اختر نوع الطلب قبل التقديم.",
+    en: "Choose the application type before submitting.",
+  },
+  documents_not_cleared: {
+    ar: "لا يمكن المتابعة: يوجد مستند مرفوض أو بانتظار المراجعة.",
+    en: "Cannot continue: a document is rejected or still waiting for review.",
+  },
+  program_required: {
+    ar: "اختر برنامجاً قبل تقديم الطلب.",
+    en: "Select a program before submitting the application.",
+  },
+  replacement_reviewer_missing: {
+    ar: "لا يمكن تعطيل هذا المستخدم: لديه طلبات مفتوحة ولا يوجد موظف آخر يستلمها.",
+    en: "This user cannot be deactivated: they have open applications and no one else is available to take them over.",
+  },
+  branch_in_use: {
+    ar: "لا يمكن حذف الفرع لأنه مستخدم. عطّله بدلاً من ذلك.",
+    en: "The branch is in use and cannot be deleted. Deactivate it instead.",
+  },
+  document_type_in_use: {
+    ar: "لا يمكن حذف نوع المستند لأن هناك مستندات تستخدمه.",
+    en: "The document type cannot be deleted because documents use it.",
+  },
+  secondary_record_missing: {
+    ar: "لا يوجد للطالب سجل ثانوية عامة لمراجعته.",
+    en: "The student has no secondary school record to review.",
+  },
   required_documents_unverified: {
     ar: "لا يمكن المتابعة قبل التحقق من جميع المستندات المطلوبة.",
     en: "All required documents must be verified before continuing.",
