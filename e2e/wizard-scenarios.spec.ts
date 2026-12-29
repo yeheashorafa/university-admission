@@ -3,6 +3,7 @@ import {
   login, nextButton, registerStudent, saveRecord, stepHeading, submittedApplication, test,
 } from "./helpers";
 import { EMPLOYEE } from "./env";
+import { assignToSharedEmployee } from "./student-helpers";
 
 const preferences = ar.application.preferences;
 
@@ -102,6 +103,7 @@ test("scenario_18 a draft keeps what was entered after a reload", async ({ page,
 test("scenario_19 a returned application shows the reason, is corrected and resubmitted", async ({ page, request }) => {
   const student = await registerStudent(request);
   const id = await submittedApplication(request, student);
+  assignToSharedEmployee(id);
   const staff = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: EMPLOYEE });
   await api(request, "post", `/admission_employee/applications/${id}/secondary-record/return`, staff.access_token, {
     data: { fields: ["average"], decision_reason: "الشهادة تُظهر 87.5" },

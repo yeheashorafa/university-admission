@@ -4,7 +4,7 @@ import {
   stepHeading, submitButton, submittedApplication, test,
 } from "./helpers";
 import { EMPLOYEE } from "./env";
-import { applicationOf, attachedTo, createDraft, rawPost, registerImportedStudent, userId } from "./student-helpers";
+import { applicationOf, attachedTo, createDraft, rawPost, registerImportedStudent, userId, assignToSharedEmployee } from "./student-helpers";
 
 const count = (email: string) => fromDatabase<number>(`App\\Models\\Application::where('user_id', ${userId(email)})->count()`);
 
@@ -100,6 +100,7 @@ test("item 17 My Applications shows the status and tracking shows the return rea
   await page.goto(`/ar/status/${id}`);
   await expect(page.getByText(ar.studentStatusWorkflow.returnReasonTitle)).toHaveCount(0);
 
+  assignToSharedEmployee(id);
   const staff = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: EMPLOYEE });
   await api(request, "post", `/admission_employee/applications/${id}/request-revision`, staff.access_token, { data: { decision_reason: "صورة الشهادة غير واضحة" } });
   await page.reload();
@@ -111,6 +112,7 @@ test("item 17 My Applications shows the status and tracking shows the return rea
 test("item 18 a returned application is opened with the edit button, changed and submitted again", async ({ page, request }) => {
   const student = await registerStudent(request);
   const id = await submittedApplication(request, student);
+  assignToSharedEmployee(id);
   const staff = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: EMPLOYEE });
   await api(request, "post", `/admission_employee/applications/${id}/request-revision`, staff.access_token, { data: { decision_reason: "صحح العنوان" } });
   await login(page, student.email);
