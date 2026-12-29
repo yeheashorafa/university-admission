@@ -84,6 +84,7 @@ test.describe("admission employee", () => {
     expect(fromDatabase<number>(`App\\Models\\Document::find(${toAccept})->verified_by`)).toBe(me.id);
 
     await page.getByRole("button", { name: ar.admin.documentVerification.rejectDocument, exact: true }).first().click();
+    await page.getByPlaceholder(ar.admin.documentVerification.rejectionReasonPlaceholder).fill("الصورة غير واضحة.");
     await page.locator(".swal2-confirm").click();
     await expect(page.getByText(ar.admin.documentVerification.rejectedSuccessfully)).toBeVisible();
     await page.locator(".swal2-confirm").click();
@@ -93,7 +94,7 @@ test.describe("admission employee", () => {
 
     // 4: another employee cannot review what someone else reviewed.
     const otherToken = await tokenOf(request, other);
-    expect(await status(request, "post", `/admission_employee/documents/${toAccept}/verify`, otherToken, { status: "rejected" })).toBe(403);
+    expect(await status(request, "post", `/admission_employee/documents/${toAccept}/verify`, otherToken, { status: "rejected", review_notes: "x" })).toBe(403);
     expect(fromDatabase<string>(`App\\Models\\Document::find(${toAccept})->status->value`)).toBe("verified");
   });
 
@@ -147,7 +148,7 @@ test.describe("admission employee", () => {
     expect(await status(request, "post", `/admission_employee/applications/${third.id}/secondary-record/confirm`, myToken)).toBe(403);
   });
 
-  test("EMP-WF-1 forwarding to the head, EMP-WF-2 blocked first, EMP-WF-4 no direct accept", async ({ page, request }) => {
+  test("EMP-WF-1 forwarding to the head, EMP-WF-2 blocked first, EMP-WF-4 no decision after forwarding", async ({ page, request }) => {
     const me = qaStaff("admission_employee");
     const head = qaStaff("department_head");
     const { id, student } = await applicationFor(request, me, { complete: true });
@@ -160,6 +161,7 @@ test.describe("admission employee", () => {
     // 2: the record is unconfirmed, then a required document is not verified: an error each time, no change.
     await signIn(page, me);
     await page.goto(`/ar/admin/applications/${id}`);
+    await page.getByPlaceholder(wf.notePlaceholder).fill("يحتاج قرار رئيس القسم.");
     await page.getByRole("button", { name: wfStates.forwardToHead }).click();
     await page.locator(".swal2-confirm").click();
     await expect(page.locator(".swal2-container")).toContainText(/ثانوية|مؤكد|unconfirmed/);
@@ -168,6 +170,7 @@ test.describe("admission employee", () => {
 
     confirmRecord(student.id);
     await page.reload();
+    await page.getByPlaceholder(wf.notePlaceholder).fill("يحتاج قرار رئيس القسم.");
     await page.getByRole("button", { name: wfStates.forwardToHead }).click();
     await page.locator(".swal2-confirm").click();
     await expect(page.locator(".swal2-container")).toContainText(/مستند|وثيقة|document|Verify/i);
@@ -177,6 +180,7 @@ test.describe("admission employee", () => {
     // 1: everything is in order; forwarding gives the application to the head and tells them.
     readyToForward(student.id, me.id);
     await page.reload();
+    await page.getByPlaceholder(wf.notePlaceholder).fill("يحتاج قرار رئيس القسم.");
     await page.getByRole("button", { name: wfStates.forwardToHead }).click();
     await page.locator(".swal2-confirm").click();
     await expect(page.getByText(wfStates.forwardedSuccess)).toBeVisible();
@@ -187,9 +191,9 @@ test.describe("admission employee", () => {
     expect(fromDatabase<number>(`App\\Models\\Application::find(${id})->assigned_reviewer_id`)).toBe(head.id);
     expect(fromDatabase<number>(`App\\Models\\Notification::where('user_id', ${head.id})->count()`)).toBeGreaterThan(0);
 
-    // 4: no direct accept, and no reject route at all.
-    expect(await status(request, "post", `/admission_employee/applications/${id}/accept`, token)).toBe(403);
-    expect(await status(request, "post", `/admission_employee/applications/${id}/reject`, token)).toBe(404);
+    // 4: the application is the head's now, so the employee can neither accept nor reject it.
+    expect(await status(request, "post", `/admission_employee/applications/${id}/accept`, token, { decision_reason: "x" })).toBe(403);
+    expect(await status(request, "post", `/admission_employee/applications/${id}/reject`, token, { decision_reason: "x" })).toBe(403);
   });
 
   test("EMP-WF-3 returning an application needs a reason", async ({ page, request }) => {
