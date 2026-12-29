@@ -1260,6 +1260,8 @@
     "years": "{count} سنوات",
     "degrees": {
       "bachelor": "بكالوريوس",
+      "master": "ماجستير",
+      "doctorate": "دكتوراه",
       "diploma": "دبلوم"
     },
     "branches": {

@@ -885,7 +885,9 @@ test("catalog mappers are strictly locale-based and preserve only valid minimums
   assert.equal(mapProgramToViewModel({ ...program, minimum_average: Number.NaN }, "en").minimumAverage, 0);
   assert.equal(getDegreeTranslationKey("Bachelor"), "degrees.bachelor");
   assert.equal(getDegreeTranslationKey("دبلوم"), "degrees.diploma");
-  assert.equal(getDegreeTranslationKey("Master"), null);
+  assert.equal(getDegreeTranslationKey("Master"), "degrees.master");
+  assert.equal(getDegreeTranslationKey("ماجستير"), "degrees.master");
+  assert.equal(getDegreeTranslationKey("دكتوراه"), "degrees.doctorate");
 });
 
 test("catalog details render informative fees and branch-specific admission thresholds", () => {

@@ -1260,6 +1260,8 @@
     "years": "{count} years",
     "degrees": {
       "bachelor": "Bachelor",
+      "master": "Master",
+      "doctorate": "Doctorate",
       "diploma": "Diploma"
     },
     "branches": {
