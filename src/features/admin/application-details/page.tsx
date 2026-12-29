@@ -106,7 +106,6 @@ export function AdminApplicationDetailsPage({
               <ApplicationEmployeeActions
                 key={applicationId}
                 applicationId={applicationId}
-                status={initialApplication.currentStatus}
                 comments={employeeComments}
               />
             )}

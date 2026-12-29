@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, MessageSquare, Sparkles, Trash2, Pencil } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { MessageSquare, Trash2, Pencil } from "lucide-react";
 import Swal from "sweetalert2";
-import { routes, withLocale } from "@/constants/routes";
 import { userRoles } from "@/constants/roles";
 import {
   useEmployeeWorkflowMutations,
@@ -17,24 +15,19 @@ import type { EmployeeComment } from "@/services/employee.service";
 
 type ApplicationEmployeeActionsProps = {
   applicationId: string | number;
-  status: string;
   comments: EmployeeComment[];
 };
 
 export function ApplicationEmployeeActions({
   applicationId,
-  status,
   comments: initialComments,
 }: ApplicationEmployeeActionsProps) {
   const t = useTranslations("admin.applicationWorkflow");
-  const tStates = useTranslations("admin.states");
-  const router = useRouter();
   const locale = useLocale();
   const { role, user: currentUser } = useCurrentAuth();
   const isEmployee = role === userRoles.admissionEmployee;
 
   const {
-    verifyAiMutation,
     addCommentMutation,
     updateCommentMutation,
     deleteCommentMutation,
@@ -42,35 +35,6 @@ export function ApplicationEmployeeActions({
 
   const [comments, setComments] = useState<EmployeeComment[]>(initialComments ?? []);
   const [newComment, setNewComment] = useState("");
-
-  const isTerminal = ["accepted", "approved", "rejected", "cancelled"].includes(status);
-  const canVerifyAi = isEmployee && !isTerminal && (status === "under_review" || status === "ai_failed" || status === "submitted");
-
-  async function handleVerifyAi() {
-    const res = await Swal.fire({
-      title: t("verifyAiConfirmTitle"),
-      text: t("verifyAiConfirmDescription"),
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: t("confirm"),
-      cancelButtonText: t("cancel"),
-    });
-    if (!res.isConfirmed) return;
-
-    try {
-      const application = await verifyAiMutation.mutateAsync({ id: applicationId });
-      const forwarded = application.status === "forwarded_to_department_head";
-      await Swal.fire({
-        title: t("successTitle"),
-        text: forwarded ? tStates("workflow.forwardedSuccess") : t("verifyAiSuccess"),
-        icon: "success",
-      });
-      // Same as forwarding by hand: the employee goes back to their list.
-      if (forwarded) router.replace(withLocale(locale, routes.adminApplications));
-    } catch (err) {
-      await Swal.fire({ title: t("errorTitle"), text: getApiErrorMessage(err), icon: "error" });
-    }
-  }
 
   async function handleAddComment() {
     if (!newComment.trim()) return;
@@ -145,24 +109,6 @@ export function ApplicationEmployeeActions({
   return (
     <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
       <h2 className="text-xl font-bold text-primary">{t("employeeExtraTitle")}</h2>
-
-      {canVerifyAi && (
-        <div className="mt-5 flex flex-col gap-3">
-          <button
-            type="button"
-            disabled={verifyAiMutation.isPending}
-            onClick={handleVerifyAi}
-            className="flex h-11 items-center justify-center gap-2 rounded-[16px] border border-primary/40 bg-primary/10 text-sm font-bold text-primary transition hover:bg-primary/15 disabled:opacity-50"
-          >
-            {verifyAiMutation.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Sparkles className="size-4" />
-            )}
-            {verifyAiMutation.isPending ? t("verifyingAi") : t("verifyAi")}
-          </button>
-        </div>
-      )}
 
       {/* Comments */}
       <div className="mt-6">
