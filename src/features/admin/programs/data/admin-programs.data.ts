@@ -31,6 +31,7 @@ export type AdminProgramEditor = {
     whyStudyEn: string;
     degreeAr: string;
     degreeEn: string;
+    degreeLevel: string;
     durationYears: number | null;
     fees: Array<{
       admission_cycle_id: number | null;

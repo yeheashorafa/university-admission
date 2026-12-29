@@ -35,6 +35,7 @@ export function mapAdminProgram(
       whyStudyEn: String(item.why_study_en ?? ""),
       degreeAr: String(item.degree_level_ar ?? ""),
       degreeEn: String(item.degree_level_en ?? ""),
+      degreeLevel: String(item.degree_level ?? ""),
       durationYears:
         item.duration_years == null ? null : Number(item.duration_years),
       fees: Array.isArray(item.fees)
