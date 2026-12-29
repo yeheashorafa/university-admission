@@ -4314,7 +4314,7 @@ test("returned_to_employee is gone: no source or message names it, and returned_
   }
 });
 
-test("employee actions: forward and revision only, never accept", () => {
+test("employee actions: accept, reject, forward and revision; no accept for a graduate program", () => {
   const application = { id: "7", currentStatus: "under_review", assignedReviewerId: 42 } as unknown as Parameters<
     typeof ApplicationWorkflowActions
   >[0]["application"];
@@ -4333,15 +4333,32 @@ test("employee actions: forward and revision only, never accept", () => {
       { locale },
     );
     const { workflow } = messages.admin.states;
-    assert.ok(!html.includes(`>${workflow.acceptApplication}</button>`));
+    assert.ok(html.includes(`>${workflow.acceptApplication}</button>`));
+    assert.ok(html.includes(`>${workflow.rejectApplication}</button>`));
     assert.ok(html.includes(`>${workflow.forwardToHead}</button>`));
     assert.ok(html.includes(`>${workflow.requestRevision}</button>`));
-    assert.equal((html.match(/<button/g) ?? []).length, 2);
+    assert.equal((html.match(/<button/g) ?? []).length, 4);
     assert.ok(html.includes(workflow.employeeGuidance));
-    assert.doesNotMatch(workflow.employeeGuidance, /قبول|accept|approve/i);
+
+    for (const programDegree of ["ماجستير", "دكتوراه"]) {
+      const graduate = renderWithProviders(
+        React.createElement(
+          QueryClientProvider,
+          { client: new QueryClient() },
+          React.createElement(ApplicationWorkflowActions, {
+            application: { ...application, programDegree },
+            role: userRoles.admissionEmployee,
+            currentUser: { id: 42 } as Parameters<typeof ApplicationWorkflowActions>[0]["currentUser"],
+          }),
+        ),
+        { locale },
+      );
+      assert.ok(!graduate.includes(`>${workflow.acceptApplication}</button>`), programDegree);
+      assert.equal((graduate.match(/<button/g) ?? []).length, 3);
+    }
   }
   const service = readFileSync(new URL("../src/services/employee.service.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(service, /admissionEmployee\.accept/);
+  assert.match(service, /admissionEmployee\.accept\(id\),\s*\{ decision_reason: reason \}/);
 });
 
 test("department head review page: the employee forwards, it never claims a preliminary approval", () => {

@@ -18,6 +18,8 @@ import {
   getEmployeeApplicationsPage,
   type EmployeeApplicationListParams,
   forwardApplicationToDepartment,
+  acceptApplicationByEmployee,
+  rejectApplicationByEmployee,
   requestApplicationRevision,
   confirmSecondaryRecord,
   editSecondaryRecord,
@@ -203,6 +205,18 @@ export function useEmployeeWorkflowMutations() {
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id, { refetchActive: false }),
   });
 
+  const acceptMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      acceptApplicationByEmployee(id, reason),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      rejectApplicationByEmployee(id, reason),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
   const requestRevisionMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
       requestApplicationRevision(id, reason),
@@ -282,6 +296,8 @@ export function useEmployeeWorkflowMutations() {
 
   return {
     forwardMutation,
+    acceptMutation,
+    rejectMutation,
     requestRevisionMutation,
     confirmSecondaryRecordMutation,
     editSecondaryRecordMutation,

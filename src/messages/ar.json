@@ -4181,7 +4181,7 @@
         "confirmRejectText": "هل أنت متأكد من رفض هذا الطلب؟",
         "rejectButton": "رفض",
         "rejectedSuccess": "تم رفض الطلب بنجاح",
-        "employeeGuidance": "راجع الطلب والمستندات، ثم حوّله لرئيس الكلية.",
+        "employeeGuidance": "راجع الطلب والمستندات، ثم اقبله أو ارفضه أو أعده للطالب، أو حوّله لرئيس الكلية.",
         "acceptApplication": "قبول الطلب",
         "forwardToHead": "تحويل لرئيس الكلية",
         "requestRevision": "طلب إعادة الرفع / تعديل",

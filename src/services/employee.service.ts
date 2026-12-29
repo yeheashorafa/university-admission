@@ -77,6 +77,29 @@ export async function forwardApplicationToDepartment(
   return extractResource<EmployeeApplication>(response.data);
 }
 
+/** A final decision by the assigned employee; the server refuses acceptance of what only the head may decide. */
+export async function acceptApplicationByEmployee(
+  id: string | number,
+  reason: string
+): Promise<EmployeeApplication> {
+  const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
+    ENDPOINTS.admissionEmployee.accept(id),
+    { decision_reason: reason }
+  );
+  return extractResource<EmployeeApplication>(response.data);
+}
+
+export async function rejectApplicationByEmployee(
+  id: string | number,
+  reason: string
+): Promise<EmployeeApplication> {
+  const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
+    ENDPOINTS.admissionEmployee.reject(id),
+    { decision_reason: reason }
+  );
+  return extractResource<EmployeeApplication>(response.data);
+}
+
 export async function requestApplicationRevision(
   id: string | number,
   reason: string

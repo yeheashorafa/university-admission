@@ -17,6 +17,9 @@ export type WorkflowApplication = {
   selectedProgram: string;
   /** False for a draft whose student has not chosen a program yet (program_id is null). */
   hasProgram?: boolean;
+  /** The degree label of the program and the id of the application type: they decide who may accept. */
+  programDegree?: string;
+  applicationTypeId?: string | number;
   admissionCycle?: string;
   faculty: string;
   average: string;
@@ -546,6 +549,8 @@ export function mapBackendApplicationToWorkflowApplication(
     studentSchoolId,
     selectedProgram,
     hasProgram: selectedProgram !== "—",
+    programDegree: typeof progObj?.degree === "string" ? progObj.degree : undefined,
+    applicationTypeId: app.application_type_id as string | number | undefined,
     admissionCycle,
     faculty,
     average,

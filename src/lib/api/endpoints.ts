@@ -69,6 +69,10 @@ export const ENDPOINTS = {
       `/admission_employee/applications/${id}/forward`,
     requestRevision: (id: string | number) =>
       `/admission_employee/applications/${id}/request-revision`,
+    accept: (id: string | number) =>
+      `/admission_employee/applications/${id}/accept`,
+    reject: (id: string | number) =>
+      `/admission_employee/applications/${id}/reject`,
     verifyAi: (id: string | number) =>
       `/admission_employee/applications/${id}/verify-ai`,
     confirmSecondaryRecord: (id: string | number) =>
