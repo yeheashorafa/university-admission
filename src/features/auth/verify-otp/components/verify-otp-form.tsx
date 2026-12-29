@@ -164,7 +164,7 @@ export function VerifyOtpForm() {
 
   async function handleResendEmail() {
     try {
-      await resendVerificationEmail();
+      await resendVerificationEmail(user?.email ?? "");
       toast.success(
         messagesT("auth.verifyOtpForm.text1")
       );

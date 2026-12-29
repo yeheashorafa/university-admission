@@ -1,7 +1,7 @@
 import { ApiError, extractApiError } from "@/lib/api/api-error";
 
-/** The backend's limit (`max:15360` KB in StoreDocumentRequest). The messages name it in the catalogs. */
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+/** The backend's limit (`max:5120` KB in StoreDocumentRequest). The messages name it in the catalogs. */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 /** Refuses a file before it is sent, with the status the server would answer. */
 export function assertUploadSize(file: File): void {

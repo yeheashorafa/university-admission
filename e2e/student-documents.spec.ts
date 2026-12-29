@@ -102,33 +102,33 @@ async function openDocuments(page: Page, email: string, locale = "ar") {
   await page.waitForLoadState("networkidle");
 }
 
-test("item 10 a 14 MB file is accepted and a 16 MB file is refused", async ({ page, request }) => {
+test("item 10 a 4 MB file is accepted and a 6 MB file is refused", async ({ page, request }) => {
   const student = await registerStudent(request);
   await openDocuments(page, student.email);
-  await uploadOptional(page, sizedPng(14));
+  await uploadOptional(page, sizedPng(4));
   await expect(page.locator(".swal2-icon-success")).toBeVisible();
   await page.locator(".swal2-confirm").click();
-  await uploadOptional(page, sizedPng(16));
+  await uploadOptional(page, sizedPng(6));
   await expect(page.locator(".swal2-icon-error")).toBeVisible();
   expect(documentsOf(student.email)).toHaveLength(1);
 });
 
-test("item 10 the documents page and the photo step both say 15 MB", async ({ page, request }) => {
+test("item 10 the documents page and the photo step both say 5 MB", async ({ page, request }) => {
   const student = await registerStudent(request);
   await saveRecord(request, student);
   await openDocuments(page, student.email);
   await expect(page.getByText(ar.documents.supportedFormats).first()).toBeVisible();
-  expect(ar.documents.supportedFormats).toContain("15MB");
+  expect(ar.documents.supportedFormats).toContain("5MB");
   await page.goto("/ar/application");
   await fillSecondaryStage(page, "91");
   await advanceTo(page, "الصورة");
   await expect(page.getByText(ar.application.steps.photo.guidelines.fileSize)).toBeVisible();
-  expect(ar.application.steps.photo.guidelines.fileSize).toContain("15");
+  expect(ar.application.steps.photo.guidelines.fileSize).toContain("5");
 });
 
 const UPLOAD_MESSAGES = {
-  ar: { tooLarge: "حجم الملف أكبر من الحد المسموح (15 ميجابايت).", invalid: "لم يُقبل الملف. تأكد من أنه ملف PDF أو JPG أو PNG سليم." },
-  en: { tooLarge: "The file is larger than the 15MB limit.", invalid: "The file was not accepted. Check that it is a valid PDF, JPG or PNG." },
+  ar: { tooLarge: "حجم الملف أكبر من الحد المسموح (5 ميجابايت).", invalid: "لم يُقبل الملف. تأكد من أنه ملف PDF أو JPG أو PNG سليم." },
+  en: { tooLarge: "The file is larger than the 5MB limit.", invalid: "The file was not accepted. Check that it is a valid PDF, JPG or PNG." },
 };
 
 for (const locale of ["ar", "en"] as const) {
@@ -136,7 +136,7 @@ for (const locale of ["ar", "en"] as const) {
     const student = await registerStudent(request);
     await openDocuments(page, student.email, locale);
     const popup = page.locator(".swal2-popup");
-    for (const [file, message] of [[sizedPng(16), UPLOAD_MESSAGES[locale].tooLarge], [BAD_FILES[2].file, UPLOAD_MESSAGES[locale].invalid]] as const) {
+    for (const [file, message] of [[sizedPng(6), UPLOAD_MESSAGES[locale].tooLarge], [BAD_FILES[2].file, UPLOAD_MESSAGES[locale].invalid]] as const) {
       // The additional documents form.
       await uploadOptional(page, file);
       await expect(popup).toContainText(message);
