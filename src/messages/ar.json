@@ -4170,6 +4170,8 @@
         "confirmForwardText": "هل أنت متأكد من تحويل الطلب لرئيس الكلية؟",
         "forwardButton": "تحويل",
         "forwardedSuccess": "تم تحويل الطلب لرئيس الكلية بنجاح",
+        "forwardReasonRequired": "سبب التحويل مطلوب.",
+        "employeeReasonHint": "السبب مطلوب لكل قرار. سبب التحويل يظهر للموظفين فقط، وسبب الرفض والإعادة يظهران للطالب.",
         "revisionRequestedSuccess": "تم طلب التعديل من الطالب بنجاح",
         "rejectReasonRequiredTitle": "سبب الرفض مطلوب",
         "rejectReasonRequiredText": "يرجى كتابة سبب رفض الطلب",

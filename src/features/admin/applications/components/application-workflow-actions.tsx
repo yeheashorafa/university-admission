@@ -67,6 +67,12 @@ export function ApplicationWorkflowActions({
     isDepartmentHead && status === "forwarded_to_department_head";
 
   async function handleEmployeeForward() {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ text: tStates("workflow.forwardReasonRequired"), icon: "warning" });
+      return;
+    }
+
     const res = await Swal.fire({
       title: tStates("workflow.confirmForwardTitle"),
       text: tStates("workflow.confirmForwardText"),
@@ -79,7 +85,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await forwardMutation.mutateAsync({ id: applicationId });
+      await forwardMutation.mutateAsync({ id: applicationId, reason });
       await Swal.fire({ title: t("successTitle"), text: tStates("workflow.forwardedSuccess"), icon: "success" });
       onSuccessAction?.();
       // The application is the head's now; the employee goes back to their list.
@@ -201,6 +207,10 @@ export function ApplicationWorkflowActions({
         disabled={isSubmitting}
         className="mt-5 min-h-[120px] w-full rounded-[18px] border border-input bg-background p-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
       />
+
+      {showEmployeeActions && (
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">{tStates("workflow.employeeReasonHint")}</p>
+      )}
 
       {!hasProgram && (
         <p role="alert" className="mt-3 text-sm font-medium text-destructive">

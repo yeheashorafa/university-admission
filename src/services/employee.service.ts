@@ -67,10 +67,12 @@ export async function getEmployeeApplicationById(
 }
 
 export async function forwardApplicationToDepartment(
-  id: string | number
+  id: string | number,
+  reason: string
 ): Promise<EmployeeApplication> {
   const response = await apiClient.post<EmployeeApplication | { data: EmployeeApplication }>(
-    ENDPOINTS.admissionEmployee.forward(id)
+    ENDPOINTS.admissionEmployee.forward(id),
+    { decision_reason: reason }
   );
   return extractResource<EmployeeApplication>(response.data);
 }

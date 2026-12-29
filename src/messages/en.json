@@ -4170,6 +4170,8 @@
         "confirmForwardText": "Are you sure you want to forward the application to the faculty head?",
         "forwardButton": "Forward",
         "forwardedSuccess": "The application was forwarded to the faculty head successfully",
+        "forwardReasonRequired": "A reason for forwarding is required.",
+        "employeeReasonHint": "Every decision needs a reason. The forwarding reason is visible to staff only; rejection and revision reasons are shown to the student.",
         "revisionRequestedSuccess": "A revision was requested from the student successfully",
         "rejectReasonRequiredTitle": "A rejection reason is required",
         "rejectReasonRequiredText": "Please write the reason for rejecting the application",
