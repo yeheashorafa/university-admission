@@ -110,9 +110,10 @@ test.describe("admin", () => {
     seedApplications(3, "under_review");
     seedApplications(2, "accepted");
     const token = await tokenOf(request, admin);
+    // Signing in lands on the dashboard, which asks for its numbers itself. Waiting from before the sign-in
+    // reads that answer; opening the page a second time would throw away the body of the first one.
+    const dashboard = page.waitForResponse((r) => r.url().includes("/api/v1/admin/dashboard") && r.request().method() === "GET" && r.status() === 200);
     await signIn(page, admin);
-    const dashboard = page.waitForResponse((r) => r.url().includes("/admin/dashboard") && r.status() === 200);
-    await page.goto("/ar/admin");
     const data = (await (await dashboard).json()).data as Record<string, unknown>;
     await page.waitForLoadState("networkidle");
     const text = await page.locator("main").innerText();
