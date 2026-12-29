@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ReturnReasonText } from "@/components/common/return-reason";
 import type {
   ApplicationStatus,
   ApplicationWorkflowLog,
@@ -97,9 +98,9 @@ export function StudentWorkflowTimeline({
                 </div>
 
                 {log.note && (
-                  <p className="mt-3 rounded-[14px] bg-muted p-3 text-sm leading-6 text-muted-foreground">
-                    {log.note}
-                  </p>
+                  <div className="mt-3 rounded-[14px] bg-muted p-3 text-sm leading-6 text-muted-foreground">
+                    <ReturnReasonText reason={log.note} />
+                  </div>
                 )}
 
                 {log.decision && (

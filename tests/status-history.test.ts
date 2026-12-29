@@ -97,3 +97,15 @@ test("the tracking page without an id takes the history from the shown applicati
     client.setQueryData(queryKeys.student.applicationDetail(1), detail);
   }));
 });
+
+test("the history shows a return reason in the student's words, not the server's composed sentence", () => {
+  const returned = adaptBackendApplication({
+    id: 1,
+    status: "returned_for_revision",
+    status_history: [entry("submitted", "returned_for_revision", "02", 9137, "Secondary school data to correct [average]: الشهادة تُظهر 87.5")],
+  });
+  const html = renderStatus((client) => client.setQueryData(queryKeys.student.applicationDetail("1"), returned), "1");
+  assert.ok(html.includes("الشهادة تُظهر 87.5"));
+  assert.ok(html.includes(arMessages.admin.secondaryRecordReview.returnFields.average));
+  assert.ok(!html.includes("Secondary school data to correct"));
+});

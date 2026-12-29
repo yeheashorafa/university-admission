@@ -8,10 +8,10 @@ const NO_LONGER_ELIGIBLE =
   /^The confirmed secondary school data no longer qualifies for these programs: ([\s\S]*)\. Choose your programs again\.$/;
 const FIELDS = ["graduation_year", "branch", "gender", "average", "certificate_mismatch"] as const;
 
-export function ReturnReason({ reason }: { reason?: string | null }) {
+/** The words of a reason, without a frame: the history shows the same text the action box shows. */
+export function ReturnReasonText({ reason }: { reason: string }) {
   const t = useTranslations("studentStatusWorkflow");
   const fieldT = useTranslations("admin.secondaryRecordReview.returnFields");
-  if (!reason?.trim()) return null;
 
   const secondary = SECONDARY_DATA.exec(reason);
   const programs = NO_LONGER_ELIGIBLE.exec(reason)?.[1];
@@ -22,8 +22,7 @@ export function ReturnReason({ reason }: { reason?: string | null }) {
     .map((field) => fieldT(field));
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-1">
-      <p className="font-bold">{t("returnReasonTitle")}</p>
+    <>
       {fields.length > 0 && (
         <p>
           {t("returnReasonFields")}: {fields.join(t("returnReasonSeparator"))}
@@ -32,6 +31,18 @@ export function ReturnReason({ reason }: { reason?: string | null }) {
       <p className="whitespace-pre-line break-words" dir="auto">
         {programs ? t("returnReasonNoLongerEligible", { programs }) : (secondary?.[2] ?? reason)}
       </p>
+    </>
+  );
+}
+
+export function ReturnReason({ reason }: { reason?: string | null }) {
+  const t = useTranslations("studentStatusWorkflow");
+  if (!reason?.trim()) return null;
+
+  return (
+    <div data-testid="return-reason" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-1">
+      <p className="font-bold">{t("returnReasonTitle")}</p>
+      <ReturnReasonText reason={reason} />
     </div>
   );
 }
