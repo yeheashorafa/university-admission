@@ -96,3 +96,27 @@ test("a student who withdrew is asked once, then only on the application page", 
   await visit(page, "/ar/applications");
   await expect(prompt(page)).toBeVisible();
 });
+
+test("later hides the prompt on every page until the next sign-in", async ({ page, request }) => {
+  const student = await registerImportedStudent(request);
+  await login(page, student.email);
+  await visit(page, "/ar/dashboard");
+  await prompt(page).getByRole("button", { name: text.later, exact: true }).click();
+  await expect(prompt(page)).toHaveCount(0);
+
+  // Full page loads, not only in-app navigation.
+  for (const path of ["/ar/dashboard", "/ar/applications", "/ar/profile"]) {
+    await visit(page, path);
+    await expect(prompt(page), path).toHaveCount(0);
+  }
+
+  // The account menu of the navbar.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("header button").last().click();
+  await page.getByRole("button", { name: "تسجيل الخروج" }).last().click();
+  await page.waitForURL(/\/login/);
+
+  await login(page, student.email);
+  await visit(page, "/ar/dashboard");
+  await expect(prompt(page)).toBeVisible();
+});
