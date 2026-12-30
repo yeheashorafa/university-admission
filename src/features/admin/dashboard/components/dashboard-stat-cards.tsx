@@ -1,35 +1,19 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import {
-  AlarmClockOff,
-  CalendarDays,
-  FileClock,
-  FileSearch,
-  GraduationCap,
-  Percent,
-  Send,
-  UserCheck,
-  type LucideIcon,
-} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
 
 type StatCard = {
   id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days">;
-  icon: LucideIcon;
   value: string;
   hint?: string;
-  tone: "default" | "warning" | "danger" | "success";
+  danger?: boolean;
 };
 
-const toneClasses: Record<StatCard["tone"], { icon: string; value: string; card: string }> = {
-  default: { icon: "bg-secondary/10 text-secondary", value: "text-foreground", card: "bg-card" },
-  success: { icon: "bg-primary/10 text-primary", value: "text-foreground", card: "bg-card" },
-  warning: { icon: "bg-accent text-accent-foreground", value: "text-foreground", card: "bg-card" },
-  danger: { icon: "bg-destructive/10 text-destructive", value: "text-destructive", card: "bg-destructive/5" },
-};
+/** Figures that wait on someone lead; the rest is context. */
+const ACTION_CARDS: StatCard["id"][] = ["overdue", "under_review", "forwarded_to_department_head", "documents_awaiting_verification"];
 
 type DashboardStatCardsProps = {
   cards?: AdminDashboardCards;
@@ -66,65 +50,51 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
     ? [
         {
           id: "total_submitted",
-          icon: FileSearch,
           value: format(cards.total_submitted),
-          tone: "default",
         },
         {
           id: "submitted_today",
-          icon: CalendarDays,
           value: format(cards.submitted_today),
           hint: t("cards.submittedWeekHint", { week: format(cards.submitted_this_week) }),
-          tone: "default",
         },
-        { id: "under_review", icon: FileClock, value: format(cards.under_review), tone: "warning" },
+        { id: "under_review", value: format(cards.under_review) },
         {
           id: "forwarded_to_department_head",
-          icon: Send,
           value: format(cards.forwarded_to_department_head),
-          tone: "warning",
         },
         {
           id: "overdue",
-          icon: AlarmClockOff,
           value: format(cards.overdue),
           hint: t("cards.overdueHint", { days: format(cards.overdue_after_days) }),
-          tone: cards.overdue > 0 ? "danger" : "default",
+          danger: cards.overdue > 0,
         },
         {
           id: "acceptance_rate",
-          icon: Percent,
           value: cards.acceptance_rate === null ? "—" : `${format(cards.acceptance_rate)}%`,
           hint: cards.acceptance_rate === null ? t("cards.noDecisions") : undefined,
-          tone: "success",
         },
         {
           id: "documents_awaiting_verification",
-          icon: UserCheck,
           value: format(cards.documents_awaiting_verification),
-          tone: "default",
         },
         {
           id: "students_registered",
-          icon: GraduationCap,
           value: format(cards.students_registered),
-          tone: "success",
         },
       ]
     : null;
 
+  const ordered = items && [
+    ...ACTION_CARDS.map((id) => items.find((item) => item.id === id)!),
+    ...items.filter((item) => !ACTION_CARDS.includes(item.id)),
+  ];
+
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {(items ?? Array.from({ length: 8 }, () => null)).map((item, index) =>
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {(ordered ?? Array.from({ length: 8 }, () => null)).map((item, index) =>
         item === null ? (
-          <div
-            key={index}
-            role="status"
-            aria-label={t("loading")}
-            className="rounded-2xl border border-border bg-card p-5"
-          >
-            <Skeleton className="mb-6 size-10" />
-            <Skeleton className="mb-2 h-4 w-28" />
+          <div key={index} role="status" aria-label={t("loading")} className="rounded-xl border border-border bg-card p-4">
+            <Skeleton className="mb-2 h-4 w-28 max-w-full" />
             <Skeleton className="h-8 w-20" />
           </div>
         ) : (
@@ -132,24 +102,20 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
             key={item.id}
             data-testid={`dashboard-card-${item.id}`}
             className={cn(
-              "rounded-2xl border border-border p-5 card-shadow",
-              toneClasses[item.tone].card,
+              "flex flex-col rounded-xl border p-4",
+              item.danger
+                ? "border-destructive/40 bg-destructive/5"
+                : ACTION_CARDS.includes(item.id)
+                  ? "border-border bg-card card-shadow"
+                  : "border-border bg-muted/40",
             )}
           >
-            <div
-              className={cn(
-                "mb-5 flex size-10 items-center justify-center rounded-lg",
-                toneClasses[item.tone].icon,
-              )}
-            >
-              <item.icon className="size-5" aria-hidden="true" />
-            </div>
             <p className="text-sm font-medium text-muted-foreground">{t(`cards.${item.id}`)}</p>
-            <p className={cn("mt-1 text-3xl font-bold tabular-nums", toneClasses[item.tone].value)}>
+            <p className={cn("mt-1 text-3xl font-bold tabular-nums", item.danger ? "text-destructive" : "text-foreground")}>
               {item.value}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{t(`scope.${item.id}`)}</p>
-            {item.hint ? <p className="mt-2 text-xs text-muted-foreground">{item.hint}</p> : null}
+            {item.hint ? <p className="mt-1 text-xs text-muted-foreground">{item.hint}</p> : null}
           </article>
         ),
       )}

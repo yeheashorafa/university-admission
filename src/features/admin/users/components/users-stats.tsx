@@ -7,23 +7,23 @@ import type { AuthUser } from "@/services/auth.service";
 
 type UsersStatsProps = {
   users: AuthUser[];
+  /** The server total; the other figures count the page shown. */
+  total: number;
 };
 
-export function UsersStats({ users }: UsersStatsProps) {
+export function UsersStats({ users, total }: UsersStatsProps) {
   const t = useTranslations("admin");
 
   const stats = useMemo(() => {
-    const totalUsers = users.length;
     const activeStaff = users.filter(
       (user) => user.role !== "student"
     ).length;
     const studentAccounts = users.filter((user) => user.role === "student").length;
-    const pendingAccounts = 0; // removed status check
 
     return [
       {
         key: "totalUsers",
-        value: totalUsers.toLocaleString(),
+        value: total.toLocaleString(),
       },
       {
         key: "activeStaff",
@@ -33,14 +33,16 @@ export function UsersStats({ users }: UsersStatsProps) {
         key: "studentAccounts",
         value: studentAccounts.toLocaleString(),
       },
-      {
-        key: "pendingAccounts",
-        value: pendingAccounts.toLocaleString(),
-      },
     ];
-  }, [users]);
+  }, [users, total]);
 
   return (
-    <StatStrip stats={stats.map((stat) => ({ ...stat, label: t(`users.stats.${stat.key}`) }))} />
+    <StatStrip
+      stats={stats.map((stat) => ({
+        ...stat,
+        label: t(`users.stats.${stat.key}`),
+        note: stat.key === "totalUsers" ? undefined : t("applications.pageScopedBadge"),
+      }))}
+    />
   );
 }

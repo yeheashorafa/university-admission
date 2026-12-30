@@ -188,7 +188,7 @@ function SuperAdminUsersContent() {
       <div className="flex flex-col gap-8">
         <AdminUsersHeader onAddUser={handleOpenCreate} />
 
-        <UsersStats users={users} />
+        <UsersStats users={users} total={totalUsers} />
 
         <UsersFilterBar
           search={search}

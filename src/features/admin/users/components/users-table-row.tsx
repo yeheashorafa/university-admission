@@ -20,28 +20,22 @@ type UsersTableRowProps = {
 const roleConfig: Record<
   UserRole,
   {
-    label: string;
     className: string;
   }
 > = {
   [userRoles.admin]: {
-    label: "Admin",
     className: "bg-destructive/10 text-destructive",
   },
   [userRoles.admissionDean]: {
-    label: "Admission Dean",
     className: "bg-primary/10 text-primary",
   },
   [userRoles.departmentHead]: {
-    label: "Faculty Head",
     className: "bg-secondary/10 text-secondary",
   },
   [userRoles.admissionEmployee]: {
-    label: "Admission Employee",
     className: "bg-accent/40 text-accent-foreground",
   },
   [userRoles.student]: {
-    label: "Student",
     className: "bg-muted text-muted-foreground",
   },
 };
@@ -52,8 +46,7 @@ export function UsersTableRow({
   onEdit,
 }: UsersTableRowProps) {
   const t = useTranslations("admin");
-
-
+  const tRoles = useTranslations("admin.roles");
 
   const role = roleConfig[user.role] || roleConfig.student;
 
@@ -80,24 +73,12 @@ export function UsersTableRow({
           )}
         >
           <Shield className="size-4" />
-          {role.label}
+          {tRoles.has(user.role) ? tRoles(user.role) : user.role}
         </span>
       </td>
 
-      <td className="px-5 py-4 text-center text-sm text-muted-foreground">
-        —
-      </td>
-
-      <td className="px-5 py-4 text-sm text-muted-foreground">
-        -
-      </td>
-
-      <td className="px-5 py-4 text-sm text-muted-foreground">
-        -
-      </td>
-
       <td className="px-5 py-4 text-center">
-        <div className="flex items-center justify-center gap-1 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
+        <div className="flex items-center justify-center gap-1 ">
           {user.role !== userRoles.student && user.role !== userRoles.admin && (
             <button type="button" onClick={onResetPassword} aria-label={t("users.resetStaffPassword")} className="rounded-lg p-2 text-secondary transition hover:bg-secondary/10">
               <KeyRound className="size-5" />

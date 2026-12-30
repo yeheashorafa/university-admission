@@ -185,7 +185,7 @@ export function ApplicationsWorkflowTable({
                         locale,
                         `${routes.adminApplications}/${application.id}`,
                       )}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-[14px] bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-accent-foreground transition hover:border-primary hover:bg-accent"
                     >
                       <Eye className="size-4" />
                       {t("view")}

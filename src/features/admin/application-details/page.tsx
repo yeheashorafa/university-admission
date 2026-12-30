@@ -266,13 +266,12 @@ type SummaryItemProps = {
 
 function SummaryItem({ icon: Icon, label, value }: SummaryItemProps) {
   return (
-    <div className="rounded-[18px] border border-border bg-background p-4">
-      <div className="mb-3 flex size-10 items-center justify-center rounded-[14px] bg-primary/10 text-primary">
-        <Icon className="size-5" />
+    <div className="flex items-start gap-3 border-b border-border pb-3">
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="mt-1 break-words font-semibold text-foreground">{value}</p>
       </div>
-
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 font-bold text-foreground">{value}</p>
     </div>
   );
 }

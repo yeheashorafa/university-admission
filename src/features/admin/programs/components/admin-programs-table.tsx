@@ -58,7 +58,7 @@ export function AdminProgramsTable({
         emptyDescription={t("programs.noResultsDescription")}
       >
         <div className="overflow-x-auto">
-          <table className="sticky-actions w-full min-w-[1050px] border-collapse text-start">
+          <table className="sticky-actions w-full min-w-[720px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
               <tr>
                 <th className="px-5 py-4 text-start font-semibold">
@@ -69,15 +69,6 @@ export function AdminProgramsTable({
                 </th>
                 <th className="px-5 py-4 text-center font-semibold">
                   {t("programs.table.minimumRate")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.capacity")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.applications")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.accepted")}
                 </th>
                 <th className="px-5 py-4 text-center font-semibold">
                   {t("programs.table.status")}

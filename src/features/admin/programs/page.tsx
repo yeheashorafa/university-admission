@@ -202,7 +202,7 @@ export function AdminProgramsPage() {
           </div>
         ) : (
           <>
-            <AdminProgramsStats programs={programs} />
+            <AdminProgramsStats programs={programs} total={totalPrograms} />
 
             <AdminProgramsFilterBar
               search={search}

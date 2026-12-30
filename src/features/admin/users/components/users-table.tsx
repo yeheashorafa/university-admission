@@ -43,7 +43,7 @@ export function UsersTable({
 
       {users.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="sticky-actions w-full min-w-[900px] border-collapse text-start">
+          <table className="sticky-actions w-full min-w-[640px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
               <tr>
                 <th className="px-5 py-4 text-start font-semibold">
@@ -51,15 +51,6 @@ export function UsersTable({
                 </th>
                 <th className="px-5 py-4 text-start font-semibold">
                   {t("users.table.role")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("users.table.status")}
-                </th>
-                <th className="px-5 py-4 text-start font-semibold">
-                  {t("users.table.lastLogin")}
-                </th>
-                <th className="px-5 py-4 text-start font-semibold">
-                  {t("users.table.createdAt")}
                 </th>
                 <th className="px-5 py-4 text-center font-semibold">
                   {t("users.table.actions")}

@@ -7,28 +7,25 @@ import type { AdminProgram } from "../data/admin-programs.data";
 
 type AdminProgramsStatsProps = {
   programs: AdminProgram[];
+  /** The server total; the other figures count the page shown. */
+  total: number;
 };
 
-export function AdminProgramsStats({ programs }: AdminProgramsStatsProps) {
+export function AdminProgramsStats({ programs, total }: AdminProgramsStatsProps) {
   const t = useTranslations("admin");
 
   const stats = useMemo(() => {
-    const totalPrograms = programs.length;
     const activePrograms = programs.filter(
       (program) => program.status === "active"
     ).length;
     const closedPrograms = programs.filter(
       (program) => program.status === "closed"
     ).length;
-    const totalCapacity = programs.reduce(
-      (sum, program) => sum + program.capacity,
-      0
-    );
 
     return [
       {
         key: "totalPrograms",
-        value: totalPrograms.toLocaleString(),
+        value: total.toLocaleString(),
       },
       {
         key: "activePrograms",
@@ -38,14 +35,16 @@ export function AdminProgramsStats({ programs }: AdminProgramsStatsProps) {
         key: "closedPrograms",
         value: closedPrograms.toLocaleString(),
       },
-      {
-        key: "totalCapacity",
-        value: totalCapacity.toLocaleString(),
-      },
     ];
-  }, [programs]);
+  }, [programs, total]);
 
   return (
-    <StatStrip stats={stats.map((stat) => ({ ...stat, label: t(`programs.stats.${stat.key}`) }))} />
+    <StatStrip
+      stats={stats.map((stat) => ({
+        ...stat,
+        label: t(`programs.stats.${stat.key}`),
+        note: stat.key === "totalPrograms" ? undefined : t("applications.pageScopedBadge"),
+      }))}
+    />
   );
 }
