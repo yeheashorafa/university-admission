@@ -92,7 +92,7 @@
   },
   "studentAiConsent": {
     "title": "AI document verification consent",
-    "text": "I agree that the documents I upload, and my personal photo, may be sent to an external AI provider for the sole purpose of verifying their validity. I can withdraw this consent at any time, after which my documents will be reviewed manually.",
+    "text": "I agree to sending the documents I upload, and my personal photo, to an external AI provider solely to verify their validity. I can withdraw this consent at any time, after which my documents will be reviewed manually.",
     "agree": "I agree",
     "grantedOn": "Granted on {date}",
     "granted": "Consent granted",

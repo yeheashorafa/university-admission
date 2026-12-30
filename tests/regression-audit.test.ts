@@ -1513,7 +1513,7 @@ test("missing or withdrawn AI consent keeps upload enabled and presents the agre
 
   const english = renderDocumentConsent(client);
   assertUploadDisabled(english, false);
-  assert.match(english, /I agree that the documents/);
+  assert.match(english, /I agree to sending the documents/);
   assert.match(english, /You can upload without consent/);
   assert.doesNotMatch(english, /Granted on/);
 
@@ -1541,7 +1541,7 @@ test("outdated AI consent requests renewed agreement and keeps upload enabled", 
   const html = renderDocumentConsent(client);
   assertUploadDisabled(html, false);
   assert.match(html, /Please review it and agree again/);
-  assert.match(html, /I agree that the documents/);
+  assert.match(html, /I agree to sending the documents/);
   assert.doesNotMatch(html, /Granted on/);
 });
 
