@@ -23,6 +23,7 @@ import { AiProvidersTable } from "../src/features/admin/ai-providers/table";
 import { AiProviderRowActions } from "../src/features/admin/ai-providers/row-actions";
 import { AiProviderForm, takeAiProviderKey } from "../src/features/admin/ai-providers/form";
 import { DocumentsStep } from "../src/features/application/components/steps/documents-step";
+import { AiConsentPrompt } from "../src/features/application/components/ai-consent-prompt";
 import { documentTypesFor,
   isRequiredDocument, missingRequiredDocuments, withPhotoUpload,
 } from "../src/features/application/utils/document-rules";
@@ -1500,6 +1501,41 @@ function renderDocumentConsent(client: QueryClient, locale: "ar" | "en" = "en") 
     ),
   );
 }
+
+function renderConsentPrompt(client: QueryClient, locale: "ar" | "en") {
+  return renderToStaticMarkup(
+    React.createElement(AuthProvider, { value: consentAuth },
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages: locale === "ar" ? arMessages : enMessages },
+          React.createElement(AiConsentPrompt),
+        ),
+      ),
+    ),
+  );
+}
+
+test("the student pages ask again only when the consent does not match the current version", () => {
+  for (const [locale, messages] of [["en", enMessages], ["ar", arMessages]] as const) {
+    const text = messages.studentAiConsent;
+    const client = newConsentQueryClient();
+    for (const outdated of [
+      { ...currentConsent, consent_version: "1" },
+      { ...currentConsent, granted: false, consent_version: null, granted_at: null },
+    ]) {
+      client.setQueryData(consentQueryKey, outdated);
+      const html = renderConsentPrompt(client, locale);
+      assert.ok(html.includes(text.text), `${locale}: the approved text`);
+      assert.ok(html.includes(`>${text.agree}</button>`), `${locale}: agree`);
+      assert.ok(html.includes(`>${text.later}</button>`), `${locale}: later`);
+      assert.ok(html.includes(text.manualReviewNote), `${locale}: uploading stays possible`);
+    }
+
+    client.setQueryData(consentQueryKey, currentConsent);
+    assert.equal(renderConsentPrompt(client, locale), "", `${locale}: nothing when the version matches`);
+  }
+  const layout = readFileSync(new URL("../src/components/layouts/student-layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /<AiConsentPrompt \/>/, "every student page carries the prompt");
+});
 
 function assertUploadDisabled(html: string, disabled: boolean) {
   const input = html.match(/<input(?=[^>]*type="file")[^>]*>/)?.[0];
