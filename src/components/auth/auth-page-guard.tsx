@@ -7,6 +7,8 @@ import { useAuthStore } from "@/stores/auth.store";
 import { withLocale } from "@/constants/routes";
 import { getDashboardRouteByRole } from "@/constants/role-navigation";
 import { getAccessToken, getStoredUser } from "@/lib/api/auth-token";
+import { safeNextPath } from "@/lib/auth/next-path";
+import { inLocale } from "@/lib/auth/user-locale";
 import type { AuthUser } from "@/services/auth.service";
 import { Loader2 } from "lucide-react";
 
@@ -38,7 +40,9 @@ export function AuthPageGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if ((hasHydrated || isMounted) && isAuthenticated && role) {
       const targetRoute = getDashboardRouteByRole(role);
-      router.replace(withLocale(locale, targetRoute));
+      // Signing in on this page lands here too: it must go where the address asked, as the form does.
+      const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+      router.replace(next ? inLocale(next, locale) : withLocale(locale, targetRoute));
     }
   }, [hasHydrated, isMounted, isAuthenticated, role, router, locale]);
 
