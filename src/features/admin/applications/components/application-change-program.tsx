@@ -97,8 +97,8 @@ export function ApplicationChangeProgram({ applicationId, status }: ApplicationC
   }
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
-      <h2 className="text-xl font-bold text-primary">{t("changeProgramTitle")}</h2>
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
+      <h2 className="text-xl font-bold text-foreground">{t("changeProgramTitle")}</h2>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("changeProgramDescription")}</p>
 
       <div className="mt-5 flex flex-col gap-3">

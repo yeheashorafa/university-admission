@@ -600,11 +600,11 @@ function FormBody({
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card card-shadow">
         <header className="flex items-center justify-between gap-4 border-b border-border bg-muted/40 px-5 py-5 md:px-7">
           <div>
             <p className="text-sm font-medium text-muted-foreground">{t("management")}</p>
-            <h2 className="mt-1 text-2xl font-bold text-primary">
+            <h2 className="mt-1 text-2xl font-bold text-foreground">
               {mode === "create"
                 ? t("createTitle")
                 : t("editTitle")}
@@ -881,7 +881,7 @@ function FormBody({
           {linkModalOpen && (
             <Modal onClose={() => setLinkModalOpen(false)} closeOnOverlayClick labelledBy="program-link-dialog-title" overlayClassName="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
                 <header className="flex items-center justify-between border-b border-border px-5 py-4">
-                  <h2 id="program-link-dialog-title" className="text-lg font-bold text-primary">{editingLinkIndex == null ? t("addLinkTitle") : t("editLinkTitle")}</h2>
+                  <h2 id="program-link-dialog-title" className="text-lg font-bold text-foreground">{editingLinkIndex == null ? t("addLinkTitle") : t("editLinkTitle")}</h2>
                   <button type="button" onClick={() => setLinkModalOpen(false)} aria-label={t("closeDialog")} className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X className="size-4" /></button>
                 </header>
                 <div className="grid gap-4 p-5">

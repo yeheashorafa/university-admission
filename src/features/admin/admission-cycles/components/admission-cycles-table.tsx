@@ -33,9 +33,9 @@ export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit
   const t = useTranslations("admin.admissionCycles");
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border bg-muted px-5 py-4">
-        <h2 className="text-xl font-bold text-primary">{t("cyclesList")}</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("cyclesList")}</h2>
       </div>
 
       <DataState
@@ -47,7 +47,7 @@ export function AdmissionCyclesTable({ rows, isLoading, isError, onRetry, onEdit
         loadingFallback={<TableSkeleton columns={8} rows={5} />}
       >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] border-collapse text-start">
+        <table className="sticky-actions w-full min-w-[900px] border-collapse text-start">
           <thead className="border-b border-border bg-card text-sm text-muted-foreground">
             <tr>
               <th className="px-5 py-4 text-start font-semibold">{t("cycleName")}</th>

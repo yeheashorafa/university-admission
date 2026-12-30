@@ -35,7 +35,7 @@ export function DashboardCardShell({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]",
+        "rounded-2xl border border-border bg-card p-5 card-shadow",
         className,
       )}
     >

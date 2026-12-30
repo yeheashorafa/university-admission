@@ -30,7 +30,7 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
             <BarChart3 className="size-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t("page.h11")}</h1>
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("page.h11")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{t("page.p1")}</p>
           </div>
         </div>

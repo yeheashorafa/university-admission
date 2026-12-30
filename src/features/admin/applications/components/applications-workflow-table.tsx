@@ -41,10 +41,10 @@ export function ApplicationsWorkflowTable({
   const { role } = useCurrentAuth();
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-5 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="rounded-xl border border-border bg-card p-5 card-shadow">
       <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="text-xl font-bold text-primary">{t("tableTitle")}</h2>
+          <h2 className="text-xl font-bold text-foreground">{t("tableTitle")}</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {t("tableDescription")}
           </p>
@@ -100,9 +100,9 @@ export function ApplicationsWorkflowTable({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-[22px] border border-border">
+      <div className="overflow-hidden rounded-xl border border-border">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-start">
+          <table className="sticky-actions w-full min-w-[980px] text-start">
             <thead className="bg-muted/60">
               <tr className="border-b border-border text-sm text-muted-foreground">
                 <th className="px-4 py-4 text-start font-bold">

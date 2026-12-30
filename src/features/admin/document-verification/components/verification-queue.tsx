@@ -90,9 +90,9 @@ export function VerificationQueue({
   const pendingCount = queue.length;
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="rounded-xl border border-border bg-card p-5 card-shadow">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-foreground">
           {t("documentVerification.currentQueue")}
         </h2>
 

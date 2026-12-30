@@ -58,11 +58,11 @@ export function NotificationsList({
   }, [notifications, search]);
 
   return (
-    <section className="rounded-xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h2 className="text-xl font-bold text-primary">
+            <h2 className="text-xl font-bold text-foreground">
               {t("notifications.historyTitle")}
             </h2>
 

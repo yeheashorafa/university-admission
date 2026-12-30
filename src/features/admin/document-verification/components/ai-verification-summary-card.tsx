@@ -57,7 +57,7 @@ export function AiVerificationSummaryCard({
 
   if (!item.recommendation || !item.riskLevel) {
     return (
-      <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+      <section className="rounded-xl border border-border bg-card p-5 card-shadow">
         <div className="flex items-center gap-2 text-xl font-bold text-primary">
           <Bot className="size-6 text-secondary" />
           {t("documentVerification.aiSummaryTitle")}
@@ -86,10 +86,10 @@ export function AiVerificationSummaryCard({
   const Icon = config.icon;
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="rounded-xl border border-border bg-card p-5 card-shadow">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <h3 className="flex items-center gap-2 text-xl font-bold text-primary">
+          <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
             <Bot className="size-6 text-secondary" />
             {t("documentVerification.aiSummaryTitle")}
           </h3>
@@ -136,4 +136,4 @@ export function AiVerificationSummaryCard({
     </section>
   );
 }
-
+

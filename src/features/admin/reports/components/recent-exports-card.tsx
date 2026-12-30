@@ -8,8 +8,8 @@ export function RecentExportsCard() {
   const t = useTranslations("admin");
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
-      <h2 className="mb-5 text-xl font-bold text-primary">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
+      <h2 className="mb-5 text-xl font-bold text-foreground">
         {t("reports.recentExports")}
       </h2>
 

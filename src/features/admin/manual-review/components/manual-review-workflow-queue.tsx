@@ -74,10 +74,10 @@ export function ManualReviewWorkflowQueue({
   }, [applications, search, workflowT]);
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-5 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="rounded-xl border border-border bg-card p-5 card-shadow">
       <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="text-xl font-bold text-primary">
+          <h2 className="text-xl font-bold text-foreground">
             {t("queueTitle")}
           </h2>
 
@@ -123,7 +123,7 @@ export function ManualReviewWorkflowQueue({
       </div>
 
       {filteredApplications.length === 0 && (
-        <div className="rounded-[20px] border border-dashed border-border bg-muted/40 p-8 text-center">
+        <div className="rounded-xl border border-dashed border-border bg-muted/40 p-8 text-center">
           <p className="font-bold text-foreground">{t("emptyTitle")}</p>
 
           <p className="mt-2 text-sm text-muted-foreground">
@@ -162,7 +162,7 @@ function ManualReviewApplicationCard({
   const percent = averagePercent(application.average);
 
   return (
-    <article className="flex h-full flex-col rounded-[24px] border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)] focus-within:border-primary/40">
+    <article className="flex h-full flex-col rounded-xl border border-border bg-background p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0px_14px_40px_rgba(118,188,33,0.10)] focus-within:border-primary/40">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs font-bold text-secondary">
           {application.applicationNo}
@@ -177,7 +177,7 @@ function ManualReviewApplicationCard({
         )}
       </div>
 
-      <h3 className="mt-2 break-words text-2xl font-bold leading-snug text-primary">
+      <h3 className="mt-2 break-words text-2xl font-bold leading-snug text-foreground">
         {application.studentName}
       </h3>
 

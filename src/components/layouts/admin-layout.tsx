@@ -23,7 +23,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <AdminSidebar activePath={getAdminActivePath(pathname, role)} />
 
       <main className="min-h-screen w-full md:ps-72">
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-6 md:px-10 md:py-10">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-20 md:px-10 md:py-10">
           <CompleteProfileAlert />
           {children}
         </div>

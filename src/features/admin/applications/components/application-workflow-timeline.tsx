@@ -43,15 +43,15 @@ export function ApplicationWorkflowTimeline({
   const locale = useLocale();
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-primary">{t("timelineTitle")}</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("timelineTitle")}</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           {t("timelineDescription")}
         </p>
       </div>
 
-      <div className="mb-6 rounded-[20px] border border-border bg-background p-4">
+      <div className="mb-6 rounded-xl border border-border bg-background p-4">
         <p className="text-sm text-muted-foreground">{t("currentStatus")}</p>
         <p className="mt-1 text-lg font-bold text-primary">
           {t(`statuses.${currentStatus}`)}
@@ -86,7 +86,7 @@ export function ApplicationWorkflowTimeline({
                 )}
               </div>
 
-              <div className="rounded-[20px] border border-border bg-background p-4">
+              <div className="rounded-xl border border-border bg-background p-4">
                 <div className="flex flex-col justify-between gap-2 md:flex-row md:items-start">
                   <div>
                     <p className="font-bold text-foreground">

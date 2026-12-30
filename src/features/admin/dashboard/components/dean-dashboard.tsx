@@ -57,8 +57,7 @@ export function DeanDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Room for the fixed menu button, which sits over the start of the first line on small screens. */}
-      <h1 className="ps-14 text-2xl font-bold text-foreground md:ps-0">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-foreground md:text-3xl">{t("title")}</h1>
 
       <div data-zone="action" className="flex flex-col gap-6">
         {stages.isError ? (

@@ -199,7 +199,7 @@ function SuperAdminUsersContent() {
         />
 
         {isLoading ? (
-          <div className="rounded-[28px] border border-border bg-card p-12 text-center text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
             {t("states.users.loading")}
           </div>
         ) : isError ? (

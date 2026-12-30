@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/common/page-header";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 
@@ -13,29 +14,18 @@ export function AdmissionCyclesHeader({
   const t = useTranslations("admin");
 
   return (
-    <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
-      <div>
-        <p className="mb-2 text-sm font-medium text-muted-foreground">
-          {t("admissionCycles.admissionCalendar")}
-        </p>
-
-        <h1 className="text-3xl font-bold text-primary md:text-4xl">
-          {t("admissionCycles.title")}
-        </h1>
-
-        <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">
-          {t("admissionCycles.description")}
-        </p>
-      </div>
-
+    <PageHeader
+      title={t("admissionCycles.title")}
+      description={t("admissionCycles.description")}
+    >
       <button
         type="button"
         onClick={onCreateCycle}
-        className="inline-flex h-12 w-max items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
       >
         <Plus className="size-5" />
         {t("admissionCycles.newCycle")}
       </button>
-    </header>
+    </PageHeader>
   );
 }

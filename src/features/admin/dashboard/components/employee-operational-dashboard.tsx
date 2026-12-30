@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/common/page-header";
 import Link from "next/link";
 import { useLocale , useTranslations} from "next-intl";
 import {
@@ -50,14 +51,10 @@ export function EmployeeOperationalDashboard() {
   return (
     <div className="space-y-8">
       {/* Employee Header */}
-      <header className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
-        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          {messagesT("admin.dashboard.employeeOperationalDashboard.h11")}
-        </h1>
-        <p className="mt-2 leading-7 text-muted-foreground">
-          {messagesT("admin.dashboard.employeeOperationalDashboard.p1")}
-        </p>
-      </header>
+      <PageHeader
+        title={messagesT("admin.dashboard.employeeOperationalDashboard.h11")}
+        description={messagesT("admin.dashboard.employeeOperationalDashboard.p1")}
+      />
 
       {/* Operational Task Queues Cards */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -74,7 +71,7 @@ export function EmployeeOperationalDashboard() {
               {isLoading ? "..." : manualReviewApps.length}
             </span>
           </div>
-          <h3 className="font-bold text-foreground group-hover:text-primary">
+          <h3 className="font-bold text-foreground group-hover:text-foreground">
             {messagesT("admin.dashboard.employeeOperationalDashboard.h31")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -149,7 +146,7 @@ export function EmployeeOperationalDashboard() {
               {isLoading ? "..." : manualReviewApps.length}
             </span>
           </div>
-          <h3 className="font-bold text-foreground group-hover:text-primary">
+          <h3 className="font-bold text-foreground group-hover:text-foreground">
             {messagesT("admin.dashboard.employeeOperationalDashboard.h34")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -163,9 +160,9 @@ export function EmployeeOperationalDashboard() {
       </section>
 
       {/* Operational Actions Table/List */}
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+      <section className="rounded-2xl border border-border bg-card p-6 card-shadow">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-primary">
+          <h2 className="text-xl font-bold text-foreground">
             {messagesT("admin.dashboard.employeeOperationalDashboard.h21")}
           </h2>
           <Link

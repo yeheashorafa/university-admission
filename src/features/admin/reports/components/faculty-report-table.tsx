@@ -18,9 +18,9 @@ export function FacultyReportTable({ data, scope, description }: FacultyReportTa
   const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
   return (
-    <section className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border bg-muted/60 px-5 py-4">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-foreground">
           {t("facultyChart.title")}
         </h2>
 

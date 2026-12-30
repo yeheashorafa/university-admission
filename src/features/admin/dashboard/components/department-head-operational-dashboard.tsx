@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/common/page-header";
 import { useTranslations } from "next-intl";
 
 import Link from "next/link";
@@ -62,14 +63,10 @@ export function DepartmentHeadOperationalDashboard() {
   return (
     <div className="space-y-8">
       {/* Faculty Head Header */}
-      <header className="rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
-        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h11")}
-        </h1>
-        <p className="mt-2 leading-7 text-muted-foreground">
-          {messagesT("admin.dashboard.departmentHeadOperationalDashboard.p1")}
-        </p>
-      </header>
+      <PageHeader
+        title={messagesT("admin.dashboard.departmentHeadOperationalDashboard.h11")}
+        description={messagesT("admin.dashboard.departmentHeadOperationalDashboard.p1")}
+      />
 
       {/* Operational Task Queues Cards */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,7 +98,7 @@ export function DepartmentHeadOperationalDashboard() {
               )}
             </span>
           </div>
-          <h3 className="font-bold text-foreground group-hover:text-primary">
+          <h3 className="font-bold text-foreground group-hover:text-foreground">
             {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h31")}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -176,7 +173,7 @@ export function DepartmentHeadOperationalDashboard() {
       <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-bold text-primary">
+            <h2 className="text-xl font-bold text-foreground">
               {messagesT("admin.dashboard.departmentHeadOperationalDashboard.h21")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">

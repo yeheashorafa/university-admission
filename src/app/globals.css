@@ -222,3 +222,14 @@ html[dir="ltr"] .font-heading {
     border-radius: calc(var(--radius) * 2.6);
   }
 }
+
+/* Wide staff tables scroll sideways on small screens; the actions, in the last column, stay in reach. */
+@media (max-width: 1279px) {
+  .sticky-actions th:last-child,
+  .sticky-actions td:last-child {
+    position: sticky;
+    inset-inline-end: 0;
+    background-color: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+}

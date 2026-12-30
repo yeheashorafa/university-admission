@@ -47,7 +47,7 @@ export function PipelineSkeleton() {
 /** Body heights are measured from the loaded cards with a few rows of data. */
 function ChartCardSkeleton({ body, description = true }: { body: string; description?: boolean }) {
   return (
-    <div data-skeleton-card className="overflow-hidden rounded-[28px] border border-border bg-card">
+    <div data-skeleton-card className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="border-b border-border bg-muted/60 px-5 py-4">
         <Bone className="h-7 w-40" />
         {description && <Bone className="mt-2 h-4 w-64 max-w-full" />}

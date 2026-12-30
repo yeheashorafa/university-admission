@@ -132,7 +132,7 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
             key={item.id}
             data-testid={`dashboard-card-${item.id}`}
             className={cn(
-              "rounded-2xl border border-border p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]",
+              "rounded-2xl border border-border p-5 card-shadow",
               toneClasses[item.tone].card,
             )}
           >

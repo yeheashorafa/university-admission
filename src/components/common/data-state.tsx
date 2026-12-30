@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { TableSkeleton } from "@/components/common/loading/table-skeleton";
@@ -68,9 +69,10 @@ export function DataState<T>({
 
   if (dataIsEmpty) {
     return (
-      <div className="p-10 text-center">
-        <h2 className="text-xl font-bold text-primary">{emptyTitle}</h2>
-        {emptyDescription && <p className="mt-2 text-muted-foreground">{emptyDescription}</p>}
+      <div className="flex flex-col items-center p-10 text-center">
+        <Inbox aria-hidden="true" className="size-8 text-muted-foreground" />
+        <h2 className="mt-3 text-base font-semibold text-foreground">{emptyTitle}</h2>
+        {emptyDescription && <p className="mt-1 text-sm text-muted-foreground">{emptyDescription}</p>}
       </div>
     );
   }

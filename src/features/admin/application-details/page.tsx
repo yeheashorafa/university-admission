@@ -141,9 +141,7 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
   const isMock = application.id.startsWith("app-") || application.id.startsWith("APP-");
 
   return (
-    <section className="relative overflow-hidden rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.08)]">
-      <div className="pointer-events-none absolute -end-20 -top-20 size-64 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -start-20 size-64 rounded-full bg-secondary/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-xl border border-border bg-card p-6 card-shadow">
 
       <div className="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
         <div>
@@ -158,7 +156,7 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
             )}
           </div>
 
-          <h1 className="text-3xl font-bold text-primary">
+          <h1 className="text-3xl font-bold text-foreground">
             {application.studentName}
           </h1>
 
@@ -169,7 +167,7 @@ function ApplicationDetailsHeader({ application }: ApplicationCardProps) {
           </p>
         </div>
 
-        <div className="rounded-[20px] border border-primary/20 bg-primary/10 px-5 py-4">
+        <div className="rounded-xl border border-primary/20 bg-primary/10 px-5 py-4">
           <p className="text-sm text-muted-foreground">{t("currentStatus")}</p>
           <p className="mt-1 font-bold text-primary">
             {t(`statuses.${application.currentStatus}`)}
@@ -185,8 +183,8 @@ export function ApplicationSummaryCard({ application }: ApplicationCardProps) {
   const locale = useLocale();
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
-      <h2 className="mb-5 text-xl font-bold text-primary">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
+      <h2 className="mb-5 text-xl font-bold text-foreground">
         {messagesT("admin.applicationDetails.page.h21")}
       </h2>
 
