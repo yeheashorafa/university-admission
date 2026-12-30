@@ -113,7 +113,7 @@ test.describe("department head", () => {
     const others = fromDatabase<number[]>(`App\\Models\\User::role('department_head')->where('is_active', true)->where('id', '!=', ${me.id})->pluck('id')`);
     for (const head of others) seedApplications(3, "forwarded_to_department_head", `['assigned_reviewer_id' => ${head}]`);
     const employeeToken = await tokenOf(request, employee);
-    const forwarded = await request.post(`${API}/admission_employee/applications/${id}/forward`, { headers: { Accept: "application/json", Authorization: `Bearer ${employeeToken}` } });
+    const forwarded = await request.post(`${API}/admission_employee/applications/${id}/forward`, { headers: { Accept: "application/json", Authorization: `Bearer ${employeeToken}` }, data: { decision_reason: "يحتاج قرار رئيس القسم." } });
     expect(forwarded.status(), await forwarded.text()).toBe(200);
     expect(fromDatabase<number>(`App\\Models\\Application::find(${id})->assigned_reviewer_id`)).toBe(me.id);
 

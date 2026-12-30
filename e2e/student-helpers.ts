@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { API_URL, BACKEND_DIR, BACKEND_ENV, STUDENT_PASSWORD } from "./env";
+import { API_URL, BACKEND_DIR, BACKEND_ENV, EMPLOYEE, STUDENT_PASSWORD } from "./env";
 import { api, confirmationPath, expect, fixture, fromDatabase, type Student } from "./helpers";
 
 let sequence = 0;
@@ -30,6 +30,13 @@ export const attachedTo = (applicationId: number | string) =>
   fromDatabase<{ id: number; type: string }[]>(
     `App\\Models\\Application::find(${applicationId})->documents()->with('documentType')->get()->map(fn ($d) => ['id' => $d->id, 'type' => $d->documentType->name])`,
   );
+
+/**
+ * Gives the application to the shared employee. The server assigns the least busy reviewer, so once other
+ * specs of the same run have created employees, it is usually one of those.
+ */
+export const assignToSharedEmployee = (applicationId: number) =>
+  fromDatabase<boolean>(`App\\Models\\Application::find(${applicationId})->forceFill(['assigned_reviewer_id' => ${userId(EMPLOYEE.email)}])->save()`);
 
 export const applicationOf = (email: string) =>
   fromDatabase<{ id: number; status: string } | null>(

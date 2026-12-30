@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, UserCheck, XCircle } from "lucide-react";
+import { Loader2, Sparkles, UserCheck, XCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import { userRoles } from "@/constants/roles";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
@@ -13,6 +13,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { useEmployeeWorkflowMutations } from "@/hooks/queries/use-admin-queries";
 
 const CANCEL_REASON_MAX_LENGTH = 1000;
 
@@ -33,6 +34,7 @@ export function ApplicationAdminActions({
   const queryClient = useQueryClient();
 
   const isAdmin = role === userRoles.admin;
+  const { verifyAiMutation } = useEmployeeWorkflowMutations();
 
   const [reviewerId, setReviewerId] = useState("");
   const [isAssigning, setIsAssigning] = useState(false);
@@ -77,6 +79,31 @@ export function ApplicationAdminActions({
       await Swal.fire({ title: t("errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     } finally {
       setIsAssigning(false);
+    }
+  }
+
+  // The AI only accepts: the server says whether the application was accepted or stays under review.
+  async function handleVerifyAi() {
+    const res = await Swal.fire({
+      title: t("verifyAiConfirmTitle"),
+      text: t("verifyAiConfirmDescription"),
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: t("confirm"),
+      cancelButtonText: t("cancel"),
+    });
+    if (!res.isConfirmed) return;
+
+    try {
+      const application = await verifyAiMutation.mutateAsync({ id: applicationId });
+      const current = String(application.status ?? "");
+      await Swal.fire({
+        title: t("successTitle"),
+        text: `${t("verifyAiSuccess")} ${t("currentStatus")}: ${t.has(`statuses.${current}`) ? t(`statuses.${current}`) : current}`,
+        icon: "success",
+      });
+    } catch (err) {
+      await Swal.fire({ title: t("errorTitle"), text: getApiErrorMessage(err), icon: "error" });
     }
   }
 
@@ -159,6 +186,18 @@ export function ApplicationAdminActions({
               : tStates("workflow.reviewerNewOnly")}
           </p>
         </div>
+      )}
+
+      {status === "under_review" && (
+        <button
+          type="button"
+          disabled={verifyAiMutation.isPending}
+          onClick={handleVerifyAi}
+          className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[16px] border border-primary/40 bg-primary/10 text-sm font-bold text-primary transition hover:bg-primary/15 disabled:opacity-50"
+        >
+          {verifyAiMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+          {verifyAiMutation.isPending ? t("verifyingAi") : t("verifyAi")}
+        </button>
       )}
 
       <div className="mt-5 flex flex-col gap-3">

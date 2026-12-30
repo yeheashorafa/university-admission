@@ -8,8 +8,8 @@ import { parseAdminProgramsPage } from "@/features/admin/programs/data/programs-
 export type AdminProgramDetailsPayload = {
   why_study_ar?: string | null;
   why_study_en?: string | null;
-  degree_level_ar?: string | null;
-  degree_level_en?: string | null;
+  /** One value; the server translates it in its responses. */
+  degree_level?: "bachelor" | "master" | "doctorate" | null;
   duration_years?: number | null;
   admission_cycle_id?: number | null;
   fee?: {

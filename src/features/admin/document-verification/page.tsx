@@ -92,6 +92,14 @@ export function AdminDocumentVerificationPage({
         inputValidator: (value: string) =>
           value.trim() ? undefined : t("applicationWorkflow.decisionReasonRequired"),
       }),
+      // The server requires a note when a document is rejected, and the student reads it.
+      ...(status === "rejected" && {
+        input: "textarea" as const,
+        inputPlaceholder: t("documentVerification.rejectionReasonPlaceholder"),
+        inputAttributes: { maxlength: "2000" },
+        inputValidator: (value: string) =>
+          value.trim() ? undefined : t("documentVerification.rejectionReasonRequired"),
+      }),
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: t("documentVerification.confirm"),
@@ -118,7 +126,7 @@ export function AdminDocumentVerificationPage({
         await verifyDocumentMutation.mutateAsync({
           documentId: docId,
           status: status === "approved" ? "verified" : "rejected",
-          reviewNotes: "تم التدقيق عبر بوابة موظف القبول",
+          reviewNotes: status === "rejected" ? String(result.value).trim() : "تم التدقيق عبر بوابة موظف القبول",
         });
       } else {
         // Endpoint: POST /api/v1/admission_employee/applications/{id}/request-revision

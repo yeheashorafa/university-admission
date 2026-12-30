@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminAiProvidersQuery, useCreateAiProviderMutation, useUpdateAiProviderMutation } from "@/hooks/queries/use-admin-ai-providers-queries";
 import type { AiProvider } from "@/services/admin-ai-providers.service";
+import { AiAutoApprovalCard } from "./auto-approval-card";
 import { AiProviderForm } from "./form";
 import { AiProvidersTable } from "./table";
 import { AiProviderRowActions } from "./row-actions";
@@ -30,6 +31,8 @@ export function AiProvidersPage() {
             {t("createTitle")}
           </button>
         </header>
+
+        {query.data && <AiAutoApprovalCard enabled={query.data.auto_approval_enabled === true} />}
 
         {(editing === "new" || provider) && (
           <AiProviderForm

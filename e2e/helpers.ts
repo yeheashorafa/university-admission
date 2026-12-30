@@ -131,7 +131,7 @@ export async function fillStep(page: Page) {
 
   if (heading.includes("رغبات")) {
     const added = page.getByRole("button", { name: ar.application.preferences.added, exact: true });
-    await page.getByRole("button", { name: "كلية الآداب" }).click();
+    await page.getByRole("button", { name: "كلية الآداب", exact: true }).click();
     const add = page.getByRole("button", { name: ar.application.preferences.addToPreference, exact: true });
     await expect(add.or(added).first()).toBeVisible();
     if ((await added.count()) === 0) await add.first().click();

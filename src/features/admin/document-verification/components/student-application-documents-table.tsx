@@ -37,6 +37,14 @@ export function StudentApplicationDocumentsTable({
     const result = await Swal.fire({
       title: messagesT("admin.documentVerification.studentApplicationDocumentsTable.text3", { value0: actionText, value1: actionText }),
       text: messagesT("admin.documentVerification.studentApplicationDocumentsTable.text4", { value0: actionText, value1: actionText }),
+      // The server requires a note when a document is rejected, and the student reads it.
+      ...(status === "rejected" && {
+        input: "textarea" as const,
+        inputPlaceholder: messagesT("admin.documentVerification.rejectionReasonPlaceholder"),
+        inputAttributes: { maxlength: "2000" },
+        inputValidator: (value: string) =>
+          value.trim() ? undefined : messagesT("admin.documentVerification.rejectionReasonRequired"),
+      }),
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: messagesT("admin.applications.confirm"),
@@ -49,7 +57,7 @@ export function StudentApplicationDocumentsTable({
       await verifyDocumentMutation.mutateAsync({
         documentId: docId,
         status,
-        reviewNotes: status === "verified" ? "تم قبول المستند بواسطة موظف القبول" : "تم رفض المستند",
+        reviewNotes: status === "verified" ? "تم قبول المستند بواسطة موظف القبول" : String(result.value).trim(),
       });
       await Swal.fire({
         title: messagesT("admin.documentVerification.studentApplicationDocumentsTable.text5"),

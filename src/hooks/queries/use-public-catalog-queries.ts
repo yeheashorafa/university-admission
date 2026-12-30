@@ -87,12 +87,12 @@ export function usePublicBranchesQuery(options?: { enabled?: boolean }) {
   });
 }
 
-export function usePublicApplicationTypesQuery() {
+export function usePublicApplicationTypesQuery({ gcTime = CATALOG_GC_TIME }: { gcTime?: number } = {}) {
   return useQuery({
     queryKey: queryKeys.publicCatalog.applicationTypes,
     queryFn: getPublicApplicationTypes,
     staleTime: CATALOG_STALE_TIME,
-    gcTime: CATALOG_GC_TIME,
+    gcTime,
   });
 }
 

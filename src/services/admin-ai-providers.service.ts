@@ -34,7 +34,7 @@ export type AiProvider = Omit<AiProviderPayload, "api_key"> & {
   tested_at: string | null;
 };
 
-export type AiProviderList = { active_provider_id: number | null; providers: AiProvider[] };
+export type AiProviderList = { active_provider_id: number | null; auto_approval_enabled?: boolean; providers: AiProvider[] };
 export type AiProviderProbe = {
   status: "success" | "failed";
   code: AiProviderCode;
@@ -81,7 +81,12 @@ export function getAiProviders(): Promise<AiProviderList> {
   return safeRequest(async () => {
     const { data } = await apiClient.get(ENDPOINTS.admin.aiProviders);
     const result = extractResource<AiProviderList>(data);
-    return { active_provider_id: result.active_provider_id, providers: result.providers.map(toProvider) };
+    return {
+      active_provider_id: result.active_provider_id,
+      // Absent means off: the switch is checked only when the server says true.
+      ...(typeof result.auto_approval_enabled === "boolean" && { auto_approval_enabled: result.auto_approval_enabled }),
+      providers: result.providers.map(toProvider),
+    };
   });
 }
 
@@ -114,4 +119,16 @@ export function activateAiProvider(id: number): Promise<void> {
 
 export function deleteAiProvider(id: number): Promise<void> {
   return safeRequest(async () => { await apiClient.delete(ENDPOINTS.admin.aiProvider(id)); });
+}
+
+export function setAiAutoApproval(enabled: boolean): Promise<void> {
+  return safeRequest(async () => { await apiClient.patch(ENDPOINTS.admin.aiAutoApproval, { enabled }); });
+}
+
+/** Takes every application waiting for the AI out of its queue; returns how many were moved. */
+export function moveAiQueueToManualReview(): Promise<number> {
+  return safeRequest(async () => {
+    const { data } = await apiClient.post(ENDPOINTS.admin.aiQueueManualReview);
+    return extractResource<{ moved: number }>(data).moved;
+  });
 }

@@ -2,6 +2,7 @@
 
 import { PortalFooter } from "@/components/layouts/portal-footer";
 import { PortalNavbar } from "@/components/layouts/portal-navbar";
+import { AiConsentPrompt } from "@/features/application/components/ai-consent-prompt";
 import { getStudentActivePath } from "@/components/layouts/active-path";
 import { usePathname } from "@/i18n/navigation";
 
@@ -19,7 +20,10 @@ export function StudentLayout({ children }: StudentLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PortalNavbar activePath={getStudentActivePath(pathname)} />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <div className="flex flex-1 flex-col">
+        <AiConsentPrompt />
+        {children}
+      </div>
       <PortalFooter />
     </div>
   );

@@ -18,6 +18,8 @@ import {
   getEmployeeApplicationsPage,
   type EmployeeApplicationListParams,
   forwardApplicationToDepartment,
+  acceptApplicationByEmployee,
+  rejectApplicationByEmployee,
   requestApplicationRevision,
   confirmSecondaryRecord,
   editSecondaryRecord,
@@ -196,10 +198,23 @@ export function useEmployeeWorkflowMutations() {
   };
 
   const forwardMutation = useMutation({
-    mutationFn: ({ id }: { id: string | number }) => forwardApplicationToDepartment(id),
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      forwardApplicationToDepartment(id, reason),
     // The application now belongs to the department head: asking for its details again would answer 403
     // and send the employee to the unauthorized page, so nothing is refetched while the page is open.
     onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id, { refetchActive: false }),
+  });
+
+  const acceptMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      acceptApplicationByEmployee(id, reason),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string | number; reason: string }) =>
+      rejectApplicationByEmployee(id, reason),
+    onSuccess: (_, variables) => invalidateAllWorkflowQueries(variables.id),
   });
 
   const requestRevisionMutation = useMutation({
@@ -281,6 +296,8 @@ export function useEmployeeWorkflowMutations() {
 
   return {
     forwardMutation,
+    acceptMutation,
+    rejectMutation,
     requestRevisionMutation,
     confirmSecondaryRecordMutation,
     editSecondaryRecordMutation,

@@ -8,6 +8,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { useStudentDashboardQuery, useStudentApplicationsQuery } from "@/hooks/queries/use-application-queries";
 import { getStatusConfig } from "@/lib/adapters/status-adapter";
 import { localizedValue } from "@/lib/locale";
+import { localizedProgramName } from "@/lib/adapters/application-adapter";
 import { cn } from "@/lib/utils";
 
 export function CurrentApplicationCard() {
@@ -138,7 +139,7 @@ export function CurrentApplicationCard() {
                           </span>
                         </div>
                         <p className="text-sm font-bold text-foreground">
-                          {app.programName || (messagesT("application.applicationTitle"))}
+                          {localizedProgramName(app, locale).name || (messagesT("application.applicationTitle"))}
                         </p>
                         {app.assignedReviewer && (
                           <p className="text-xs text-muted-foreground mt-1">

@@ -3,6 +3,7 @@ import {
   login, nextButton, registerStudent, saveRecord, stepHeading, submittedApplication, test,
 } from "./helpers";
 import { EMPLOYEE } from "./env";
+import { assignToSharedEmployee } from "./student-helpers";
 
 const preferences = ar.application.preferences;
 
@@ -102,6 +103,7 @@ test("scenario_18 a draft keeps what was entered after a reload", async ({ page,
 test("scenario_19 a returned application shows the reason, is corrected and resubmitted", async ({ page, request }) => {
   const student = await registerStudent(request);
   const id = await submittedApplication(request, student);
+  assignToSharedEmployee(id);
   const staff = await api<{ access_token: string }>(request, "post", "/auth/login", null, { data: EMPLOYEE });
   await api(request, "post", `/admission_employee/applications/${id}/secondary-record/return`, staff.access_token, {
     data: { fields: ["average"], decision_reason: "الشهادة تُظهر 87.5" },
@@ -111,8 +113,12 @@ test("scenario_19 a returned application shows the reason, is corrected and resu
   await page.goto("/ar/applications");
   await expect(page.getByText("الشهادة تُظهر 87.5")).toBeVisible();
   await page.goto(`/ar/status/${id}`);
-  await expect(page.getByText("الشهادة تُظهر 87.5")).toBeVisible();
-  await expect(page.getByText(ar.admin.secondaryRecordReview.returnFields.average, { exact: false }).first()).toBeVisible();
+  // The reason is on this page twice on purpose: what to do now, and the entry in the history.
+  const action = page.getByTestId("return-reason");
+  await expect(action.getByText("الشهادة تُظهر 87.5")).toBeVisible();
+  await expect(action.getByText(ar.admin.secondaryRecordReview.returnFields.average)).toBeVisible();
+  // Neither place shows the student the sentence the server composed.
+  await expect(page.getByText("Secondary school data to correct")).toHaveCount(0);
 
   await page.getByRole("link", { name: ar.studentStatusWorkflow.editApplication }).click();
   await page.waitForURL(new RegExp(`/application\\?id=${id}`));

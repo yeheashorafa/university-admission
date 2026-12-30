@@ -9,7 +9,7 @@ import type { useStudentAiConsent } from "@/hooks/queries/use-ai-consent-queries
 
 type Consent = ReturnType<typeof useStudentAiConsent>;
 
-function isCurrentConsent({ query }: Consent): boolean {
+export function isCurrentConsent({ query }: Consent): boolean {
   const data = query.data;
   return Boolean(query.isSuccess && data?.granted && data.consent_version === data.required_version);
 }
@@ -22,7 +22,7 @@ export function canUploadWithAiConsent(consent: Consent): boolean {
   return consent.enabled && consent.query.fetchStatus === "idle" && isCurrentConsent(consent) && !isSaving(consent);
 }
 
-export function AiConsentCard({ consent }: { consent: Consent }) {
+export function AiConsentCard({ consent, onLater }: { consent: Consent; onLater?: () => void }) {
   const t = useTranslations("studentAiConsent");
   const locale = useLocale();
   const format = useFormatter();
@@ -84,6 +84,11 @@ export function AiConsentCard({ consent }: { consent: Consent }) {
             onClick={() => { withdraw.reset(); grant.mutate(data.required_version); }}>
             {t("agree")}
           </button>
+          {onLater && (
+            <button type="button" className={`${buttonClass} ms-2`} disabled={saving} onClick={onLater}>
+              {t("later")}
+            </button>
+          )}
         </>
       ) : null}
 

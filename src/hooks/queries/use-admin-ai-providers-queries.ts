@@ -5,7 +5,7 @@ import { queryKeys } from "@/constants/query-keys";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
 import {
   activateAiProvider, createAiProvider, deleteAiProvider, getAiProviders,
-  testAiProvider, updateAiProvider, type AiProviderPayload,
+  moveAiQueueToManualReview, setAiAutoApproval, testAiProvider, updateAiProvider, type AiProviderPayload,
 } from "@/services/admin-ai-providers.service";
 
 export function useAdminAiProvidersQuery() {
@@ -47,4 +47,12 @@ export function useActivateAiProviderMutation() {
 
 export function useDeleteAiProviderMutation() {
   return useProviderMutation(deleteAiProvider);
+}
+
+export function useSetAiAutoApprovalMutation() {
+  return useProviderMutation(setAiAutoApproval);
+}
+
+export function useMoveAiQueueMutation() {
+  return useProviderMutation<number, void>(moveAiQueueToManualReview);
 }

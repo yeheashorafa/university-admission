@@ -23,6 +23,7 @@ import { AiProvidersTable } from "../src/features/admin/ai-providers/table";
 import { AiProviderRowActions } from "../src/features/admin/ai-providers/row-actions";
 import { AiProviderForm, takeAiProviderKey } from "../src/features/admin/ai-providers/form";
 import { DocumentsStep } from "../src/features/application/components/steps/documents-step";
+import { AiConsentPrompt } from "../src/features/application/components/ai-consent-prompt";
 import { documentTypesFor,
   isRequiredDocument, missingRequiredDocuments, withPhotoUpload,
 } from "../src/features/application/utils/document-rules";
@@ -885,7 +886,9 @@ test("catalog mappers are strictly locale-based and preserve only valid minimums
   assert.equal(mapProgramToViewModel({ ...program, minimum_average: Number.NaN }, "en").minimumAverage, 0);
   assert.equal(getDegreeTranslationKey("Bachelor"), "degrees.bachelor");
   assert.equal(getDegreeTranslationKey("دبلوم"), "degrees.diploma");
-  assert.equal(getDegreeTranslationKey("Master"), null);
+  assert.equal(getDegreeTranslationKey("Master"), "degrees.master");
+  assert.equal(getDegreeTranslationKey("ماجستير"), "degrees.master");
+  assert.equal(getDegreeTranslationKey("دكتوراه"), "degrees.doctorate");
 });
 
 test("catalog details render informative fees and branch-specific admission thresholds", () => {
@@ -1499,6 +1502,41 @@ function renderDocumentConsent(client: QueryClient, locale: "ar" | "en" = "en") 
   );
 }
 
+function renderConsentPrompt(client: QueryClient, locale: "ar" | "en") {
+  return renderToStaticMarkup(
+    React.createElement(AuthProvider, { value: consentAuth },
+      React.createElement(QueryClientProvider, { client },
+        React.createElement(NextIntlClientProvider, { locale, timeZone: APP_TIME_ZONE, messages: locale === "ar" ? arMessages : enMessages },
+          React.createElement(AiConsentPrompt),
+        ),
+      ),
+    ),
+  );
+}
+
+test("the student pages ask again only when the consent does not match the current version", () => {
+  for (const [locale, messages] of [["en", enMessages], ["ar", arMessages]] as const) {
+    const text = messages.studentAiConsent;
+    const client = newConsentQueryClient();
+    for (const outdated of [
+      { ...currentConsent, consent_version: "1" },
+      { ...currentConsent, granted: false, consent_version: null, granted_at: null },
+    ]) {
+      client.setQueryData(consentQueryKey, outdated);
+      const html = renderConsentPrompt(client, locale);
+      assert.ok(html.includes(text.text), `${locale}: the approved text`);
+      assert.ok(html.includes(`>${text.agree}</button>`), `${locale}: agree`);
+      assert.ok(html.includes(`>${text.later}</button>`), `${locale}: later`);
+      assert.ok(html.includes(text.manualReviewNote), `${locale}: uploading stays possible`);
+    }
+
+    client.setQueryData(consentQueryKey, currentConsent);
+    assert.equal(renderConsentPrompt(client, locale), "", `${locale}: nothing when the version matches`);
+  }
+  const layout = readFileSync(new URL("../src/components/layouts/student-layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /<AiConsentPrompt \/>/, "every student page carries the prompt");
+});
+
 function assertUploadDisabled(html: string, disabled: boolean) {
   const input = html.match(/<input(?=[^>]*type="file")[^>]*>/)?.[0];
   assert.ok(input, "The upload input must remain visible to the test");
@@ -1511,7 +1549,7 @@ test("missing or withdrawn AI consent keeps upload enabled and presents the agre
 
   const english = renderDocumentConsent(client);
   assertUploadDisabled(english, false);
-  assert.match(english, /I agree that the documents/);
+  assert.match(english, /I agree to sending the documents/);
   assert.match(english, /You can upload without consent/);
   assert.doesNotMatch(english, /Granted on/);
 
@@ -1539,7 +1577,7 @@ test("outdated AI consent requests renewed agreement and keeps upload enabled", 
   const html = renderDocumentConsent(client);
   assertUploadDisabled(html, false);
   assert.match(html, /Please review it and agree again/);
-  assert.match(html, /I agree that the documents/);
+  assert.match(html, /I agree to sending the documents/);
   assert.doesNotMatch(html, /Granted on/);
 });
 
@@ -4312,7 +4350,7 @@ test("returned_to_employee is gone: no source or message names it, and returned_
   }
 });
 
-test("employee actions: forward and revision only, never accept", () => {
+test("employee actions: accept, reject, forward and revision; no accept for a graduate program", () => {
   const application = { id: "7", currentStatus: "under_review", assignedReviewerId: 42 } as unknown as Parameters<
     typeof ApplicationWorkflowActions
   >[0]["application"];
@@ -4331,15 +4369,63 @@ test("employee actions: forward and revision only, never accept", () => {
       { locale },
     );
     const { workflow } = messages.admin.states;
-    assert.ok(!html.includes(`>${workflow.acceptApplication}</button>`));
+    assert.ok(html.includes(`>${workflow.acceptApplication}</button>`));
+    assert.ok(html.includes(`>${workflow.rejectApplication}</button>`));
     assert.ok(html.includes(`>${workflow.forwardToHead}</button>`));
     assert.ok(html.includes(`>${workflow.requestRevision}</button>`));
-    assert.equal((html.match(/<button/g) ?? []).length, 2);
+    assert.equal((html.match(/<button/g) ?? []).length, 4);
     assert.ok(html.includes(workflow.employeeGuidance));
-    assert.doesNotMatch(workflow.employeeGuidance, /قبول|accept|approve/i);
+
+    for (const programDegree of ["ماجستير", "دكتوراه"]) {
+      const graduate = renderWithProviders(
+        React.createElement(
+          QueryClientProvider,
+          { client: new QueryClient() },
+          React.createElement(ApplicationWorkflowActions, {
+            application: { ...application, programDegree },
+            role: userRoles.admissionEmployee,
+            currentUser: { id: 42 } as Parameters<typeof ApplicationWorkflowActions>[0]["currentUser"],
+          }),
+        ),
+        { locale },
+      );
+      assert.ok(!graduate.includes(`>${workflow.acceptApplication}</button>`), programDegree);
+      assert.equal((graduate.match(/<button/g) ?? []).length, 3);
+    }
   }
   const service = readFileSync(new URL("../src/services/employee.service.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(service, /admissionEmployee\.accept/);
+  assert.match(service, /admissionEmployee\.accept\(id\),\s*\{ decision_reason: reason \}/);
+});
+
+test("employee actions: a degree upgrade request offers no accept, a regular bachelor request does", () => {
+  const application = { id: "7", currentStatus: "under_review", assignedReviewerId: 42, programDegree: "بكالوريوس" };
+  const render = (applicationTypeId: number, locale: "ar" | "en") => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.publicCatalog.applicationTypes, [{ id: 1, code: "new_admission" }, { id: 2, code: "degree_upgrade" }]);
+    const html = renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client },
+        React.createElement(ApplicationWorkflowActions, {
+          application: { ...application, applicationTypeId } as unknown as Parameters<typeof ApplicationWorkflowActions>[0]["application"],
+          role: userRoles.admissionEmployee,
+          currentUser: { id: 42 } as Parameters<typeof ApplicationWorkflowActions>[0]["currentUser"],
+        }),
+      ),
+      { locale },
+    );
+    client.clear();
+    return html;
+  };
+
+  for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
+    const { workflow } = messages.admin.states;
+    const accept = `>${workflow.acceptApplication}</button>`;
+    assert.ok(render(1, locale).includes(accept), `${locale}: a regular bachelor request can be accepted`);
+    const upgrade = render(2, locale);
+    assert.ok(!upgrade.includes(accept), `${locale}: the head decides a degree upgrade`);
+    assert.ok(upgrade.includes(`>${workflow.forwardToHead}</button>`), locale);
+  }
 });
 
 test("department head review page: the employee forwards, it never claims a preliminary approval", () => {
@@ -6275,3 +6361,22 @@ test("every caller gives getNotificationTitle the page's translator, and the ser
   }
 });
 
+
+test("an English page names the program and faculty of an application in English", () => {
+  const app = {
+    id: "54", applicationNo: "APP-54", status: "under_review", createdAt: "2026-12-01T10:00:00Z",
+    programName: "برنامج التمريض", programNameAr: "برنامج التمريض", programNameEn: "Nursing",
+    facultyName: "كلية التمريض", facultyNameAr: "كلية التمريض", facultyNameEn: "Faculty of Nursing",
+  };
+  const render = (locale: string) =>
+    renderStudent(React.createElement(StatusPage, {}), (qc) => qc.setQueryData(queryKeys.student.applications, [app]), consentAuth, locale);
+  const english = render("en");
+  assert.ok(english.includes("Nursing") && english.includes("Faculty of Nursing"));
+  assert.ok(!english.includes("برنامج التمريض") && !english.includes("كلية التمريض"));
+  assert.ok(render("ar").includes("برنامج التمريض"));
+  for (const file of ["student/dashboard/components/current-application-card", "landing/components/landing-portal-hero"]) {
+    const source = readFileSync(new URL(`../src/features/${file}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /localizedProgramName\(/, file);
+    assert.doesNotMatch(source, /\b(app|latestApp)\.programName\b/, file);
+  }
+});

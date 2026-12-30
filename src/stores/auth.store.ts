@@ -18,6 +18,7 @@ import {
   clearAuthStorage,
 } from "@/lib/api/auth-token";
 import { extractApiError } from "@/lib/api/api-error";
+import { forgetPostponed } from "@/features/application/components/ai-consent-prompt-state";
 import type { UserRole } from "@/constants/roles";
 import { normalizeRole } from "@/constants/roles";
 
@@ -87,6 +88,8 @@ export const useAuthStore = create<AuthState>()(
 
           setAccessToken(authResponse.token);
           setStoredUser(authResponse.user);
+          // A new sign-in asks about AI consent again, even after "later".
+          forgetPostponed(authResponse.user.id);
 
           set({
             user: authResponse.user,

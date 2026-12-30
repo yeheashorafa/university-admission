@@ -10,6 +10,8 @@ import {
   useEmployeeWorkflowMutations,
   useHeadWorkflowMutations,
 } from "@/hooks/queries/use-admin-queries";
+import { usePublicApplicationTypesQuery } from "@/hooks/queries/use-public-catalog-queries";
+import { getDegreeTranslationKey } from "@/features/programs/utils/degree";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 
 import type { WorkflowApplication } from "../data/applications-workflow.data";
@@ -40,7 +42,12 @@ export function ApplicationWorkflowActions({
   const {
     forwardMutation,
     requestRevisionMutation,
+    acceptMutation,
+    rejectMutation,
   } = useEmployeeWorkflowMutations();
+
+  // A handful of rows of reference data: kept for the session, so no eviction timer is needed.
+  const { data: applicationTypes } = usePublicApplicationTypesQuery({ gcTime: Infinity });
 
   const {
     acceptMutation: headAcceptMutation,
@@ -63,10 +70,25 @@ export function ApplicationWorkflowActions({
     status === "under_review" &&
     isAssignedToCurrentUser;
 
+  // Master's, doctorate and degree upgrade are the head's to accept; the server refuses the employee anyway.
+  const degreeKey = getDegreeTranslationKey(application.programDegree);
+  const requiresDepartmentHead =
+    degreeKey === "degrees.master" ||
+    degreeKey === "degrees.doctorate" ||
+    applicationTypes?.some(
+      (type) => type.code === "degree_upgrade" && String(type.id) === String(application.applicationTypeId),
+    ) === true;
+
   const showDepartmentHeadActions =
     isDepartmentHead && status === "forwarded_to_department_head";
 
   async function handleEmployeeForward() {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ text: tStates("workflow.forwardReasonRequired"), icon: "warning" });
+      return;
+    }
+
     const res = await Swal.fire({
       title: tStates("workflow.confirmForwardTitle"),
       text: tStates("workflow.confirmForwardText"),
@@ -79,7 +101,7 @@ export function ApplicationWorkflowActions({
 
     setIsSubmitting(true);
     try {
-      await forwardMutation.mutateAsync({ id: applicationId });
+      await forwardMutation.mutateAsync({ id: applicationId, reason });
       await Swal.fire({ title: t("successTitle"), text: tStates("workflow.forwardedSuccess"), icon: "success" });
       onSuccessAction?.();
       // The application is the head's now; the employee goes back to their list.
@@ -113,6 +135,37 @@ export function ApplicationWorkflowActions({
       await requestRevisionMutation.mutateAsync({ id: applicationId, reason });
       setNote("");
       await Swal.fire({ title: t("successTitle"), text: tStates("workflow.revisionRequestedSuccess"), icon: "success" });
+      onSuccessAction?.();
+    } catch (err) {
+      await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleEmployeeDecision(decision: "accept" | "reject") {
+    const reason = note.trim();
+    if (!reason) {
+      await Swal.fire({ text: t("decisionReasonRequired"), icon: "warning" });
+      return;
+    }
+
+    const accepting = decision === "accept";
+    const res = await Swal.fire({
+      title: tStates(accepting ? "workflow.confirmAcceptTitle" : "workflow.confirmRejectTitle"),
+      text: tStates(accepting ? "workflow.confirmAcceptText" : "workflow.confirmRejectText"),
+      icon: accepting ? "question" : "warning",
+      showCancelButton: true,
+      confirmButtonText: tStates(accepting ? "workflow.acceptButton" : "workflow.rejectButton"),
+      cancelButtonText: t("cancel"),
+    });
+    if (!res.isConfirmed) return;
+
+    setIsSubmitting(true);
+    try {
+      await (accepting ? acceptMutation : rejectMutation).mutateAsync({ id: applicationId, reason });
+      setNote("");
+      await Swal.fire({ title: t("successTitle"), text: tStates(accepting ? "workflow.acceptedSuccess" : "workflow.rejectedSuccess"), icon: "success" });
       onSuccessAction?.();
     } catch (err) {
       await Swal.fire({ title: tStates("common.errorTitle"), text: getApiErrorMessage(err), icon: "error" });
@@ -202,6 +255,10 @@ export function ApplicationWorkflowActions({
         className="mt-5 min-h-[120px] w-full rounded-[18px] border border-input bg-background p-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
       />
 
+      {showEmployeeActions && (
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">{tStates("workflow.employeeReasonHint")}</p>
+      )}
+
       {!hasProgram && (
         <p role="alert" className="mt-3 text-sm font-medium text-destructive">
           {t("decisionBlockedNoProgram")}
@@ -217,6 +274,26 @@ export function ApplicationWorkflowActions({
       <div className={`mt-5 grid gap-3 ${showEmployeeActions ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
         {showEmployeeActions && (
           <>
+            {!requiresDepartmentHead && (
+              <button
+                type="button"
+                disabled={isSubmitting || !hasProgram}
+                onClick={() => handleEmployeeDecision("accept")}
+                className="h-11 rounded-[16px] bg-secondary text-sm font-bold text-secondary-foreground transition hover:bg-secondary/90 disabled:opacity-50"
+              >
+                {isSubmitting ? tStates("common.processing") : tStates("workflow.acceptApplication")}
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={isSubmitting || !hasProgram}
+              onClick={() => handleEmployeeDecision("reject")}
+              className="h-11 rounded-[16px] bg-destructive text-sm font-bold text-destructive-foreground transition hover:bg-destructive/90 disabled:opacity-50"
+            >
+              {isSubmitting ? tStates("common.processing") : tStates("workflow.rejectApplication")}
+            </button>
+
             <button
               type="button"
               disabled={isSubmitting || !hasProgram}

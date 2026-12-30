@@ -308,19 +308,6 @@ type ProgramLink = {
   is_active?: boolean;
 };
 type DegreeLevel = "bachelor" | "master" | "doctorate" | "";
-const degreeLabels = {
-  bachelor: { ar: "بكالوريوس", en: "Bachelor's degree" },
-  master: { ar: "ماجستير", en: "Master's degree" },
-  doctorate: { ar: "دكتوراه", en: "Doctorate" },
-} as const;
-
-function inferDegreeLevel(ar: string, en: string): DegreeLevel {
-  const value = `${ar} ${en}`.toLowerCase();
-  if (value.includes("دكتور") || value.includes("doctor")) return "doctorate";
-  if (value.includes("ماجستير") || value.includes("master")) return "master";
-  if (value.includes("بكالوريوس") || value.includes("bachelor")) return "bachelor";
-  return "";
-}
 type ProgramFormError = {
   section: ProgramFormSectionId;
   field: string;
@@ -383,7 +370,7 @@ function FormBody({
   const [whyAr, setWhyAr] = useState(program?.details.whyStudyAr ?? "");
   const [whyEn, setWhyEn] = useState(program?.details.whyStudyEn ?? "");
   const [degreeLevel, setDegreeLevel] = useState<DegreeLevel>(
-    inferDegreeLevel(program?.details.degreeAr ?? "", program?.details.degreeEn ?? ""),
+    (program?.details.degreeLevel ?? "") as DegreeLevel,
   );
   const [duration, setDuration] = useState(
     program?.details.durationYears == null
@@ -565,10 +552,7 @@ function FormBody({
 
     if (whyAr !== (program?.details.whyStudyAr ?? "")) details.why_study_ar = whyAr || null;
     if (whyEn !== (program?.details.whyStudyEn ?? "")) details.why_study_en = whyEn || null;
-    if (degreeLevel !== inferDegreeLevel(program?.details.degreeAr ?? "", program?.details.degreeEn ?? "")) {
-      details.degree_level_ar = degreeLevel ? degreeLabels[degreeLevel].ar : null;
-      details.degree_level_en = degreeLevel ? degreeLabels[degreeLevel].en : null;
-    }
+    if (degreeLevel !== (program?.details.degreeLevel ?? "")) details.degree_level = degreeLevel || null;
     if (duration !== String(program?.details.durationYears ?? "")) details.duration_years = duration ? Number(duration) : null;
     if (feePrice && (Number(feePrice) !== Number(savedFee?.price_per_hour_dinar) || Number(feeHours) !== savedFee?.credit_hours)) {
       details.fee = {
@@ -597,8 +581,9 @@ function FormBody({
         details: program?.details ?? {
           whyStudyAr: "",
           whyStudyEn: "",
-          degreeAr: degreeLevel ? degreeLabels[degreeLevel].ar : "",
-          degreeEn: degreeLevel ? degreeLabels[degreeLevel].en : "",
+          degreeAr: "",
+          degreeEn: "",
+          degreeLevel,
           durationYears: null,
           fees: [],
           admissionThresholds: [],

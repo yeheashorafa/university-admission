@@ -33,8 +33,7 @@ export function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
 
   /** Opens the page in the language the user saved; a user with none keeps the language of this page and saves it. */
-  function redirectAfterLogin(user: Awaited<ReturnType<typeof login>>, targetLocale: string) {
-    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+  function redirectAfterLogin(user: Awaited<ReturnType<typeof login>>, targetLocale: string, next: string | null) {
     if (next) {
       const path = inLocale(next, targetLocale);
       if (targetLocale === locale) router.replace(path);
@@ -62,6 +61,8 @@ export function LoginForm() {
     }
 
     setIsSubmitting(true);
+    // Read before signing in: the page guard may leave this address while the steps below are still running.
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
 
     try {
       const user = await login({
@@ -82,7 +83,7 @@ export function LoginForm() {
         return;
       }
 
-      redirectAfterLogin(user, targetLocale);
+      redirectAfterLogin(user, targetLocale, next);
     } catch (error) {
       const { messageKey, fields } = getLoginError(error, { email, password });
       const errorMessage = messagesT(messageKey);

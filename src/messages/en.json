@@ -1,5 +1,16 @@
 {
   "adminAiProviders": {
+    "autoApproval": {
+      "label": "Automatic approval by AI",
+      "description": "When on, the AI accepts applications that meet every condition. It never rejects or forwards. Off by default.",
+      "moveQueue": "Move waiting applications to manual review",
+      "moveConfirmTitle": "Empty the AI queue",
+      "moveConfirmText": "The AI will no longer decide the waiting applications. Continue?",
+      "moveConfirm": "Move",
+      "cancel": "Cancel",
+      "moved": "Moved to manual review: {count}",
+      "error": "The action could not be completed. Try again."
+    },
     "title": "AI providers",
     "createTitle": "Add provider",
     "editTitle": "Edit provider",
@@ -81,9 +92,9 @@
   },
   "studentAiConsent": {
     "title": "AI document verification consent",
-    "_textTodo": "TODO: The owner must approve the final wording before production.",
-    "text": "I agree that the documents I upload may be sent to an external AI provider solely to verify their validity. I can withdraw this consent at any time, after which my documents are reviewed manually.",
+    "text": "I agree to sending the documents I upload, and my personal photo, to an external AI provider solely to verify their validity. I can withdraw this consent at any time, after which my documents will be reviewed manually.",
     "agree": "I agree",
+    "later": "Later",
     "grantedOn": "Granted on {date}",
     "granted": "Consent granted",
     "withdraw": "Withdraw consent",
@@ -1260,6 +1271,8 @@
     "years": "{count} years",
     "degrees": {
       "bachelor": "Bachelor",
+      "master": "Master",
+      "doctorate": "Doctorate",
       "diploma": "Diploma"
     },
     "branches": {
@@ -3167,6 +3180,8 @@
       "confirmActionTitle": "Confirm action",
       "confirmApprove": "Approve this document and update the application data?",
       "confirmReject": "Reject this document?",
+      "rejectionReasonPlaceholder": "Why is the document rejected? The student sees this...",
+      "rejectionReasonRequired": "A reason for rejecting the document is required.",
       "confirmReupload": "Request the student to re-upload this document?",
       "confirm": "Confirm",
       "cancel": "Cancel",
@@ -4170,6 +4185,8 @@
         "confirmForwardText": "Are you sure you want to forward the application to the faculty head?",
         "forwardButton": "Forward",
         "forwardedSuccess": "The application was forwarded to the faculty head successfully",
+        "forwardReasonRequired": "A reason for forwarding is required.",
+        "employeeReasonHint": "Every decision needs a reason. The forwarding reason is visible to staff only; rejection and revision reasons are shown to the student.",
         "revisionRequestedSuccess": "A revision was requested from the student successfully",
         "rejectReasonRequiredTitle": "A rejection reason is required",
         "rejectReasonRequiredText": "Please write the reason for rejecting the application",
@@ -4177,7 +4194,7 @@
         "confirmRejectText": "Are you sure you want to reject this application?",
         "rejectButton": "Reject",
         "rejectedSuccess": "The application was rejected successfully",
-        "employeeGuidance": "Review the application and documents, then forward it to the faculty head.",
+        "employeeGuidance": "Review the application and documents, then accept it, reject it, return it to the student, or forward it to the faculty head.",
         "acceptApplication": "Accept application",
         "forwardToHead": "Forward to faculty head",
         "requestRevision": "Request re-upload / revision",
