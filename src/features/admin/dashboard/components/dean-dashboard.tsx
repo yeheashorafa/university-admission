@@ -145,7 +145,7 @@ export function DeanDashboard() {
       {dashboard.isPending && (
         <div data-card="information" className={CARD}>
           <SkeletonStatus>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-8">
               {[0, 1, 2].map((fact) => (
                 <div key={fact}>
                   <Bone className="h-5 w-24" />
@@ -163,12 +163,12 @@ export function DeanDashboard() {
 
       {stats && (
         <div data-zone="information" data-card="information" className={CARD}>
-          <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+          <dl className="grid grid-cols-3 gap-3 sm:gap-8">
             {facts.map((fact) =>
               fact.value === null ? null : (
                 <div key={fact.id}>
                   <dt className="text-sm text-muted-foreground">{tKpi(fact.id)}</dt>
-                  <dd className="text-4xl font-bold tabular-nums text-foreground">{fact.value}</dd>
+                  <dd className="text-3xl font-bold tabular-nums text-foreground sm:text-4xl">{fact.value}</dd>
                   <dd className="text-xs text-muted-foreground">{fact.note}</dd>
                 </div>
               ),

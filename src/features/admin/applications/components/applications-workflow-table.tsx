@@ -187,8 +187,8 @@ export function ApplicationsWorkflowTable({
                       )}
                       className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-accent-foreground transition hover:border-primary hover:bg-accent"
                     >
-                      <Eye className="size-4" />
-                      {t("view")}
+                      <Eye aria-hidden="true" className="size-4" />
+                      <span className="sr-only sm:not-sr-only">{t("view")}</span>
                     </Link>
                     {role === userRoles.admissionEmployee && (
                       <Link

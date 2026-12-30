@@ -233,3 +233,11 @@ html[dir="ltr"] .font-heading {
     box-shadow: 0 0 0 1px var(--border);
   }
 }
+
+/* On phones the cells give up padding, so more of the row shows beside the pinned actions. */
+@media (max-width: 639px) {
+  .sticky-actions th,
+  .sticky-actions td {
+    padding-inline: 0.75rem;
+  }
+}
