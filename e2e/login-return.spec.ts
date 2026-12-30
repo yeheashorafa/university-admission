@@ -20,7 +20,8 @@ test("a signed-out student who opens the application link returns to it after si
   await page.waitForURL(/\/ar\/login/);
   await signInHere(page, student.email);
 
-  await expect(page).toHaveURL(new RegExp(`/ar/applications/${id}/status$`));
+  // Registering through the API saves its request language (English) on the account, and signing in opens it.
+  await expect(page).toHaveURL(new RegExp(`/en/applications/${id}/status$`));
   await expect(page.getByText(number).first()).toBeVisible();
 });
 
@@ -29,7 +30,7 @@ test("an outside address in next is ignored and the student reaches the dashboar
   for (const next of ["https://example.com/ar/dashboard", "//example.com/ar/dashboard"]) {
     await page.goto(`/ar/login?next=${encodeURIComponent(next)}`);
     await signInHere(page, student.email);
-    await expect(page, next).toHaveURL("/ar/dashboard");
+    await expect(page, next).toHaveURL("/en/dashboard");
     await page.evaluate(() => localStorage.clear());
     await page.context().clearCookies();
   }
