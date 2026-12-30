@@ -8,6 +8,7 @@ import type { ReportsChartItem } from "@/features/admin/reports/utils/admin-repo
 import type { ReportLabelCount } from "@/services/admin-reports.service";
 import { BarList, ChartCard, ShowAsTable } from "./charts";
 import { DeanReportsDataGate } from "./dean-reports-data";
+import { ProgramAcceptance } from "./program-acceptance";
 import { AcademicsSkeleton } from "./skeletons";
 
 const toChartItems = (rows: ReportLabelCount[] | null) =>
@@ -88,6 +89,9 @@ export function DeanReportsAcademicsTab() {
               data={programs}
               table={<ProgramReportTable data={programs} />}
             />
+            <div className="min-w-0 lg:col-span-2">
+              <ProgramAcceptance report={reports.acceptanceRate} />
+            </div>
           </div>
         );
       }}

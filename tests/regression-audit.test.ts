@@ -4215,9 +4215,10 @@ const renderPending = (element: React.ReactElement) =>
 
 test("dean skeletons: every page loads into the grid and card count it will show", () => {
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
-    // Pipeline and three figures.
-    ["overview", DeanReportsOverviewTab, 4, ["grid-cols-4", "sm:grid-cols-3"]],
-    ["academics", DeanReportsAcademicsTab, 2, ["lg:grid-cols-2"]],
+    // Pipeline, three figures, the outcome bar, faculties and top programs.
+    ["overview", DeanReportsOverviewTab, 7, ["grid-cols-4", "sm:grid-cols-3", "lg:grid-cols-2"]],
+    // Faculties, programs and the acceptance rate by program.
+    ["academics", DeanReportsAcademicsTab, 3, ["lg:grid-cols-2"]],
     // Two figures, the time chart and four statistics cards.
     ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
     // Funnel, days, heatmap, waits, methods and drafts.

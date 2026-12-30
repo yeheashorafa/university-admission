@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { routes, withLocale } from "@/constants/routes";
 import { isAdmissionDean } from "@/constants/roles";
+import { OutcomeBar } from "@/features/admin/dean-reports/outcome-bar";
 import { Bone, PipelineSkeleton, SkeletonStatus } from "@/features/admin/dean-reports/skeletons";
 import { pipelineCounts, StagePipeline } from "@/features/admin/dean-reports/stage-pipeline";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
@@ -173,6 +174,11 @@ export function DeanDashboard() {
               ),
             )}
           </dl>
+          {rows?.length ? (
+            <div className="mt-5 border-t border-border pt-4">
+              <OutcomeBar rows={rows} />
+            </div>
+          ) : null}
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4 text-sm">
             {details.map((item) =>
               item.value === null ? null : (

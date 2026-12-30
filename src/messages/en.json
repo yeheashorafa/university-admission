@@ -4031,7 +4031,15 @@
         }
       },
       "academics": {
-        "facultyDescription": "Applications per faculty and each one's share of all applications, over all time"
+        "facultyDescription": "Applications per faculty and each one's share of all applications, over all time",
+        "acceptanceTitle": "Acceptance rate by program",
+        "acceptanceDescription": "Out of the applications with a decision, all time. Programs without decisions are not listed.",
+        "acceptanceError": "The acceptance rate could not be loaded",
+        "acceptanceEmpty": "No decisions yet.",
+        "program": "Program",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "rate": "Acceptance rate"
       },
       "tabs": {
         "label": "Dean report sections",
@@ -4056,7 +4064,12 @@
         "overdueMissing": "Not sent by the server",
         "overdueFailed": "Could not be loaded from the server",
         "rejected": "Rejected",
-        "noDecisions": "No decisions in this period"
+        "noDecisions": "No decisions in this period",
+        "faculties": "Applications by faculty",
+        "topPrograms": "Top 5 programs",
+        "allDetails": "All faculties and programs",
+        "loadFailed": "This report could not be loaded",
+        "noData": "No applications."
       },
       "showAsTable": "Show as table",
       "statistics": {
@@ -4091,10 +4104,10 @@
         },
         "ai": {
           "title": "Applications marked by the AI check",
-          "flagged": "Flagged (flagged)",
-          "manual": "Waiting for manual review (pending_manual_review)",
+          "flagged": "The check left a remark",
+          "manual": "Waiting for manual review",
           "total": "Distinct applications",
-          "note": "pending_manual_review does not mean the AI found a problem: it is also set when the student has not consented, and for personal photos."
+          "note": "Waiting for manual review does not mean the AI found a problem: an application is also listed when the student has not consented, and for personal photos."
         }
       },
       "timeInStatus": {
@@ -4114,6 +4127,13 @@
         "p4": "Total uploaded admission files",
         "span2": "Avg Review Time",
         "p6": "Average time in verification stage"
+      },
+      "outcome": {
+        "title": "Where every application ended up",
+        "accepted": "Accepted",
+        "inProgress": "In progress",
+        "rejected": "Rejected",
+        "notSent": "Drafts and cancelled"
       }
     },
     "states": {

@@ -5,6 +5,7 @@ import { DeanReportsDataGate } from "./dean-reports-data";
 import { OverviewSkeleton } from "./skeletons";
 import { OverviewFigures } from "./overview-figures";
 import { StagePipeline } from "./stage-pipeline";
+import { OverviewDetails } from "./overview-details";
 
 export function DeanReportsOverviewTab() {
   const t = useTranslations("admin.deanReports.pipeline");
@@ -22,6 +23,7 @@ export function DeanReportsOverviewTab() {
             acceptanceRate={reports.acceptanceRate}
             periodText={periodText}
           />
+          <OverviewDetails reports={reports} />
         </>
       )}
     </DeanReportsDataGate>

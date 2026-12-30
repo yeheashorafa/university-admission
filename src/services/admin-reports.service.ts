@@ -15,6 +15,7 @@ export type ReportTimeInStatus = {
 export type ReportDateCount = { date: string; count: number };
 export type ReportAcceptanceRate = {
   label: string;
+  label_ar?: string | null;
   total: number;
   accepted: number;
   rejected: number;

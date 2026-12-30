@@ -48,7 +48,7 @@ export function PipelineSkeleton() {
 function ChartCardSkeleton({ body, description = true }: { body: string; description?: boolean }) {
   return (
     <div data-skeleton-card className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="border-b border-border bg-muted/60 px-5 py-4">
+      <div className="border-b border-border px-5 py-4">
         <Bone className="h-7 w-40" />
         {description && <Bone className="mt-2 h-4 w-64 max-w-full" />}
       </div>
@@ -74,6 +74,11 @@ export function OverviewSkeleton() {
           </div>
         ))}
       </div>
+      <ChartCardSkeleton body="h-24" description={false} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <ChartCardSkeleton body="h-[132px]" description={false} />
+        <ChartCardSkeleton body="h-[180px]" description={false} />
+      </div>
     </SkeletonStatus>
   );
 }
@@ -88,6 +93,9 @@ export function AcademicsSkeleton() {
           <div className="h-11" />
         </div>
       ))}
+      <div className="lg:col-span-2">
+        <ChartCardSkeleton body="h-40" />
+      </div>
     </SkeletonStatus>
   );
 }
