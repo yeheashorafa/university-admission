@@ -65,3 +65,34 @@ test("a refused version shows the error from the messages and keeps the prompt",
   await expect(agree(page)).toBeEnabled();
   expect((await consentOf(request, student.token)).granted).toBe(false);
 });
+
+async function withdraw(request: APIRequestContext, token: string) {
+  const headers = { Accept: "application/json", Authorization: `Bearer ${token}` };
+  const { required_version } = await consentOf(request, token);
+  const url = `${API_URL}/api/v1/student/ai-consent`;
+  expect((await request.post(url, { headers, data: { consent_version: required_version } })).ok()).toBeTruthy();
+  expect((await request.delete(url, { headers })).ok()).toBeTruthy();
+}
+
+test("a student who withdrew is asked once, then only on the application page", async ({ page, request }) => {
+  const student = await registerImportedStudent(request);
+  await login(page, student.email);
+  await page.waitForLoadState("networkidle");
+  await withdraw(request, student.token);
+
+  await visit(page, "/ar/dashboard");
+  await expect(prompt(page)).toBeVisible();
+
+  await visit(page, "/ar/dashboard");
+  await expect(prompt(page)).toHaveCount(0);
+  await visit(page, "/ar/applications");
+  await expect(prompt(page)).toHaveCount(0);
+
+  await openDocumentsStep(page);
+  await expect(page.getByText(text.text)).toBeVisible();
+
+  // Withdrawing again is a new withdrawal, also when the page never saw the consent in between.
+  await withdraw(request, student.token);
+  await visit(page, "/ar/applications");
+  await expect(prompt(page)).toBeVisible();
+});
