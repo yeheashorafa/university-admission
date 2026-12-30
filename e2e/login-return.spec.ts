@@ -31,6 +31,8 @@ test("an outside address in next is ignored and the student reaches the dashboar
     await page.goto(`/ar/login?next=${encodeURIComponent(next)}`);
     await signInHere(page, student.email);
     await expect(page, next).toHaveURL("/en/dashboard");
+    // A request still in flight would write the session back after it is cleared.
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => localStorage.clear());
     await page.context().clearCookies();
   }
