@@ -4397,6 +4397,37 @@ test("employee actions: accept, reject, forward and revision; no accept for a gr
   assert.match(service, /admissionEmployee\.accept\(id\),\s*\{ decision_reason: reason \}/);
 });
 
+test("employee actions: a degree upgrade request offers no accept, a regular bachelor request does", () => {
+  const application = { id: "7", currentStatus: "under_review", assignedReviewerId: 42, programDegree: "بكالوريوس" };
+  const render = (applicationTypeId: number, locale: "ar" | "en") => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.publicCatalog.applicationTypes, [{ id: 1, code: "new_admission" }, { id: 2, code: "degree_upgrade" }]);
+    const html = renderWithProviders(
+      React.createElement(
+        QueryClientProvider,
+        { client },
+        React.createElement(ApplicationWorkflowActions, {
+          application: { ...application, applicationTypeId } as unknown as Parameters<typeof ApplicationWorkflowActions>[0]["application"],
+          role: userRoles.admissionEmployee,
+          currentUser: { id: 42 } as Parameters<typeof ApplicationWorkflowActions>[0]["currentUser"],
+        }),
+      ),
+      { locale },
+    );
+    client.clear();
+    return html;
+  };
+
+  for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
+    const { workflow } = messages.admin.states;
+    const accept = `>${workflow.acceptApplication}</button>`;
+    assert.ok(render(1, locale).includes(accept), `${locale}: a regular bachelor request can be accepted`);
+    const upgrade = render(2, locale);
+    assert.ok(!upgrade.includes(accept), `${locale}: the head decides a degree upgrade`);
+    assert.ok(upgrade.includes(`>${workflow.forwardToHead}</button>`), locale);
+  }
+});
+
 test("department head review page: the employee forwards, it never claims a preliminary approval", () => {
   for (const messages of [arMessages, enMessages]) {
     assert.doesNotMatch(messages.admin.manualReview.headDescription, /موافقة|وافق|initial(ly)? approv|preliminar|pre-?approv/i);
