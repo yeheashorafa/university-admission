@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
+import { localizedFacultyName, localizedProgramName } from "@/lib/adapters/application-adapter";
 import {
   FileText,
   FolderKanban,
@@ -189,10 +190,10 @@ export function LandingPortalHero() {
 
                   <div>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {latestApp.programName}
+                      {localizedProgramName(latestApp, locale).name}
                     </p>
                     <p className="text-2xs text-slate-600 dark:text-slate-300">
-                      {latestApp.facultyName}
+                      {localizedFacultyName(latestApp, locale)}
                     </p>
                   </div>
 

@@ -3,6 +3,7 @@
 import { PledgedDocumentsCard } from "./components/pledged-documents-card";
 import { pledgedDocumentTypeIds } from "./utils/pledged-documents";
 import { useLocale, useTranslations } from "next-intl";
+import { localizedFacultyName, localizedProgramName } from "@/lib/adapters/application-adapter";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/common/error-state";
@@ -57,8 +58,8 @@ export function StatusPage({ applicationId }: StatusPageProps) {
         applicationNo: liveApp.applicationNo || String(liveApp.id),
         studentName: liveApp.applicantName || notAvailable,
         nationalId: liveApp.applicantNationalId || notAvailable,
-        selectedProgram: liveApp.programName || notAvailable,
-        faculty: liveApp.facultyName || notAvailable,
+        selectedProgram: localizedProgramName(liveApp, locale).name || notAvailable,
+        faculty: localizedFacultyName(liveApp, locale) || notAvailable,
         average: liveApp.average != null ? String(liveApp.average) : notAvailable,
         currentStatus: liveApp.status || "submitted",
         aiConfidence: 0,

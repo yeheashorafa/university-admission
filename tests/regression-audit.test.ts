@@ -6361,3 +6361,22 @@ test("every caller gives getNotificationTitle the page's translator, and the ser
   }
 });
 
+
+test("an English page names the program and faculty of an application in English", () => {
+  const app = {
+    id: "54", applicationNo: "APP-54", status: "under_review", createdAt: "2026-12-01T10:00:00Z",
+    programName: "برنامج التمريض", programNameAr: "برنامج التمريض", programNameEn: "Nursing",
+    facultyName: "كلية التمريض", facultyNameAr: "كلية التمريض", facultyNameEn: "Faculty of Nursing",
+  };
+  const render = (locale: string) =>
+    renderStudent(React.createElement(StatusPage, {}), (qc) => qc.setQueryData(queryKeys.student.applications, [app]), consentAuth, locale);
+  const english = render("en");
+  assert.ok(english.includes("Nursing") && english.includes("Faculty of Nursing"));
+  assert.ok(!english.includes("برنامج التمريض") && !english.includes("كلية التمريض"));
+  assert.ok(render("ar").includes("برنامج التمريض"));
+  for (const file of ["student/dashboard/components/current-application-card", "landing/components/landing-portal-hero"]) {
+    const source = readFileSync(new URL(`../src/features/${file}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /localizedProgramName\(/, file);
+    assert.doesNotMatch(source, /\b(app|latestApp)\.programName\b/, file);
+  }
+});

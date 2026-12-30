@@ -196,6 +196,15 @@ export function localizedProgramName(
   return { name: app.programNameAr || app.programName, arabicOnly: Boolean(app.programNameAr) };
 }
 
+/** The faculty name in the page language; the other language only when this one is missing. */
+export function localizedFacultyName(
+  app: { facultyName?: string; facultyNameAr?: string; facultyNameEn?: string },
+  locale: string,
+): string | undefined {
+  const [first, second] = locale === "ar" ? [app.facultyNameAr, app.facultyNameEn] : [app.facultyNameEn, app.facultyNameAr];
+  return first || second || app.facultyName;
+}
+
 export function adaptBackendApplication(
   raw: BackendApplicationRaw,
   locale: string = "ar"
