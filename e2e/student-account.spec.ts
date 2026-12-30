@@ -19,7 +19,8 @@ test("item 03 a wrong password is explained, sign in and out work, and protected
   // The account menu of the navbar.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("header button").last().click();
-  await page.getByRole("button", { name: "تسجيل الخروج" }).last().click();
+  // The account saved the English of its API registration, so signing in opened the English pages.
+  await page.getByRole("button", { name: "Logout" }).last().click();
   await page.waitForURL(/\/login/);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(student.email);
 
