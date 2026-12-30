@@ -32,12 +32,13 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "npm run dev -- -H 127.0.0.1 -p 3010",
+      // A production build: over the whole suite the dev server grew until the system killed it for memory.
+      command: "npm run build && npm run start -- -H 127.0.0.1 -p 3010",
       // Without this the app falls back to the production API.
       env: { NEXT_PUBLIC_API_URL: API_URL },
       url: `${APP_URL}/ar/login`,
       reuseExistingServer: false,
-      timeout: 180_000,
+      timeout: 420_000,
     },
   ],
 });
