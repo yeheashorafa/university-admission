@@ -3629,9 +3629,10 @@ test("status distribution percentages are shares of all listed applications", as
   assert.deepEqual(render([0, 0]).shown, [0, 0]);
 });
 
-test("dean reports: two columns on wide screens, and the program table scrolls inside its card", async () => {
+// The faculties page became one card per faculty (no charts, no tables), so the layout check reads its card grid.
+test("dean reports: faculty cards stack on phones and spread on wide screens, and the program table scrolls inside its card", async () => {
   const page = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(page, /grid grid-cols-1 items-start gap-6 lg:grid-cols-2/);
+  assert.match(page, /grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3/);
   const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
   assert.match(html, /<div class="overflow-x-auto"><table /);
@@ -3672,8 +3673,11 @@ test("faculty and program reports show the Arabic name in Arabic and fall back t
     assert.doesNotMatch(en, /الهندسة/);
   }
 
-  const dean = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(dean, /labelAr: item\.label_ar,/);
+  // The dean's faculty cards follow the same rule.
+  const cards = renderAcademics([deanFaculty({ label: "Engineering", label_ar: "الهندسة" }), deanFaculty({ faculty_id: 2, label: "Law", label_ar: null })]);
+  assert.match(cards, />الهندسة</);
+  assert.doesNotMatch(cards, />Engineering</);
+  assert.match(cards, />Law</);
 });
 
 test("dean reports: tab links carry no filter and no page offers a date filter", async () => {
@@ -3933,39 +3937,42 @@ const chartRows = (html: string) =>
     ]),
   );
 
-const renderDeanTab = (Tab: React.ComponentType, reports: object) => {
+const deanAuth = { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState;
+
+const deanFaculty = (overrides: object) => ({
+  faculty_id: 1, label: "Faculty", label_ar: "كلية", is_active: true,
+  applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 },
+  ...overrides,
+});
+
+const renderWithDeanData = (element: React.ReactElement, data: Array<[readonly unknown[], unknown]>) => {
   const client = new QueryClient();
-  client.setQueryData(["admissionDean", "reports", "all", "all"], {
-    byStatus: [], byFaculty: [], byProgram: [], timeInStatus: [], uploadVolume: [], acceptanceRate: null,
-    ...reports,
-  });
-  return renderWithProviders(
-    React.createElement(QueryClientProvider, { client },
-      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, React.createElement(Tab)),
-    ),
-    {
-      locale: "ar",
-      auth: { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState,
-    },
-  );
+  for (const [key, value] of data) client.setQueryData(key, value);
+  return renderWithProviders(React.createElement(QueryClientProvider, { client }, element), { locale: "ar", auth: deanAuth });
 };
 
-test("dean charts: faculties and programs show the table's counts, largest first, with Arabic names", () => {
-  const rows = [
-    { label: "Law", label_ar: null, count: 2 },
-    { label: "Engineering", label_ar: "الهندسة", count: 7 },
-    { label: "Arts", count: 0 },
-  ];
-  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: rows });
-  const expected = [["الهندسة", "7"], ["Law", "2"], ["Arts", "0"]];
-  assert.deepEqual(chartRows(html), [expected, expected]);
-  assert.equal(html.split(`>${arMessages.admin.deanReports.showAsTable}</summary><section`).length - 1, 2);
-  assert.match(html, /width:0%;min-width:0/);
+const renderAcademics = (faculties: object[]) =>
+  renderWithDeanData(React.createElement(DeanReportsAcademicsTab), [[["admissionDean", "faculties"], faculties]]);
 
-  const failed = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: null, byProgram: [] });
-  assert.equal(chartRows(failed).length, 0);
-  assert.match(failed, /role="alert"/);
-  assert.doesNotMatch(failed, /<details/);
+// The faculties page now reads the faculties report (four figures per faculty) instead of the by-faculty and
+// by-program charts, so this test checks the cards' figures as sent, in the backend's order.
+test("dean faculties: each card shows the four figures as sent, with the rate's sample, in the backend's order", () => {
+  const html = renderAcademics([
+    deanFaculty({ faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2, acceptance_rate: { rate: 42.9, numerator: 3, denominator: 7 } }),
+    deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false }),
+  ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
+  const cards = [...html.matchAll(/<li data-faculty="(\d+)"[\s\S]*?<\/li>/g)];
+  assert.deepEqual(cards.map((card) => card[1]), ["3", "2"]);
+  const figures = (card: string) => [...card.matchAll(/data-figure="(\w+)"[\s\S]*?<dd[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "42.9%"], ["inProgress", "2"]]);
+  assert.ok(cards[0][0].includes(">3 من 7<"));
+  // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
+  assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
+  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
+  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.academics.inactive));
+  assert.match(cards[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
+  assert.doesNotMatch(html, /data-chart|<table|<details/);
+  assert.ok(renderAcademics([]).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
 });
 
 test("dean charts: time in status is sorted by duration and keeps the missing one without a bar", async () => {
@@ -4190,14 +4197,13 @@ test("dean home: its blocks sit on the site's card surface, with theme colours o
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b|(text|bg|border)-(red|green|amber|orange|gray|slate)-\d/);
 });
 
-test("dean faculties: the description speaks of the share of applications, on the chart and the table", () => {
-  const rows = [{ label: "Law", label_ar: "الحقوق", count: 2 }];
-  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: [] });
-  const description = arMessages.admin.deanReports.academics.facultyDescription;
-  assert.equal(html.split(description).length - 1, 2);
-  assert.ok(!html.includes(arMessages.reports.facultyChart.description));
-  assert.doesNotMatch(description, /السعة/);
-  assert.doesNotMatch(enMessages.admin.deanReports.academics.facultyDescription, /capacity/i);
+// The share-of-applications description went with the faculty chart; the page now states what is counted instead.
+test("dean faculties: the page states what is counted, and never speaks of capacity", () => {
+  const html = renderAcademics([deanFaculty({})]);
+  const definitions = arMessages.admin.deanReports.figures.definitions;
+  assert.equal(html.split(definitions).length - 1, 1);
+  assert.doesNotMatch(definitions, /السعة/);
+  assert.doesNotMatch(enMessages.admin.deanReports.figures.definitions, /capacity/i);
 });
 
 test("dean labels: the current submitted stage and the all-time funnel step say which they are", () => {
@@ -4217,8 +4223,8 @@ test("dean skeletons: every page loads into the grid and card count it will show
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
     // Pipeline, three figures, the outcome bar, faculties and top programs.
     ["overview", DeanReportsOverviewTab, 7, ["grid-cols-4", "sm:grid-cols-3", "lg:grid-cols-2"]],
-    // Faculties, programs and the acceptance rate by program.
-    ["academics", DeanReportsAcademicsTab, 3, ["lg:grid-cols-2"]],
+    // Three faculty cards; the page has no charts any more.
+    ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
     // Two figures, the time chart and four statistics cards.
     ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
     // Funnel, days, heatmap, waits, methods and drafts.

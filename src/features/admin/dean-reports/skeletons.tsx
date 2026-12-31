@@ -83,18 +83,27 @@ export function OverviewSkeleton() {
   );
 }
 
+/** The definitions line and the faculty cards: a name over four figures. */
 export function AcademicsSkeleton() {
   return (
-    <SkeletonStatus className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-      {[0, 1].map((chart) => (
-        <div key={chart} className="flex min-w-0 flex-col">
-          <ChartCardSkeleton body="h-[132px]" />
-          {/* The "show as table" line. */}
-          <div className="h-11" />
-        </div>
-      ))}
-      <div className="lg:col-span-2">
-        <ChartCardSkeleton body="h-40" />
+    <SkeletonStatus className="flex flex-col gap-4">
+      <Bone className="h-5 w-96 max-w-full" />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2].map((card) => (
+          <div key={card} data-skeleton-card className="rounded-xl border border-border bg-card">
+            <div className="border-b border-border px-5 py-4">
+              <Bone className="h-6 w-40 max-w-full" />
+            </div>
+            <div className="grid grid-cols-2 gap-px bg-border">
+              {[0, 1, 2, 3].map((figure) => (
+                <div key={figure} className="bg-card px-5 py-3">
+                  <Bone className="h-4 w-20" />
+                  <Bone className="mt-1 h-8 w-12" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </SkeletonStatus>
   );

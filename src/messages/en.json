@@ -4031,15 +4031,10 @@
         }
       },
       "academics": {
-        "facultyDescription": "Applications per faculty and each one's share of all applications, over all time",
-        "acceptanceTitle": "Acceptance rate by program",
-        "acceptanceDescription": "Out of the applications with a decision, all time. Programs without decisions are not listed.",
-        "acceptanceError": "The acceptance rate could not be loaded",
-        "acceptanceEmpty": "No decisions yet.",
-        "program": "Program",
-        "accepted": "Accepted",
-        "rejected": "Rejected",
-        "rate": "Acceptance rate"
+        "loadError": "Could not load the faculty figures",
+        "facultiesEmpty": "There are no faculties.",
+        "inactive": "Inactive",
+        "openFaculty": "View details of {name}"
       },
       "tabs": {
         "label": "Dean report sections",
@@ -4134,6 +4129,17 @@
         "inProgress": "In progress",
         "rejected": "Rejected",
         "notSent": "Drafts and cancelled"
+      },
+      "figures": {
+        "applications": "Applications",
+        "accepted": "Accepted",
+        "acceptanceRate": "Acceptance rate",
+        "inProgress": "In progress",
+        "ofTotal": "{numerator} of {denominator}",
+        "noRate": "No applications yet",
+        "advanced": "Advanced details",
+        "loadError": "Could not load this report",
+        "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and applications in progress are not counted as accepted."
       }
     },
     "states": {

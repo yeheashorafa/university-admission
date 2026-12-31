@@ -79,9 +79,86 @@ export type DeanRegistrationReport = {
   submissions_by_weekday_hour: { weekday: number; hour: number; count: number }[];
   time_to_first_submission: { bucket: string; count: number }[];
   idle_drafts_over_7_days: number;
+  /** The funnel in order. The first step has no step before it, so its rate and denominator are null. */
+  funnel_steps?: DeanFunnelStep[];
+};
+
+/**
+ * A percentage with the counts it was made from. The rate is null when the denominator is 0, so "no data" is never
+ * shown as 0%.
+ */
+export type DeanRate = { rate: number | null; numerator: number; denominator: number };
+
+export type DeanFunnelStep = {
+  step: keyof DeanRegistrationReport["funnel"];
+  count: number;
+  rate: number | null;
+  numerator: number;
+  denominator: number | null;
+};
+
+/** Counts that follow the backend's definitions: drafts are not applications, in progress is not accepted. */
+export type DeanApplicationFigures = {
+  applications: number;
+  accepted: number;
+  in_progress: number;
+  acceptance_rate: DeanRate;
+};
+
+export type DeanFacultySummary = DeanApplicationFigures & {
+  faculty_id: number;
+  label: string | null;
+  label_ar: string | null;
+  is_active: boolean;
+};
+
+export type DeanFacultyProgram = DeanApplicationFigures & {
+  program_id: number;
+  label: string | null;
+  label_ar: string | null;
+  is_active: boolean;
+  /** Null when the program has no applications. */
+  dominant_status: string | null;
+  dominant_status_count: number;
+};
+
+export type DeanFacultyReport = {
+  faculty: { faculty_id: number; label: string | null; label_ar: string | null; is_active: boolean };
+  totals: DeanApplicationFigures;
+  programs: DeanFacultyProgram[];
+};
+
+export type DeanResponsible = "employee" | "department_head" | "student";
+
+export type DeanStalledReport = {
+  threshold_days: number;
+  stalled_total: number;
+  open_total: number;
+  unknown_since: number;
+  by_responsible: Record<DeanResponsible, number>;
+  by_status: { status: string; responsible: DeanResponsible; open: number; stalled: number; unknown_since: number }[];
+  reviewer_workload: { user_id: number; name: string; role: string; open_applications: number }[];
 };
 
 export async function getDeanRegistrationReport(): Promise<DeanRegistrationReport> {
   const response = await apiClient.get<DeanRegistrationReport>(ENDPOINTS.admissionDean.reports.registration);
   return extractResource<DeanRegistrationReport>(response.data);
+}
+
+/** Every faculty, a faculty without applications included with zeros. */
+export async function getDeanFacultiesReport(): Promise<DeanFacultySummary[]> {
+  const response = await apiClient.get<DeanFacultySummary[] | { data: DeanFacultySummary[] }>(
+    ENDPOINTS.admissionDean.reports.faculties,
+  );
+  return extractArray(response.data);
+}
+
+export async function getDeanFacultyReport(facultyId: string | number): Promise<DeanFacultyReport> {
+  const response = await apiClient.get<DeanFacultyReport>(ENDPOINTS.admissionDean.reports.faculty(facultyId));
+  return extractResource<DeanFacultyReport>(response.data);
+}
+
+export async function getDeanStalledReport(): Promise<DeanStalledReport> {
+  const response = await apiClient.get<DeanStalledReport>(ENDPOINTS.admissionDean.reports.stalled);
+  return extractResource<DeanStalledReport>(response.data);
 }
