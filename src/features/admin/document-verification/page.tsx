@@ -208,7 +208,7 @@ export function AdminDocumentVerificationPage({
 
 
         {isLoading ? (
-          <div className="rounded-[28px] border border-border bg-card p-12 text-center text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
             {t("states.documentVerification.loading")}
           </div>
         ) : isError ? (
@@ -221,7 +221,7 @@ export function AdminDocumentVerificationPage({
           <div
             role="status"
             data-testid="no-pending-for-application"
-            className="rounded-[28px] border border-dashed border-border bg-card p-12 text-center text-muted-foreground"
+            className="rounded-xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground"
           >
             {t("states.noPendingForApplication")}
           </div>

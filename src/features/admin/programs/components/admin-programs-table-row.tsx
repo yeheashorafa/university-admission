@@ -105,23 +105,6 @@ export function AdminProgramsTableRow({
         <span className="font-bold text-primary">{program.minimumRate}%</span>
       </td>
 
-      <td className="px-5 py-4 text-center">
-        <span className="font-semibold text-foreground">
-          {program.capacity}
-        </span>
-      </td>
-
-      <td className="px-5 py-4 text-center">
-        <span className="font-semibold text-foreground">
-          {program.applicationsCount}
-        </span>
-      </td>
-
-      <td className="px-5 py-4 text-center">
-        <span className="font-semibold text-foreground">
-          {program.acceptedCount}
-        </span>
-      </td>
 
       <td className="px-5 py-4 text-center">
         <span
@@ -135,7 +118,7 @@ export function AdminProgramsTableRow({
       </td>
 
       <td className="px-5 py-4 text-center">
-        <div className="flex items-center justify-center gap-1 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
+        <div className="flex items-center justify-center gap-1 ">
           <button
             type="button"
             onClick={onEdit}

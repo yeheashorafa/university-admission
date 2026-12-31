@@ -33,6 +33,8 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
   const { user, role } = useCurrentAuth();
   const navigationItems = getAdminNavigationItems(role);
   const t = useTranslations("admin");
+  const tRoles = useTranslations("admin.roles");
+  const roleName = user?.role && tRoles.has(user.role) ? tRoles(user.role) : user?.role;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -131,8 +133,8 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
                     <p className="truncate text-xs font-bold leading-4 text-primary">
                       {user.name}
                     </p>
-                    <p className="truncate text-[11px] font-medium uppercase leading-4 text-muted-foreground">
-                      {user.role}
+                    <p className="truncate text-[11px] font-medium leading-4 text-muted-foreground">
+                      {roleName}
                     </p>
                   </div>
 
@@ -148,8 +150,8 @@ export function AdminSidebar({ activePath = routes.admin }: AdminSidebarProps) {
                       <p className="truncate text-xs text-muted-foreground">
                         {user.email}
                       </p>
-                      <p className="mt-1 text-xs font-bold uppercase text-secondary">
-                        {user.role}
+                      <p className="mt-1 text-xs font-bold text-secondary">
+                        {roleName}
                       </p>
                     </div>
 

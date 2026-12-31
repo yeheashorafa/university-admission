@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/common/page-header";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminAiProvidersQuery, useCreateAiProviderMutation, useUpdateAiProviderMutation } from "@/hooks/queries/use-admin-ai-providers-queries";
@@ -25,12 +26,11 @@ export function AiProvidersPage() {
   return (
     <>
       <div className="space-y-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <PageHeader title={t("title")}>
           <button type="button" disabled={busy} onClick={() => setEditing("new")} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             {t("createTitle")}
           </button>
-        </header>
+        </PageHeader>
 
         {query.data && <AiAutoApprovalCard enabled={query.data.auto_approval_enabled === true} />}
 

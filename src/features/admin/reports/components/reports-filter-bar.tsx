@@ -58,7 +58,7 @@ export function ReportsFilterBar({
   ];
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="rounded-xl border border-border bg-card p-5 card-shadow">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-3">
           <AdminCustomSelect

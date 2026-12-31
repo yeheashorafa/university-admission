@@ -82,9 +82,9 @@ export function SecondaryRecordReviewCard({ applicationId, record, applicationSt
   }
 
   return (
-    <section data-testid="secondary-record-review" className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section data-testid="secondary-record-review" className="rounded-xl border border-border bg-card p-6 card-shadow">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-primary">{t("title")}</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("title")}</h2>
         <span
           data-testid="record-status"
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold ${

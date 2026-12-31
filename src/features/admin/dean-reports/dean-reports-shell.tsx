@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3 } from "lucide-react";
+import { PageHeader } from "@/components/common/page-header";
 import { stripLocale } from "@/components/layouts/active-path";
 import { routes, withLocale } from "@/constants/routes";
 import { cn } from "@/lib/utils";
@@ -24,28 +24,20 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <BarChart3 className="size-6" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t("page.h11")}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t("page.p1")}</p>
-          </div>
-        </div>
-      </header>
+      <PageHeader title={t("page.h11")} description={t("page.p1")} />
 
-      <nav aria-label={t("tabs.label")} className="flex gap-2 overflow-x-auto border-b border-border">
+      <nav aria-label={t("tabs.label")} className="grid grid-cols-2 border-b border-border sm:flex sm:gap-2">
         {TABS.map((tab) => {
-          const isActive = activePath === tab.href;
+          // A faculty page sits under the faculties tab.
+          const isActive =
+            activePath === tab.href || (tab.key === "academics" && activePath.startsWith(`${tab.href}/`));
           return (
             <Link
               key={tab.key}
               href={withLocale(locale, tab.href)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap border-b-2 px-4 py-3 text-sm font-bold",
+                "border-b-2 px-2 py-3 text-sm font-bold sm:whitespace-nowrap sm:px-4",
                 isActive
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-primary",

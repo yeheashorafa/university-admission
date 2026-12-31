@@ -38,9 +38,9 @@ export function AdminProgramsTable({
   const t = useTranslations("admin");
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border bg-muted px-5 py-4">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-foreground">
           {t("programs.academicPrograms")}
         </h2>
 
@@ -58,7 +58,7 @@ export function AdminProgramsTable({
         emptyDescription={t("programs.noResultsDescription")}
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] border-collapse text-start">
+          <table className="sticky-actions w-full min-w-[720px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
               <tr>
                 <th className="px-5 py-4 text-start font-semibold">
@@ -69,15 +69,6 @@ export function AdminProgramsTable({
                 </th>
                 <th className="px-5 py-4 text-center font-semibold">
                   {t("programs.table.minimumRate")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.capacity")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.applications")}
-                </th>
-                <th className="px-5 py-4 text-center font-semibold">
-                  {t("programs.table.accepted")}
                 </th>
                 <th className="px-5 py-4 text-center font-semibold">
                   {t("programs.table.status")}

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { routes, withLocale } from "@/constants/routes";
 import { isAdmissionDean } from "@/constants/roles";
+import { OutcomeBar } from "@/features/admin/dean-reports/outcome-bar";
 import { Bone, PipelineSkeleton, SkeletonStatus } from "@/features/admin/dean-reports/skeletons";
 import { pipelineCounts, StagePipeline } from "@/features/admin/dean-reports/stage-pipeline";
 import { useCurrentAuth } from "@/hooks/use-current-auth";
@@ -57,8 +58,7 @@ export function DeanDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Room for the fixed menu button, which sits over the start of the first line on small screens. */}
-      <h1 className="ps-14 text-2xl font-bold text-foreground md:ps-0">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-foreground md:text-3xl">{t("title")}</h1>
 
       <div data-zone="action" className="flex flex-col gap-6">
         {stages.isError ? (
@@ -145,7 +145,7 @@ export function DeanDashboard() {
       {dashboard.isPending && (
         <div data-card="information" className={CARD}>
           <SkeletonStatus>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-8">
               {[0, 1, 2].map((fact) => (
                 <div key={fact}>
                   <Bone className="h-5 w-24" />
@@ -163,17 +163,22 @@ export function DeanDashboard() {
 
       {stats && (
         <div data-zone="information" data-card="information" className={CARD}>
-          <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+          <dl className="grid grid-cols-3 gap-3 sm:gap-8">
             {facts.map((fact) =>
               fact.value === null ? null : (
                 <div key={fact.id}>
                   <dt className="text-sm text-muted-foreground">{tKpi(fact.id)}</dt>
-                  <dd className="text-4xl font-bold tabular-nums text-foreground">{fact.value}</dd>
+                  <dd className="text-3xl font-bold tabular-nums text-foreground sm:text-4xl">{fact.value}</dd>
                   <dd className="text-xs text-muted-foreground">{fact.note}</dd>
                 </div>
               ),
             )}
           </dl>
+          {rows?.length ? (
+            <div className="mt-5 border-t border-border pt-4">
+              <OutcomeBar rows={rows} />
+            </div>
+          ) : null}
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4 text-sm">
             {details.map((item) =>
               item.value === null ? null : (

@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  getDeanFacultiesReport,
+  getDeanFacultyReport,
   getDeanRegistrationReport,
   getDeanReportAcceptanceRate,
   getDeanReportByFaculty,
@@ -9,6 +11,7 @@ import {
   getDeanReportByStatus,
   getDeanReportTimeInStatus,
   getDeanReportUploadVolume,
+  getDeanStalledReport,
 } from "@/services/dean-reports.service";
 import type { ReportDateRange } from "@/services/admin-reports.service";
 import type {
@@ -73,6 +76,42 @@ export function useDeanRegistrationQuery() {
     queryKey: ["admissionDean", "registration"],
     queryFn: getDeanRegistrationReport,
     enabled: Boolean(isHydrated && token && user && isAdmissionDean(role)),
+    retry: false,
+  });
+}
+
+function useIsDean() {
+  const { user, token, role, isHydrated } = useCurrentAuth();
+  return Boolean(isHydrated && token && user && isAdmissionDean(role));
+}
+
+export const deanFacultiesQueryKey = ["admissionDean", "faculties"] as const;
+export const deanFacultyQueryKey = (facultyId: string) => ["admissionDean", "faculty", facultyId] as const;
+export const deanStalledQueryKey = ["admissionDean", "stalled"] as const;
+
+export function useDeanFacultiesQuery() {
+  return useQuery({
+    queryKey: deanFacultiesQueryKey,
+    queryFn: getDeanFacultiesReport,
+    enabled: useIsDean(),
+    retry: false,
+  });
+}
+
+export function useDeanFacultyQuery(facultyId: string) {
+  return useQuery({
+    queryKey: deanFacultyQueryKey(facultyId),
+    queryFn: () => getDeanFacultyReport(facultyId),
+    enabled: useIsDean() && /^[0-9]+$/.test(facultyId),
+    retry: false,
+  });
+}
+
+export function useDeanStalledQuery() {
+  return useQuery({
+    queryKey: deanStalledQueryKey,
+    queryFn: getDeanStalledReport,
+    enabled: useIsDean(),
     retry: false,
   });
 }

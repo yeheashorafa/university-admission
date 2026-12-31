@@ -31,16 +31,16 @@ export function DocumentTypesTable({
   const t = useTranslations("admin");
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border bg-muted px-5 py-4">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-foreground">
           {t("documentTypes.managementTitle")}
         </h2>
       </div>
 
       {documentTypes.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-start">
+          <table className="sticky-actions w-full min-w-[820px] border-collapse text-start">
             <thead className="border-b border-border bg-card text-sm text-muted-foreground">
               <tr>
                 <th className="px-5 py-4 text-start font-semibold">
@@ -133,7 +133,7 @@ export function DocumentTypesTable({
         </div>
       ) : (
         <div className="p-10 text-center">
-          <h2 className="text-xl font-bold text-primary">
+          <h2 className="text-xl font-bold text-foreground">
             {t("documentTypes.noResultsTitle")}
           </h2>
           <p className="mt-2 text-muted-foreground">

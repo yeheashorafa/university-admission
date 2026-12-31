@@ -38,9 +38,9 @@ export function ApplicationDocumentsCard({ documents, isLoading, isError }: Appl
   return (
     <section
       data-testid="application-documents"
-      className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]"
+      className="rounded-xl border border-border bg-card p-6 card-shadow"
     >
-      <h2 className="mb-5 text-xl font-bold text-primary">{t("title")}</h2>
+      <h2 className="mb-5 text-xl font-bold text-foreground">{t("title")}</h2>
 
       {isLoading ? (
         <p role="status" className="flex items-center gap-3 text-sm font-bold text-muted-foreground">

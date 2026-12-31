@@ -1,10 +1,11 @@
 "use client";
 
+import { PageHeader } from "@/components/common/page-header";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  FileSpreadsheet,
+  
   Upload,
   CheckCircle2,
   AlertCircle,
@@ -111,21 +112,7 @@ export function AdminSecondarySchoolRecordsPage() {
     <>
       <div className="mx-auto max-w-4xl space-y-8">
         {/* Header */}
-        <div className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-[0px_10px_35px_rgba(0,77,64,0.05)]">
-          <div className="flex items-center gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <FileSpreadsheet className="size-7" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-primary md:text-3xl">
-                {t("tawjihiImportTitle")}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("tawjihiImportDescription")}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PageHeader title={t("tawjihiImportTitle")} description={t("tawjihiImportDescription")} />
 
         {/* Error Alert */}
         {errorMessage && (
@@ -163,7 +150,7 @@ export function AdminSecondarySchoolRecordsPage() {
         )}
 
         {/* Upload Form Card */}
-        <div className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-[0px_10px_35px_rgba(0,77,64,0.05)] space-y-6">
+        <div className="rounded-3xl border border-border bg-card p-6 md:p-8 card-shadow space-y-6">
           <div
             onDragOver={(e) => {
               e.preventDefault();

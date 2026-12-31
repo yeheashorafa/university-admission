@@ -137,7 +137,7 @@ function AdminProgramFormModalContent({
     <Modal onClose={onClose} overlayClassName="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
-            <h2 className="text-xl font-bold text-primary">
+            <h2 className="text-xl font-bold text-foreground">
               {mode === "create"
                 ? t("programs.createProgram")
                 : t("programs.updateProgram")}

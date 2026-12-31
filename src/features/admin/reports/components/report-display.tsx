@@ -12,9 +12,9 @@ export function ReportPanel({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
       <div className="mb-6 border-b border-border pb-4">
-        <h2 className="text-xl font-bold text-primary">{title}</h2>
+        <h2 className="text-xl font-bold text-foreground">{title}</h2>
         {description ? (
           <p className="mt-2 text-sm text-muted-foreground">{description}</p>
         ) : null}

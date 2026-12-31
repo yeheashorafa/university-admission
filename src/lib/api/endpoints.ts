@@ -127,6 +127,9 @@ export const ENDPOINTS = {
       uploadVolume: "/admission_dean/reports/documents/upload-volume",
       acceptanceRate: "/admission_dean/reports/applications/acceptance-rate",
       registration: "/admission_dean/reports/registration",
+      faculties: "/admission_dean/reports/faculties",
+      faculty: (id: string | number) => `/admission_dean/reports/faculties/${id}`,
+      stalled: "/admission_dean/reports/applications/stalled",
     },
   },
   admin: {

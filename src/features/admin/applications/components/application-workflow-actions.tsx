@@ -237,8 +237,8 @@ export function ApplicationWorkflowActions({
   }
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
-      <h2 className="text-xl font-bold text-primary">{t("actionsTitle")}</h2>
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
+      <h2 className="text-xl font-bold text-foreground">{t("actionsTitle")}</h2>
 
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
         {showEmployeeActions

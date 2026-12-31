@@ -86,10 +86,10 @@ export function StudentApplicationDocumentsTable({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-6 card-shadow">
       <div className="flex flex-col justify-between gap-2 border-b border-border pb-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-primary">
+          <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
             <FileCheck className="size-6 text-secondary" />
             {messagesT("admin.documentVerification.studentApplicationDocumentsTable.h21")}
           </h2>

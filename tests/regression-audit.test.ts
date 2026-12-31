@@ -2794,6 +2794,7 @@ import { AdminManualReviewPage } from "../src/features/admin/manual-review/page"
 import { AdminDocumentVerificationPage } from "../src/features/admin/document-verification/page";
 import { DeanReportsOverviewTab } from "../src/features/admin/dean-reports/overview-tab";
 import { DeanReportsAcademicsTab } from "../src/features/admin/dean-reports/academics-tab";
+import { DeanReportsFacultyTab } from "../src/features/admin/dean-reports/faculty-tab";
 import { DeanReportsPerformanceTab } from "../src/features/admin/dean-reports/performance-tab";
 import { DeanReportsRegistrationTab, RegistrationCharts } from "../src/features/admin/dean-reports/registration-tab";
 import { registrationSeries } from "../src/features/admin/dean-reports/registration-series";
@@ -3629,9 +3630,10 @@ test("status distribution percentages are shares of all listed applications", as
   assert.deepEqual(render([0, 0]).shown, [0, 0]);
 });
 
-test("dean reports: two columns on wide screens, and the program table scrolls inside its card", async () => {
+// The faculties page became one card per faculty (no charts, no tables), so the layout check reads its card grid.
+test("dean reports: faculty cards stack on phones and spread on wide screens, and the program table scrolls inside its card", async () => {
   const page = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(page, /grid grid-cols-1 items-start gap-6 lg:grid-cols-2/);
+  assert.match(page, /grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3/);
   const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
   assert.match(html, /<div class="overflow-x-auto"><table /);
@@ -3672,8 +3674,11 @@ test("faculty and program reports show the Arabic name in Arabic and fall back t
     assert.doesNotMatch(en, /الهندسة/);
   }
 
-  const dean = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(dean, /labelAr: item\.label_ar,/);
+  // The dean's faculty cards follow the same rule.
+  const cards = renderAcademics([deanFaculty({ label: "Engineering", label_ar: "الهندسة" }), deanFaculty({ faculty_id: 2, label: "Law", label_ar: null })]);
+  assert.match(cards, />الهندسة</);
+  assert.doesNotMatch(cards, />Engineering</);
+  assert.match(cards, />Law</);
 });
 
 test("dean reports: tab links carry no filter and no page offers a date filter", async () => {
@@ -3818,49 +3823,64 @@ test("dean overview: the bottleneck is the largest open stage, the earlier one o
   assert.match(html, /data-stage="head" data-bottleneck="true"/);
 });
 
-async function renderOverviewFigures(statistics: unknown, rows = [{ label: "rejected", count: 4 }]) {
-  const { OverviewFigures } = await import("../src/features/admin/dean-reports/overview-figures");
-  const qc = new QueryClient();
-  if (statistics !== undefined) qc.setQueryData(queryKeys.admin.deanDashboard, { statistics });
-  return renderWithProviders(
-    React.createElement(
-      QueryClientProvider,
-      { client: qc },
-      React.createElement(OverviewFigures, {
-        byStatus: rows,
-        acceptanceRate: { rows: [{ label: "A", accepted: 3, rejected: 1, total: 4, rate: 75 }] },
-        range: {},
-        periodText: "كل الزمن",
-      }),
-    ),
-    { locale: "ar", auth: consentAuth },
-  );
-}
+// The overview used to repeat the home page (overdue, acceptance rate, rejected, stages). It now shows the funnel
+// and the faculties, so these tests read those instead of the removed OverviewFigures.
+const overviewRegistration = {
+  funnel: { students_registered: 40, students_verified: 30, students_with_application: 20, students_submitted: 10, students_accepted: 0 },
+  registrations_by_day: [], verification_methods: [], submissions_by_weekday_hour: [], time_to_first_submission: [], idle_drafts_over_7_days: 0,
+  funnel_steps: [
+    { step: "students_registered", count: 40, rate: null, numerator: 40, denominator: null },
+    { step: "students_verified", count: 30, rate: 75, numerator: 30, denominator: 40 },
+    { step: "students_with_application", count: 20, rate: 66.7, numerator: 20, denominator: 30 },
+    { step: "students_submitted", count: 10, rate: 50, numerator: 10, denominator: 20 },
+    { step: "students_accepted", count: 0, rate: 0, numerator: 0, denominator: 10 },
+  ],
+};
 
-const figureValues = (html: string) => [...html.matchAll(/text-5xl[^>]*>([^<]+)</g)].map((m) => m[1].replace(/\u200e/g, ""));
+const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
+  renderWithDeanData(React.createElement(DeanReportsOverviewTab), [
+    [["admissionDean", "registration"], registration],
+    [["admissionDean", "faculties"], faculties],
+  ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
 
-test("dean overview: three figures with their scope, computed as before", async () => {
-  const html = await renderOverviewFigures({ pending_review_age: { under_3_days: 1, from_3_to_7_days: 2, over_7_days: 6, unknown: 0 } });
-  assert.deepEqual(figureValues(html), ["6", "75%", "4"]);
-  assert.equal(html.split("كل الزمن").length - 1, 2);
-  assert.equal(html.split("الحالة الحالية").length - 1, 1);
-
-  const zero = await renderOverviewFigures({ pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 0, unknown: 0 } }, []);
-  assert.deepEqual(figureValues(zero), ["0", "75%", "0"]);
+test("dean overview: three funnel figures with each step's share and sample", () => {
+  const html = renderOverview();
+  const funnel = arMessages.admin.deanReports.registration.funnel;
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  const figures = [...strip.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => [
+    card.match(/<p class="text-xs[^"]*">([^<]+)</)?.[1],
+    card.match(/text-2xl[^"]*">([^<]+)</)?.[1],
+    card.match(/<p class="text-xs text-muted-foreground">([^<]+)</)?.[1],
+  ]);
+  assert.deepEqual(figures, [
+    [funnel.students_registered, "40", undefined],
+    [funnel.students_submitted, "10", "50% من 20 في الخطوة السابقة"],
+    // 0 accepted out of 10 is a real 0%, not a missing figure.
+    [funnel.students_accepted, "0", "0% من 10 في الخطوة السابقة"],
+  ]);
 });
 
-test("dean overview: a missing over_7_days is a labelled dash, not a zero", async () => {
-  for (const statistics of [{ total_applications: 3 }, {}]) {
-    const html = await renderOverviewFigures(statistics);
-    assert.equal(figureValues(html)[0], "—");
-    assert.ok(html.includes(arMessages.admin.deanReports.overview.overdueMissing));
-    assert.ok(!html.includes(arMessages.admin.deanReports.overview.currentState));
-  }
+test("dean overview: the faculties are listed with their applications and rate, each linking to its page", () => {
+  const html = renderOverview(overviewRegistration, [
+    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } }),
+    deanFaculty({ faculty_id: 5, label_ar: "الآداب" }),
+  ]);
+  const rows = [...html.matchAll(/<li data-faculty="(\d+)">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), ["4", "5"]);
+  assert.match(rows[0][2], /href="\/ar\/admin\/dean-reports\/academics\/4"/);
+  assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 33.3%"));
+  assert.ok(rows[1][2].includes("الطلبات: 0") && rows[1][2].includes("القبول: —"));
+  assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
 });
 
-test("dean overview: the other cards are gone from this tab", () => {
+test("dean overview: nothing from the home page is repeated", () => {
   const source = readFileSync(new URL("../src/features/admin/dean-reports/overview-tab.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /KpiCard|ApplicationStatusReport|AcceptanceRateTile/);
+  assert.doesNotMatch(source, /StagePipeline|useDeanDashboardQuery|DeanReportsDataGate|OutcomeBar|KpiCard|AcceptanceRateTile|pending_review_age/);
+  const html = renderOverview();
+  assert.doesNotMatch(html, /data-stage=|طلبات متوقفة أكثر من 7 أيام|المرفوضون/);
+  for (const file of ["overview-figures.tsx", "overview-details.tsx"]) {
+    assert.equal(existsSync(new URL(`../src/features/admin/dean-reports/${file}`, import.meta.url)), false, file);
+  }
 });
 
 function renderShellAt(path: string) {
@@ -3891,7 +3911,7 @@ test("dean reports: every tab is coloured by the site's theme tokens only", asyn
   }
 });
 
-test("dean overview: the bottleneck uses the primary token and overdue the destructive one", async () => {
+test("dean overview: the bottleneck uses the primary token", async () => {
   const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
   const html = renderWithProviders(
     React.createElement(StagePipeline, { rows: [{ label: "under_review", count: 3 }], scope: "" }),
@@ -3899,16 +3919,15 @@ test("dean overview: the bottleneck uses the primary token and overdue the destr
   );
   assert.match(html, /data-bottleneck="true" class="[^"]*border-primary/);
   assert.match(html, /text-primary[^"]*">3</);
-  const figures = await renderOverviewFigures({ pending_review_age: { over_7_days: 2 } });
-  assert.match(figures, /text-destructive[^"]*">2</);
+  // The overdue figure left the overview (it is on the home page); its destructive colour is checked there.
 });
 
 test("dean overview: plain Arabic labels, no section titles, no uppercase or dotted eyebrows", async () => {
   const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
   const html =
     renderWithProviders(React.createElement(StagePipeline, { rows: [{ label: "forwarded_to_department_head", count: 1 }], scope: "" }), { locale: "ar" }) +
-    (await renderOverviewFigures({}));
-  assert.ok(html.includes(">طلبات متوقفة أكثر من 7 أيام<"));
+    renderOverview().replace(/<h2[^>]*>[^<]*<\/h2>/, "");
+  // The faculty list's card title is the only heading the overview has; it is removed before this check.
   assert.ok(html.includes(">بانتظار رئيس القسم<"));
   assert.doesNotMatch(html, /forwarded_to_department_head|<h[2-6]|uppercase| · /);
 });
@@ -3933,39 +3952,165 @@ const chartRows = (html: string) =>
     ]),
   );
 
-const renderDeanTab = (Tab: React.ComponentType, reports: object) => {
+const deanAuth = { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState;
+
+const deanFaculty = (overrides: object) => ({
+  faculty_id: 1, label: "Faculty", label_ar: "كلية", is_active: true,
+  applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 },
+  ...overrides,
+});
+
+const renderWithDeanData = (element: React.ReactElement, data: Array<[readonly unknown[], unknown]>) => {
   const client = new QueryClient();
-  client.setQueryData(["admissionDean", "reports", "all", "all"], {
-    byStatus: [], byFaculty: [], byProgram: [], timeInStatus: [], uploadVolume: [], acceptanceRate: null,
-    ...reports,
-  });
-  return renderWithProviders(
-    React.createElement(QueryClientProvider, { client },
-      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams() }, React.createElement(Tab)),
-    ),
-    {
-      locale: "ar",
-      auth: { ...consentAuth, role: "admission_dean", user: { ...(consentAuth.user as object), role: "admission_dean" } } as unknown as CurrentAuthState,
-    },
-  );
+  for (const [key, value] of data) client.setQueryData(key, value);
+  return renderWithProviders(React.createElement(QueryClientProvider, { client }, element), { locale: "ar", auth: deanAuth });
 };
 
-test("dean charts: faculties and programs show the table's counts, largest first, with Arabic names", () => {
-  const rows = [
-    { label: "Law", label_ar: null, count: 2 },
-    { label: "Engineering", label_ar: "الهندسة", count: 7 },
-    { label: "Arts", count: 0 },
-  ];
-  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: rows });
-  const expected = [["الهندسة", "7"], ["Law", "2"], ["Arts", "0"]];
-  assert.deepEqual(chartRows(html), [expected, expected]);
-  assert.equal(html.split(`>${arMessages.admin.deanReports.showAsTable}</summary><section`).length - 1, 2);
-  assert.match(html, /width:0%;min-width:0/);
+const renderAcademics = (faculties: object[]) =>
+  renderWithDeanData(React.createElement(DeanReportsAcademicsTab), [[["admissionDean", "faculties"], faculties]]);
 
-  const failed = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: null, byProgram: [] });
-  assert.equal(chartRows(failed).length, 0);
-  assert.match(failed, /role="alert"/);
-  assert.doesNotMatch(failed, /<details/);
+// The faculties page now reads the faculties report (four figures per faculty) instead of the by-faculty and
+// by-program charts, so this test checks the cards' figures as sent, in the backend's order.
+test("dean faculties: each card shows the four figures as sent, with the rate's sample, in the backend's order", () => {
+  const html = renderAcademics([
+    deanFaculty({
+      faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2,
+      acceptance_rate: { rate: 42.9, numerator: 3, denominator: 7 },
+      top_program: { program_id: 9, label: "Physics", label_ar: "الفيزياء", applications: 4 },
+    }),
+    deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false, top_program: null }),
+  ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
+  const cards = [...html.matchAll(/<li data-faculty="(\d+)"[\s\S]*?<\/li>/g)];
+  assert.deepEqual(cards.map((card) => card[1]), ["3", "2"]);
+  const figures = (card: string) => [...card.matchAll(/data-figure="(\w+)"[\s\S]*?<dd[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "42.9%"], ["inProgress", "2"]]);
+  assert.ok(cards[0][0].includes(">3 من 7<"));
+  // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
+  assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
+  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
+  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.academics.inactive));
+  assert.match(cards[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
+  // The most requested program is one line under the figures, and a faculty without one has no such line.
+  assert.match(cards[0][0], /<p data-top-program[^>]*>الأعلى طلباً:(<!-- -->)? (<!-- -->)?<span[^>]*>الفيزياء \(4\)<\/span>/);
+  assert.doesNotMatch(cards[1][0], /data-top-program|الأعلى طلباً/);
+  assert.doesNotMatch(html, /data-chart|<table|<details/);
+  assert.ok(renderAcademics([]).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
+});
+
+const deanFacultyReport = {
+  faculty: { faculty_id: 1, label: "Engineering", label_ar: "الهندسة", is_active: true },
+  totals: { applications: 6, accepted: 1, in_progress: 4, acceptance_rate: { rate: 16.7, numerator: 1, denominator: 6 } },
+  programs: [
+    { program_id: 4, label: "Civil", label_ar: "المدنية", is_active: true, applications: 4, accepted: 1, in_progress: 2,
+      acceptance_rate: { rate: 25, numerator: 1, denominator: 4 }, dominant_status: "under_review", dominant_status_count: 2 },
+    { program_id: 5, label: "Power", label_ar: "القوى", is_active: true, applications: 2, accepted: 0, in_progress: 2,
+      acceptance_rate: { rate: 0, numerator: 0, denominator: 2 }, dominant_status: "submitted", dominant_status_count: 1 },
+    { program_id: 6, label: "Mining", label_ar: "التعدين", is_active: false, applications: 0, accepted: 0, in_progress: 0,
+      acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, dominant_status: null, dominant_status_count: 0 },
+  ],
+};
+
+const renderFaculty = (report: unknown, facultyId = "1") =>
+  renderWithDeanData(React.createElement(DeanReportsFacultyTab, { facultyId }), [[["admissionDean", "faculty", facultyId], report]])
+    .replaceAll("\u200e", "").replaceAll("\u200f", "");
+
+test("dean faculty: a title, three figures and a five-column program table as sent", () => {
+  const html = renderFaculty(deanFacultyReport);
+  const text = arMessages.admin.deanReports;
+  assert.match(html, /data-faculty-title[^>]*>الهندسة</);
+  assert.deepEqual([...html.matchAll(/text-2xl font-bold tabular-nums text-foreground">([^<]+)</g)].map((m) => m[1]), ["6", "1", "16.7%"]);
+  assert.ok(html.includes(">1 من 6<"));
+  const table = html.match(/<table data-programs[\s\S]*?<\/table>/)?.[0] ?? "";
+  assert.equal((table.match(/<th /g) ?? []).length, 5);
+  const rows = [...table.matchAll(/<tr data-program="(\d+)">([\s\S]*?)<\/tr>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), ["4", "5", "6"]);
+  assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
+  // 0% is a real rate over two applications; no applications is a dash with the reason.
+  assert.ok(rows[1][2].includes(">0%<") && rows[1][2].includes(">0 من 2<"));
+  assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
+  assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
+  assert.match(html, /id="dean-program-search"/);
+  assert.match(html, /<select id="dean-program-sort"/);
+  assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
+});
+
+test("dean faculty: search matches either name and sorting keeps programs without a rate last", async () => {
+  const { filterAndSortPrograms } = await import("../src/features/admin/dean-reports/faculty-tab");
+  const programs = deanFacultyReport.programs;
+  const ids = (search: string, sort: "applications" | "accepted" | "rate" | "name") =>
+    filterAndSortPrograms(programs, search, sort, (p) => p.label_ar ?? "", "ar").map((p) => p.program_id);
+  assert.deepEqual(ids("", "applications"), [4, 5, 6]);
+  assert.deepEqual(ids("", "rate"), [4, 5, 6]);
+  assert.deepEqual(ids("", "name"), [6, 5, 4]);
+  assert.deepEqual(ids("power", "applications"), [5]);
+  assert.deepEqual(ids("المدن", "applications"), [4]);
+  assert.deepEqual(ids("xyz", "applications"), []);
+});
+
+test("dean faculty: empty, unknown and failed faculties each say so", () => {
+  const text = arMessages.admin.deanReports.faculty;
+  const empty = renderFaculty({ ...deanFacultyReport, programs: [], totals: { applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 } } });
+  assert.ok(empty.includes(text.empty), "empty");
+  assert.doesNotMatch(empty, /<table/);
+  assert.ok(renderFaculty(undefined, "abc").includes(text.notFound), "non-numeric");
+  const failed = renderAllQueriesFailed(React.createElement(DeanReportsFacultyTab, { facultyId: "7" }), "admission_dean", new ApiError("gone", { status: 404 }), "ar");
+  assert.ok(failed.includes(text.notFound), "404");
+  assert.doesNotMatch(failed, /<button/);
+  const broken = renderAllQueriesFailed(React.createElement(DeanReportsFacultyTab, { facultyId: "7" }), "admission_dean", new ApiError("boom", { status: 500 }));
+  assert.match(broken, /<button/);
+});
+
+test("dean faculty: the faculties tab stays current on a faculty page, and the route has its loading file", async () => {
+  const nav = (await renderShellAt("/ar/admin/dean-reports/academics/3")).match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const current = [...nav.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
+  assert.deepEqual(current.map((a) => a.match(/href="([^"]+)"/)?.[1]), ["/ar/admin/dean-reports/academics"]);
+  assert.equal((nav.match(/aria-current/g) ?? []).length, 1);
+  for (const file of ["page", "loading"]) {
+    assert.ok(existsSync(new URL(`../src/app/[locale]/admin/dean-reports/academics/[facultyId]/${file}.tsx`, import.meta.url)), file);
+  }
+});
+
+const deanStalled = {
+  threshold_days: 7, stalled_total: 5, open_total: 9, unknown_since: 1,
+  by_responsible: { employee: 3, department_head: 1, student: 1 },
+  by_status: [
+    { status: "submitted", responsible: "employee", open: 2, stalled: 1, unknown_since: 0 },
+    { status: "under_review", responsible: "employee", open: 4, stalled: 2, unknown_since: 1 },
+    { status: "returned_for_revision", responsible: "student", open: 2, stalled: 1, unknown_since: 0 },
+    { status: "forwarded_to_department_head", responsible: "department_head", open: 1, stalled: 1, unknown_since: 0 },
+  ],
+  reviewer_workload: [],
+};
+
+const renderPerformance = (stalled: unknown) =>
+  renderWithDeanData(React.createElement(DeanReportsPerformanceTab), [[["admissionDean", "stalled"], stalled]])
+    .replaceAll("\u200e", "").replaceAll("\u200f", "");
+
+test("dean performance: three stalled figures by who has to act, then the stages behind closed details", () => {
+  const html = renderPerformance(deanStalled);
+  const text = arMessages.admin.deanReports.performance;
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.deepEqual(
+    [...strip.matchAll(/<article[\s\S]*?<p[^>]*>([^<]+)<\/p><p[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]),
+    [[text.stalled.employee, "3"], [text.stalled.department_head, "1"], [text.stalled.student, "1"]],
+  );
+  assert.ok(html.includes("5 من 9"));
+  assert.ok(html.includes("و1 منها"));
+  // The stage table sits after the figures, inside the closed advanced details.
+  const details = html.slice(html.indexOf("<details data-advanced"));
+  assert.ok(html.indexOf("<section class=\"grid gap-px") < html.indexOf("<details data-advanced"));
+  assert.doesNotMatch(html, /<details data-advanced[^>]* open/);
+  const rows = [...details.matchAll(/<tr data-status="(\w+)">([\s\S]*?)<\/tr>/g)].map((m) => [m[1], [...m[2].matchAll(/<td[^>]*>([^<]+)</g)].map((c) => c[1])]);
+  assert.deepEqual(rows[1], ["under_review", [arMessages.admin.applicationWorkflow.statuses.under_review, text.responsible.employee, "4", "2"]]);
+  assert.deepEqual(rows[3][1].slice(1), [text.responsible.department_head, "1", "1"]);
+  assert.ok(details.includes(">متوقفة أكثر من 7 أيام<"));
+});
+
+test("dean performance: with nothing open the figures are zeros and no unknown line is added", () => {
+  const html = renderPerformance({ ...deanStalled, stalled_total: 0, open_total: 0, unknown_since: 0, by_responsible: { employee: 0, department_head: 0, student: 0 } });
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.deepEqual([...strip.matchAll(/text-2xl[^"]*">([^<]+)</g)].map((m) => m[1]), ["0", "0", "0"]);
+  assert.ok(!html.includes("بلا تاريخ معروف"));
 });
 
 test("dean charts: time in status is sorted by duration and keeps the missing one without a bar", async () => {
@@ -4097,14 +4242,20 @@ const renderRegistration = (report: typeof registrationReport) =>
 test("dean registration: every chart shows the figures of the response, in the agreed order", () => {
   const html = renderRegistration(registrationReport);
   const text = arMessages.admin.deanReports.registration;
-  const [funnel, waits, methods] = chartRows(html);
-
-  assert.deepEqual(funnel.map(([label]) => label), [
-    text.funnel.students_registered, text.funnel.students_verified, text.funnel.students_with_application,
-    text.funnel.students_submitted, text.funnel.students_accepted,
+  // The funnel is now a row of stages rather than a bar chart, so it is read from its stages; the charts left are
+  // the waits and the methods, inside the advanced details.
+  const [waits, methods] = chartRows(html);
+  const stages = [...html.matchAll(/<li data-step="(\w+)"[\s\S]*?<p data-count[^>]*>(\d+)<\/p><p data-rate[^>]*>([^<]+)</g)];
+  assert.deepEqual(stages.map((stage) => stage[1]), [
+    "students_registered", "students_verified", "students_with_application", "students_submitted", "students_accepted",
   ]);
-  // Each step after the first carries its share of the step before.
-  assert.deepEqual(funnel.map(([, value]) => value?.match(/\d+(\.\d+)?%?/g)), [["40"], ["30", "75%"], ["20", "66.7%"], ["10", "50%"], ["5", "50%"]]);
+  // Each stage has two figures: the count, and its share of the stage before (the first has none).
+  assert.deepEqual(stages.map((stage) => [stage[2], stage[3]]), [["40", text.funnel.start], ["30", "75%"], ["20", "66.7%"], ["10", "50%"], ["5", "50%"]]);
+  assert.ok(html.includes(">10 من 20 في الخطوة السابقة<"));
+  // Everything but the funnel is closed behind the advanced details.
+  assert.ok(html.indexOf("data-funnel") < html.indexOf("<details data-advanced"));
+  assert.ok(html.indexOf("<details data-advanced") < html.indexOf("data-idle-drafts"));
+  assert.doesNotMatch(html, /<details data-advanced[^>]* open/);
   assert.deepEqual(waits, [[text.wait.same_day, "6"], [text.wait["1_3_days"], "3"], [text.wait["4_7_days"], "0"], [text.wait.over_7_days, "1"]]);
   assert.deepEqual(methods, [[text.methods.email, "21"], ["غير معروف", "9"]]);
 
@@ -4114,6 +4265,24 @@ test("dean registration: every chart shows the figures of the response, in the a
   assert.match(html, /data-idle-drafts[\s\S]*?>13</);
   assert.ok(html.includes(text.drafts.description));
   assert.doesNotMatch(html, /data-empty|animate-|transition-|#[0-9a-fA-F]{6}/);
+});
+
+test("dean registration: the backend's funnel steps are shown as sent, and a null rate is a dash", async () => {
+  const { funnelSteps } = await import("../src/features/admin/dean-reports/registration-tab");
+  const steps = [
+    { step: "students_registered" as const, count: 3, rate: null, numerator: 3, denominator: null },
+    { step: "students_verified" as const, count: 0, rate: 0, numerator: 0, denominator: 3 },
+    { step: "students_with_application" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+    { step: "students_submitted" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+    { step: "students_accepted" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+  ];
+  const report = { ...registrationReport, funnel: { students_registered: 3, students_verified: 0, students_with_application: 0, students_submitted: 0, students_accepted: 0 }, funnel_steps: steps };
+  assert.deepEqual(funnelSteps(report), steps);
+  const html = renderRegistration(report);
+  const rates = [...html.matchAll(/<p data-rate[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(rates, [arMessages.admin.deanReports.registration.funnel.start, "0%", "—", "—", "—"]);
+  // Without funnel_steps the page works the same figures out from the counts.
+  assert.deepEqual(funnelSteps({ ...registrationReport, funnel_steps: undefined }).map((step) => step.rate), [null, 75, 66.7, 50, 50]);
 });
 
 test("dean registration: a day without registrations is drawn and listed as zero", () => {
@@ -4190,14 +4359,13 @@ test("dean home: its blocks sit on the site's card surface, with theme colours o
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b|(text|bg|border)-(red|green|amber|orange|gray|slate)-\d/);
 });
 
-test("dean faculties: the description speaks of the share of applications, on the chart and the table", () => {
-  const rows = [{ label: "Law", label_ar: "الحقوق", count: 2 }];
-  const html = renderDeanTab(DeanReportsAcademicsTab, { byFaculty: rows, byProgram: [] });
-  const description = arMessages.admin.deanReports.academics.facultyDescription;
-  assert.equal(html.split(description).length - 1, 2);
-  assert.ok(!html.includes(arMessages.reports.facultyChart.description));
-  assert.doesNotMatch(description, /السعة/);
-  assert.doesNotMatch(enMessages.admin.deanReports.academics.facultyDescription, /capacity/i);
+// The share-of-applications description went with the faculty chart; the page now states what is counted instead.
+test("dean faculties: the page states what is counted, and never speaks of capacity", () => {
+  const html = renderAcademics([deanFaculty({})]);
+  const definitions = arMessages.admin.deanReports.figures.definitions;
+  assert.equal(html.split(definitions).length - 1, 1);
+  assert.doesNotMatch(definitions, /السعة/);
+  assert.doesNotMatch(enMessages.admin.deanReports.figures.definitions, /capacity/i);
 });
 
 test("dean labels: the current submitted stage and the all-time funnel step say which they are", () => {
@@ -4215,13 +4383,14 @@ const renderPending = (element: React.ReactElement) =>
 
 test("dean skeletons: every page loads into the grid and card count it will show", () => {
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
-    // Pipeline and three figures.
-    ["overview", DeanReportsOverviewTab, 4, ["grid-cols-4", "sm:grid-cols-3"]],
-    ["academics", DeanReportsAcademicsTab, 2, ["lg:grid-cols-2"]],
-    // Two figures, the time chart and four statistics cards.
-    ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
-    // Funnel, days, heatmap, waits, methods and drafts.
-    ["registration", DeanReportsRegistrationTab, 6, ["lg:grid-cols-2"]],
+    // The funnel strip and the faculty list.
+    ["overview", DeanReportsOverviewTab, 2, ["grid-cols-3"]],
+    // Three faculty cards; the page has no charts any more.
+    ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
+    // The stalled strip, then inside the closed details two figures, the time chart and four statistics cards.
+    ["performance", DeanReportsPerformanceTab, 8, ["grid-cols-3", "sm:grid-cols-3", "lg:grid-cols-2"]],
+    // The funnel and the closed advanced details.
+    ["registration", DeanReportsRegistrationTab, 2, ["sm:grid-cols-5"]],
   ];
   for (const [name, Page, cards, grids] of cases) {
     const html = renderPending(React.createElement(Page));

@@ -11,9 +11,9 @@ export function TimeInStatusTable({ rows }: { rows: ReportTimeInStatus[] | null 
   const locale = useLocale();
 
   return (
-    <section className="overflow-hidden rounded-[28px] border border-border bg-card shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
       <div className="border-b border-border bg-muted/60 px-5 py-4">
-        <h2 className="text-xl font-bold text-primary">{t("admin.deanReports.timeInStatus.title")}</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("admin.deanReports.timeInStatus.title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("admin.deanReports.timeInStatus.description")}</p>
       </div>
       {!rows ? (

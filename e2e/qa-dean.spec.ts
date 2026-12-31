@@ -90,10 +90,59 @@ test.describe("admission dean", () => {
     await page.goto("/ar/admin/dean-reports/registration");
     const data = (await (await registration).json()).data;
     expect(JSON.stringify(data)).toContain("students_registered");
+    expect(data.funnel_steps.map((step: { step: string }) => step.step)).toEqual(Object.keys(data.funnel));
     await expect(page.getByText(ar.admin.deanReports.registration.funnel.title)).toBeVisible();
+    await expect(page.locator("[data-funnel] [data-step]")).toHaveCount(5);
+    // The heatmap is one of the details, closed until the dean opens them.
+    await expect(page.getByText(ar.admin.deanReports.registration.heatmap.title)).toBeHidden();
+    await page.getByText(ar.admin.deanReports.figures.advanced).click();
     await expect(page.getByText(ar.admin.deanReports.registration.heatmap.title)).toBeVisible();
     const timezone = JSON.stringify(data);
     expect(timezone).toBeTruthy();
+  });
+
+  test("DEAN-ANA-3 faculty cards lead to the faculty page, whose figures match the report", async ({ page, request }) => {
+    const dean = qaStaff("admission_dean");
+    seedMixedApplications();
+    const token = await tokenOf(request, dean);
+    const faculties = await api<{ faculty_id: number; applications: number }[]>(request, "get", "/admission_dean/reports/faculties", token);
+    const busiest = faculties[0];
+    expect(busiest.applications).toBeGreaterThan(0);
+    // The employee is refused the dean's analytics.
+    const employee = await tokenOf(request, qaStaff("admission_employee"));
+    expect(await status(request, "get", "/admission_dean/reports/faculties", employee)).toBe(403);
+
+    await signIn(page, dean);
+    await page.goto("/ar/admin/dean-reports/academics");
+    await expect(page.locator("[data-faculty]")).toHaveCount(faculties.length);
+    await page.locator(`[data-faculty="${busiest.faculty_id}"] a`).click();
+    await expect(page).toHaveURL(new RegExp(`/ar/admin/dean-reports/academics/${busiest.faculty_id}$`));
+    await expect(page.locator("[data-faculty-title]")).toBeVisible();
+    await expect(page.locator("main article").first()).toContainText(String(busiest.applications));
+    await expect(page.locator("table[data-programs] thead th")).toHaveCount(5);
+
+    const rows = page.locator("table[data-programs] tbody tr");
+    const first = (await rows.first().locator("td").first().innerText()).trim();
+    await page.locator("#dean-program-search").fill(first);
+    await expect(rows.first()).toContainText(first);
+    await page.locator("#dean-program-search").fill("zzzz-no-such-program");
+    await expect(page.getByText(ar.admin.deanReports.faculty.noMatch)).toBeVisible();
+  });
+
+  test("DEAN-ANA-4 the dean pages fit a phone without sideways scrolling", async ({ page, request }) => {
+    const dean = qaStaff("admission_dean");
+    seedMixedApplications();
+    const token = await tokenOf(request, dean);
+    const [faculty] = await api<{ faculty_id: number }[]>(request, "get", "/admission_dean/reports/faculties", token);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await signIn(page, dean);
+    for (const path of ["", "/academics", `/academics/${faculty.faculty_id}`, "/performance", "/registration"]) {
+      await page.goto(`/ar/admin/dean-reports${path}`);
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("main")).not.toContainText(/تعذر/);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, path || "overview").toBeLessThanOrEqual(1);
+    }
   });
 
   test("DEAN-REP-1 the reports pages, REP-2 filtering, REP-3 export", async ({ page, request }) => {
@@ -101,7 +150,7 @@ test.describe("admission dean", () => {
     seedMixedApplications();
     const token = await tokenOf(request, dean);
     await signIn(page, dean);
-    for (const path of ["/ar/admin/dean-reports", "/ar/admin/dean-reports/academics", "/ar/admin/dean-reports/performance"]) {
+    for (const path of ["/ar/admin/dean-reports", "/ar/admin/dean-reports/academics", "/ar/admin/dean-reports/performance", "/ar/admin/dean-reports/registration"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       await expect(page.locator("main")).not.toContainText(/تعذر/);

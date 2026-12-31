@@ -15,8 +15,8 @@ export function AiAlertsReport({ data, scope }: AiAlertsReportProps) {
   const maxValue = Math.max(1, ...data.map((item) => item.value));
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
-      <h2 className="mb-5 flex items-center gap-2 text-xl font-bold text-primary">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
+      <h2 className="mb-5 flex items-center gap-2 text-xl font-bold text-foreground">
         <AlertTriangle className="size-6 text-secondary" />
         {t("aiChart.title")}
       </h2>

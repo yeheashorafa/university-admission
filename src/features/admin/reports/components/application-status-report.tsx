@@ -16,9 +16,9 @@ export function ApplicationStatusReport({ data, scope }: ApplicationStatusReport
   const total = data ? data.reduce((sum, item) => sum + item.value, 0) : 0;
 
   return (
-    <section className="rounded-[28px] border border-border bg-card p-6 shadow-[0px_12px_35px_rgba(118,188,33,0.07)]">
+    <section className="rounded-xl border border-border bg-card p-6 card-shadow">
       <div className="mb-6 border-b border-border pb-4">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-foreground">
           {t("statusChart.title")}
         </h2>
 

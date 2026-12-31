@@ -39,10 +39,10 @@ export function DocumentComparisonPanel({
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-xl border border-border bg-card shadow-[0px_4px_20px_rgba(0,77,64,0.05)]">
+      <section className="overflow-hidden rounded-xl border border-border bg-card card-shadow">
         <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted p-5 md:flex-row md:items-center">
           <div>
-            <h2 className="text-xl font-bold text-primary">
+            <h2 className="text-xl font-bold text-foreground">
               {documentNameStr}
             </h2>
 

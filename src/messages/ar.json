@@ -3978,14 +3978,15 @@
         "funnel": {
           "title": "من التسجيل إلى القبول",
           "description": "عدد الطلاب في كل خطوة، ونسبتها من الخطوة التي قبلها",
-          "stage": "الخطوة",
-          "step": "{count} ({share} من السابقة)",
           "empty": "لا يوجد طلاب مسجلون.",
           "students_registered": "سجّلوا حساباً",
           "students_verified": "تحققوا من الحساب",
           "students_with_application": "أنشأوا طلباً",
           "students_submitted": "أرسلوا طلباً منذ البداية",
-          "students_accepted": "قُبلوا"
+          "students_accepted": "قُبلوا",
+          "start": "البداية",
+          "startNote": "الخطوة الأولى، لا خطوة قبلها",
+          "ofPrevious": "{numerator} من {denominator} في الخطوة السابقة"
         },
         "daily": {
           "title": "الإقبال على التسجيل",
@@ -4031,7 +4032,12 @@
         }
       },
       "academics": {
-        "facultyDescription": "عدد طلبات كل كلية ونسبتها من إجمالي الطلبات، في كل الزمن"
+        "loadError": "تعذر تحميل أرقام الكليات",
+        "facultiesEmpty": "لا توجد كليات.",
+        "inactive": "غير مفعّلة",
+        "openFaculty": "عرض تفاصيل {name}",
+        "topProgram": "الأعلى طلباً:",
+        "topProgramValue": "{name} ({count})"
       },
       "tabs": {
         "label": "أقسام تقارير العميد",
@@ -4049,14 +4055,6 @@
         "bottleneck": "أكبر تراكم",
         "scope": "طلبات أُنشئت خلال {period}، حسب حالتها الحالية",
         "loadError": "تعذر تحميل أعداد المراحل"
-      },
-      "overview": {
-        "overdue": "طلبات متوقفة أكثر من 7 أيام",
-        "currentState": "الحالة الحالية",
-        "overdueMissing": "غير متوفر من الخادم",
-        "overdueFailed": "تعذر تحميله من الخادم",
-        "rejected": "المرفوضون",
-        "noDecisions": "لا توجد قرارات في هذه الفترة"
       },
       "showAsTable": "عرض كجدول",
       "statistics": {
@@ -4091,10 +4089,10 @@
         },
         "ai": {
           "title": "طلبات وسمها الفحص الآلي",
-          "flagged": "وُسمت بملاحظة (flagged)",
-          "manual": "بانتظار مراجعة يدوية (pending_manual_review)",
+          "flagged": "وجد الفحص فيها ملاحظة",
+          "manual": "تنتظر مراجعة يدوية",
           "total": "إجمالي الطلبات دون تكرار",
-          "note": "وجود الطلب ضمن pending_manual_review لا يعني أن الذكاء الاصطناعي وجد مشكلة، لأنه يُكتب أيضاً عند غياب موافقة الطالب أو للصور الشخصية."
+          "note": "انتظار المراجعة اليدوية لا يعني أن الذكاء الاصطناعي وجد مشكلة؛ فالطلب يُدرج أيضاً عند غياب موافقة الطالب أو للصور الشخصية."
         }
       },
       "timeInStatus": {
@@ -4114,6 +4112,71 @@
         "p4": "إجمالي الملفات والوثائق المرفوعة",
         "span2": "متوسط وقت المراجعة",
         "p6": "متوسط بقاء الطلب في مرحلة التدقيق"
+      },
+      "outcome": {
+        "title": "مصير كل الطلبات",
+        "accepted": "مقبولة",
+        "inProgress": "قيد المعالجة",
+        "rejected": "مرفوضة",
+        "notSent": "مسودات وملغاة"
+      },
+      "figures": {
+        "applications": "الطلبات",
+        "accepted": "المقبولون",
+        "acceptanceRate": "نسبة القبول",
+        "inProgress": "قيد المعالجة",
+        "ofTotal": "{numerator} من {denominator}",
+        "noRate": "لا طلبات بعد",
+        "advanced": "تفاصيل متقدمة",
+        "definitions": "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، والطلبات قيد المعالجة لا تُحتسب مقبولة."
+      },
+      "faculty": {
+        "back": "كل الكليات",
+        "loadError": "تعذر تحميل أرقام الكلية",
+        "notFound": "لم يُعثر على هذه الكلية.",
+        "searchLabel": "بحث في التخصصات",
+        "searchPlaceholder": "اكتب اسم التخصص",
+        "sortLabel": "ترتيب حسب",
+        "sort": {
+          "applications": "الأكثر طلبات",
+          "accepted": "الأكثر مقبولين",
+          "rate": "الأعلى نسبة قبول",
+          "name": "الاسم"
+        },
+        "program": "التخصص",
+        "dominantStatus": "الحالة الغالبة",
+        "dominant": "{status} ({count})",
+        "empty": "لا توجد تخصصات في هذه الكلية.",
+        "noMatch": "لا يوجد تخصص يطابق البحث."
+      },
+      "overview": {
+        "stepShare": "{rate} من {denominator} في الخطوة السابقة",
+        "faculties": "الكليات",
+        "allFaculties": "كل الكليات",
+        "applicationsCount": "الطلبات: {count}",
+        "acceptanceShort": "القبول: {rate}"
+      },
+      "performance": {
+        "loadError": "تعذر تحميل أرقام التعطل",
+        "stalled": {
+          "employee": "متوقفة عند الموظف",
+          "department_head": "متوقفة عند رئيس القسم",
+          "student": "متوقفة عند الطالب"
+        },
+        "scope": "طلبات قيد المعالجة لم تتغير حالتها منذ أكثر من {days} أيام: {stalled} من {open} طلباً قيد المعالجة.",
+        "unknown": "و{count} منها بلا تاريخ معروف لآخر تغيير، فلا تُحتسب متوقفة.",
+        "stages": {
+          "title": "المراحل",
+          "status": "الحالة",
+          "responsible": "الجهة المسؤولة",
+          "open": "قيد المعالجة",
+          "stalled": "متوقفة أكثر من {days} أيام"
+        },
+        "responsible": {
+          "employee": "الموظف",
+          "department_head": "رئيس القسم",
+          "student": "الطالب"
+        }
       }
     },
     "states": {
