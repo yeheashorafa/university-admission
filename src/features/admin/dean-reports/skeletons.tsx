@@ -176,3 +176,14 @@ export function RegistrationSkeleton() {
     </SkeletonStatus>
   );
 }
+
+/** A closed "advanced details" line. */
+export function DetailsSkeleton() {
+  return (
+    <SkeletonStatus>
+      <div data-skeleton-card className="rounded-xl border border-border bg-card px-5 py-4">
+        <Bone className="h-5 w-32" />
+      </div>
+    </SkeletonStatus>
+  );
+}

@@ -4153,6 +4153,28 @@
         "allFaculties": "كل الكليات",
         "applicationsCount": "الطلبات: {count}",
         "acceptanceShort": "القبول: {rate}"
+      },
+      "performance": {
+        "loadError": "تعذر تحميل أرقام التعطل",
+        "stalled": {
+          "employee": "متوقفة عند الموظف",
+          "department_head": "متوقفة عند رئيس القسم",
+          "student": "متوقفة عند الطالب"
+        },
+        "scope": "طلبات قيد المعالجة لم تتغير حالتها منذ أكثر من {days} أيام: {stalled} من {open} طلباً قيد المعالجة.",
+        "unknown": "و{count} منها بلا تاريخ معروف لآخر تغيير، فلا تُحتسب متوقفة.",
+        "stages": {
+          "title": "المراحل",
+          "status": "الحالة",
+          "responsible": "الجهة المسؤولة",
+          "open": "قيد المعالجة",
+          "stalled": "متوقفة أكثر من {days} أيام"
+        },
+        "responsible": {
+          "employee": "الموظف",
+          "department_head": "رئيس القسم",
+          "student": "الطالب"
+        }
       }
     },
     "states": {

@@ -4063,6 +4063,49 @@ test("dean faculty: the faculties tab stays current on a faculty page, and the r
   }
 });
 
+const deanStalled = {
+  threshold_days: 7, stalled_total: 5, open_total: 9, unknown_since: 1,
+  by_responsible: { employee: 3, department_head: 1, student: 1 },
+  by_status: [
+    { status: "submitted", responsible: "employee", open: 2, stalled: 1, unknown_since: 0 },
+    { status: "under_review", responsible: "employee", open: 4, stalled: 2, unknown_since: 1 },
+    { status: "returned_for_revision", responsible: "student", open: 2, stalled: 1, unknown_since: 0 },
+    { status: "forwarded_to_department_head", responsible: "department_head", open: 1, stalled: 1, unknown_since: 0 },
+  ],
+  reviewer_workload: [],
+};
+
+const renderPerformance = (stalled: unknown) =>
+  renderWithDeanData(React.createElement(DeanReportsPerformanceTab), [[["admissionDean", "stalled"], stalled]])
+    .replaceAll("\u200e", "").replaceAll("\u200f", "");
+
+test("dean performance: three stalled figures by who has to act, then the stages behind closed details", () => {
+  const html = renderPerformance(deanStalled);
+  const text = arMessages.admin.deanReports.performance;
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.deepEqual(
+    [...strip.matchAll(/<article[\s\S]*?<p[^>]*>([^<]+)<\/p><p[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]),
+    [[text.stalled.employee, "3"], [text.stalled.department_head, "1"], [text.stalled.student, "1"]],
+  );
+  assert.ok(html.includes("5 من 9"));
+  assert.ok(html.includes("و1 منها"));
+  // The stage table sits after the figures, inside the closed advanced details.
+  const details = html.slice(html.indexOf("<details data-advanced"));
+  assert.ok(html.indexOf("<section class=\"grid gap-px") < html.indexOf("<details data-advanced"));
+  assert.doesNotMatch(html, /<details data-advanced[^>]* open/);
+  const rows = [...details.matchAll(/<tr data-status="(\w+)">([\s\S]*?)<\/tr>/g)].map((m) => [m[1], [...m[2].matchAll(/<td[^>]*>([^<]+)</g)].map((c) => c[1])]);
+  assert.deepEqual(rows[1], ["under_review", [arMessages.admin.applicationWorkflow.statuses.under_review, text.responsible.employee, "4", "2"]]);
+  assert.deepEqual(rows[3][1].slice(1), [text.responsible.department_head, "1", "1"]);
+  assert.ok(details.includes(">متوقفة أكثر من 7 أيام<"));
+});
+
+test("dean performance: with nothing open the figures are zeros and no unknown line is added", () => {
+  const html = renderPerformance({ ...deanStalled, stalled_total: 0, open_total: 0, unknown_since: 0, by_responsible: { employee: 0, department_head: 0, student: 0 } });
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.deepEqual([...strip.matchAll(/text-2xl[^"]*">([^<]+)</g)].map((m) => m[1]), ["0", "0", "0"]);
+  assert.ok(!html.includes("بلا تاريخ معروف"));
+});
+
 test("dean charts: time in status is sorted by duration and keeps the missing one without a bar", async () => {
   const { TimeInStatusChart } = await import("../src/features/admin/dean-reports/time-in-status-chart");
   const rows = [
@@ -4337,8 +4380,8 @@ test("dean skeletons: every page loads into the grid and card count it will show
     ["overview", DeanReportsOverviewTab, 2, ["grid-cols-3"]],
     // Three faculty cards; the page has no charts any more.
     ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
-    // Two figures, the time chart and four statistics cards.
-    ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
+    // The stalled strip, then inside the closed details two figures, the time chart and four statistics cards.
+    ["performance", DeanReportsPerformanceTab, 8, ["grid-cols-3", "sm:grid-cols-3", "lg:grid-cols-2"]],
     // The funnel and the closed advanced details.
     ["registration", DeanReportsRegistrationTab, 2, ["sm:grid-cols-5"]],
   ];

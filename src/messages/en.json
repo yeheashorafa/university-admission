@@ -4153,6 +4153,28 @@
         "allFaculties": "All faculties",
         "applicationsCount": "Applications: {count}",
         "acceptanceShort": "Accepted: {rate}"
+      },
+      "performance": {
+        "loadError": "Could not load the stalled figures",
+        "stalled": {
+          "employee": "Stalled with the employee",
+          "department_head": "Stalled with the department head",
+          "student": "Stalled with the student"
+        },
+        "scope": "Applications in progress whose status has not changed for more than {days} days: {stalled} of {open} in progress.",
+        "unknown": "{count} of them have no known date of last change, so they are not counted as stalled.",
+        "stages": {
+          "title": "Stages",
+          "status": "Status",
+          "responsible": "Responsible",
+          "open": "In progress",
+          "stalled": "Stalled over {days} days"
+        },
+        "responsible": {
+          "employee": "Employee",
+          "department_head": "Department head",
+          "student": "Student"
+        }
       }
     },
     "states": {
