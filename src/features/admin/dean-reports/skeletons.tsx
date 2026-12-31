@@ -150,21 +150,28 @@ export function StatisticsSkeleton() {
   );
 }
 
+/** The scope line, the five funnel stages and the closed advanced details. */
 export function RegistrationSkeleton() {
   return (
     <SkeletonStatus className="flex flex-col gap-6">
       <Bone className="h-5 w-80 max-w-full" />
-      <ChartCardSkeleton body="h-[272px]" />
-      <ChartCardSkeleton body="h-[244px]" />
-      <ChartCardSkeleton body="h-[367px]" />
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <ChartCardSkeleton body="h-[228px]" />
-        <ChartCardSkeleton body="h-[228px]" />
+      <div data-skeleton-card className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border px-5 py-4">
+          <Bone className="h-7 w-40" />
+          <Bone className="mt-2 h-4 w-64 max-w-full" />
+        </div>
+        <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((step) => (
+            <div key={step} className="bg-card px-5 py-4">
+              <Bone className="h-4 w-20" />
+              <Bone className="mt-2 h-8 w-12" />
+              <Bone className="mt-2 h-5 w-14" />
+            </div>
+          ))}
+        </div>
       </div>
-      <div data-skeleton-card className="rounded-2xl border border-border bg-card p-5">
-        <Bone className="h-4 w-32" />
-        <Bone className="mt-2 h-10 w-16" />
-        <Bone className="mt-2 h-4 w-56 max-w-full" />
+      <div data-skeleton-card className="rounded-xl border border-border bg-card px-5 py-4">
+        <Bone className="h-5 w-32" />
       </div>
     </SkeletonStatus>
   );

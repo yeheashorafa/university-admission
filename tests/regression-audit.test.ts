@@ -4192,14 +4192,20 @@ const renderRegistration = (report: typeof registrationReport) =>
 test("dean registration: every chart shows the figures of the response, in the agreed order", () => {
   const html = renderRegistration(registrationReport);
   const text = arMessages.admin.deanReports.registration;
-  const [funnel, waits, methods] = chartRows(html);
-
-  assert.deepEqual(funnel.map(([label]) => label), [
-    text.funnel.students_registered, text.funnel.students_verified, text.funnel.students_with_application,
-    text.funnel.students_submitted, text.funnel.students_accepted,
+  // The funnel is now a row of stages rather than a bar chart, so it is read from its stages; the charts left are
+  // the waits and the methods, inside the advanced details.
+  const [waits, methods] = chartRows(html);
+  const stages = [...html.matchAll(/<li data-step="(\w+)"[\s\S]*?<p data-count[^>]*>(\d+)<\/p><p data-rate[^>]*>([^<]+)</g)];
+  assert.deepEqual(stages.map((stage) => stage[1]), [
+    "students_registered", "students_verified", "students_with_application", "students_submitted", "students_accepted",
   ]);
-  // Each step after the first carries its share of the step before.
-  assert.deepEqual(funnel.map(([, value]) => value?.match(/\d+(\.\d+)?%?/g)), [["40"], ["30", "75%"], ["20", "66.7%"], ["10", "50%"], ["5", "50%"]]);
+  // Each stage has two figures: the count, and its share of the stage before (the first has none).
+  assert.deepEqual(stages.map((stage) => [stage[2], stage[3]]), [["40", text.funnel.start], ["30", "75%"], ["20", "66.7%"], ["10", "50%"], ["5", "50%"]]);
+  assert.ok(html.includes(">10 من 20 في الخطوة السابقة<"));
+  // Everything but the funnel is closed behind the advanced details.
+  assert.ok(html.indexOf("data-funnel") < html.indexOf("<details data-advanced"));
+  assert.ok(html.indexOf("<details data-advanced") < html.indexOf("data-idle-drafts"));
+  assert.doesNotMatch(html, /<details data-advanced[^>]* open/);
   assert.deepEqual(waits, [[text.wait.same_day, "6"], [text.wait["1_3_days"], "3"], [text.wait["4_7_days"], "0"], [text.wait.over_7_days, "1"]]);
   assert.deepEqual(methods, [[text.methods.email, "21"], ["غير معروف", "9"]]);
 
@@ -4209,6 +4215,24 @@ test("dean registration: every chart shows the figures of the response, in the a
   assert.match(html, /data-idle-drafts[\s\S]*?>13</);
   assert.ok(html.includes(text.drafts.description));
   assert.doesNotMatch(html, /data-empty|animate-|transition-|#[0-9a-fA-F]{6}/);
+});
+
+test("dean registration: the backend's funnel steps are shown as sent, and a null rate is a dash", async () => {
+  const { funnelSteps } = await import("../src/features/admin/dean-reports/registration-tab");
+  const steps = [
+    { step: "students_registered" as const, count: 3, rate: null, numerator: 3, denominator: null },
+    { step: "students_verified" as const, count: 0, rate: 0, numerator: 0, denominator: 3 },
+    { step: "students_with_application" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+    { step: "students_submitted" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+    { step: "students_accepted" as const, count: 0, rate: null, numerator: 0, denominator: 0 },
+  ];
+  const report = { ...registrationReport, funnel: { students_registered: 3, students_verified: 0, students_with_application: 0, students_submitted: 0, students_accepted: 0 }, funnel_steps: steps };
+  assert.deepEqual(funnelSteps(report), steps);
+  const html = renderRegistration(report);
+  const rates = [...html.matchAll(/<p data-rate[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(rates, [arMessages.admin.deanReports.registration.funnel.start, "0%", "—", "—", "—"]);
+  // Without funnel_steps the page works the same figures out from the counts.
+  assert.deepEqual(funnelSteps({ ...registrationReport, funnel_steps: undefined }).map((step) => step.rate), [null, 75, 66.7, 50, 50]);
 });
 
 test("dean registration: a day without registrations is drawn and listed as zero", () => {
@@ -4315,8 +4339,8 @@ test("dean skeletons: every page loads into the grid and card count it will show
     ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
     // Two figures, the time chart and four statistics cards.
     ["performance", DeanReportsPerformanceTab, 7, ["sm:grid-cols-3", "lg:grid-cols-2"]],
-    // Funnel, days, heatmap, waits, methods and drafts.
-    ["registration", DeanReportsRegistrationTab, 6, ["lg:grid-cols-2"]],
+    // The funnel and the closed advanced details.
+    ["registration", DeanReportsRegistrationTab, 2, ["sm:grid-cols-5"]],
   ];
   for (const [name, Page, cards, grids] of cases) {
     const html = renderPending(React.createElement(Page));

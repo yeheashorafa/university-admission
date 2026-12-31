@@ -3978,14 +3978,15 @@
         "funnel": {
           "title": "من التسجيل إلى القبول",
           "description": "عدد الطلاب في كل خطوة، ونسبتها من الخطوة التي قبلها",
-          "stage": "الخطوة",
-          "step": "{count} ({share} من السابقة)",
           "empty": "لا يوجد طلاب مسجلون.",
           "students_registered": "سجّلوا حساباً",
           "students_verified": "تحققوا من الحساب",
           "students_with_application": "أنشأوا طلباً",
           "students_submitted": "أرسلوا طلباً منذ البداية",
-          "students_accepted": "قُبلوا"
+          "students_accepted": "قُبلوا",
+          "start": "البداية",
+          "startNote": "الخطوة الأولى، لا خطوة قبلها",
+          "ofPrevious": "{numerator} من {denominator} في الخطوة السابقة"
         },
         "daily": {
           "title": "الإقبال على التسجيل",

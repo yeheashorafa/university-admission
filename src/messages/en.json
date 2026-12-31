@@ -3978,14 +3978,15 @@
         "funnel": {
           "title": "From registration to admission",
           "description": "Students at each step, and the share of the step before",
-          "stage": "Step",
-          "step": "{count} ({share} of previous)",
           "empty": "No students have registered.",
           "students_registered": "Registered",
           "students_verified": "Verified the account",
           "students_with_application": "Created an application",
           "students_submitted": "Submitted an application since the start",
-          "students_accepted": "Accepted"
+          "students_accepted": "Accepted",
+          "start": "Start",
+          "startNote": "The first step, with none before it",
+          "ofPrevious": "{numerator} of {denominator} at the step before"
         },
         "daily": {
           "title": "Registrations over time",
