@@ -4053,19 +4053,6 @@
         "scope": "طلبات أُنشئت خلال {period}، حسب حالتها الحالية",
         "loadError": "تعذر تحميل أعداد المراحل"
       },
-      "overview": {
-        "overdue": "طلبات متوقفة أكثر من 7 أيام",
-        "currentState": "الحالة الحالية",
-        "overdueMissing": "غير متوفر من الخادم",
-        "overdueFailed": "تعذر تحميله من الخادم",
-        "rejected": "المرفوضون",
-        "noDecisions": "لا توجد قرارات في هذه الفترة",
-        "faculties": "الطلبات حسب الكلية",
-        "topPrograms": "أكثر 5 برامج طلباً",
-        "allDetails": "كل الكليات والبرامج",
-        "loadFailed": "تعذر تحميل هذا التقرير",
-        "noData": "لا توجد طلبات."
-      },
       "showAsTable": "عرض كجدول",
       "statistics": {
         "title": "إحصائيات المتابعة",
@@ -4138,7 +4125,6 @@
         "ofTotal": "{numerator} من {denominator}",
         "noRate": "لا طلبات بعد",
         "advanced": "تفاصيل متقدمة",
-        "loadError": "تعذر تحميل هذا التقرير",
         "definitions": "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، والطلبات قيد المعالجة لا تُحتسب مقبولة."
       },
       "faculty": {
@@ -4159,6 +4145,13 @@
         "dominant": "{status} ({count})",
         "empty": "لا توجد تخصصات في هذه الكلية.",
         "noMatch": "لا يوجد تخصص يطابق البحث."
+      },
+      "overview": {
+        "stepShare": "{rate} من {denominator} في الخطوة السابقة",
+        "faculties": "الكليات",
+        "allFaculties": "كل الكليات",
+        "applicationsCount": "الطلبات: {count}",
+        "acceptanceShort": "القبول: {rate}"
       }
     },
     "states": {

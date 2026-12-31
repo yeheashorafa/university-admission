@@ -4053,19 +4053,6 @@
         "scope": "Applications created {period}, by their current status",
         "loadError": "Could not load the stage counts"
       },
-      "overview": {
-        "overdue": "Applications stalled over 7 days",
-        "currentState": "Current state",
-        "overdueMissing": "Not sent by the server",
-        "overdueFailed": "Could not be loaded from the server",
-        "rejected": "Rejected",
-        "noDecisions": "No decisions in this period",
-        "faculties": "Applications by faculty",
-        "topPrograms": "Top 5 programs",
-        "allDetails": "All faculties and programs",
-        "loadFailed": "This report could not be loaded",
-        "noData": "No applications."
-      },
       "showAsTable": "Show as table",
       "statistics": {
         "title": "Follow-up statistics",
@@ -4138,7 +4125,6 @@
         "ofTotal": "{numerator} of {denominator}",
         "noRate": "No applications yet",
         "advanced": "Advanced details",
-        "loadError": "Could not load this report",
         "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and applications in progress are not counted as accepted."
       },
       "faculty": {
@@ -4159,6 +4145,13 @@
         "dominant": "{status} ({count})",
         "empty": "This faculty has no programs.",
         "noMatch": "No program matches the search."
+      },
+      "overview": {
+        "stepShare": "{rate} of {denominator} at the step before",
+        "faculties": "Faculties",
+        "allFaculties": "All faculties",
+        "applicationsCount": "Applications: {count}",
+        "acceptanceShort": "Accepted: {rate}"
       }
     },
     "states": {

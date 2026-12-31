@@ -38,12 +38,3 @@ export function AdvancedDetails({ children }: { children: ReactNode }) {
     </details>
   );
 }
-
-export function ReportLoadError({ text }: { text?: string }) {
-  const t = useTranslations("admin.deanReports.figures");
-  return (
-    <p role="alert" className="rounded-xl border border-border bg-card p-5 text-sm font-semibold text-destructive">
-      {text ?? t("loadError")}
-    </p>
-  );
-}

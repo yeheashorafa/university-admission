@@ -3823,49 +3823,64 @@ test("dean overview: the bottleneck is the largest open stage, the earlier one o
   assert.match(html, /data-stage="head" data-bottleneck="true"/);
 });
 
-async function renderOverviewFigures(statistics: unknown, rows = [{ label: "rejected", count: 4 }]) {
-  const { OverviewFigures } = await import("../src/features/admin/dean-reports/overview-figures");
-  const qc = new QueryClient();
-  if (statistics !== undefined) qc.setQueryData(queryKeys.admin.deanDashboard, { statistics });
-  return renderWithProviders(
-    React.createElement(
-      QueryClientProvider,
-      { client: qc },
-      React.createElement(OverviewFigures, {
-        byStatus: rows,
-        acceptanceRate: { rows: [{ label: "A", accepted: 3, rejected: 1, total: 4, rate: 75 }] },
-        range: {},
-        periodText: "كل الزمن",
-      }),
-    ),
-    { locale: "ar", auth: consentAuth },
-  );
-}
+// The overview used to repeat the home page (overdue, acceptance rate, rejected, stages). It now shows the funnel
+// and the faculties, so these tests read those instead of the removed OverviewFigures.
+const overviewRegistration = {
+  funnel: { students_registered: 40, students_verified: 30, students_with_application: 20, students_submitted: 10, students_accepted: 0 },
+  registrations_by_day: [], verification_methods: [], submissions_by_weekday_hour: [], time_to_first_submission: [], idle_drafts_over_7_days: 0,
+  funnel_steps: [
+    { step: "students_registered", count: 40, rate: null, numerator: 40, denominator: null },
+    { step: "students_verified", count: 30, rate: 75, numerator: 30, denominator: 40 },
+    { step: "students_with_application", count: 20, rate: 66.7, numerator: 20, denominator: 30 },
+    { step: "students_submitted", count: 10, rate: 50, numerator: 10, denominator: 20 },
+    { step: "students_accepted", count: 0, rate: 0, numerator: 0, denominator: 10 },
+  ],
+};
 
-const figureValues = (html: string) => [...html.matchAll(/text-5xl[^>]*>([^<]+)</g)].map((m) => m[1].replace(/\u200e/g, ""));
+const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
+  renderWithDeanData(React.createElement(DeanReportsOverviewTab), [
+    [["admissionDean", "registration"], registration],
+    [["admissionDean", "faculties"], faculties],
+  ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
 
-test("dean overview: three figures with their scope, computed as before", async () => {
-  const html = await renderOverviewFigures({ pending_review_age: { under_3_days: 1, from_3_to_7_days: 2, over_7_days: 6, unknown: 0 } });
-  assert.deepEqual(figureValues(html), ["6", "75%", "4"]);
-  assert.equal(html.split("كل الزمن").length - 1, 2);
-  assert.equal(html.split("الحالة الحالية").length - 1, 1);
-
-  const zero = await renderOverviewFigures({ pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 0, unknown: 0 } }, []);
-  assert.deepEqual(figureValues(zero), ["0", "75%", "0"]);
+test("dean overview: three funnel figures with each step's share and sample", () => {
+  const html = renderOverview();
+  const funnel = arMessages.admin.deanReports.registration.funnel;
+  const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
+  const figures = [...strip.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => [
+    card.match(/<p class="text-xs[^"]*">([^<]+)</)?.[1],
+    card.match(/text-2xl[^"]*">([^<]+)</)?.[1],
+    card.match(/<p class="text-xs text-muted-foreground">([^<]+)</)?.[1],
+  ]);
+  assert.deepEqual(figures, [
+    [funnel.students_registered, "40", undefined],
+    [funnel.students_submitted, "10", "50% من 20 في الخطوة السابقة"],
+    // 0 accepted out of 10 is a real 0%, not a missing figure.
+    [funnel.students_accepted, "0", "0% من 10 في الخطوة السابقة"],
+  ]);
 });
 
-test("dean overview: a missing over_7_days is a labelled dash, not a zero", async () => {
-  for (const statistics of [{ total_applications: 3 }, {}]) {
-    const html = await renderOverviewFigures(statistics);
-    assert.equal(figureValues(html)[0], "—");
-    assert.ok(html.includes(arMessages.admin.deanReports.overview.overdueMissing));
-    assert.ok(!html.includes(arMessages.admin.deanReports.overview.currentState));
-  }
+test("dean overview: the faculties are listed with their applications and rate, each linking to its page", () => {
+  const html = renderOverview(overviewRegistration, [
+    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } }),
+    deanFaculty({ faculty_id: 5, label_ar: "الآداب" }),
+  ]);
+  const rows = [...html.matchAll(/<li data-faculty="(\d+)">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), ["4", "5"]);
+  assert.match(rows[0][2], /href="\/ar\/admin\/dean-reports\/academics\/4"/);
+  assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 33.3%"));
+  assert.ok(rows[1][2].includes("الطلبات: 0") && rows[1][2].includes("القبول: —"));
+  assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
 });
 
-test("dean overview: the other cards are gone from this tab", () => {
+test("dean overview: nothing from the home page is repeated", () => {
   const source = readFileSync(new URL("../src/features/admin/dean-reports/overview-tab.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /KpiCard|ApplicationStatusReport|AcceptanceRateTile/);
+  assert.doesNotMatch(source, /StagePipeline|useDeanDashboardQuery|DeanReportsDataGate|OutcomeBar|KpiCard|AcceptanceRateTile|pending_review_age/);
+  const html = renderOverview();
+  assert.doesNotMatch(html, /data-stage=|طلبات متوقفة أكثر من 7 أيام|المرفوضون/);
+  for (const file of ["overview-figures.tsx", "overview-details.tsx"]) {
+    assert.equal(existsSync(new URL(`../src/features/admin/dean-reports/${file}`, import.meta.url)), false, file);
+  }
 });
 
 function renderShellAt(path: string) {
@@ -3896,7 +3911,7 @@ test("dean reports: every tab is coloured by the site's theme tokens only", asyn
   }
 });
 
-test("dean overview: the bottleneck uses the primary token and overdue the destructive one", async () => {
+test("dean overview: the bottleneck uses the primary token", async () => {
   const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
   const html = renderWithProviders(
     React.createElement(StagePipeline, { rows: [{ label: "under_review", count: 3 }], scope: "" }),
@@ -3904,16 +3919,15 @@ test("dean overview: the bottleneck uses the primary token and overdue the destr
   );
   assert.match(html, /data-bottleneck="true" class="[^"]*border-primary/);
   assert.match(html, /text-primary[^"]*">3</);
-  const figures = await renderOverviewFigures({ pending_review_age: { over_7_days: 2 } });
-  assert.match(figures, /text-destructive[^"]*">2</);
+  // The overdue figure left the overview (it is on the home page); its destructive colour is checked there.
 });
 
 test("dean overview: plain Arabic labels, no section titles, no uppercase or dotted eyebrows", async () => {
   const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
   const html =
     renderWithProviders(React.createElement(StagePipeline, { rows: [{ label: "forwarded_to_department_head", count: 1 }], scope: "" }), { locale: "ar" }) +
-    (await renderOverviewFigures({}));
-  assert.ok(html.includes(">طلبات متوقفة أكثر من 7 أيام<"));
+    renderOverview().replace(/<h2[^>]*>[^<]*<\/h2>/, "");
+  // The faculty list's card title is the only heading the overview has; it is removed before this check.
   assert.ok(html.includes(">بانتظار رئيس القسم<"));
   assert.doesNotMatch(html, /forwarded_to_department_head|<h[2-6]|uppercase| · /);
 });
@@ -4295,8 +4309,8 @@ const renderPending = (element: React.ReactElement) =>
 
 test("dean skeletons: every page loads into the grid and card count it will show", () => {
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
-    // Pipeline, three figures, the outcome bar, faculties and top programs.
-    ["overview", DeanReportsOverviewTab, 7, ["grid-cols-4", "sm:grid-cols-3", "lg:grid-cols-2"]],
+    // The funnel strip and the faculty list.
+    ["overview", DeanReportsOverviewTab, 2, ["grid-cols-3"]],
     // Three faculty cards; the page has no charts any more.
     ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
     // Two figures, the time chart and four statistics cards.
