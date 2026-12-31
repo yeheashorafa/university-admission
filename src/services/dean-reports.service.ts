@@ -110,6 +110,8 @@ export type DeanFacultySummary = DeanApplicationFigures & {
   label: string | null;
   label_ar: string | null;
   is_active: boolean;
+  /** The program with the most applications; null when no program of the faculty has one. */
+  top_program?: { program_id: number; label: string | null; label_ar: string | null; applications: number } | null;
 };
 
 export type DeanFacultyProgram = DeanApplicationFigures & {

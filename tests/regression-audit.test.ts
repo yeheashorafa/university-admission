@@ -3973,8 +3973,12 @@ const renderAcademics = (faculties: object[]) =>
 // by-program charts, so this test checks the cards' figures as sent, in the backend's order.
 test("dean faculties: each card shows the four figures as sent, with the rate's sample, in the backend's order", () => {
   const html = renderAcademics([
-    deanFaculty({ faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2, acceptance_rate: { rate: 42.9, numerator: 3, denominator: 7 } }),
-    deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false }),
+    deanFaculty({
+      faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2,
+      acceptance_rate: { rate: 42.9, numerator: 3, denominator: 7 },
+      top_program: { program_id: 9, label: "Physics", label_ar: "الفيزياء", applications: 4 },
+    }),
+    deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false, top_program: null }),
   ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
   const cards = [...html.matchAll(/<li data-faculty="(\d+)"[\s\S]*?<\/li>/g)];
   assert.deepEqual(cards.map((card) => card[1]), ["3", "2"]);
@@ -3986,6 +3990,9 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
   assert.ok(cards[1][0].includes(arMessages.admin.deanReports.academics.inactive));
   assert.match(cards[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
+  // The most requested program is one line under the figures, and a faculty without one has no such line.
+  assert.match(cards[0][0], /<p data-top-program[^>]*>الأعلى طلباً:(<!-- -->)? (<!-- -->)?<span[^>]*>الفيزياء \(4\)<\/span>/);
+  assert.doesNotMatch(cards[1][0], /data-top-program|الأعلى طلباً/);
   assert.doesNotMatch(html, /data-chart|<table|<details/);
   assert.ok(renderAcademics([]).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
 });

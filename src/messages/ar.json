@@ -4035,7 +4035,9 @@
         "loadError": "تعذر تحميل أرقام الكليات",
         "facultiesEmpty": "لا توجد كليات.",
         "inactive": "غير مفعّلة",
-        "openFaculty": "عرض تفاصيل {name}"
+        "openFaculty": "عرض تفاصيل {name}",
+        "topProgram": "الأعلى طلباً:",
+        "topProgramValue": "{name} ({count})"
       },
       "tabs": {
         "label": "أقسام تقارير العميد",

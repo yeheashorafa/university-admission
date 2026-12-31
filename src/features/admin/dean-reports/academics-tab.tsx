@@ -81,6 +81,17 @@ function FacultyCard({ faculty }: { faculty: DeanFacultySummary }) {
           </div>
         ))}
       </dl>
+      {faculty.top_program ? (
+        <p data-top-program className="mt-auto border-t border-border px-5 py-3 text-sm text-muted-foreground">
+          {t("academics.topProgram")}{" "}
+          <span className="font-semibold text-foreground">
+            {t("academics.topProgramValue", {
+              name: localName(faculty.top_program.label, faculty.top_program.label_ar),
+              count: faculty.top_program.applications,
+            })}
+          </span>
+        </p>
+      ) : null}
     </li>
   );
 }

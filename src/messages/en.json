@@ -4035,7 +4035,9 @@
         "loadError": "Could not load the faculty figures",
         "facultiesEmpty": "There are no faculties.",
         "inactive": "Inactive",
-        "openFaculty": "View details of {name}"
+        "openFaculty": "View details of {name}",
+        "topProgram": "Most requested:",
+        "topProgramValue": "{name} ({count})"
       },
       "tabs": {
         "label": "Dean report sections",
