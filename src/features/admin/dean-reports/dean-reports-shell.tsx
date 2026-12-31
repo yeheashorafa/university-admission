@@ -28,7 +28,9 @@ export function DeanReportsShell({ children }: { children: ReactNode }) {
 
       <nav aria-label={t("tabs.label")} className="grid grid-cols-2 border-b border-border sm:flex sm:gap-2">
         {TABS.map((tab) => {
-          const isActive = activePath === tab.href;
+          // A faculty page sits under the faculties tab.
+          const isActive =
+            activePath === tab.href || (tab.key === "academics" && activePath.startsWith(`${tab.href}/`));
           return (
             <Link
               key={tab.key}

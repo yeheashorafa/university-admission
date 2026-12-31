@@ -4140,6 +4140,25 @@
         "advanced": "Advanced details",
         "loadError": "Could not load this report",
         "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and applications in progress are not counted as accepted."
+      },
+      "faculty": {
+        "back": "All faculties",
+        "loadError": "Could not load the faculty figures",
+        "notFound": "This faculty was not found.",
+        "searchLabel": "Search programs",
+        "searchPlaceholder": "Type a program name",
+        "sortLabel": "Sort by",
+        "sort": {
+          "applications": "Most applications",
+          "accepted": "Most accepted",
+          "rate": "Highest acceptance rate",
+          "name": "Name"
+        },
+        "program": "Program",
+        "dominantStatus": "Main status",
+        "dominant": "{status} ({count})",
+        "empty": "This faculty has no programs.",
+        "noMatch": "No program matches the search."
       }
     },
     "states": {

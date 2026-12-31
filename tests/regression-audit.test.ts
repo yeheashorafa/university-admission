@@ -2794,6 +2794,7 @@ import { AdminManualReviewPage } from "../src/features/admin/manual-review/page"
 import { AdminDocumentVerificationPage } from "../src/features/admin/document-verification/page";
 import { DeanReportsOverviewTab } from "../src/features/admin/dean-reports/overview-tab";
 import { DeanReportsAcademicsTab } from "../src/features/admin/dean-reports/academics-tab";
+import { DeanReportsFacultyTab } from "../src/features/admin/dean-reports/faculty-tab";
 import { DeanReportsPerformanceTab } from "../src/features/admin/dean-reports/performance-tab";
 import { DeanReportsRegistrationTab, RegistrationCharts } from "../src/features/admin/dean-reports/registration-tab";
 import { registrationSeries } from "../src/features/admin/dean-reports/registration-series";
@@ -3973,6 +3974,79 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   assert.match(cards[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
   assert.doesNotMatch(html, /data-chart|<table|<details/);
   assert.ok(renderAcademics([]).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
+});
+
+const deanFacultyReport = {
+  faculty: { faculty_id: 1, label: "Engineering", label_ar: "الهندسة", is_active: true },
+  totals: { applications: 6, accepted: 1, in_progress: 4, acceptance_rate: { rate: 16.7, numerator: 1, denominator: 6 } },
+  programs: [
+    { program_id: 4, label: "Civil", label_ar: "المدنية", is_active: true, applications: 4, accepted: 1, in_progress: 2,
+      acceptance_rate: { rate: 25, numerator: 1, denominator: 4 }, dominant_status: "under_review", dominant_status_count: 2 },
+    { program_id: 5, label: "Power", label_ar: "القوى", is_active: true, applications: 2, accepted: 0, in_progress: 2,
+      acceptance_rate: { rate: 0, numerator: 0, denominator: 2 }, dominant_status: "submitted", dominant_status_count: 1 },
+    { program_id: 6, label: "Mining", label_ar: "التعدين", is_active: false, applications: 0, accepted: 0, in_progress: 0,
+      acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, dominant_status: null, dominant_status_count: 0 },
+  ],
+};
+
+const renderFaculty = (report: unknown, facultyId = "1") =>
+  renderWithDeanData(React.createElement(DeanReportsFacultyTab, { facultyId }), [[["admissionDean", "faculty", facultyId], report]])
+    .replaceAll("\u200e", "").replaceAll("\u200f", "");
+
+test("dean faculty: a title, three figures and a five-column program table as sent", () => {
+  const html = renderFaculty(deanFacultyReport);
+  const text = arMessages.admin.deanReports;
+  assert.match(html, /data-faculty-title[^>]*>الهندسة</);
+  assert.deepEqual([...html.matchAll(/text-2xl font-bold tabular-nums text-foreground">([^<]+)</g)].map((m) => m[1]), ["6", "1", "16.7%"]);
+  assert.ok(html.includes(">1 من 6<"));
+  const table = html.match(/<table data-programs[\s\S]*?<\/table>/)?.[0] ?? "";
+  assert.equal((table.match(/<th /g) ?? []).length, 5);
+  const rows = [...table.matchAll(/<tr data-program="(\d+)">([\s\S]*?)<\/tr>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), ["4", "5", "6"]);
+  assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
+  // 0% is a real rate over two applications; no applications is a dash with the reason.
+  assert.ok(rows[1][2].includes(">0%<") && rows[1][2].includes(">0 من 2<"));
+  assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
+  assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
+  assert.match(html, /id="dean-program-search"/);
+  assert.match(html, /<select id="dean-program-sort"/);
+  assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
+});
+
+test("dean faculty: search matches either name and sorting keeps programs without a rate last", async () => {
+  const { filterAndSortPrograms } = await import("../src/features/admin/dean-reports/faculty-tab");
+  const programs = deanFacultyReport.programs;
+  const ids = (search: string, sort: "applications" | "accepted" | "rate" | "name") =>
+    filterAndSortPrograms(programs, search, sort, (p) => p.label_ar ?? "", "ar").map((p) => p.program_id);
+  assert.deepEqual(ids("", "applications"), [4, 5, 6]);
+  assert.deepEqual(ids("", "rate"), [4, 5, 6]);
+  assert.deepEqual(ids("", "name"), [6, 5, 4]);
+  assert.deepEqual(ids("power", "applications"), [5]);
+  assert.deepEqual(ids("المدن", "applications"), [4]);
+  assert.deepEqual(ids("xyz", "applications"), []);
+});
+
+test("dean faculty: empty, unknown and failed faculties each say so", () => {
+  const text = arMessages.admin.deanReports.faculty;
+  const empty = renderFaculty({ ...deanFacultyReport, programs: [], totals: { applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 } } });
+  assert.ok(empty.includes(text.empty), "empty");
+  assert.doesNotMatch(empty, /<table/);
+  assert.ok(renderFaculty(undefined, "abc").includes(text.notFound), "non-numeric");
+  const failed = renderAllQueriesFailed(React.createElement(DeanReportsFacultyTab, { facultyId: "7" }), "admission_dean", new ApiError("gone", { status: 404 }), "ar");
+  assert.ok(failed.includes(text.notFound), "404");
+  assert.doesNotMatch(failed, /<button/);
+  const broken = renderAllQueriesFailed(React.createElement(DeanReportsFacultyTab, { facultyId: "7" }), "admission_dean", new ApiError("boom", { status: 500 }));
+  assert.match(broken, /<button/);
+});
+
+test("dean faculty: the faculties tab stays current on a faculty page, and the route has its loading file", async () => {
+  const nav = (await renderShellAt("/ar/admin/dean-reports/academics/3")).match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const current = [...nav.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
+  assert.deepEqual(current.map((a) => a.match(/href="([^"]+)"/)?.[1]), ["/ar/admin/dean-reports/academics"]);
+  assert.equal((nav.match(/aria-current/g) ?? []).length, 1);
+  for (const file of ["page", "loading"]) {
+    assert.ok(existsSync(new URL(`../src/app/[locale]/admin/dean-reports/academics/[facultyId]/${file}.tsx`, import.meta.url)), file);
+  }
 });
 
 test("dean charts: time in status is sorted by duration and keeps the missing one without a bar", async () => {
