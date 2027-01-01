@@ -307,26 +307,11 @@
       "11": "Final Confirmation",
       "admissionType": {
         "heading": "{number}. University Admission Type",
-        "description": "Please specify the academic degree program and certificate type you hold.",
-        "studyDegreeLabel": "Select Study Degree *",
-        "studentTypeLabel": "Student Type / High School Certificate *",
         "degrees": {
           "bachelor": {
             "title": "Bachelor Degree",
             "description": "For students who completed high school and want to pursue a Bachelor's degree."
-          },
-          "diploma": {
-            "title": "Associate Diploma Degree",
-            "description": "Two-year applied or vocational study program after high school."
-          },
-          "bridging": {
-            "title": "Bridging Program",
-            "description": "For diploma holders wanting to transition into a Bachelor's program."
           }
-        },
-        "studentTypes": {
-          "local": "Palestinian Student (Local Tawjihi)",
-          "international": "International Student (Foreign Certificate)"
         }
       },
       "basicData": {
@@ -527,23 +512,6 @@
         "heading": "{number}. Qualification & Admission Data",
         "description": "Enter your admission qualification details and verification number.",
         "integrationNotice": "These details will be verified later through the Ministry/Education integration when available.",
-        "qualificationTypeLabel": "Qualification Type (Last Degree Obtained) *",
-        "qualificationTypes": {
-          "high_school": "General High School (Tawjihi)",
-          "intermediate_diploma": "Intermediate Diploma",
-          "specialized_vocational_diploma": "Specialized Vocational Diploma",
-          "bachelor": "Bachelor's Degree",
-          "high_diploma": "Higher Diploma",
-          "master": "Master's Degree",
-          "transfer": "Transfer"
-        },
-        "studyLevelLabel": "Desired Study Level *",
-        "studyLevels": {
-          "bachelor": "Bachelor",
-          "master": "Master",
-          "doctorate": "Doctorate",
-          "educational_diploma": "Educational Diploma"
-        },
         "yearLabel": "Study / Tawjihi Year *",
         "verificationMethodLabel": "Verification Method *",
         "seatNumberLabel": "Seat Number *",
@@ -592,17 +560,9 @@
           "uncle": "Uncle",
           "other": "Other"
         },
-        "qualificationType": "Qualification Type",
-        "desiredStudyLevel": "Desired Study Level",
         "qualificationYear": "Qualification Year",
         "ministryVerificationStatus": "Ministry Verification Status",
         "admissionTypeHeading": "{number}. Admission & Degree Type",
-        "studyDegree": "Study Degree",
-        "studentType": "Student Type",
-        "studentTypes": {
-          "local": "Local Palestinian",
-          "international": "International Student"
-        },
         "branch": "Branch",
         "graduationYear": "Year",
         "percentage": "Percentage",
@@ -642,14 +602,12 @@
       "applicationTypesLoadError": "Could not load application types. Check your connection and try again.",
       "applicationTypeUnavailable": "The new admission application type is currently unavailable.",
       "qualificationReset": "Qualification details reset to default values",
-      "requiredQualificationFields": "Please fill in all required qualification fields *",
       "seatNumberRequired": "Seat number is required *",
       "nationalIdRequired": "National ID is required *",
       "percentageRequired": "Percentage is required *",
       "percentageRange": "Percentage must be between {min} and {max}",
       "totalScoreRequired": "Total score is required *",
       "totalScorePositive": "Total score must be greater than 0",
-      "admissionTypeRequired": "Please select study degree and student type",
       "requiredFields": "Please fill in all required fields *",
       "percentageMax": "Percentage cannot exceed {max}%",
       "guardianIdNineDigits": "The guardian's national ID must be exactly {length} digits.",
@@ -753,7 +711,6 @@
       "provisionalRejected": "Not eligible",
       "title": "7. Admission Preferences",
       "description": "Choose the programs you want to apply for, starting with your most preferred option.",
-      "desiredDegree": "Desired Degree:",
       "selectFaculty": "Select Faculty *",
       "availablePrograms": "Available Academic Programs",
       "missingAverageNotice": "A secondary-school average in your official record is required to show programs with a minimum.",
@@ -769,12 +726,6 @@
       "remove": "Remove",
       "nameUnavailable": "Name unavailable in the selected language",
       "eligibilityRejected": "Your program eligibility has changed. Please review your preferences and try again.",
-      "degrees": {
-        "bachelor": "Bachelor",
-        "master": "Master",
-        "doctorate": "Doctorate",
-        "educational_diploma": "Educational Diploma"
-      },
       "selectFacultyPrompt": "Select a faculty to see the programs available to you.",
       "eligibleOnlyNote": "The programs shown are the ones whose admission requirements your approved average meets."
     }

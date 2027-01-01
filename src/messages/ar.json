@@ -307,26 +307,11 @@
       "11": "اعتماد نهائي",
       "admissionType": {
         "heading": "{number}. نوع الالتحاق بالجامعة",
-        "description": "يرجى تحديد البرنامج الأكاديمي ونوع الشهادة التي تحملها للبدء بالطلب.",
-        "studyDegreeLabel": "اختر درجة الدراسة *",
-        "studentTypeLabel": "نوع الطالب / شهادة الثانوية العامة *",
         "degrees": {
           "bachelor": {
             "title": "درجة البكالوريوس",
             "description": "للطلاب الناجحين في الثانوية العامة والراغبين بدراسة درجة البكالوريوس"
-          },
-          "diploma": {
-            "title": "درجة الدبلوم المتوسط",
-            "description": "دراسة مهنية أو تطبيقية لمدة سنتين بعد الثانوية العامة."
-          },
-          "bridging": {
-            "title": "برنامج التجسير",
-            "description": "لحملة الدبلوم المتوسط الراغبين في إكمال دراستهم للحصول على البكالوريوس."
           }
-        },
-        "studentTypes": {
-          "local": "طالب فلسطيني (ثانوية عامة فلسطينية)",
-          "international": "طالب وافد (ثانوية عامة غير فلسطينية)"
         }
       },
       "basicData": {
@@ -527,23 +512,6 @@
         "heading": "{number}. بيانات التوجيهي والمؤهل",
         "description": "تعبئة بيانات المؤهل الدراسي ورقم التحقق الخاص بالقبول.",
         "integrationNotice": "سيتم التحقق من هذه البيانات لاحقاً من مصادر وزارة التربية والتعليم عند توفر الربط.",
-        "qualificationTypeLabel": "نوع القبول (آخر شهادة حصلت عليها) *",
-        "qualificationTypes": {
-          "high_school": "ثانوية عامة",
-          "intermediate_diploma": "دبلوم متوسط",
-          "specialized_vocational_diploma": "دبلوم مهني متخصص",
-          "bachelor": "بكالوريوس",
-          "high_diploma": "دبلوم عالي",
-          "master": "ماجستير",
-          "transfer": "تحويل"
-        },
-        "studyLevelLabel": "برنامج الدراسة الذي ترغب الالتحاق به *",
-        "studyLevels": {
-          "bachelor": "البكالوريوس",
-          "master": "الماجستير",
-          "doctorate": "الدكتوراه",
-          "educational_diploma": "الدبلوم التربوي"
-        },
         "yearLabel": "سنة الدراسة/التوجيهي *",
         "verificationMethodLabel": "طريقة التحقق *",
         "seatNumberLabel": "رقم الجلوس *",
@@ -592,17 +560,9 @@
           "uncle": "العم / الخال",
           "other": "آخر"
         },
-        "qualificationType": "نوع القبول (الشهادة)",
-        "desiredStudyLevel": "درجة الدراسة المطلوبة",
         "qualificationYear": "سنة الدراسة/التوجيهي",
         "ministryVerificationStatus": "حالة التحقق من الوزارة",
         "admissionTypeHeading": "{number}. نوع الالتحاق والدرجة",
-        "studyDegree": "درجة الدراسة",
-        "studentType": "نوع الطالب والشهادة",
-        "studentTypes": {
-          "local": "طالب فلسطيني (توجيهي محلي)",
-          "international": "طالب وافد (شهادة خارجية)"
-        },
         "branch": "فرع الدراسة",
         "graduationYear": "سنة الحصول عليها",
         "percentage": "النسبة المئوية",
@@ -642,14 +602,12 @@
       "applicationTypesLoadError": "تعذر تحميل أنواع الطلبات. تحقق من اتصالك وحاول مرة أخرى.",
       "applicationTypeUnavailable": "نوع طلب القبول الجديد غير متاح حاليًا.",
       "qualificationReset": "تم إعادة تعيين بيانات التوجيهي إلى القيم الافتراضية",
-      "requiredQualificationFields": "يرجى تعبئة جميع حقول بيانات التوجيهي المطلوبة *",
       "seatNumberRequired": "رقم الجلوس مطلوب *",
       "nationalIdRequired": "رقم الهوية مطلوب *",
       "percentageRequired": "نسبة توجيهي مطلوبة *",
       "percentageRange": "نسبة التوجيهي يجب أن تكون بين {min} و {max}",
       "totalScoreRequired": "مجموع علامات التوجيهي مطلوب *",
       "totalScorePositive": "مجموع درجات التوجيهي يجب أن يكون أكثر من 0",
-      "admissionTypeRequired": "يرجى اختيار درجة الدراسة ونوع الشهادة",
       "requiredFields": "يرجى تعبئة جميع الحقول المطلوبة *",
       "percentageMax": "النسبة المئوية لا يمكن أن تتجاوز {max}%",
       "guardianIdNineDigits": "رقم هوية ولي الأمر يجب أن يتكون من {length} أرقام بالضبط",
@@ -753,7 +711,6 @@
       "provisionalRejected": "غير مؤهل",
       "title": "٧. رغبات الالتحاق",
       "description": "اختر البرامج التي ترغب بالتقديم عليها، بدءًا من الخيار الأكثر تفضيلاً.",
-      "desiredDegree": "الدرجة المطلوبة:",
       "selectFaculty": "اختر الكلية *",
       "availablePrograms": "البرامج الأكاديمية المتاحة",
       "missingAverageNotice": "يتطلب عرض البرامج التي لها حد أدنى وجود معدل الثانوية العامة في سجلك الرسمي.",
@@ -769,12 +726,6 @@
       "remove": "إزالة",
       "nameUnavailable": "الاسم غير متوفر باللغة المختارة",
       "eligibilityRejected": "تغيرت أهليتك للبرامج. يرجى مراجعة رغباتك والمحاولة مرة أخرى.",
-      "degrees": {
-        "bachelor": "البكالوريوس",
-        "master": "الماجستير",
-        "doctorate": "الدكتوراه",
-        "educational_diploma": "الدبلوم التربوي"
-      },
       "selectFacultyPrompt": "اختر كلية لعرض البرامج المتاحة لك.",
       "eligibleOnlyNote": "البرامج الظاهرة هي البرامج التي يستوفي فيها معدلك المعتمد شروط التسجيل."
     }
