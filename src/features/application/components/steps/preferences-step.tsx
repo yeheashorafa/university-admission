@@ -16,15 +16,12 @@ import {
   type ProgramViewModel,
 } from "@/features/programs/types";
 
-import { DESIRED_STUDY_LEVELS } from "../../constants/qualification.constants";
-
 type PreferencesStepProps = {
   selectedIds: (string | number)[];
   /** `names` carries the name of a program added by this change, so it can be shown after the faculty list changes. */
   onChange: (updatedIds: (string | number)[], names?: Record<string, string>) => void;
   /** Names of the already chosen programs, by program id. */
   programNames?: Record<string, string>;
-  desiredStudyLevel?: string;
   admissionCycleId?: string | number;
   /** Selected programs dropped because the student is no longer eligible for them. */
   removedCount?: number;
@@ -35,7 +32,6 @@ type PreferencesStepProps = {
 export function PreferencesStep({
   selectedIds,
   onChange,
-  desiredStudyLevel,
   admissionCycleId,
   removedCount = 0,
   programNames = {},
@@ -109,12 +105,6 @@ export function PreferencesStep({
   const rejectedPrograms = isProvisional ? availablePrograms.filter((program) => !eligibleIds.has(program.id)) : [];
   const missingAverage = hasSchoolRecordResponse && secondarySchoolRecord?.average == null;
 
-  const desiredLevelLabel = useMemo(() => {
-    if (!desiredStudyLevel) return null;
-    const match = DESIRED_STUDY_LEVELS.find((l) => l.id === desiredStudyLevel);
-    return match ? t(`preferences.degrees.${match.id}`) : desiredStudyLevel;
-  }, [desiredStudyLevel, t]);
-
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -127,14 +117,6 @@ export function PreferencesStep({
           </p>
         </div>
 
-        {desiredLevelLabel && (
-          <div className="inline-flex items-center gap-2 rounded-xl bg-primary/10 border border-primary/20 px-3.5 py-2 text-xs font-extrabold text-primary shrink-0 self-start md:self-auto">
-            <span className="text-muted-foreground">
-              {t("preferences.desiredDegree")}
-            </span>
-            <span>{desiredLevelLabel}</span>
-          </div>
-        )}
       </div>
 
       {isProvisional && (

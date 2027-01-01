@@ -7,8 +7,6 @@ import type {
 } from "@/services/social-information.service";
 
 export type QualificationData = {
-  qualification_type: string;
-  desired_study_level: string;
   qualification_year: string;
   verification_method: "seat_number" | "national_id";
   seat_number?: string;
@@ -20,11 +18,6 @@ export type QualificationData = {
   verificationSource: "manual" | "ministry" | "pending_backend_api";
   lockedQualificationFields?: boolean;
   isNationalIdReadOnly?: boolean;
-};
-
-export type AdmissionTypeData = {
-  admissionType: string;
-  studentType: string;
 };
 
 export type TawjihiData = {
@@ -104,7 +97,6 @@ export type FinalConfirmationData = {
 
 export type ApplicationWizardState = {
   qualificationData: QualificationData;
-  admissionType: AdmissionTypeData;
   tawjihi: TawjihiData;
   basicData: BasicPersonalData;
   guardian: GuardianData;

@@ -17,22 +17,20 @@ import {
 } from "../../utils/enum-labels";
 import { formatEnglishName } from "../../utils/english-name";
 
-import {
-  QUALIFICATION_TYPES,
-  DESIRED_STUDY_LEVELS,
-} from "../../constants/qualification.constants";
 import type { SecondaryRecordOrigin } from "@/services/student-secondary-school-records.service";
 
 type ReviewStepProps = {
   state: ApplicationWizardState;
   onGoToStep: (stepId: number) => void;
+  /** Name of the application's path, in the UI language. */
+  pathName?: string;
   /** Branch name from the imported record, in the UI language. */
   branchName?: string;
   /** Whether the average is official, employee-confirmed or still unchecked. */
   recordOrigin?: SecondaryRecordOrigin;
 };
 
-export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "imported" }: ReviewStepProps) {
+export function ReviewStep({ state, onGoToStep, pathName, branchName, recordOrigin = "imported" }: ReviewStepProps) {
   const locale = useLocale();
   const t = useTranslations("application");
   const commonT = useTranslations("common");
@@ -58,19 +56,6 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
     );
   };
 
-  const qualificationType = QUALIFICATION_TYPES.find(
-    (item) => item.id === state.qualificationData?.qualification_type,
-  );
-  const qualTypeLabel = qualificationType
-    ? t(`steps.qualificationData.qualificationTypes.${qualificationType.id}`)
-    : state.qualificationData?.qualification_type || "-";
-
-  const desiredLevel = DESIRED_STUDY_LEVELS.find(
-    (item) => item.id === state.qualificationData?.desired_study_level,
-  );
-  const desiredLevelLabel = desiredLevel
-    ? t(`steps.qualificationData.studyLevels.${desiredLevel.id}`)
-    : state.qualificationData?.desired_study_level || "-";
   const label = (group: Parameters<typeof enumLabel>[1], value: string | null | undefined) =>
     enumLabel(t, group, value);
   const studyProgram = branchName || label("branch", state.tawjihi.studyProgram);
@@ -109,22 +94,6 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 text-sm">
-            <div>
-              <span className="text-muted-foreground block text-xs">
-                {t("steps.review.qualificationType")}
-              </span>
-              <span className="font-bold text-foreground mt-1 block">
-                {qualTypeLabel}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted-foreground block text-xs">
-                {t("steps.review.desiredStudyLevel")}
-              </span>
-              <span className="font-bold text-foreground mt-1 block">
-                {desiredLevelLabel}
-              </span>
-            </div>
             <div>
               <span className="text-muted-foreground block text-xs">
                 {t("steps.review.qualificationYear")}
@@ -168,39 +137,8 @@ export function ReviewStep({ state, onGoToStep, branchName, recordOrigin = "impo
             <h4 className="font-bold text-primary text-base">
               {t("steps.review.admissionTypeHeading", { number: 2 })}
             </h4>
-            <button
-              type="button"
-              onClick={() => onGoToStep(2)}
-              className="text-xs font-bold text-[#265e1b] dark:text-[#8bd63a] flex items-center gap-1 hover:underline"
-            >
-              <Edit2 className="size-3" />
-              {commonT("edit")}
-            </button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 text-sm">
-            <div>
-              <span className="text-muted-foreground block text-xs">
-                {t("steps.review.studyDegree")}
-              </span>
-              <span className="font-bold text-foreground mt-1 block">
-                {state.admissionType.admissionType === "bachelor"
-                  ? t("steps.admissionType.degrees.bachelor.title")
-                  : state.admissionType.admissionType === "diploma"
-                    ? t("steps.admissionType.degrees.diploma.title")
-                    : t("steps.admissionType.degrees.bridging.title")}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted-foreground block text-xs">
-                {t("steps.review.studentType")}
-              </span>
-              <span className="font-bold text-foreground mt-1 block">
-                {state.admissionType.studentType === "local"
-                  ? t("steps.review.studentTypes.local")
-                  : t("steps.review.studentTypes.international")}
-              </span>
-            </div>
-          </div>
+          <p className="text-sm font-bold text-foreground">{pathName ?? "-"}</p>
         </div>
 
         {/* Section 3: Tawjihi Data */}

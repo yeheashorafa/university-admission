@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { routes, withLocale } from "@/constants/routes";
 import { cn } from "@/lib/utils";
-import { stepProgressOffset } from "@/lib/locale";
+import { pickLocalized, stepProgressOffset } from "@/lib/locale";
 import { isVerificationError, extractApiError } from "@/lib/api/api-error";
 import { isUserVerified } from "@/services/auth.service";
 import { isAccountVerificationBypassed } from "@/lib/auth-verification";
@@ -72,6 +72,7 @@ import { isApplicationSubmitted } from "../utils/submission-outcome";
 import { canPledgeDocument, documentTypesFor, missingRequiredDocuments, withPhotoUpload } from "../utils/document-rules";
 import { birthDateProblem, isValidNationalId, MAX_AGE_YEARS, MIN_AGE_YEARS, NATIONAL_ID_LENGTH } from "@/lib/personal-data";
 import { firstValidationFailure, rejectedFieldMessage } from "../utils/validation-errors";
+import { soleOfferedPath } from "../utils/offered-path";
 import { persistWizardStep, MissingAdmissionCycleError } from "../utils/wizard-persistence";
 import { SubmittedApplicationNotice } from "./submitted-application-notice";
 import {
@@ -137,12 +138,11 @@ export function ApplicationWizard() {
   };
 
   const applicationTypesQuery = usePublicApplicationTypesQuery();
-  const activeAppTypeId = applicationTypesQuery.data?.find(
-    (type) => type.code === "new_admission",
-  )?.id;
+  const offeredPath = soleOfferedPath(applicationTypesQuery.data);
+  const offeredPathName = (offeredPath && pickLocalized(locale, offeredPath.name_ar, offeredPath.name_en)) ?? undefined;
   const applicationTypeError = applicationTypesQuery.isError
     ? t("wizard.applicationTypesLoadError")
-    : !applicationTypesQuery.isPending && !activeAppTypeId
+    : !applicationTypesQuery.isPending && !offeredPath
       ? t("wizard.applicationTypeUnavailable")
       : null;
 
@@ -193,7 +193,6 @@ export function ApplicationWizard() {
   const [currentStep, setCurrentStep] = useState(1);
   const [state, setState] = useState<ApplicationWizardState>({
     qualificationData: DEFAULT_QUALIFICATION_DATA,
-    admissionType: { admissionType: "bachelor", studentType: "local" },
     tawjihi: {
       lastCertificate: "tawjihi",
       studyProgram: "",
@@ -597,28 +596,11 @@ export function ApplicationWizard() {
     // Step 1: Qualification Data ("بيانات التوجيهي"). The academic values come from the
     // imported record, so the only checks are the choices and that the record exists.
     if (step === 1) {
-      const { qualification_type, desired_study_level } = state.qualificationData;
-
       if (recordStatus === "missing") {
         toast.error(t("noTawjihiRecordMessage"));
         return false;
       }
       if (recordStatus === "loading") {
-        return false;
-      }
-      if (!qualification_type || !desired_study_level) {
-        toast.error(t("wizard.requiredQualificationFields"));
-        return false;
-      }
-    }
-
-    // Step 2: Admission Type
-    if (step === 2) {
-      if (
-        !state.admissionType.admissionType ||
-        !state.admissionType.studentType
-      ) {
-        toast.error(t("wizard.admissionTypeRequired"));
         return false;
       }
     }
@@ -767,9 +749,9 @@ export function ApplicationWizard() {
   };
 
   const totalSteps = applicationSteps.length;
-  // The draft is created at the first step, so the application type is needed there.
+  // The draft is created at the first step, and step 2 saves the path, so it is needed there.
   const requiresApplicationType =
-    (currentStep === 1 && !targetId) || currentStep === totalSteps;
+    (currentStep === 1 && !targetId) || currentStep === 2 || currentStep === totalSteps;
   const applicationTypeBlocked =
     requiresApplicationType &&
     (applicationTypesQuery.isPending || Boolean(applicationTypeError));
@@ -812,7 +794,7 @@ export function ApplicationWizard() {
       step,
       draftId: targetId,
       admissionCycleId: activeCycleId ?? existingApplication?.admissionCycleId,
-      applicationTypeId: activeAppTypeId,
+      applicationTypeId: offeredPath?.id,
       preferences: effectivePreferences,
       // Only a pledge the backend accepts is saved; one on an optional document is dropped.
       pledges: effectiveDocuments
@@ -1240,17 +1222,13 @@ export function ApplicationWizard() {
         {currentStep === 1 && (
           <QualificationDataStep
             data={state.qualificationData}
-            onChange={(u) => updateSection("qualificationData", u)}
             record={secondarySchoolRecord}
             recordStatus={recordStatus}
             nationalId={state.tawjihi.nationalId}
           />
         )}
         {currentStep === 2 && (
-          <AdmissionTypeStep
-            data={state.admissionType}
-            onChange={(u) => updateSection("admissionType", u)}
-          />
+          <AdmissionTypeStep pathName={offeredPathName} />
         )}
         {currentStep === 3 && (
           <TawjihiDataStep data={state.tawjihi} record={secondarySchoolRecord} />
@@ -1281,7 +1259,6 @@ export function ApplicationWizard() {
             selectedIds={effectivePreferences}
             removedCount={removedPreferences.length}
             admissionCycleId={eligibilityCycleId}
-            desiredStudyLevel={state.qualificationData.desired_study_level}
             programNames={preferenceNames}
             onChange={(updatedIds, names) => {
               updateSection("preferences", { preferences: updatedIds });
@@ -1308,6 +1285,7 @@ export function ApplicationWizard() {
         {currentStep === 10 && (
           <ReviewStep
             state={{ ...state, documents: { documents: effectiveDocuments } }}
+            pathName={offeredPathName}
             branchName={
               (locale === "ar" ? secondarySchoolRecord?.branch?.name_ar : secondarySchoolRecord?.branch?.name_en) ||
               secondarySchoolRecord?.branch?.name ||
