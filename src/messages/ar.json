@@ -2031,7 +2031,7 @@
         "description": "تم إرجاع الطلب لتعديل البيانات أو استكمال المستندات."
       },
       "forwarded_to_department_head": {
-        "title": "محال إلى رئيس الكلية",
+        "title": "محال إلى رئيس القسم",
         "description": "تم تحويل الطلب إلى رئيس الكلية الأكاديمي للبت فيه."
       },
       "accepted": {
@@ -2650,7 +2650,7 @@
         "submitted": "تم تقديم الطلب",
         "under_review": "قيد المراجعة",
         "returned_for_revision": "معاد للتعديل",
-        "forwarded_to_department_head": "محال إلى رئيس الكلية",
+        "forwarded_to_department_head": "محال إلى رئيس القسم",
         "accepted": "مقبول",
         "rejected": "مرفوض",
         "cancelled": "ملغى",
