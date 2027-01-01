@@ -32,7 +32,7 @@ export function AiProvidersPage() {
           </button>
         </PageHeader>
 
-        {query.data && <AiAutoApprovalCard enabled={query.data.auto_approval_enabled === true} />}
+        {query.data && <AiAutoApprovalCard enabled={query.data.auto_approval_enabled === true} blockers={query.data.auto_approval_blockers} />}
 
         {(editing === "new" || provider) && (
           <AiProviderForm

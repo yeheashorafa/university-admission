@@ -61,7 +61,7 @@ test("step 1 offers no qualification or study level to choose", () => {
 // The wording waits for approval, so these texts live only in the test.
 function withWarningTexts(messages: typeof enMessages) {
   const copy = structuredClone(messages) as unknown as { adminAiProviders: { autoApproval: Record<string, unknown> } };
-  Object.assign(copy.adminAiProviders.autoApproval, { blockersTitle: "WARNING TITLE", blockers: { trial_not_completed: "TRIAL TEXT" } });
+  Object.assign(copy.adminAiProviders.autoApproval, { blockers: { title: "WARNING TITLE", enableConfirm: "ENABLE", trial_not_completed: "TRIAL TEXT" } });
   return copy;
 }
 
@@ -84,16 +84,16 @@ test("the automatic approval card still renders while the warning has no approve
   assert.doesNotMatch(html, /adminAiProviders\.|trial_not_completed/);
 });
 
-test("the provider list passes the blockers through and treats a missing list as empty", async () => {
+test("the provider list passes the known blockers through", async () => {
   const original = apiClient.get;
   const answer = (extra: object) => {
     apiClient.get = (async () => ({ data: { data: { active_provider_id: null, providers: [], ...extra } } })) as unknown as typeof apiClient.get;
   };
   try {
-    answer({ auto_approval_blockers: ["trial_not_completed"] });
+    answer({ auto_approval_blockers: ["trial_not_completed", "unknown_code"] });
     assert.deepEqual((await getAiProviders()).auto_approval_blockers, ["trial_not_completed"]);
     answer({});
-    assert.deepEqual((await getAiProviders()).auto_approval_blockers, []);
+    assert.equal((await getAiProviders()).auto_approval_blockers, undefined);
   } finally {
     apiClient.get = original;
   }

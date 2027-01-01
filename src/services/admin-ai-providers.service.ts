@@ -34,7 +34,11 @@ export type AiProvider = Omit<AiProviderPayload, "api_key"> & {
   tested_at: string | null;
 };
 
-export type AiProviderList = { active_provider_id: number | null; auto_approval_enabled?: boolean; providers: AiProvider[] };
+/** Why automatic approval is not safe to turn on yet. */
+const autoApprovalBlockers = ["trial_not_completed"] as const;
+export type AutoApprovalBlocker = (typeof autoApprovalBlockers)[number];
+
+export type AiProviderList = { active_provider_id: number | null; auto_approval_enabled?: boolean; auto_approval_blockers?: AutoApprovalBlocker[]; providers: AiProvider[] };
 export type AiProviderProbe = {
   status: "success" | "failed";
   code: AiProviderCode;
@@ -85,6 +89,9 @@ export function getAiProviders(): Promise<AiProviderList> {
       active_provider_id: result.active_provider_id,
       // Absent means off: the switch is checked only when the server says true.
       ...(typeof result.auto_approval_enabled === "boolean" && { auto_approval_enabled: result.auto_approval_enabled }),
+      ...(Array.isArray(result.auto_approval_blockers) && {
+        auto_approval_blockers: autoApprovalBlockers.filter((code) => result.auto_approval_blockers?.includes(code)),
+      }),
       providers: result.providers.map(toProvider),
     };
   });
