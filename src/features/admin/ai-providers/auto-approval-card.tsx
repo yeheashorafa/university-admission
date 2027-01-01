@@ -10,21 +10,16 @@ export function AiAutoApprovalCard({ enabled, blockers = [] }: { enabled: boolea
   const toggle = useSetAiAutoApprovalMutation();
   const move = useMoveAiQueueMutation();
 
-  // The wording waits for the owner's approval. Until `blockers.*` is in the message files the texts are
-  // null and the card shows no warning.
-  const blockerText = (key: "title" | "enableConfirm" | AutoApprovalBlocker) => (t.has(`blockers.${key}`) ? t(`blockers.${key}`) : null);
-  const title = blockerText("title");
-  const enableConfirm = blockerText("enableConfirm");
-  const warnings = title === null ? [] : blockers.map(blockerText).filter((text) => text !== null);
+  const warnings = blockers.map((code) => t(`blockers.${code}`));
 
   async function handleToggle() {
-    if (!enabled && title && enableConfirm && warnings.length > 0) {
+    if (!enabled && warnings.length > 0) {
       const res = await Swal.fire({
-        title,
+        title: t("blockers.title"),
         text: warnings.join("\n"),
         icon: "warning",
         showCancelButton: true,
-        confirmButtonText: enableConfirm,
+        confirmButtonText: t("blockers.enableConfirm"),
         cancelButtonText: t("cancel"),
       });
       if (!res.isConfirmed) return;
@@ -60,7 +55,7 @@ export function AiAutoApprovalCard({ enabled, blockers = [] }: { enabled: boolea
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
       {warnings.length > 0 && (
         <div role="alert" className="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground">
-          <p className="font-bold">{title}</p>
+          <p className="font-bold">{t("blockers.title")}</p>
           <ul className="mt-1 list-disc ps-5">
             {warnings.map((text) => <li key={text}>{text}</li>)}
           </ul>

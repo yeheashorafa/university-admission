@@ -16,13 +16,13 @@ import { apiClient } from "../src/lib/api/client";
 import arMessages from "../src/messages/ar.json" with { type: "json" };
 import enMessages from "../src/messages/en.json" with { type: "json" };
 
-const path = { id: 9, code: "anything", name_ar: "قبول جديد", name_en: "New high school admission" };
+const path = { id: 9, code: "anything", name_ar: "التحاق ببكالوريوس — شهادة ثانوية عامة", name_en: "Bachelor admission" };
 
-function render(element: React.ReactElement, locale: "ar" | "en", messages: object = locale === "ar" ? arMessages : enMessages) {
+function render(element: React.ReactElement, locale: "ar" | "en") {
   return renderToStaticMarkup(
     React.createElement(
       NextIntlClientProvider,
-      { locale, timeZone: APP_TIME_ZONE, messages: messages as typeof enMessages, onError: (error) => { throw error; } },
+      { locale, timeZone: APP_TIME_ZONE, messages: locale === "ar" ? arMessages : enMessages, onError: (error) => { throw error; } },
       React.createElement(QueryClientProvider, { client: new QueryClient() }, element),
     ),
   );
@@ -58,30 +58,37 @@ test("step 1 offers no qualification or study level to choose", () => {
   assert.doesNotMatch(html, /<select|<option/);
 });
 
-// The wording waits for approval, so these texts live only in the test.
-function withWarningTexts(messages: typeof enMessages) {
-  const copy = structuredClone(messages) as unknown as { adminAiProviders: { autoApproval: Record<string, unknown> } };
-  Object.assign(copy.adminAiProviders.autoApproval, { blockers: { title: "WARNING TITLE", enableConfirm: "ENABLE", trial_not_completed: "TRIAL TEXT" } });
-  return copy;
-}
+// The owner approved this wording: a change here needs a new approval.
+const approvedWarning = {
+  ar: {
+    title: "القبول الآلي غير جاهز للتشغيل",
+    trial_not_completed: "لم تكتمل تجربة قياس دقة الذكاء الاصطناعي، فقد يقبل طلبات بالخطأ، والقبول نهائي لا يتراجع عنه النظام.",
+    enableConfirm: "تشغيل رغم ذلك",
+  },
+  en: {
+    title: "Automatic approval is not ready to turn on",
+    trial_not_completed: "The trial that measures the AI's accuracy is not finished, so it may accept applications by mistake, and acceptance is final — the system cannot reverse it.",
+    enableConfirm: "Turn on anyway",
+  },
+};
 
-test("the automatic approval card warns while something blocks it, in both languages", () => {
+test("the automatic approval card shows the approved warning while something blocks it, in both languages", () => {
   for (const [locale, messages] of [["ar", arMessages], ["en", enMessages]] as const) {
-    const texts = withWarningTexts(messages as typeof enMessages);
+    const approved = approvedWarning[locale];
+    assert.deepEqual((messages.adminAiProviders.autoApproval as Record<string, unknown>).blockers, approved);
     for (const enabled of [false, true]) {
-      const html = render(React.createElement(AiAutoApprovalCard, { enabled, blockers: ["trial_not_completed"] }), locale, texts);
+      const html = render(React.createElement(AiAutoApprovalCard, { enabled, blockers: ["trial_not_completed"] }), locale).replaceAll("&#x27;", "'");
       assert.match(html, /role="alert"/);
-      assert.ok(html.includes("WARNING TITLE") && html.includes("TRIAL TEXT"), locale);
+      assert.ok(html.includes(approved.title) && html.includes(approved.trial_not_completed), locale);
       assert.doesNotMatch(html, /type="checkbox"[^>]*disabled=""/);
     }
-    assert.doesNotMatch(render(React.createElement(AiAutoApprovalCard, { enabled: false, blockers: [] }), locale, texts), /role="alert"/);
+    assert.doesNotMatch(render(React.createElement(AiAutoApprovalCard, { enabled: false, blockers: [] }), locale), /role="alert"/);
   }
 });
 
-test("the automatic approval card still renders while the warning has no approved wording", () => {
-  const html = render(React.createElement(AiAutoApprovalCard, { enabled: false, blockers: ["trial_not_completed"] }), "en");
-  assert.ok(html.includes(enMessages.adminAiProviders.autoApproval.label));
-  assert.doesNotMatch(html, /adminAiProviders\.|trial_not_completed/);
+test("turning automatic approval on asks for confirmation while something blocks it", () => {
+  const card = readFileSync(new URL("../src/features/admin/ai-providers/auto-approval-card.tsx", import.meta.url), "utf8");
+  assert.match(card, /if \(!enabled && warnings\.length > 0\) \{[\s\S]*?confirmButtonText: t\("blockers\.enableConfirm"\)[\s\S]*?if \(!res\.isConfirmed\) return;[\s\S]*?toggle\.mutateAsync\(!enabled\)/);
 });
 
 test("the provider list passes the known blockers through", async () => {
