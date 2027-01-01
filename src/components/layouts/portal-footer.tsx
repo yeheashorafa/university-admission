@@ -93,7 +93,8 @@ export function PortalFooter() {
             </li>
             <li className="flex items-center gap-2">
               <Phone className="size-4 shrink-0 text-[#76BC21]" />
-              <span className="font-mono text-xs">+970 8 2860700</span>
+              {/* A phone number reads left to right in Arabic too: without it the groups swap and the plus moves to the end. */}
+              <span data-footer-phone dir="ltr" className="font-mono text-xs">+970 8 2860700</span>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="size-4 shrink-0 text-[#76BC21]" />
