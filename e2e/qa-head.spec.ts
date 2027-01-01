@@ -120,6 +120,10 @@ test.describe("department head", () => {
     await signIn(page, me);
     await page.goto("/ar/admin/head-notifications");
     await expect(page.getByText("حُوِّل إليك طلب جديد للمراجعة.").first()).toBeVisible();
+    // The forwarded state names the department head, not a faculty's.
+    await page.goto(`/ar/admin/applications/${id}`);
+    await expect(page.getByText("محال إلى رئيس القسم").first()).toBeVisible();
+    await expect(page.getByText("محال إلى رئيس الكلية")).toHaveCount(0);
 
     const token = await tokenOf(request, me);
     // The decision notifies the head too.

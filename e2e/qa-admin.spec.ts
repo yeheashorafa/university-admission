@@ -116,6 +116,9 @@ test.describe("admin", () => {
     await signIn(page, admin);
     const data = (await (await dashboard).json()).data as Record<string, unknown>;
     await page.waitForLoadState("networkidle");
+    // The role under the admin's name is translated, never the raw key.
+    await expect(page.getByText(ar.admin.roles.admin, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("admin", { exact: true })).toHaveCount(0);
     const text = await page.locator("main").innerText();
     for (const [key, value] of Object.entries(data)) {
       if (typeof value === "number" && value > 0) expect(text, `${key}=${value}`).toContain(String(value));

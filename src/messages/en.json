@@ -2031,7 +2031,7 @@
         "description": "Application returned for document or data revision."
       },
       "forwarded_to_department_head": {
-        "title": "Forwarded to Faculty Head",
+        "title": "Forwarded to Department Head",
         "description": "Application forwarded to the academic faculty head."
       },
       "accepted": {
@@ -2492,7 +2492,8 @@
       "student": "Student",
       "admission_dean": "Admission and Registration Dean",
       "department_head": "Faculty Head",
-      "admission_employee": "Admission Employee"
+      "admission_employee": "Admission Employee",
+      "admin": "System Administrator"
     },
     "sidebar": {
       "dashboard": "Dashboard",
@@ -2650,7 +2651,7 @@
         "submitted": "Submitted",
         "under_review": "Under Review",
         "returned_for_revision": "Returned for Revision",
-        "forwarded_to_department_head": "Forwarded to Faculty Head",
+        "forwarded_to_department_head": "Forwarded to Department Head",
         "accepted": "Accepted",
         "rejected": "Rejected",
         "cancelled": "Cancelled",
