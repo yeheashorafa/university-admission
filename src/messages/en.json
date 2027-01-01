@@ -2492,7 +2492,8 @@
       "student": "Student",
       "admission_dean": "Admission and Registration Dean",
       "department_head": "Faculty Head",
-      "admission_employee": "Admission Employee"
+      "admission_employee": "Admission Employee",
+      "admin": "System Administrator"
     },
     "sidebar": {
       "dashboard": "Dashboard",

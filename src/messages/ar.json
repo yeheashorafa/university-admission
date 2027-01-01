@@ -2492,7 +2492,8 @@
       "student": "طالب",
       "admission_dean": "عميد القبول والتسجيل",
       "department_head": "رئيس الكلية",
-      "admission_employee": "موظف قبول وتدقيق"
+      "admission_employee": "موظف قبول وتدقيق",
+      "admin": "مدير النظام"
     },
     "sidebar": {
       "dashboard": "لوحة التحكم",
