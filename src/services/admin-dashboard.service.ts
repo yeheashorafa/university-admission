@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import { extractResource } from "@/lib/api/response";
+import type { DeanRate } from "./dean-reports.service";
 
 export type AdminDashboardCards = {
   total_submitted: number;
@@ -11,8 +12,8 @@ export type AdminDashboardCards = {
   overdue: number;
   /** Days without a status change after which an application counts as overdue (server config). */
   overdue_after_days: number;
-  /** Percentage 0–100, or null when no application has been decided yet. */
-  acceptance_rate: number | null;
+  /** Accepted out of decided, as in the dean reports. The rate is null when nothing has been decided yet. */
+  acceptance_rate: DeanRate;
   documents_awaiting_verification: number;
   students_registered: number;
 };

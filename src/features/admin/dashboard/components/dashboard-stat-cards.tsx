@@ -24,6 +24,7 @@ type DashboardStatCardsProps = {
 
 export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCardsProps) {
   const t = useTranslations("admin.dashboard.overview");
+  const tDean = useTranslations("admin.deanReports.figures");
   const locale = useLocale();
   const numberFormat = new Intl.NumberFormat(locale.startsWith("ar") ? "ar-EG-u-nu-latn" : locale);
   const format = (value: number) => numberFormat.format(value);
@@ -70,8 +71,10 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
         },
         {
           id: "acceptance_rate",
-          value: cards.acceptance_rate === null ? "—" : `${format(cards.acceptance_rate)}%`,
-          hint: cards.acceptance_rate === null ? t("cards.noDecisions") : undefined,
+          value: cards.acceptance_rate.rate === null ? "—" : `${format(cards.acceptance_rate.rate)}%`,
+          hint: cards.acceptance_rate.rate === null
+            ? t("cards.noDecisions")
+            : tDean("ofDecided", { accepted: cards.acceptance_rate.numerator, decided: cards.acceptance_rate.denominator }),
         },
         {
           id: "documents_awaiting_verification",

@@ -1089,7 +1089,7 @@ const adminDashboardFixture: AdminDashboardData = {
     forwarded_to_department_head: 12,
     overdue: 5,
     overdue_after_days: 7,
-    acceptance_rate: null,
+    acceptance_rate: { rate: null, numerator: 0, denominator: 0 },
     documents_awaiting_verification: 33,
     students_registered: 980,
   },
@@ -3533,7 +3533,7 @@ test("dashboard and reports state the scope under each number without changing t
 
   const cards = {
     total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7,
-    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5,
+    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: { rate: 62.5, numerator: 5, denominator: 8 },
     documents_awaiting_verification: 4, students_registered: 90,
   };
   const dashboard = renderWithProviders(
@@ -3545,6 +3545,8 @@ test("dashboard and reports state the scope under each number without changing t
   }
   assert.match(dashboard, />41</);
   assert.match(dashboard, />62\.5%</);
+  // The same text as on the dean pages, so the rate reads the same on every screen.
+  assert.ok(dashboard.replace(/[\u200e\u200f]/g, "").includes("5 من 8 طلباً محسوماً"));
 
   const analytics = buildAdminReportsAnalytics([], { byStatus: [{ label: "accepted", count: 9 }] });
   const stats = renderWithProviders(
