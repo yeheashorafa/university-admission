@@ -86,3 +86,11 @@ All run on the final branch state:
 - Not loaded at all: the application wizard (`/ar/application`, `/ar/applications/new`), `/ar/application/submitted`, social research pages, the auth pages other than login (register, verify-otp, verify-email, forgot and reset password), `/ar/admin/programs/create` and `…/edit`, `/ar/admin/head-notifications` in a state with items, and every modal (user form, program form, confirmation dialogs).
 - The English locale was not reviewed (out of scope: Arabic first).
 - Tooltips (`<title>` in the charts) were not reviewed on hover.
+
+## Merge and push
+
+- Merge: `fix/rtl-order` into `main` with `--no-ff`, as merge commit `7d8c30a`, with no conflicts. Before the merge `main` was `7933ae9`, the same as `origin/main`. The backend was clean and unchanged (`4da0d0e`, the same as its `origin/main`) and is not part of this merge.
+- Checks on `main` after the merge: 330 unit tests passed, and `tsc --noEmit`, ESLint and the production build (`npm run build`) passed.
+- The browser suite was not rerun on `main`, because the merge adds nothing beyond the branch, where 132 passed.
+- Still unexplained: `student-reselect › the wizard takes the same file twice in a row` failed once on the branch (the next button stayed disabled) and passed on re-run. Treat it as flaky until someone finds the cause.
+- Push: `main` was pushed to origin with a normal push. The result is in the commit after this one.
