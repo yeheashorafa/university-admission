@@ -51,7 +51,7 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
 /** Why the rate counts more acceptances than are accepted now. Nothing when they agree, or when the server does not say. */
 export function CancelledAcceptances({ count = 0 }: { count?: number }) {
   const t = useTranslations("admin.deanReports.figures");
-  return count > 0 ? <span data-cancelled-acceptances className="block font-semibold text-foreground">{t("cancelledAcceptances", { count })}</span> : null;
+  return count > 0 ? <span data-cancelled-acceptances className="mt-1 block font-semibold text-foreground">{t("cancelledAcceptances", { count })}</span> : null;
 }
 
 /** Secondary figures, closed until asked for. */

@@ -8,6 +8,30 @@ function seedMixedApplications() {
   seedApplications(1, "under_review", "['submitted_at' => now()->subDays(10)]");
 }
 
+/** The screen position of each part's right edge: in Arabic the part read first is the one furthest right. */
+const rightEdges = (parts: import("@playwright/test").Locator) => parts.evaluateAll((all) => all.map((part) => part.getClientRects()[0].right));
+
+/** Whether the digits of a short Arabic text are drawn to the right of its letters, as in "3 ديسمبر". */
+const digitsComeFirst = (text: import("@playwright/test").Locator) =>
+  text.evaluate((element) => {
+    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
+    const edge = (pattern: RegExp) => {
+      const match = pattern.exec(node.textContent!)!;
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      return range.getBoundingClientRect().right;
+    };
+    return edge(/\d+/) > edge(/[\u0621-\u064a]+/);
+  });
+
+/** The gap in pixels between the cancelled line and the line above it: the marks of its letters need the room. */
+const gapAbove = (line: import("@playwright/test").Locator) =>
+  line.evaluate((element) => {
+    const above = element.previousElementSibling ?? element.parentElement!.previousElementSibling!;
+    return element.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
+  });
+
 test.describe("admission dean", () => {
   test("DEAN-ACC-1 the dean has no applications page and no single application", async ({ page, request }) => {
     const dean = qaStaff("admission_dean");
@@ -177,6 +201,15 @@ test.describe("admission dean", () => {
     expect(after.cancelled_acceptances).toBe(before.cancelled_acceptances + 1);
     expect(after.acceptance_rate.numerator - after.accepted).toBe(after.cancelled_acceptances);
 
+    // The admin home page: the same rate and line, and the chart's dates read day then month.
+    await page.goto("/ar/admin");
+    const home = page.getByTestId("dashboard-card-acceptance_rate");
+    await expect(home.locator("[data-cancelled-acceptances]")).toBeVisible();
+    expect(await gapAbove(home.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
+    const dates = page.locator("[data-trend-dates] > *");
+    await expect(dates).toHaveCount(3);
+    for (const date of await dates.all()) expect(await digitsComeFirst(date)).toBe(true);
+
     await page.evaluate(() => localStorage.clear());
     await page.context().clearCookies();
     await signIn(page, dean);
@@ -189,11 +222,21 @@ test.describe("admission dean", () => {
     await expect(card.locator('[data-figure="accepted"] dd').first()).toHaveText(String(after.accepted));
     await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
     // Two numbers side by side swap places in Arabic unless each is isolated: the percentage comes first, on the right.
-    const order = await card.locator("[data-progress-rate] bdi").evaluateAll((parts) => parts.map((part) => part.getClientRects()[0].right));
-    expect(order).toHaveLength(2);
-    expect(order[0]).toBeGreaterThan(order[1]);
+    const inOrder = async (row: import("@playwright/test").Locator) => {
+      const [rate, counts] = await rightEdges(row.locator("[data-progress-rate] bdi"));
+      expect(rate).toBeGreaterThan(counts);
+      expect(await gapAbove(row.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
+    };
+    await inOrder(card);
     // A faculty without one says nothing.
     await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
+
+    // The overview lists the same figures.
+    await page.goto("/ar/admin/dean-reports");
+    const row = page.locator(`[data-faculty="${facultyId}"]`);
+    await expect(row.locator("[data-cancelled-acceptances]")).toHaveText(line);
+    await expect(row).toContainText(decided);
+    await inOrder(row);
 
     // The faculty page says it for the faculty and for the program, and still fits a phone.
     await page.setViewportSize({ width: 375, height: 800 });

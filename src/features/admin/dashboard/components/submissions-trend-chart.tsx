@@ -105,10 +105,11 @@ export function SubmissionsTrendChart({ data, isLoading, isError, onRetry }: Sub
           <p className="mt-3 text-center text-xs text-muted-foreground">{t("charts.trendEmpty")}</p>
         ) : null}
 
-        <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-          <span>{days[0] ? formatDay(days[0].date) : ""}</span>
-          <span>{middle ? formatDay(middle.date) : ""}</span>
-          <span>{days.length ? formatDay(days[days.length - 1].date) : ""}</span>
+        {/* Isolated: the chart runs left to right, but an Arabic date still reads day then month. */}
+        <div data-trend-dates className="mt-1 flex justify-between text-xs text-muted-foreground">
+          <bdi>{days[0] ? formatDay(days[0].date) : ""}</bdi>
+          <bdi>{middle ? formatDay(middle.date) : ""}</bdi>
+          <bdi>{days.length ? formatDay(days[days.length - 1].date) : ""}</bdi>
         </div>
       </div>
     </DashboardCardShell>
