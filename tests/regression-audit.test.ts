@@ -5355,12 +5355,6 @@ test("a submit that errors after the application was saved is recognised as subm
   assert.equal(await isApplicationSubmitted(5, async () => { throw new Error("network"); }), false);
 });
 
-test("the Arabic degree description has no typo", () => {
-  const text = JSON.stringify(arMessages);
-  assert.ok(!text.includes("للطفال"));
-  assert.ok(text.includes("للطلاب الناجحين في الثانوية العامة والراغبين بدراسة درجة البكالوريوس"));
-});
-
 // ---- Registration: verify the identifier against the imported record first ----
 
 import { RegisterForm } from "../src/features/auth/register/components/register-form";

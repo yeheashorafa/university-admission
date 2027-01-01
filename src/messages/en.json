@@ -309,8 +309,7 @@
         "heading": "{number}. University Admission Type",
         "degrees": {
           "bachelor": {
-            "title": "Bachelor Degree",
-            "description": "For students who completed high school and want to pursue a Bachelor's degree."
+            "title": "Bachelor Degree"
           }
         }
       },
