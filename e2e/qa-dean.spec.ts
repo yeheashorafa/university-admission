@@ -1,3 +1,4 @@
+import { DIGITS_THEN_WORD, expectElementsInReadingOrder, expectReadingOrder } from "./reading-order";
 import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, readyToForward, seedApplications, signIn, status, statusOf, test, tokenOf } from "./qa-helpers";
 
 const sidebarLink = (page: import("@playwright/test").Page, name: string) => page.getByRole("link", { name, exact: true });
@@ -7,23 +8,6 @@ function seedMixedApplications() {
   for (const status of ["submitted", "under_review", "forwarded_to_department_head", "accepted", "rejected", "returned_for_revision"]) seedApplications(2, status);
   seedApplications(1, "under_review", "['submitted_at' => now()->subDays(10)]");
 }
-
-/** The screen position of each part's right edge: in Arabic the part read first is the one furthest right. */
-const rightEdges = (parts: import("@playwright/test").Locator) => parts.evaluateAll((all) => all.map((part) => part.getClientRects()[0].right));
-
-/** Whether the digits of a short Arabic text are drawn to the right of its letters, as in "3 ديسمبر". */
-const digitsComeFirst = (text: import("@playwright/test").Locator) =>
-  text.evaluate((element) => {
-    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
-    const edge = (pattern: RegExp) => {
-      const match = pattern.exec(node.textContent!)!;
-      const range = document.createRange();
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      return range.getBoundingClientRect().right;
-    };
-    return edge(/\d+/) > edge(/[\u0621-\u064a]+/);
-  });
 
 /** The gap in pixels between the cancelled line and the line above it: the marks of its letters need the room. */
 const gapAbove = (line: import("@playwright/test").Locator) =>
@@ -208,7 +192,7 @@ test.describe("admission dean", () => {
     expect(await gapAbove(home.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
     const dates = page.locator("[data-trend-dates] > *");
     await expect(dates).toHaveCount(3);
-    for (const date of await dates.all()) expect(await digitsComeFirst(date)).toBe(true);
+    for (const date of await dates.all()) await expectReadingOrder(date, DIGITS_THEN_WORD);
 
     await page.evaluate(() => localStorage.clear());
     await page.context().clearCookies();
@@ -223,8 +207,7 @@ test.describe("admission dean", () => {
     await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
     // Two numbers side by side swap places in Arabic unless each is isolated: the percentage comes first, on the right.
     const inOrder = async (row: import("@playwright/test").Locator) => {
-      const [rate, counts] = await rightEdges(row.locator("[data-progress-rate] bdi"));
-      expect(rate).toBeGreaterThan(counts);
+      await expectElementsInReadingOrder(row.locator("[data-progress-rate] bdi"));
       expect(await gapAbove(row.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
     };
     await inOrder(card);
