@@ -4082,6 +4082,7 @@
         "inProgress": "In progress",
         "ofDecided": "{accepted} of {decided} decided",
         "ofAll": "{accepted} of {total} of all applications",
+        "cancelledAcceptances": "Acceptances cancelled after the decision: {count}",
         "noRate": "No applications yet",
         "advanced": "Advanced details",
         "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and applications in progress are not counted as accepted."

@@ -24,7 +24,7 @@ export function useRateText() {
  * What goes under the acceptance rate: the decided applications it was made from, then, smaller, the share accepted
  * of all applications. The two answer different questions, so each names its own denominator.
  */
-export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, "acceptance_rate" | "progress_rate"> }) {
+export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, "acceptance_rate" | "progress_rate" | "cancelled_acceptances"> }) {
   const t = useTranslations("admin.deanReports.figures");
   const rateText = useRateText();
   const { acceptance_rate: acceptance, progress_rate: progress } = figures;
@@ -36,8 +36,15 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
       <span data-progress-rate className="block text-[0.6875rem]">
         {rateText(progress.rate)} <span>{t("ofAll", { accepted: progress.numerator, total: progress.denominator })}</span>
       </span>
+      <CancelledAcceptances count={figures.cancelled_acceptances} />
     </>
   );
+}
+
+/** Why the rate counts more acceptances than are accepted now. Nothing when they agree, or when the server does not say. */
+export function CancelledAcceptances({ count = 0 }: { count?: number }) {
+  const t = useTranslations("admin.deanReports.figures");
+  return count > 0 ? <span data-cancelled-acceptances className="block font-semibold text-foreground">{t("cancelledAcceptances", { count })}</span> : null;
 }
 
 /** Secondary figures, closed until asked for. */

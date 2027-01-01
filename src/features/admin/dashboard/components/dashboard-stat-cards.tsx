@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { CancelledAcceptances } from "@/features/admin/dean-reports/dean-figures";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
@@ -9,6 +11,8 @@ type StatCard = {
   id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days">;
   value: string;
   hint?: string;
+  /** One more line, for something to look into. */
+  note?: ReactNode;
   danger?: boolean;
 };
 
@@ -75,6 +79,7 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
           hint: cards.acceptance_rate.rate === null
             ? t("cards.noDecisions")
             : tDean("ofDecided", { accepted: cards.acceptance_rate.numerator, decided: cards.acceptance_rate.denominator }),
+          note: <CancelledAcceptances count={cards.cancelled_acceptances} />,
         },
         {
           id: "documents_awaiting_verification",
@@ -119,6 +124,7 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{t(`scope.${item.id}`)}</p>
             {item.hint ? <p className="mt-1 text-xs text-muted-foreground">{item.hint}</p> : null}
+            {item.note ? <div className="text-xs">{item.note}</div> : null}
           </article>
         ),
       )}

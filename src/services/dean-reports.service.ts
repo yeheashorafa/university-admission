@@ -106,6 +106,8 @@ export type DeanApplicationFigures = {
   acceptance_rate: DeanRate;
   /** Accepted out of all applications, in progress and cancelled included. */
   progress_rate: DeanRate;
+  /** Acceptances cancelled after they were issued: the rate's numerator minus `accepted`. */
+  cancelled_acceptances?: number;
 };
 
 export type DeanFacultySummary = DeanApplicationFigures & {

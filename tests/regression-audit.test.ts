@@ -4066,6 +4066,43 @@ test("dean faculty: programs rank by decided applications, and a real 0% comes b
   assert.deepEqual(filterAndSortPrograms(programs, "", "rate", () => "", "ar").map((p) => p.program_id), [1, 2, 3, 4]);
 });
 
+test("cancelled acceptances: a line on every card whose accepted count and rate differ, and nothing otherwise", async () => {
+  const { DashboardStatCards } = await import("../src/features/admin/dashboard/components/dashboard-stat-cards");
+  const line = "قبولات أُلغيت بعد صدورها: 1";
+  const label = "قبولات أُلغيت";
+  const rates = {
+    applications: 20, accepted: 17,
+    acceptance_rate: { rate: 94.7, numerator: 18, denominator: 19 }, progress_rate: { rate: 85, numerator: 17, denominator: 20 },
+  };
+  const plain = (html: string) => html.replace(/[\u200e\u200f]/g, "");
+  const cards = (extra: object) => plain(renderWithProviders(React.createElement(DashboardStatCards, {
+    cards: {
+      total_submitted: 20, submitted_today: 0, submitted_this_week: 0, under_review: 1, forwarded_to_department_head: 0, overdue: 0,
+      overdue_after_days: 7, acceptance_rate: rates.acceptance_rate, documents_awaiting_verification: 0, students_registered: 20, ...extra,
+    },
+    isLoading: false, isError: false, onRetry: () => {},
+  } as Parameters<typeof DashboardStatCards>[0]), { locale: "ar" }));
+  const faculty = (extra: object) => renderFaculty({
+    ...deanFacultyReport, totals: { ...deanFacultyReport.totals, ...rates, ...extra },
+    programs: [{ ...deanFacultyReport.programs[0], ...rates, ...extra }],
+  });
+  const screens = (extra: object) => [
+    plain(renderAcademics([deanFaculty({ ...rates, ...extra })])),
+    faculty(extra),
+    renderOverview(overviewRegistration, [deanFaculty({ ...rates, ...extra })]),
+    cards(extra),
+  ];
+
+  for (const html of screens({ cancelled_acceptances: 1 })) assert.ok(html.includes(line));
+  assert.equal(faculty({ cancelled_acceptances: 1 }).split(line).length - 1, 2, "the totals and the program row");
+  // Zero, and a server that does not send the field yet, add nothing.
+  for (const extra of [{ cancelled_acceptances: 0 }, {}]) {
+    for (const html of screens(extra)) assert.ok(!html.includes(label));
+  }
+  assert.equal(arMessages.admin.deanReports.figures.cancelledAcceptances, "قبولات أُلغيت بعد صدورها: {count}");
+  assert.equal(enMessages.admin.deanReports.figures.cancelledAcceptances, "Acceptances cancelled after the decision: {count}");
+});
+
 test("dean rates: the approved wording, word for word", () => {
   assert.equal(arMessages.admin.deanReports.figures.ofDecided, "{accepted} من {decided} طلباً محسوماً");
   assert.equal(enMessages.admin.deanReports.figures.ofDecided, "{accepted} of {decided} decided");

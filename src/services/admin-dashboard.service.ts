@@ -14,6 +14,8 @@ export type AdminDashboardCards = {
   overdue_after_days: number;
   /** Accepted out of decided, as in the dean reports. The rate is null when nothing has been decided yet. */
   acceptance_rate: DeanRate;
+  /** Acceptances cancelled after they were issued. */
+  cancelled_acceptances?: number;
   documents_awaiting_verification: number;
   students_registered: number;
 };
