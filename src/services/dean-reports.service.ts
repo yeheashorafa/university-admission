@@ -104,8 +104,11 @@ export type DeanApplicationFigures = {
   in_progress: number;
   /** Accepted out of decided (accepted or rejected). The one to compare and rank by. */
   acceptance_rate: DeanRate;
-  /** Accepted out of all applications, in progress and cancelled included. */
-  progress_rate: DeanRate;
+  /**
+   * Accepted out of all applications, in progress and cancelled included. Absent from a server deployed before the
+   * two rates were split, whose acceptance_rate was this one.
+   */
+  progress_rate?: DeanRate;
   /** Acceptances cancelled after they were issued: the rate's numerator minus `accepted`. */
   cancelled_acceptances?: number;
 };

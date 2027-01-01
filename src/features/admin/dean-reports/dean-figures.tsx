@@ -28,6 +28,8 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
   const t = useTranslations("admin.deanReports.figures");
   const rateText = useRateText();
   const { acceptance_rate: acceptance, progress_rate: progress } = figures;
+  // An older server: its counts are out of all applications, so the rate stands alone rather than mislabelled.
+  if (!progress) return null;
   if (progress.denominator === 0) return <>{t("noRate")}</>;
 
   return (

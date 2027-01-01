@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
 
 type StatCard = {
-  id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days">;
+  id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days" | "acceptance_rate_numerator" | "acceptance_rate_denominator" | "cancelled_acceptances">;
   value: string;
   hint?: string;
   /** One more line, for something to look into. */
@@ -75,10 +75,12 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
         },
         {
           id: "acceptance_rate",
-          value: cards.acceptance_rate.rate === null ? "—" : `${format(cards.acceptance_rate.rate)}%`,
-          hint: cards.acceptance_rate.rate === null
+          value: cards.acceptance_rate === null ? "—" : `${format(cards.acceptance_rate)}%`,
+          hint: cards.acceptance_rate === null
             ? t("cards.noDecisions")
-            : tDean("ofDecided", { accepted: cards.acceptance_rate.numerator, decided: cards.acceptance_rate.denominator }),
+            : cards.acceptance_rate_numerator != null && cards.acceptance_rate_denominator != null
+              ? tDean("ofDecided", { accepted: cards.acceptance_rate_numerator, decided: cards.acceptance_rate_denominator })
+              : undefined,
           note: <CancelledAcceptances count={cards.cancelled_acceptances} />,
         },
         {

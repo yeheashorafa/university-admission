@@ -1089,7 +1089,7 @@ const adminDashboardFixture: AdminDashboardData = {
     forwarded_to_department_head: 12,
     overdue: 5,
     overdue_after_days: 7,
-    acceptance_rate: { rate: null, numerator: 0, denominator: 0 },
+    acceptance_rate: null, acceptance_rate_numerator: 0, acceptance_rate_denominator: 0,
     documents_awaiting_verification: 33,
     students_registered: 980,
   },
@@ -3533,7 +3533,7 @@ test("dashboard and reports state the scope under each number without changing t
 
   const cards = {
     total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7,
-    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: { rate: 62.5, numerator: 5, denominator: 8 },
+    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5, acceptance_rate_numerator: 5, acceptance_rate_denominator: 8,
     documents_awaiting_verification: 4, students_registered: 90,
   };
   const dashboard = renderWithProviders(
@@ -4078,7 +4078,7 @@ test("cancelled acceptances: a line on every card whose accepted count and rate 
   const cards = (extra: object) => plain(renderWithProviders(React.createElement(DashboardStatCards, {
     cards: {
       total_submitted: 20, submitted_today: 0, submitted_this_week: 0, under_review: 1, forwarded_to_department_head: 0, overdue: 0,
-      overdue_after_days: 7, acceptance_rate: rates.acceptance_rate, documents_awaiting_verification: 0, students_registered: 20, ...extra,
+      overdue_after_days: 7, acceptance_rate: 94.7, acceptance_rate_numerator: 18, acceptance_rate_denominator: 19, documents_awaiting_verification: 0, students_registered: 20, ...extra,
     },
     isLoading: false, isError: false, onRetry: () => {},
   } as Parameters<typeof DashboardStatCards>[0]), { locale: "ar" }));
@@ -4101,6 +4101,32 @@ test("cancelled acceptances: a line on every card whose accepted count and rate 
   }
   assert.equal(arMessages.admin.deanReports.figures.cancelledAcceptances, "قبولات أُلغيت بعد صدورها: {count}");
   assert.equal(enMessages.admin.deanReports.figures.cancelledAcceptances, "Acceptances cancelled after the decision: {count}");
+});
+
+test("the rate cards render from a server that does not send the new fields yet", async () => {
+  const { DashboardStatCards } = await import("../src/features/admin/dashboard/components/dashboard-stat-cards");
+  // What the server answered before this change.
+  const html = renderWithProviders(React.createElement(DashboardStatCards, {
+    cards: {
+      total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7, forwarded_to_department_head: 3,
+      overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5, documents_awaiting_verification: 4, students_registered: 90,
+    },
+    isLoading: false, isError: false, onRetry: () => {},
+  }), { locale: "ar" });
+  const card = html.match(/data-testid="dashboard-card-acceptance_rate"[\s\S]*?<\/article>/)?.[0] ?? "";
+  assert.match(card, />62\.5%</);
+  assert.doesNotMatch(card, /محسوماً|قبولات|undefined|NaN|\[object/);
+
+  const old = { applications: 47, accepted: 18, acceptance_rate: { rate: 38.3, numerator: 18, denominator: 47 }, progress_rate: undefined };
+  for (const page of [
+    renderAcademics([deanFaculty(old)]),
+    renderOverview(overviewRegistration, [deanFaculty(old)]),
+    renderFaculty({ ...deanFacultyReport, totals: { ...deanFacultyReport.totals, ...old }, programs: [{ ...deanFacultyReport.programs[0], ...old }] }),
+  ]) {
+    assert.ok(page.replace(/[\u200e\u200f]/g, "").includes("38.3%"));
+    // That server divided by every application, so its counts must not be called decided.
+    assert.doesNotMatch(page, /محسوماً|data-progress-rate|undefined|NaN/);
+  }
 });
 
 test("dean rates: the approved wording, word for word", () => {
