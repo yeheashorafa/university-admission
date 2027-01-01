@@ -40,7 +40,8 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
           : t("ofDecided", { accepted: acceptance.numerator, decided: acceptance.denominator })}
       </span>
       <span data-progress-rate className="block text-[0.6875rem]">
-        {rateText(progress.rate)} <span>{t("ofAll", { accepted: progress.numerator, total: progress.denominator })}</span>
+        {/* Isolated: side by side in Arabic, the percentage and the first count would swap places. */}
+        <bdi>{rateText(progress.rate)}</bdi> <bdi>{t("ofAll", { accepted: progress.numerator, total: progress.denominator })}</bdi>
       </span>
       <CancelledAcceptances count={figures.cancelled_acceptances} />
     </>

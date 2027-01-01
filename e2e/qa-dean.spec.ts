@@ -188,6 +188,10 @@ test.describe("admission dean", () => {
     await expect(card.locator("[data-cancelled-acceptances]")).toHaveText(line);
     await expect(card.locator('[data-figure="accepted"] dd').first()).toHaveText(String(after.accepted));
     await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
+    // Two numbers side by side swap places in Arabic unless each is isolated: the percentage comes first, on the right.
+    const order = await card.locator("[data-progress-rate] bdi").evaluateAll((parts) => parts.map((part) => part.getClientRects()[0].right));
+    expect(order).toHaveLength(2);
+    expect(order[0]).toBeGreaterThan(order[1]);
     // A faculty without one says nothing.
     await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
 

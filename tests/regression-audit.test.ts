@@ -3990,7 +3990,7 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "75%"], ["inProgress", "2"]]);
   // The decided rate is the figure; the share of all applications is a smaller line under it.
   assert.ok(cards[0][0].includes("3 من 4 طلباً محسوماً"));
-  assert.match(cards[0][0], /data-progress-rate[^>]*>42\.9%[\s\S]*?3 من 7 من كل الطلبات/);
+  assert.match(cards[0][0], /data-progress-rate[^>]*><bdi>42\.9%<\/bdi>[\s\S]*?3 من 7 من كل الطلبات/);
   // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
   assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
   assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
@@ -4033,7 +4033,7 @@ test("dean faculty: a title, three figures and a five-column program table as se
   assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
   // Two applications and nothing decided: no acceptance rate, which is not 0%, and not "no applications" either.
   assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !rows[1][2].includes("محسوماً") && !rows[1][2].includes(text.figures.noRate));
-  assert.match(rows[1][2], /data-progress-rate[^>]*>0%[\s\S]*?0 من 2 من كل الطلبات/);
+  assert.match(rows[1][2], /data-progress-rate[^>]*><bdi>0%<\/bdi>[\s\S]*?0 من 2 من كل الطلبات/);
   assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
   assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
   assert.match(html, /id="dean-program-search"/);
