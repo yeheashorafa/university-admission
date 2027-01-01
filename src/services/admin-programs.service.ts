@@ -52,6 +52,7 @@ export type AdminProgramPayload = {
   description_en?: string;
   description_ar?: string;
   minimum_average: number | null;
+  degree_level?: "bachelor" | "master" | "doctorate";
   is_active: boolean;
 };
 

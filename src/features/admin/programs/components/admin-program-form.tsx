@@ -504,6 +504,10 @@ function FormBody({
     if (minimumAverage.trim() && (!Number.isFinite(Number(minimumAverage)) || Number(minimumAverage) < 0 || Number(minimumAverage) > 100)) {
       return failValidation({ section: "identity", field: "minimum_average", message: t("validation.average") });
     }
+    // Without a level only the department head could accept the program's applicants.
+    if (!degreeLevel) {
+      return failValidation({ section: "study", field: "degree_level", message: t("fields.selectDegree") });
+    }
     const invalidCareer = careers.findIndex((row) => !row.ar.trim());
     if (invalidCareer >= 0) {
       return failValidation({ section: "learning", field: "career", rowIndex: invalidCareer, message: t("validation.career") });
@@ -578,7 +582,7 @@ function FormBody({
         facultyName,
         minimumAverage: parsedAverage,
         isActive: program?.isActive ?? true,
-        details: program?.details ?? {
+        details: program?.details ? { ...program.details, degreeLevel } : {
           whyStudyAr: "",
           whyStudyEn: "",
           degreeAr: "",
@@ -706,8 +710,8 @@ function FormBody({
               <Field label={t("fields.whyStudyEn")}>
                 <textarea dir="ltr" className={area} value={whyEn} onChange={(e) => setWhyEn(e.target.value)} />
               </Field>
-              <Field label={t("fields.degree")}>
-                <select className={input} value={degreeLevel} onChange={(e) => setDegreeLevel(e.target.value as DegreeLevel)}>
+              <Field label={t("fields.degree")} error={fieldError?.field === "degree_level" ? fieldError.message : undefined}>
+                <select required className={input} value={degreeLevel} onChange={(e) => setDegreeLevel(e.target.value as DegreeLevel)}>
                   <option value="">{t("fields.selectDegree")}</option>
                   <option value="bachelor">{t("degreeLevels.bachelor")}</option>
                   <option value="master">{t("degreeLevels.master")}</option>

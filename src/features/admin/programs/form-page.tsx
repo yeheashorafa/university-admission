@@ -58,6 +58,7 @@ export function AdminProgramFormPage({
       description_en: values.descriptionEn || undefined,
       description_ar: values.descriptionAr || undefined,
       minimum_average: values.minimumAverage,
+      degree_level: values.details.degreeLevel as AdminProgramPayload["degree_level"],
       is_active: mode === "create" || values.isActive,
     };
 
