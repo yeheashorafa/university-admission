@@ -1,4 +1,4 @@
-import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, seedApplications, signIn, status, test, tokenOf } from "./qa-helpers";
+import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, readyToForward, seedApplications, signIn, status, statusOf, test, tokenOf } from "./qa-helpers";
 
 const sidebarLink = (page: import("@playwright/test").Page, name: string) => page.getByRole("link", { name, exact: true });
 
@@ -143,6 +143,60 @@ test.describe("admission dean", () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, path || "overview").toBeLessThanOrEqual(1);
     }
+  });
+
+  test("DEAN-ANA-5 an acceptance the admin cancels is named on the faculty card, and still counts as a decision", async ({ page, request }) => {
+    const dean = qaStaff("admission_dean");
+    const admin = qaStaff("admin");
+    const employee = qaStaff("admission_employee");
+    const deanToken = await tokenOf(request, dean);
+
+    // A real acceptance by the employee, so that its decision is in the history.
+    const { id, student } = await applicationFor(request, employee, { complete: true });
+    readyToForward(student.id, employee.id);
+    await api(request, "post", `/admission_employee/applications/${id}/accept`, await tokenOf(request, employee), { data: { decision_reason: "مستوفٍ للشروط" } });
+    const facultyId = fromDatabase<number>(`App\\Models\\Application::findOrFail(${id})->program->faculty_id`);
+
+    type Figures = { faculty_id: number; accepted: number; cancelled_acceptances: number; acceptance_rate: { numerator: number; denominator: number } };
+    const figures = async () => (await api<Figures[]>(request, "get", "/admission_dean/reports/faculties", deanToken)).find((row) => row.faculty_id === facultyId)!;
+    const before = await figures();
+
+    await signIn(page, admin);
+    const wf = ar.admin.applicationWorkflow;
+    await page.goto(`/ar/admin/applications/${id}`);
+    await page.getByRole("button", { name: wf.cancelApplication, exact: true }).click();
+    await page.locator("#swal-cancel-reason").fill("شهادة مزوّرة - اختبار");
+    await page.getByRole("button", { name: wf.cancelApplicationConfirm, exact: true }).click();
+    await expect(page.getByText(wf.cancelApplicationSuccess)).toBeVisible();
+    expect(await statusOf(id)).toBe("cancelled");
+
+    // One fewer accepted now; the decisions, and so the rate, are as they were.
+    const after = await figures();
+    expect(after.accepted).toBe(before.accepted - 1);
+    expect(after.acceptance_rate).toEqual(before.acceptance_rate);
+    expect(after.cancelled_acceptances).toBe(before.cancelled_acceptances + 1);
+    expect(after.acceptance_rate.numerator - after.accepted).toBe(after.cancelled_acceptances);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.context().clearCookies();
+    await signIn(page, dean);
+    const text = ar.admin.deanReports.figures;
+    const line = text.cancelledAcceptances.replace("{count}", String(after.cancelled_acceptances));
+    const decided = text.ofDecided.replace("{accepted}", String(after.acceptance_rate.numerator)).replace("{decided}", String(after.acceptance_rate.denominator));
+    await page.goto("/ar/admin/dean-reports/academics");
+    const card = page.locator(`[data-faculty="${facultyId}"]`);
+    await expect(card.locator("[data-cancelled-acceptances]")).toHaveText(line);
+    await expect(card.locator('[data-figure="accepted"] dd').first()).toHaveText(String(after.accepted));
+    await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
+    // A faculty without one says nothing.
+    await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
+
+    // The faculty page says it for the faculty and for the program, and still fits a phone.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/ar/admin/dean-reports/academics/${facultyId}`);
+    await expect(page.locator("[data-cancelled-acceptances]")).toHaveText([line, line]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("DEAN-REP-1 the reports pages, REP-2 filtering, REP-3 export", async ({ page, request }) => {
