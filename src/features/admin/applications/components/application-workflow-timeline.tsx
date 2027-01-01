@@ -99,9 +99,10 @@ export function ApplicationWorkflowTimeline({
                     </p>
                   </div>
 
-                  <span className="text-xs font-medium text-muted-foreground whitespace-nowrap" dir="ltr">
+                  {/* Isolated, in the page's direction: forced left to right, an Arabic date read year first and time before date. */}
+                  <bdi className="text-xs font-medium text-muted-foreground whitespace-nowrap">
                     {formatDateTime(log.createdAt, locale)}
-                  </span>
+                  </bdi>
                 </div>
 
                 {log.note && (
