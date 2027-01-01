@@ -56,7 +56,7 @@ function FacultyCard({ faculty }: { faculty: DeanFacultySummary }) {
   const figures = [
     { key: "applications", label: t("figures.applications"), value: faculty.applications },
     { key: "accepted", label: t("figures.accepted"), value: faculty.accepted },
-    { key: "rate", label: t("figures.acceptanceRate"), value: rateText(faculty.acceptance_rate.rate), note: <RateSample rate={faculty.acceptance_rate} /> },
+    { key: "rate", label: t("figures.acceptanceRate"), value: rateText(faculty.acceptance_rate.rate), note: <RateSample figures={faculty} /> },
     { key: "inProgress", label: t("figures.inProgress"), value: faculty.in_progress },
   ];
 

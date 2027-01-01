@@ -4080,7 +4080,8 @@
         "accepted": "المقبولون",
         "acceptanceRate": "نسبة القبول",
         "inProgress": "قيد المعالجة",
-        "ofTotal": "{numerator} من {denominator}",
+        "ofDecided": "{accepted} من {decided} طلباً محسوماً",
+        "ofAll": "{accepted} من {total} من كل الطلبات",
         "noRate": "لا طلبات بعد",
         "advanced": "تفاصيل متقدمة",
         "definitions": "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، والطلبات قيد المعالجة لا تُحتسب مقبولة."

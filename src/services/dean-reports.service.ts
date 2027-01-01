@@ -102,7 +102,10 @@ export type DeanApplicationFigures = {
   applications: number;
   accepted: number;
   in_progress: number;
+  /** Accepted out of decided (accepted or rejected). The one to compare and rank by. */
   acceptance_rate: DeanRate;
+  /** Accepted out of all applications, in progress and cancelled included. */
+  progress_rate: DeanRate;
 };
 
 export type DeanFacultySummary = DeanApplicationFigures & {
