@@ -4032,7 +4032,7 @@ test("dean faculty: a title, three figures and a five-column program table as se
   assert.deepEqual(rows.map((row) => row[1]), ["4", "5", "6"]);
   assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
   // Two applications and nothing decided: no acceptance rate, which is not 0%, and not "no applications" either.
-  assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes("0 من 0 طلباً محسوماً") && !rows[1][2].includes(text.figures.noRate));
+  assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !rows[1][2].includes("محسوماً") && !rows[1][2].includes(text.figures.noRate));
   assert.match(rows[1][2], /data-progress-rate[^>]*>0%[\s\S]*?0 من 2 من كل الطلبات/);
   assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
   assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
@@ -4133,6 +4133,12 @@ test("dean rates: the approved wording, word for word", () => {
   assert.equal(arMessages.admin.deanReports.figures.ofDecided, "{accepted} من {decided} طلباً محسوماً");
   assert.equal(enMessages.admin.deanReports.figures.ofDecided, "{accepted} of {decided} decided");
   assert.equal(arMessages.admin.deanReports.figures.ofAll, "{accepted} من {total} من كل الطلبات");
+  assert.equal(arMessages.admin.deanReports.figures.noDecided, "لا قرارات بعد");
+  assert.equal(enMessages.admin.deanReports.figures.noDecided, "Nothing decided yet");
+  assert.equal(arMessages.admin.deanReports.figures.definitions, "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، ونسبة القبول تُحسب من الطلبات المحسومة وحدها.");
+  assert.equal(enMessages.admin.deanReports.figures.definitions, "All figures since the start, for every cycle. Drafts are not counted as applications, and the acceptance rate is calculated from decided applications only.");
+  assert.equal(arMessages.admin.dashboard.overview.scope.acceptance_rate, "من كل الطلبات التي صدر فيها قرار، كل الدورات");
+  assert.equal(enMessages.admin.dashboard.overview.scope.acceptance_rate, "From all decided applications, across all cycles");
   assert.equal(enMessages.admin.deanReports.figures.ofAll, "{accepted} of {total} of all applications");
 });
 

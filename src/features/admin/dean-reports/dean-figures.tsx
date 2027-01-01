@@ -34,7 +34,11 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
 
   return (
     <>
-      <span className="block">{t("ofDecided", { accepted: acceptance.numerator, decided: acceptance.denominator })}</span>
+      <span className="block">
+        {acceptance.denominator === 0
+          ? t("noDecided")
+          : t("ofDecided", { accepted: acceptance.numerator, decided: acceptance.denominator })}
+      </span>
       <span data-progress-rate className="block text-[0.6875rem]">
         {rateText(progress.rate)} <span>{t("ofAll", { accepted: progress.numerator, total: progress.denominator })}</span>
       </span>
