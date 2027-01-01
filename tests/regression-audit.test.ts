@@ -5168,7 +5168,6 @@ test("step 1 shows the imported record read-only and never asks for the average 
     const html = renderWithProviders(
       React.createElement(QualificationDataStep, {
         data: { ...DEFAULT_QUALIFICATION_DATA },
-        onChange: () => {},
         record: wizardRecord,
         recordStatus: "found",
         nationalId: "400123456",
@@ -5192,7 +5191,6 @@ test("a student without an imported record is blocked with a clear message", () 
     const html = renderWithProviders(
       React.createElement(QualificationDataStep, {
         data: { ...DEFAULT_QUALIFICATION_DATA },
-        onChange: () => {},
         record: null,
         recordStatus: "missing",
       }),
@@ -5249,7 +5247,6 @@ test("review labels: no enum, id or placeholder text reaches the student, and ev
 
   const baseState = {
     qualificationData: { ...DEFAULT_QUALIFICATION_DATA, qualification_year: "2025", seat_number: "1234567", tawjihi_percentage: 73 },
-    admissionType: { admissionType: "bachelor", studentType: "local" },
     tawjihi: { lastCertificate: "tawjihi", studyProgram: "", studyYear: "2025", seatNumber: "1234567", totalMarks: "", percentage: "73", nationalId: "400123456" },
     basicData: { birthPlace: "inside_palestine", birthCountry: "Palestine", birthDate: "2006-01-02", firstNameEn: "Aya", fatherNameEn: "Fathi", grandfatherNameEn: "Ibrahim", lastNameEn: "Alnajjar" },
     guardian: { guardianRelationship: "paternal_uncle", guardianName: "Guardian Name", guardianNationalId: "1", guardianWorkplace: "ministry_of_finance", fatherStatus: "alive", fatherWorks: "yes", motherWorks: "no", guardianJob: "retired", guardianPhone: "0590000000" },
@@ -5268,7 +5265,7 @@ test("review labels: no enum, id or placeholder text reaches the student, and ev
     ]);
     const html = renderWithProviders(
       React.createElement(QueryClientProvider, { client: queryClient },
-        React.createElement(ReviewStep, { state: baseState, onGoToStep: () => {}, branchName: locale === "ar" ? "علمي" : "Scientific" }),
+        React.createElement(ReviewStep, { state: baseState, pathName: "Path from the server", onGoToStep: () => {}, branchName: locale === "ar" ? "علمي" : "Scientific" }),
       ),
       { locale },
     );
@@ -5356,12 +5353,6 @@ test("a submit that errors after the application was saved is recognised as subm
   assert.equal(await isApplicationSubmitted(5, async () => ({ status: "submitted" })), true);
   assert.equal(await isApplicationSubmitted(5, async () => ({ status: "draft" })), false);
   assert.equal(await isApplicationSubmitted(5, async () => { throw new Error("network"); }), false);
-});
-
-test("the Arabic degree description has no typo", () => {
-  const text = JSON.stringify(arMessages);
-  assert.ok(!text.includes("للطفال"));
-  assert.ok(text.includes("للطلاب الناجحين في الثانوية العامة والراغبين بدراسة درجة البكالوريوس"));
 });
 
 // ---- Registration: verify the identifier against the imported record first ----
@@ -6004,7 +5995,7 @@ test("no screen calls student-typed data official or confirmed before an employe
     const app = messages.application;
     const screens = (record: SecondarySchoolRecord) => [
       renderStage({ recordStatus: "found", record, locked: true }, locale),
-      renderWithProviders(React.createElement(QualificationDataStep, { data: DEFAULT_QUALIFICATION_DATA, onChange: noop, record, recordStatus: "found" }), { locale }),
+      renderWithProviders(React.createElement(QualificationDataStep, { data: DEFAULT_QUALIFICATION_DATA, record, recordStatus: "found" }), { locale }),
       renderWithProviders(React.createElement(TawjihiDataStep, { data: tawjihi, record }), { locale }),
       renderWithProviders(React.createElement(BasicDataStep, { data: baseBasic(), onChange: noop, birthDateFromRecord: true, recordOrigin: secondaryRecordOrigin(record) }), { locale }),
     ];

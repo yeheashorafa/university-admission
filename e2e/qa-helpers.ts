@@ -97,7 +97,7 @@ export async function applicationFor(
   const student = options.student ?? (await qaStudent(request));
   await saveRecord(request, student, options.average ?? 91);
   const cycle = fromDatabase<number>("App\\Models\\AdmissionCycle::where('is_active', true)->value('id')");
-  const type = fromDatabase<number>("App\\Models\\ApplicationType::where('requires_department_head_approval', true)->value('id')");
+  const type = fromDatabase<number>("App\\Models\\ApplicationType::where('is_active', true)->value('id')");
   const application = await api<{ id: number }>(request, "post", "/student/applications", student.token, { data: { admission_cycle_id: cycle, application_type_id: type } });
   const eligibility = await api<{ eligible_program_ids: number[] }>(request, "get", `/student/eligibility?admission_cycle_id=${cycle}`, student.token);
   await api(request, "put", `/student/applications/${application.id}/preferences`, student.token, { data: { program_ids: eligibility.eligible_program_ids.slice(0, 1) } });

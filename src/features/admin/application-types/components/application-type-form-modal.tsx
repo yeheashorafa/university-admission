@@ -109,6 +109,8 @@ function ApplicationTypeFormModalContent({
             <FormField label={t("applicationTypes.form.code")}>
               <input
                 value={code}
+                // The server never changes the code of an existing type: the routing of applications reads it.
+                readOnly={Boolean(applicationType)}
                 aria-invalid={Boolean(errors.code)}
                 aria-describedby={errors.code ? "code-error" : undefined}
                 onChange={(event) => {
