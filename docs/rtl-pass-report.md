@@ -93,4 +93,4 @@ All run on the final branch state:
 - Checks on `main` after the merge: 330 unit tests passed, and `tsc --noEmit`, ESLint and the production build (`npm run build`) passed.
 - The browser suite was not rerun on `main`, because the merge adds nothing beyond the branch, where 132 passed.
 - Still unexplained: `student-reselect › the wizard takes the same file twice in a row` failed once on the branch (the next button stayed disabled) and passed on re-run. Treat it as flaky until someone finds the cause.
-- Push: `main` was pushed to origin with a normal push. The result is in the commit after this one.
+- Push: `main` was pushed to origin with a normal push (not forced), moving it from `7933ae9` to `d30ca83`. `main` and `origin/main` matched afterwards. No branches or tags were pushed.
