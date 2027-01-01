@@ -1089,7 +1089,7 @@ const adminDashboardFixture: AdminDashboardData = {
     forwarded_to_department_head: 12,
     overdue: 5,
     overdue_after_days: 7,
-    acceptance_rate: null,
+    acceptance_rate: null, acceptance_rate_numerator: 0, acceptance_rate_denominator: 0,
     documents_awaiting_verification: 33,
     students_registered: 980,
   },
@@ -3533,7 +3533,7 @@ test("dashboard and reports state the scope under each number without changing t
 
   const cards = {
     total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7,
-    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5,
+    forwarded_to_department_head: 3, overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5, acceptance_rate_numerator: 5, acceptance_rate_denominator: 8,
     documents_awaiting_verification: 4, students_registered: 90,
   };
   const dashboard = renderWithProviders(
@@ -3545,6 +3545,8 @@ test("dashboard and reports state the scope under each number without changing t
   }
   assert.match(dashboard, />41</);
   assert.match(dashboard, />62\.5%</);
+  // The same text as on the dean pages, so the rate reads the same on every screen.
+  assert.ok(dashboard.replace(/[\u200e\u200f]/g, "").includes("5 من 8 طلباً محسوماً"));
 
   const analytics = buildAdminReportsAnalytics([], { byStatus: [{ label: "accepted", count: 9 }] });
   const stats = renderWithProviders(
@@ -3837,7 +3839,7 @@ const overviewRegistration = {
   ],
 };
 
-const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
+const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
   renderWithDeanData(React.createElement(DeanReportsOverviewTab), [
     [["admissionDean", "registration"], registration],
     [["admissionDean", "faculties"], faculties],
@@ -3862,13 +3864,14 @@ test("dean overview: three funnel figures with each step's share and sample", ()
 
 test("dean overview: the faculties are listed with their applications and rate, each linking to its page", () => {
   const html = renderOverview(overviewRegistration, [
-    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, acceptance_rate: { rate: 33.3, numerator: 1, denominator: 3 } }),
+    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 33.3, numerator: 1, denominator: 3 } }),
     deanFaculty({ faculty_id: 5, label_ar: "الآداب" }),
   ]);
   const rows = [...html.matchAll(/<li data-faculty="(\d+)">([\s\S]*?)<\/li>/g)];
   assert.deepEqual(rows.map((row) => row[1]), ["4", "5"]);
   assert.match(rows[0][2], /href="\/ar\/admin\/dean-reports\/academics\/4"/);
-  assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 33.3%"));
+  assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 50%"));
+  assert.ok(rows[0][2].includes("1 من 2 طلباً محسوماً") && rows[0][2].includes("1 من 3 من كل الطلبات"));
   assert.ok(rows[1][2].includes("الطلبات: 0") && rows[1][2].includes("القبول: —"));
   assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
 });
@@ -3957,6 +3960,7 @@ const deanAuth = { ...consentAuth, role: "admission_dean", user: { ...(consentAu
 const deanFaculty = (overrides: object) => ({
   faculty_id: 1, label: "Faculty", label_ar: "كلية", is_active: true,
   applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 },
+  progress_rate: { rate: null, numerator: 0, denominator: 0 },
   ...overrides,
 });
 
@@ -3975,7 +3979,7 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   const html = renderAcademics([
     deanFaculty({
       faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2,
-      acceptance_rate: { rate: 42.9, numerator: 3, denominator: 7 },
+      acceptance_rate: { rate: 75, numerator: 3, denominator: 4 }, progress_rate: { rate: 42.9, numerator: 3, denominator: 7 },
       top_program: { program_id: 9, label: "Physics", label_ar: "الفيزياء", applications: 4 },
     }),
     deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false, top_program: null }),
@@ -3983,8 +3987,10 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   const cards = [...html.matchAll(/<li data-faculty="(\d+)"[\s\S]*?<\/li>/g)];
   assert.deepEqual(cards.map((card) => card[1]), ["3", "2"]);
   const figures = (card: string) => [...card.matchAll(/data-figure="(\w+)"[\s\S]*?<dd[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "42.9%"], ["inProgress", "2"]]);
-  assert.ok(cards[0][0].includes(">3 من 7<"));
+  assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "75%"], ["inProgress", "2"]]);
+  // The decided rate is the figure; the share of all applications is a smaller line under it.
+  assert.ok(cards[0][0].includes("3 من 4 طلباً محسوماً"));
+  assert.match(cards[0][0], /data-progress-rate[^>]*><bdi>42\.9%<\/bdi>[\s\S]*?3 من 7 من كل الطلبات/);
   // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
   assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
   assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
@@ -3999,14 +4005,14 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
 
 const deanFacultyReport = {
   faculty: { faculty_id: 1, label: "Engineering", label_ar: "الهندسة", is_active: true },
-  totals: { applications: 6, accepted: 1, in_progress: 4, acceptance_rate: { rate: 16.7, numerator: 1, denominator: 6 } },
+  totals: { applications: 6, accepted: 1, in_progress: 4, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 16.7, numerator: 1, denominator: 6 } },
   programs: [
     { program_id: 4, label: "Civil", label_ar: "المدنية", is_active: true, applications: 4, accepted: 1, in_progress: 2,
-      acceptance_rate: { rate: 25, numerator: 1, denominator: 4 }, dominant_status: "under_review", dominant_status_count: 2 },
+      acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 25, numerator: 1, denominator: 4 }, dominant_status: "under_review", dominant_status_count: 2 },
     { program_id: 5, label: "Power", label_ar: "القوى", is_active: true, applications: 2, accepted: 0, in_progress: 2,
-      acceptance_rate: { rate: 0, numerator: 0, denominator: 2 }, dominant_status: "submitted", dominant_status_count: 1 },
+      acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, progress_rate: { rate: 0, numerator: 0, denominator: 2 }, dominant_status: "submitted", dominant_status_count: 1 },
     { program_id: 6, label: "Mining", label_ar: "التعدين", is_active: false, applications: 0, accepted: 0, in_progress: 0,
-      acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, dominant_status: null, dominant_status_count: 0 },
+      acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, progress_rate: { rate: null, numerator: 0, denominator: 0 }, dominant_status: null, dominant_status_count: 0 },
   ],
 };
 
@@ -4018,15 +4024,16 @@ test("dean faculty: a title, three figures and a five-column program table as se
   const html = renderFaculty(deanFacultyReport);
   const text = arMessages.admin.deanReports;
   assert.match(html, /data-faculty-title[^>]*>الهندسة</);
-  assert.deepEqual([...html.matchAll(/text-2xl font-bold tabular-nums text-foreground">([^<]+)</g)].map((m) => m[1]), ["6", "1", "16.7%"]);
-  assert.ok(html.includes(">1 من 6<"));
+  assert.deepEqual([...html.matchAll(/text-2xl font-bold tabular-nums text-foreground">([^<]+)</g)].map((m) => m[1]), ["6", "1", "50%"]);
+  assert.ok(html.includes("1 من 2 طلباً محسوماً") && html.includes("1 من 6 من كل الطلبات"));
   const table = html.match(/<table data-programs[\s\S]*?<\/table>/)?.[0] ?? "";
   assert.equal((table.match(/<th /g) ?? []).length, 5);
   const rows = [...table.matchAll(/<tr data-program="(\d+)">([\s\S]*?)<\/tr>/g)];
   assert.deepEqual(rows.map((row) => row[1]), ["4", "5", "6"]);
   assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
-  // 0% is a real rate over two applications; no applications is a dash with the reason.
-  assert.ok(rows[1][2].includes(">0%<") && rows[1][2].includes(">0 من 2<"));
+  // Two applications and nothing decided: no acceptance rate, which is not 0%, and not "no applications" either.
+  assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !rows[1][2].includes("محسوماً") && !rows[1][2].includes(text.figures.noRate));
+  assert.match(rows[1][2], /data-progress-rate[^>]*><bdi>0%<\/bdi>[\s\S]*?0 من 2 من كل الطلبات/);
   assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
   assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
   assert.match(html, /id="dean-program-search"/);
@@ -4047,9 +4054,97 @@ test("dean faculty: search matches either name and sorting keeps programs withou
   assert.deepEqual(ids("xyz", "applications"), []);
 });
 
+test("dean faculty: programs rank by decided applications, and a real 0% comes before no decision", async () => {
+  const { filterAndSortPrograms } = await import("../src/features/admin/dean-reports/faculty-tab");
+  const program = (program_id: number, accepted: number, decided: number, applications: number) => ({
+    ...deanFacultyReport.programs[0], program_id, accepted, applications,
+    acceptance_rate: { rate: decided ? Math.round((accepted / decided) * 1000) / 10 : null, numerator: accepted, denominator: decided },
+    progress_rate: { rate: Math.round((accepted / applications) * 1000) / 10, numerator: accepted, denominator: applications },
+  });
+  // By all applications 2 would come before 1, because 1 has more waiting.
+  const programs = [program(4, 0, 0, 9), program(3, 0, 2, 2), program(2, 10, 13, 22), program(1, 17, 17, 42)];
+  assert.deepEqual(filterAndSortPrograms(programs, "", "rate", () => "", "ar").map((p) => p.program_id), [1, 2, 3, 4]);
+});
+
+test("cancelled acceptances: a line on every card whose accepted count and rate differ, and nothing otherwise", async () => {
+  const { DashboardStatCards } = await import("../src/features/admin/dashboard/components/dashboard-stat-cards");
+  const line = "قبولات أُلغيت بعد صدورها: 1";
+  const label = "قبولات أُلغيت";
+  const rates = {
+    applications: 20, accepted: 17,
+    acceptance_rate: { rate: 94.7, numerator: 18, denominator: 19 }, progress_rate: { rate: 85, numerator: 17, denominator: 20 },
+  };
+  const plain = (html: string) => html.replace(/[\u200e\u200f]/g, "");
+  const cards = (extra: object) => plain(renderWithProviders(React.createElement(DashboardStatCards, {
+    cards: {
+      total_submitted: 20, submitted_today: 0, submitted_this_week: 0, under_review: 1, forwarded_to_department_head: 0, overdue: 0,
+      overdue_after_days: 7, acceptance_rate: 94.7, acceptance_rate_numerator: 18, acceptance_rate_denominator: 19, documents_awaiting_verification: 0, students_registered: 20, ...extra,
+    },
+    isLoading: false, isError: false, onRetry: () => {},
+  } as Parameters<typeof DashboardStatCards>[0]), { locale: "ar" }));
+  const faculty = (extra: object) => renderFaculty({
+    ...deanFacultyReport, totals: { ...deanFacultyReport.totals, ...rates, ...extra },
+    programs: [{ ...deanFacultyReport.programs[0], ...rates, ...extra }],
+  });
+  const screens = (extra: object) => [
+    plain(renderAcademics([deanFaculty({ ...rates, ...extra })])),
+    faculty(extra),
+    renderOverview(overviewRegistration, [deanFaculty({ ...rates, ...extra })]),
+    cards(extra),
+  ];
+
+  for (const html of screens({ cancelled_acceptances: 1 })) assert.ok(html.includes(line));
+  assert.equal(faculty({ cancelled_acceptances: 1 }).split(line).length - 1, 2, "the totals and the program row");
+  // Zero, and a server that does not send the field yet, add nothing.
+  for (const extra of [{ cancelled_acceptances: 0 }, {}]) {
+    for (const html of screens(extra)) assert.ok(!html.includes(label));
+  }
+  assert.equal(arMessages.admin.deanReports.figures.cancelledAcceptances, "قبولات أُلغيت بعد صدورها: {count}");
+  assert.equal(enMessages.admin.deanReports.figures.cancelledAcceptances, "Acceptances cancelled after the decision: {count}");
+});
+
+test("the rate cards render from a server that does not send the new fields yet", async () => {
+  const { DashboardStatCards } = await import("../src/features/admin/dashboard/components/dashboard-stat-cards");
+  // What the server answered before this change.
+  const html = renderWithProviders(React.createElement(DashboardStatCards, {
+    cards: {
+      total_submitted: 41, submitted_today: 2, submitted_this_week: 5, under_review: 7, forwarded_to_department_head: 3,
+      overdue: 1, overdue_after_days: 7, acceptance_rate: 62.5, documents_awaiting_verification: 4, students_registered: 90,
+    },
+    isLoading: false, isError: false, onRetry: () => {},
+  }), { locale: "ar" });
+  const card = html.match(/data-testid="dashboard-card-acceptance_rate"[\s\S]*?<\/article>/)?.[0] ?? "";
+  assert.match(card, />62\.5%</);
+  assert.doesNotMatch(card, /محسوماً|قبولات|undefined|NaN|\[object/);
+
+  const old = { applications: 47, accepted: 18, acceptance_rate: { rate: 38.3, numerator: 18, denominator: 47 }, progress_rate: undefined };
+  for (const page of [
+    renderAcademics([deanFaculty(old)]),
+    renderOverview(overviewRegistration, [deanFaculty(old)]),
+    renderFaculty({ ...deanFacultyReport, totals: { ...deanFacultyReport.totals, ...old }, programs: [{ ...deanFacultyReport.programs[0], ...old }] }),
+  ]) {
+    assert.ok(page.replace(/[\u200e\u200f]/g, "").includes("38.3%"));
+    // That server divided by every application, so its counts must not be called decided.
+    assert.doesNotMatch(page, /محسوماً|data-progress-rate|undefined|NaN/);
+  }
+});
+
+test("dean rates: the approved wording, word for word", () => {
+  assert.equal(arMessages.admin.deanReports.figures.ofDecided, "{accepted} من {decided} طلباً محسوماً");
+  assert.equal(enMessages.admin.deanReports.figures.ofDecided, "{accepted} of {decided} decided");
+  assert.equal(arMessages.admin.deanReports.figures.ofAll, "{accepted} من {total} من كل الطلبات");
+  assert.equal(arMessages.admin.deanReports.figures.noDecided, "لا قرارات بعد");
+  assert.equal(enMessages.admin.deanReports.figures.noDecided, "Nothing decided yet");
+  assert.equal(arMessages.admin.deanReports.figures.definitions, "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، ونسبة القبول تُحسب من الطلبات المحسومة وحدها.");
+  assert.equal(enMessages.admin.deanReports.figures.definitions, "All figures since the start, for every cycle. Drafts are not counted as applications, and the acceptance rate is calculated from decided applications only.");
+  assert.equal(arMessages.admin.dashboard.overview.scope.acceptance_rate, "من كل الطلبات التي صدر فيها قرار، كل الدورات");
+  assert.equal(enMessages.admin.dashboard.overview.scope.acceptance_rate, "From all decided applications, across all cycles");
+  assert.equal(enMessages.admin.deanReports.figures.ofAll, "{accepted} of {total} of all applications");
+});
+
 test("dean faculty: empty, unknown and failed faculties each say so", () => {
   const text = arMessages.admin.deanReports.faculty;
-  const empty = renderFaculty({ ...deanFacultyReport, programs: [], totals: { applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 } } });
+  const empty = renderFaculty({ ...deanFacultyReport, programs: [], totals: { applications: 0, accepted: 0, in_progress: 0, acceptance_rate: { rate: null, numerator: 0, denominator: 0 }, progress_rate: { rate: null, numerator: 0, denominator: 0 } } });
   assert.ok(empty.includes(text.empty), "empty");
   assert.doesNotMatch(empty, /<table/);
   assert.ok(renderFaculty(undefined, "abc").includes(text.notFound), "non-numeric");

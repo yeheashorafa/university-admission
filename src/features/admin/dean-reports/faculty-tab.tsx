@@ -21,7 +21,8 @@ const FIELD =
 
 /**
  * Programs matching the search, in the chosen order. Ties keep the backend's order. A program without a rate
- * goes last when sorting by rate.
+ * goes last when sorting by rate. The rate is the one of decided applications: progress_rate would push down a
+ * program only because work is waiting.
  */
 export function filterAndSortPrograms(
   programs: DeanFacultyProgram[],
@@ -119,7 +120,7 @@ function FacultyReport({ report }: { report: DeanFacultyReport }) {
             key: "rate",
             label: t("figures.acceptanceRate"),
             value: rateText(totals.acceptance_rate.rate),
-            note: <RateSample rate={totals.acceptance_rate} />,
+            note: <RateSample figures={totals} />,
           },
         ]}
       />
@@ -191,7 +192,7 @@ function FacultyReport({ report }: { report: DeanFacultyReport }) {
                     <td className="px-4 py-3 sm:px-5">
                       <span className="font-semibold tabular-nums text-foreground">{rateText(program.acceptance_rate.rate)}</span>
                       <span className="block text-xs text-muted-foreground">
-                        <RateSample rate={program.acceptance_rate} />
+                        <RateSample figures={program} />
                       </span>
                     </td>
                     <td className="px-4 py-3 text-foreground sm:px-5">

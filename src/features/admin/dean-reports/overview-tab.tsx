@@ -8,7 +8,7 @@ import { routes, withLocale } from "@/constants/routes";
 import { useDeanFacultiesQuery, useDeanRegistrationQuery } from "@/hooks/queries/use-dean-reports-queries";
 import type { DeanFunnelStep } from "@/services/dean-reports.service";
 import { facultyReportHref } from "./academics-tab";
-import { useLocalName, useRateText } from "./dean-figures";
+import { RateSample, useLocalName, useRateText } from "./dean-figures";
 import { Bone, SkeletonStatus } from "./skeletons";
 
 /** The funnel steps the overview leads with: where students start, send and end. */
@@ -116,6 +116,11 @@ function FacultyList() {
                     {t("overview.acceptanceShort", { rate: rateText(faculty.acceptance_rate.rate) })}
                   </span>
                 </span>
+                {faculty.applications > 0 && (
+                  <span className="w-full text-xs text-muted-foreground">
+                    <RateSample figures={faculty} />
+                  </span>
+                )}
               </Link>
             </li>
           ))}

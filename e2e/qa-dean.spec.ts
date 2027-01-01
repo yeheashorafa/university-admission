@@ -1,4 +1,4 @@
-import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, seedApplications, signIn, status, test, tokenOf } from "./qa-helpers";
+import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, readyToForward, seedApplications, signIn, status, statusOf, test, tokenOf } from "./qa-helpers";
 
 const sidebarLink = (page: import("@playwright/test").Page, name: string) => page.getByRole("link", { name, exact: true });
 
@@ -7,6 +7,30 @@ function seedMixedApplications() {
   for (const status of ["submitted", "under_review", "forwarded_to_department_head", "accepted", "rejected", "returned_for_revision"]) seedApplications(2, status);
   seedApplications(1, "under_review", "['submitted_at' => now()->subDays(10)]");
 }
+
+/** The screen position of each part's right edge: in Arabic the part read first is the one furthest right. */
+const rightEdges = (parts: import("@playwright/test").Locator) => parts.evaluateAll((all) => all.map((part) => part.getClientRects()[0].right));
+
+/** Whether the digits of a short Arabic text are drawn to the right of its letters, as in "3 ديسمبر". */
+const digitsComeFirst = (text: import("@playwright/test").Locator) =>
+  text.evaluate((element) => {
+    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
+    const edge = (pattern: RegExp) => {
+      const match = pattern.exec(node.textContent!)!;
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      return range.getBoundingClientRect().right;
+    };
+    return edge(/\d+/) > edge(/[\u0621-\u064a]+/);
+  });
+
+/** The gap in pixels between the cancelled line and the line above it: the marks of its letters need the room. */
+const gapAbove = (line: import("@playwright/test").Locator) =>
+  line.evaluate((element) => {
+    const above = element.previousElementSibling ?? element.parentElement!.previousElementSibling!;
+    return element.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
+  });
 
 test.describe("admission dean", () => {
   test("DEAN-ACC-1 the dean has no applications page and no single application", async ({ page, request }) => {
@@ -143,6 +167,83 @@ test.describe("admission dean", () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, path || "overview").toBeLessThanOrEqual(1);
     }
+  });
+
+  test("DEAN-ANA-5 an acceptance the admin cancels is named on the faculty card, and still counts as a decision", async ({ page, request }) => {
+    const dean = qaStaff("admission_dean");
+    const admin = qaStaff("admin");
+    const employee = qaStaff("admission_employee");
+    const deanToken = await tokenOf(request, dean);
+
+    // A real acceptance by the employee, so that its decision is in the history.
+    const { id, student } = await applicationFor(request, employee, { complete: true });
+    readyToForward(student.id, employee.id);
+    await api(request, "post", `/admission_employee/applications/${id}/accept`, await tokenOf(request, employee), { data: { decision_reason: "مستوفٍ للشروط" } });
+    const facultyId = fromDatabase<number>(`App\\Models\\Application::findOrFail(${id})->program->faculty_id`);
+
+    type Figures = { faculty_id: number; accepted: number; cancelled_acceptances: number; acceptance_rate: { numerator: number; denominator: number } };
+    const figures = async () => (await api<Figures[]>(request, "get", "/admission_dean/reports/faculties", deanToken)).find((row) => row.faculty_id === facultyId)!;
+    const before = await figures();
+
+    await signIn(page, admin);
+    const wf = ar.admin.applicationWorkflow;
+    await page.goto(`/ar/admin/applications/${id}`);
+    await page.getByRole("button", { name: wf.cancelApplication, exact: true }).click();
+    await page.locator("#swal-cancel-reason").fill("شهادة مزوّرة - اختبار");
+    await page.getByRole("button", { name: wf.cancelApplicationConfirm, exact: true }).click();
+    await expect(page.getByText(wf.cancelApplicationSuccess)).toBeVisible();
+    expect(await statusOf(id)).toBe("cancelled");
+
+    // One fewer accepted now; the decisions, and so the rate, are as they were.
+    const after = await figures();
+    expect(after.accepted).toBe(before.accepted - 1);
+    expect(after.acceptance_rate).toEqual(before.acceptance_rate);
+    expect(after.cancelled_acceptances).toBe(before.cancelled_acceptances + 1);
+    expect(after.acceptance_rate.numerator - after.accepted).toBe(after.cancelled_acceptances);
+
+    // The admin home page: the same rate and line, and the chart's dates read day then month.
+    await page.goto("/ar/admin");
+    const home = page.getByTestId("dashboard-card-acceptance_rate");
+    await expect(home.locator("[data-cancelled-acceptances]")).toBeVisible();
+    expect(await gapAbove(home.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
+    const dates = page.locator("[data-trend-dates] > *");
+    await expect(dates).toHaveCount(3);
+    for (const date of await dates.all()) expect(await digitsComeFirst(date)).toBe(true);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.context().clearCookies();
+    await signIn(page, dean);
+    const text = ar.admin.deanReports.figures;
+    const line = text.cancelledAcceptances.replace("{count}", String(after.cancelled_acceptances));
+    const decided = text.ofDecided.replace("{accepted}", String(after.acceptance_rate.numerator)).replace("{decided}", String(after.acceptance_rate.denominator));
+    await page.goto("/ar/admin/dean-reports/academics");
+    const card = page.locator(`[data-faculty="${facultyId}"]`);
+    await expect(card.locator("[data-cancelled-acceptances]")).toHaveText(line);
+    await expect(card.locator('[data-figure="accepted"] dd').first()).toHaveText(String(after.accepted));
+    await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
+    // Two numbers side by side swap places in Arabic unless each is isolated: the percentage comes first, on the right.
+    const inOrder = async (row: import("@playwright/test").Locator) => {
+      const [rate, counts] = await rightEdges(row.locator("[data-progress-rate] bdi"));
+      expect(rate).toBeGreaterThan(counts);
+      expect(await gapAbove(row.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
+    };
+    await inOrder(card);
+    // A faculty without one says nothing.
+    await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
+
+    // The overview lists the same figures.
+    await page.goto("/ar/admin/dean-reports");
+    const row = page.locator(`[data-faculty="${facultyId}"]`);
+    await expect(row.locator("[data-cancelled-acceptances]")).toHaveText(line);
+    await expect(row).toContainText(decided);
+    await inOrder(row);
+
+    // The faculty page says it for the faculty and for the program, and still fits a phone.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/ar/admin/dean-reports/academics/${facultyId}`);
+    await expect(page.locator("[data-cancelled-acceptances]")).toHaveText([line, line]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("DEAN-REP-1 the reports pages, REP-2 filtering, REP-3 export", async ({ page, request }) => {

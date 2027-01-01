@@ -3918,7 +3918,7 @@
           "under_review": "Current status submitted or under review, all cycles",
           "forwarded_to_department_head": "Current status, all admission cycles",
           "overdue": "Of applications under review or with the faculty head, all cycles",
-          "acceptance_rate": "From all currently accepted and rejected applications, all cycles",
+          "acceptance_rate": "From all decided applications, across all cycles",
           "documents_awaiting_verification": "All pending documents, not limited to a cycle",
           "students_registered": "All student accounts, not limited to a cycle"
         }
@@ -4080,10 +4080,13 @@
         "accepted": "Accepted",
         "acceptanceRate": "Acceptance rate",
         "inProgress": "In progress",
-        "ofTotal": "{numerator} of {denominator}",
+        "ofDecided": "{accepted} of {decided} decided",
+        "ofAll": "{accepted} of {total} of all applications",
+        "cancelledAcceptances": "Acceptances cancelled after the decision: {count}",
         "noRate": "No applications yet",
+        "noDecided": "Nothing decided yet",
         "advanced": "Advanced details",
-        "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and applications in progress are not counted as accepted."
+        "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and the acceptance rate is calculated from decided applications only."
       },
       "faculty": {
         "back": "All faculties",
