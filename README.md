@@ -170,7 +170,7 @@ src/
 ## Known Backend Integration Gaps
 
 The following endpoints are referenced by the frontend but are **not documented** in
-`api.md` / `# University Admission API Documentation.md`. They are flagged in code with
+the backend's `docs/api.md` (the canonical API reference). They are flagged in code with
 `PENDING_BACKEND_API` / `Backend Gap` comments and currently have no verified contract:
 
 - **`POST /auth/verify-otp`** (`src/services/auth.service.ts`) — the documented auth flow
