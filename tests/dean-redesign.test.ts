@@ -92,7 +92,8 @@ test("the admin card's sample uses the same agreeing text", () => {
 });
 
 /** Every argument name a template uses, nested plural branches included. */
-const placeholders = (message: string) => new Set([...message.matchAll(/\{\s*([A-Za-z_]\w*)/g)].map((m) => m[1]));
+const placeholders = (message: string) =>
+  new Set([...message.matchAll(/(?<!(?:zero|one|two|few|many|other|=\d+)\s*)\{\s*([A-Za-z_]\w*)\s*[},]/g)].map((m) => m[1]));
 const tags = (message: string) => new Set([...message.matchAll(/<(\w+)>/g)].map((m) => m[1]));
 
 function leaves(node: unknown, path: string[] = []): Array<[string, string]> {
@@ -100,21 +101,37 @@ function leaves(node: unknown, path: string[] = []): Array<[string, string]> {
   return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) => leaves(value, [...path, key]));
 }
 
+/** Every key whose two languages differ in placeholder names or tags: a later edit could cross them (round 5, note 1). */
+function crossedTemplates(arTree: unknown, enTree: unknown): string[] {
+  const en = new Map(leaves(enTree));
+  const problems: string[] = [];
+  for (const [key, message] of leaves(arTree)) {
+    const other = en.get(key);
+    if (other === undefined) problems.push(`${key}: missing in English`);
+    else if ([...placeholders(message)].sort().join() !== [...placeholders(other)].sort().join()) problems.push(`${key}: placeholder names`);
+    else if ([...tags(message)].sort().join() !== [...tags(other)].sort().join()) problems.push(`${key}: tags`);
+  }
+  return problems;
+}
+
+test("placeholder check: it flags a crossed pair and ignores the words of a plural branch", () => {
+  // The round-4 draft of academics.answer.spread, the pair note 1 was about.
+  assert.deepEqual(crossedTemplates(
+    { spread: "وصلت الطلبات إلى {withApplications} من أصل {n}، أكثرها {name} بـ{applications}." },
+    { spread: "Applications have reached {n} of {total} faculties; {name} has the most, with {applications}." },
+  ), ["spread: placeholder names"]);
+  assert.deepEqual(crossedTemplates({ a: "<n>{x}</n> من" }, { a: "{x} of" }), ["a: tags"]);
+  assert.deepEqual(crossedTemplates({ a: "x" }, {}), ["a: missing in English"]);
+  assert.deepEqual(crossedTemplates({ a: "<n>{stalled}</n> لم تتحرك" }, { a: "<n>{stalled}</n> {stalled, plural, one {has} other {have}} not moved" }), []);
+});
+
 test("dean templates use the same placeholder names and tags in both languages", () => {
   const pick = (messages: typeof arMessages) => ({
     deanReports: messages.admin.deanReports,
     deanDashboard: messages.admin.deanDashboard,
     dashboardOverview: messages.admin.dashboard.overview,
   });
-  const en = new Map(leaves(pick(enMessages)));
-  const ar = leaves(pick(arMessages));
-  assert.equal(ar.length, en.size, "the same keys in both languages");
-  for (const [key, message] of ar) {
-    const other = en.get(key);
-    assert.ok(other !== undefined, `${key}: missing in English`);
-    assert.deepEqual([...placeholders(message)].sort(), [...placeholders(other)].sort(), `${key}: placeholder names`);
-    assert.deepEqual([...tags(message)].sort(), [...tags(other)].sort(), `${key}: tags`);
-  }
+  assert.deepEqual(crossedTemplates(pick(arMessages), pick(enMessages)), []);
 });
 
 test("AnswerSentence joins its parts with a space and isolates every number", () => {
