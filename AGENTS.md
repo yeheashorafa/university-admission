@@ -30,7 +30,7 @@ Arabic is the primary direction. Lay pages out for it first.
 
 ## Counts in prose (dean reports)
 
-- A count inside an Arabic sentence needs the right plural. Use the `admin.deanReports.count.*` forms (`students`, `applications`, `applicationsGen` after «من» and «بـ», `days` after «أكثر من»). They are rendered with `useCountText()` from `dean-reports/answer-sentence.tsx`, never by gluing a number to a fixed noun.
+- A count inside an Arabic sentence needs the right plural. Use the `admin.deanReports.count.*` forms (`students`, `applications`, `applicationsGen` after «من», `applicationsWithBa` carrying its own «ب», `days` after «أكثر من»). «ب» joins a word with no kashida («بطلب واحد») and takes one only before a digit («بـ14 طلباً»), so a template never writes «بـ» before a count: the count form carries it. They are rendered with `useCountText()` from `dean-reports/answer-sentence.tsx`, never by gluing a number to a fixed noun.
 - Every number in a template is wrapped in `<n>…</n>` (`<n>#</n>` inside a plural). The renderer turns it into a `<bdi>`, so each number is isolated without markup in the component.
 - A template has the **same placeholder names, holding the same kind of value, in both languages**. If the two languages need different grammar for one count, pass the bare number and write each language's plural inside the template. `tests/dean-redesign.test.ts` fails when the two languages' names differ.
 - An answer sentence is built by a pure function in `answer-sentences.ts`, which returns `{ key, values }` parts. The unit tests check the variant the function picks, and the page only renders the parts.

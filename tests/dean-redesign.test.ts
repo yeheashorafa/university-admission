@@ -54,6 +54,14 @@ test("count forms: every Arabic plural range gives the noun its right form", () 
   assert.equal(countText("days", 7, "en"), "7 days");
 });
 
+test("count forms: «ب» joins a word without a kashida and takes one before a digit", () => {
+  const cases: Array<[number, string]> = [[1, "بطلب واحد"], [2, "بطلبين"], [3, "بـ3 طلبات"], [14, "بـ14 طلباً"], [100, "بـ100 طلب"]];
+  for (const [count, expected] of cases) assert.equal(countText("applicationsWithBa", count), expected, String(count));
+  assert.equal(countText("applicationsWithBa", 14, "en"), "with 14 applications");
+  // No template writes «بـ» before a count: the preposition travels with the count form.
+  for (const [key, message] of leaves(arMessages.admin.deanReports)) assert.doesNotMatch(message, /بـ\{/, key);
+});
+
 test("count forms: each number is its own run, and no template leaks its tag", () => {
   assert.equal(render(React.createElement(CountProbe, { kind: "applicationsGen", count: 14 })), "<bdi>14</bdi> طلباً");
   assert.doesNotMatch(render(React.createElement(CountProbe, { kind: "days", count: 7 }), "en"), /<n>|&lt;n/);
@@ -477,9 +485,9 @@ test("faculties answer: each variant is picked by its condition", () => {
 
 test("faculties answer: small counts read naturally", () => {
   assert.equal(facultiesText([faculty(1, "كلية العلوم", { applications: 1, accepted: 1, decided: 1, stalled: 1 })], 3),
-    "كل الطلبات في كلية واحدة، كلية العلوم، بـطلب واحد. وقُبل في الجامعة 1 من 1 طلب محسوم (100%)، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 3 أيام.");
+    "كل الطلبات في كلية واحدة، كلية العلوم، بطلب واحد. وقُبل في الجامعة 1 من 1 طلب محسوم (100%)، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 3 أيام.");
   assert.equal(facultiesText([faculty(1, "أ", { applications: 2, stalled: 0 }), faculty(2, "ب", { applications: 1, stalled: 2 })], 7),
-    "وصلت الطلبات إلى كليتين من أصل 2، أكثرها أ بـطلبين. ولم يُحسم أي طلب بعد، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 7 أيام.");
+    "وصلت الطلبات إلى كليتين من أصل 2، أكثرها أ بطلبين. ولم يُحسم أي طلب بعد، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 7 أيام.");
   assert.equal(facultiesText([faculty(1, "A", { applications: 2, stalled: 0 }), faculty(2, "B", { applications: 1, stalled: 2 })], 7, "en"),
     "Applications have reached 2 of 2 faculties; A has the most, with 2 applications. No application has been decided yet, and one faculty has applications with no movement for more than 7 days.");
 });

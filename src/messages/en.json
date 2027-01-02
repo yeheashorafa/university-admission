@@ -3995,8 +3995,8 @@
         "topProgramValue": "{name} ({count})",
         "answer": {
           "none": "No faculty has received applications yet.",
-          "onlyOne": "All applications are in one faculty, {name}, with {applications}.",
-          "spread": "Applications have reached <n>{withApplications}</n> of <n>{facultiesCount}</n> faculties; {name} has the most, with {applications}.",
+          "onlyOne": "All applications are in one faculty, {name}, {applications}.",
+          "spread": "Applications have reached <n>{withApplications}</n> of <n>{facultiesCount}</n> faculties; {name} has the most, {applications}.",
           "second": "{rate}, {stalled}.",
           "secondRateOnly": "{rate}.",
           "rateSome": "Across the university, {sample} were accepted ({rate})",
@@ -4195,7 +4195,8 @@
         "students": "{count, plural, one {<n>#</n> student} other {<n>#</n> students}}",
         "applications": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
         "applicationsGen": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
-        "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}"
+        "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}",
+        "applicationsWithBa": "{count, plural, one {with <n>#</n> application} other {with <n>#</n> applications}}"
       },
       "answer": {
         "noStudents": "No student has registered yet, so there is nothing to show."

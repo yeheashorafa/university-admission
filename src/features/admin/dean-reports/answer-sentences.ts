@@ -1,7 +1,7 @@
 import type { DeanFacultySummary, DeanGenderReport, DeanRate, DeanRegistrationReport } from "@/services/dean-reports.service";
 
 /** The count forms in `admin.deanReports.count`; each gives the noun its right plural in Arabic. */
-export type CountKind = "students" | "applications" | "applicationsGen" | "days";
+export type CountKind = "students" | "applications" | "applicationsGen" | "applicationsWithBa" | "days";
 
 /**
  * A value in a sentence template:
@@ -125,7 +125,8 @@ export function facultiesAnswer<T extends DeanFacultySummary>(faculties: T[], th
 
   // The backend sends the busiest first; on a tie, the one it sends first.
   const busiest = withApplications.reduce((best, row) => (row.applications > best.applications ? row : best));
-  const applications = counted("applicationsGen", busiest.applications);
+  // «ب» travels with the count: «بطلب واحد», «بطلبين», but «بـ14 طلباً» before a digit.
+  const applications = counted("applicationsWithBa", busiest.applications);
   const first: SentencePart =
     withApplications.length === 1
       ? { key: "academics.answer.onlyOne", values: { name: nameOf(busiest), applications } }
