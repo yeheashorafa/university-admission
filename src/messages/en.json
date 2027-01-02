@@ -2389,15 +2389,14 @@
     "reports": {
       "acceptanceTile": {
         "title": "Acceptance rate",
-        "unavailable": "No dated decisions",
-        "counts": "{accepted} of {decided} dated decisions",
+        "unavailable": "Unavailable",
         "export": "Download Excel",
         "exporting": "Downloading…",
         "exportFailed": "Could not download the acceptance rate report.",
         "snapshot": "Snapshot for {from} to {to}, generated {generatedAt}",
         "loading": "Loading…",
         "loadFailed": "Could not load the acceptance rate from the server.",
-        "noDecisions": "No accept or reject decisions are dated in the application history in {period}, so the rate cannot be calculated. The home page counts decided applications by their current status, so it may still show a rate."
+        "noDecisions": "No accept or reject decisions are recorded in {period}, so the rate cannot be calculated."
       },
       "analyticsCenter": "Analytics Center",
       "adminReports": "Admin Reports",
@@ -2486,7 +2485,7 @@
         "report": "Applications created in {period}, drafts included",
         "all": "All applications in every admission cycle, drafts included",
         "allFiltered": "Applications of {selection}, drafts included",
-        "decisions": "From accept and reject decisions dated in the application history in {period}"
+        "decisions": "From accept and reject decisions in {period}"
       }
     },
     "roles": {

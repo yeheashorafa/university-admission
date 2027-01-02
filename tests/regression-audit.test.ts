@@ -3517,34 +3517,13 @@ test("reports: an unavailable acceptance rate says why, and a returned one is sh
   assert.match(shown, /75/);
   assert.doesNotMatch(shown, /غير متوفرة|لا توجد قرارات/);
 
-  assert.match(render({ report: { rows: [row(0, 0)] } }), /لا توجد قرارات قبول أو رفض مؤرخة في سجل الطلب خلال كل الزمن/);
+  assert.match(render({ report: { rows: [row(0, 0)] } }), /لا توجد قرارات قبول أو رفض مسجَّلة خلال كل الزمن/);
   assert.match(render({ report: { rows: [] }, range: { from: "2026-01-01", to: "2026-02-01" } }), /الفترة من 2026-01-01 إلى 2026-02-01/);
   assert.match(render({ report: null }), /تعذر تحميل نسبة القبول/);
   assert.doesNotMatch(render({ report: null }), /لا توجد قرارات/);
   const loading = render({ report: undefined });
   assert.match(loading, /جارٍ التحميل/);
   assert.doesNotMatch(loading, /غير متوفرة/);
-});
-
-test("acceptance rate: the reports tile and the home card each name what they count, so a reader can reconcile them", async () => {
-  const { AcceptanceRateTile } = await import("../src/features/admin/reports/components/acceptance-rate-tile");
-  const text = (html: string) => html.replace(/<[^>]+>/g, "");
-  const tile = (rows: Array<{ accepted: number; rejected: number }>) =>
-    text(renderWithProviders(React.createElement(AcceptanceRateTile, {
-      audience: "admin",
-      report: { rows: rows.map((row) => ({ label: "CS", ...row, total: row.accepted + row.rejected, rate: null, numerator: row.accepted, denominator: row.accepted + row.rejected })) },
-    }), { locale: "ar" }));
-
-  // The tile counts decisions dated in the application history, and shows the counts beside the rate.
-  const shown = tile([{ accepted: 3, rejected: 1 }]);
-  assert.match(shown, /3 من 4 قرارات مؤرخة/);
-  assert.match(shown, /المؤرخة في سجل الطلب/);
-  // With none dated it says so instead of a bare "unavailable", and names the home card's different basis.
-  const none = tile([{ accepted: 0, rejected: 0 }]);
-  assert.doesNotMatch(none, /غير متوفرة/);
-  assert.match(none, /لا قرارات مؤرخة/);
-  assert.match(none, /الصفحة الرئيسية تعدّ الطلبات المحسومة حسب حالتها الحالية/);
-
 });
 
 test("dashboard and reports state the scope under each number without changing the values", async () => {
