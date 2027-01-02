@@ -1,5 +1,6 @@
 import { DIGITS_THEN_WORD, expectElementsInReadingOrder, expectReadingOrder } from "./reading-order";
 import { api, API, applicationFor, ar, expect, fromDatabase, qaStaff, readyToForward, seedApplications, signIn, status, statusOf, test, tokenOf } from "./qa-helpers";
+import { deanText } from "./dean-text";
 
 const sidebarLink = (page: import("@playwright/test").Page, name: string) => page.getByRole("link", { name, exact: true });
 
@@ -199,7 +200,7 @@ test.describe("admission dean", () => {
     await signIn(page, dean);
     const text = ar.admin.deanReports.figures;
     const line = text.cancelledAcceptances.replace("{count}", String(after.cancelled_acceptances));
-    const decided = text.ofDecided.replace("{accepted}", String(after.acceptance_rate.numerator)).replace("{decided}", String(after.acceptance_rate.denominator));
+    const decided = deanText("figures.ofDecided", { accepted: after.acceptance_rate.numerator, decided: after.acceptance_rate.denominator });
     await page.goto("/ar/admin/dean-reports/academics");
     const card = page.locator(`[data-faculty="${facultyId}"]`);
     await expect(card.locator("[data-cancelled-acceptances]")).toHaveText(line);

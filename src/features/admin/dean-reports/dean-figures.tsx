@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type { DeanApplicationFigures } from "@/services/dean-reports.service";
+import type { DeanApplicationFigures, DeanRate } from "@/services/dean-reports.service";
+import type { CountKind } from "./answer-sentences";
 
 export const DASH = "—";
 
@@ -20,6 +21,43 @@ export function useRateText() {
     rate === null ? DASH : format.number(rate / 100, { style: "percent", maximumFractionDigits: 1 });
 }
 
+/** The `<n>` tag of every template: each number is its own run, so it keeps its place beside Arabic text. */
+export const isolate = (chunks: ReactNode) => <bdi>{chunks}</bdi>;
+
+/** A count with its noun in the right plural, from `count.<kind>`. */
+export function useCountText() {
+  const tReports = useTranslations("admin.deanReports");
+  return (kind: CountKind, count: number) => tReports.rich(`count.${kind}`, { count, n: isolate });
+}
+
+/** "15 of 20 decided", with the noun agreeing with the decided count in Arabic. */
+export function useDecidedText() {
+  const tReports = useTranslations("admin.deanReports");
+  return (accepted: number, decided: number) => tReports.rich("figures.ofDecided", { accepted, decided, n: isolate });
+}
+
+/**
+ * An acceptance rate, count first (owner decision 3): "15 of 20 decided" at the size of a value, then the
+ * percentage, smaller, in its own run. Nothing decided: "nothing decided yet" and a dash, never 0%.
+ */
+export function RateCount({ rate, className }: { rate: DeanRate; className?: string }) {
+  const t = useTranslations("admin.deanReports.figures");
+  const decidedText = useDecidedText();
+  const rateText = useRateText();
+  const undecided = rate.denominator === 0;
+
+  return (
+    <span data-rate-count className={className}>
+      <span data-rate-sample className="font-semibold text-foreground">
+        {undecided ? t("noDecided") : decidedText(rate.numerator, rate.denominator)}
+      </span>{" "}
+      <bdi data-rate-percent className="text-xs text-muted-foreground">
+        {undecided ? DASH : rateText(rate.rate)}
+      </bdi>
+    </span>
+  );
+}
+
 /**
  * What goes under the acceptance rate: the decided applications it was made from, then, smaller, the share accepted
  * of all applications. The two answer different questions, so each names its own denominator.
@@ -27,6 +65,7 @@ export function useRateText() {
 export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, "acceptance_rate" | "progress_rate" | "cancelled_acceptances"> }) {
   const t = useTranslations("admin.deanReports.figures");
   const rateText = useRateText();
+  const decidedText = useDecidedText();
   const { acceptance_rate: acceptance, progress_rate: progress } = figures;
   // An older server: its counts are out of all applications, so the rate stands alone rather than mislabelled.
   if (!progress) return null;
@@ -37,7 +76,7 @@ export function RateSample({ figures }: { figures: Pick<DeanApplicationFigures, 
       <span className="block">
         {acceptance.denominator === 0
           ? t("noDecided")
-          : t("ofDecided", { accepted: acceptance.numerator, decided: acceptance.denominator })}
+          : decidedText(acceptance.numerator, acceptance.denominator)}
       </span>
       <span data-progress-rate className="block text-[0.6875rem]">
         {/* Isolated: side by side in Arabic, the percentage and the first count would swap places. */}

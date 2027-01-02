@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CancelledAcceptances } from "@/features/admin/dean-reports/dean-figures";
+import { CancelledAcceptances, useDecidedText } from "@/features/admin/dean-reports/dean-figures";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
@@ -10,7 +10,7 @@ import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
 type StatCard = {
   id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days" | "acceptance_rate_numerator" | "acceptance_rate_denominator" | "cancelled_acceptances">;
   value: string;
-  hint?: string;
+  hint?: ReactNode;
   /** One more line, for something to look into. */
   note?: ReactNode;
   danger?: boolean;
@@ -28,7 +28,7 @@ type DashboardStatCardsProps = {
 
 export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCardsProps) {
   const t = useTranslations("admin.dashboard.overview");
-  const tDean = useTranslations("admin.deanReports.figures");
+  const decidedText = useDecidedText();
   const locale = useLocale();
   const numberFormat = new Intl.NumberFormat(locale.startsWith("ar") ? "ar-EG-u-nu-latn" : locale);
   const format = (value: number) => numberFormat.format(value);
@@ -79,7 +79,7 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
           hint: cards.acceptance_rate === null
             ? t("cards.noDecisions")
             : cards.acceptance_rate_numerator != null && cards.acceptance_rate_denominator != null
-              ? tDean("ofDecided", { accepted: cards.acceptance_rate_numerator, decided: cards.acceptance_rate_denominator })
+              ? decidedText(cards.acceptance_rate_numerator, cards.acceptance_rate_denominator)
               : undefined,
           note: <CancelledAcceptances count={cards.cancelled_acceptances} />,
         },

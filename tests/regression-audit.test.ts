@@ -208,6 +208,11 @@ function renderWithProviders(
   );
 }
 
+/** Markup without its tags: a sample's numbers are each in their own <bdi>. */
+const withoutTags = (html: string) => html.replace(/<[^>]+>/g, "");
+/** The rendered "x of y decided" in any of its Arabic plural forms. */
+const DECIDED_SAMPLE = /(طلب|طلباً|طلبات|طلبين) محسوم/;
+
 test("1. Department Head query guard prevents Admin Users requests", async () => {
   // 1. Role-level isolation guarantee
   assert.equal(isSuperAdmin(userRoles.departmentHead), false);
@@ -3546,7 +3551,7 @@ test("dashboard and reports state the scope under each number without changing t
   assert.match(dashboard, />41</);
   assert.match(dashboard, />62\.5%</);
   // The same text as on the dean pages, so the rate reads the same on every screen.
-  assert.ok(dashboard.replace(/[\u200e\u200f]/g, "").includes("5 من 8 طلباً محسوماً"));
+  assert.ok(withoutTags(dashboard).replace(/[\u200e\u200f]/g, "").includes("5 من 8 طلبات محسومة"));
 
   const analytics = buildAdminReportsAnalytics([], { byStatus: [{ label: "accepted", count: 9 }] });
   const stats = renderWithProviders(
@@ -3871,7 +3876,7 @@ test("dean overview: the faculties are listed with their applications and rate, 
   assert.deepEqual(rows.map((row) => row[1]), ["4", "5"]);
   assert.match(rows[0][2], /href="\/ar\/admin\/dean-reports\/academics\/4"/);
   assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 50%"));
-  assert.ok(rows[0][2].includes("1 من 2 طلباً محسوماً") && rows[0][2].includes("1 من 3 من كل الطلبات"));
+  assert.ok(withoutTags(rows[0][2]).includes("1 من طلبين محسومين") && rows[0][2].includes("1 من 3 من كل الطلبات"));
   assert.ok(rows[1][2].includes("الطلبات: 0") && rows[1][2].includes("القبول: —"));
   assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
 });
@@ -3989,7 +3994,7 @@ test("dean faculties: each card shows the four figures as sent, with the rate's 
   const figures = (card: string) => [...card.matchAll(/data-figure="(\w+)"[\s\S]*?<dd[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "75%"], ["inProgress", "2"]]);
   // The decided rate is the figure; the share of all applications is a smaller line under it.
-  assert.ok(cards[0][0].includes("3 من 4 طلباً محسوماً"));
+  assert.ok(withoutTags(cards[0][0]).includes("3 من 4 طلبات محسومة"));
   assert.match(cards[0][0], /data-progress-rate[^>]*><bdi>42\.9%<\/bdi>[\s\S]*?3 من 7 من كل الطلبات/);
   // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
   assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
@@ -4025,14 +4030,14 @@ test("dean faculty: a title, three figures and a five-column program table as se
   const text = arMessages.admin.deanReports;
   assert.match(html, /data-faculty-title[^>]*>الهندسة</);
   assert.deepEqual([...html.matchAll(/text-2xl font-bold tabular-nums text-foreground">([^<]+)</g)].map((m) => m[1]), ["6", "1", "50%"]);
-  assert.ok(html.includes("1 من 2 طلباً محسوماً") && html.includes("1 من 6 من كل الطلبات"));
+  assert.ok(withoutTags(html).includes("1 من طلبين محسومين") && html.includes("1 من 6 من كل الطلبات"));
   const table = html.match(/<table data-programs[\s\S]*?<\/table>/)?.[0] ?? "";
   assert.equal((table.match(/<th /g) ?? []).length, 5);
   const rows = [...table.matchAll(/<tr data-program="(\d+)">([\s\S]*?)<\/tr>/g)];
   assert.deepEqual(rows.map((row) => row[1]), ["4", "5", "6"]);
   assert.ok(rows[0][2].includes(`${arMessages.admin.applicationWorkflow.statuses.under_review} (2)`));
   // Two applications and nothing decided: no acceptance rate, which is not 0%, and not "no applications" either.
-  assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !rows[1][2].includes("محسوماً") && !rows[1][2].includes(text.figures.noRate));
+  assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !DECIDED_SAMPLE.test(rows[1][2]) && !rows[1][2].includes(text.figures.noRate));
   assert.match(rows[1][2], /data-progress-rate[^>]*><bdi>0%<\/bdi>[\s\S]*?0 من 2 من كل الطلبات/);
   assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
   assert.match(html, /<div class="hidden sm:block overflow-x-auto"><table data-programs/);
@@ -4116,7 +4121,7 @@ test("the rate cards render from a server that does not send the new fields yet"
   }), { locale: "ar" });
   const card = html.match(/data-testid="dashboard-card-acceptance_rate"[\s\S]*?<\/article>/)?.[0] ?? "";
   assert.match(card, />62\.5%</);
-  assert.doesNotMatch(card, /محسوماً|قبولات|undefined|NaN|\[object/);
+  assert.doesNotMatch(card, /(طلب|طلباً|طلبات|طلبين) محسوم|قبولات|undefined|NaN|\[object/);
 
   const old = { applications: 47, accepted: 18, acceptance_rate: { rate: 38.3, numerator: 18, denominator: 47 }, progress_rate: undefined };
   for (const page of [
@@ -4126,13 +4131,14 @@ test("the rate cards render from a server that does not send the new fields yet"
   ]) {
     assert.ok(page.replace(/[\u200e\u200f]/g, "").includes("38.3%"));
     // That server divided by every application, so its counts must not be called decided.
-    assert.doesNotMatch(page, /محسوماً|data-progress-rate|undefined|NaN/);
+    assert.doesNotMatch(page, /(طلب|طلباً|طلبات|طلبين) محسوم|data-progress-rate|undefined|NaN/);
   }
 });
 
 test("dean rates: the approved wording, word for word", () => {
-  assert.equal(arMessages.admin.deanReports.figures.ofDecided, "{accepted} من {decided} طلباً محسوماً");
-  assert.equal(enMessages.admin.deanReports.figures.ofDecided, "{accepted} of {decided} decided");
+  // Round 3, item 13: the noun agrees with the decided count; every number is its own run.
+  assert.equal(arMessages.admin.deanReports.figures.ofDecided, "<n>{accepted}</n> من {decided, plural, one {<n>#</n> طلب محسوم} two {طلبين محسومين} few {<n>#</n> طلبات محسومة} many {<n>#</n> طلباً محسوماً} other {<n>#</n> طلب محسوم}}");
+  assert.equal(enMessages.admin.deanReports.figures.ofDecided, "<n>{accepted}</n> of <n>{decided}</n> decided");
   assert.equal(arMessages.admin.deanReports.figures.ofAll, "{accepted} من {total} من كل الطلبات");
   assert.equal(arMessages.admin.deanReports.figures.noDecided, "لا قرارات بعد");
   assert.equal(enMessages.admin.deanReports.figures.noDecided, "Nothing decided yet");

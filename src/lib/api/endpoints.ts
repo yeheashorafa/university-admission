@@ -130,6 +130,7 @@ export const ENDPOINTS = {
       faculties: "/admission_dean/reports/faculties",
       faculty: (id: string | number) => `/admission_dean/reports/faculties/${id}`,
       stalled: "/admission_dean/reports/applications/stalled",
+      gender: "/admission_dean/reports/gender",
     },
   },
   admin: {

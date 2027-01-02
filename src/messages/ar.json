@@ -3998,7 +3998,7 @@
       "tabs": {
         "label": "أقسام تقارير العميد",
         "overview": "نظرة عامة",
-        "academics": "الكليات والبرامج",
+        "academics": "الكليات",
         "performance": "الأداء",
         "registration": "التسجيل والقبول"
       },
@@ -4081,7 +4081,7 @@
         "accepted": "المقبولون",
         "acceptanceRate": "نسبة القبول",
         "inProgress": "قيد المعالجة",
-        "ofDecided": "{accepted} من {decided} طلباً محسوماً",
+        "ofDecided": "<n>{accepted}</n> من {decided, plural, one {<n>#</n> طلب محسوم} two {طلبين محسومين} few {<n>#</n> طلبات محسومة} many {<n>#</n> طلباً محسوماً} other {<n>#</n> طلب محسوم}}",
         "ofAll": "{accepted} من {total} من كل الطلبات",
         "cancelledAcceptances": "قبولات أُلغيت بعد صدورها: {count}",
         "noRate": "لا طلبات بعد",
@@ -4136,6 +4136,12 @@
           "department_head": "رئيس القسم",
           "student": "الطالب"
         }
+      },
+      "count": {
+        "students": "{count, plural, =0 {لا طلاب} one {طالب واحد} two {طالبان} few {<n>#</n> طلاب} many {<n>#</n> طالباً} other {<n>#</n> طالب}}",
+        "applications": "{count, plural, =0 {لا طلبات} one {طلب واحد} two {طلبان} few {<n>#</n> طلبات} many {<n>#</n> طلباً} other {<n>#</n> طلب}}",
+        "applicationsGen": "{count, plural, one {طلب واحد} two {طلبين} few {<n>#</n> طلبات} many {<n>#</n> طلباً} other {<n>#</n> طلب}}",
+        "days": "{count, plural, one {يوم واحد} two {يومين} few {<n>#</n> أيام} many {<n>#</n> يوماً} other {<n>#</n> يوم}}"
       }
     },
     "states": {

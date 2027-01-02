@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getDeanFacultiesReport,
   getDeanFacultyReport,
+  getDeanGenderReport,
   getDeanRegistrationReport,
   getDeanReportAcceptanceRate,
   getDeanReportByFaculty,
@@ -88,6 +89,7 @@ function useIsDean() {
 export const deanFacultiesQueryKey = ["admissionDean", "faculties"] as const;
 export const deanFacultyQueryKey = (facultyId: string) => ["admissionDean", "faculty", facultyId] as const;
 export const deanStalledQueryKey = ["admissionDean", "stalled"] as const;
+export const deanGenderQueryKey = ["admissionDean", "gender"] as const;
 
 export function useDeanFacultiesQuery() {
   return useQuery({
@@ -111,6 +113,16 @@ export function useDeanStalledQuery() {
   return useQuery({
     queryKey: deanStalledQueryKey,
     queryFn: getDeanStalledReport,
+    enabled: useIsDean(),
+    retry: false,
+  });
+}
+
+/** Null when the server has no gender report yet (404): the gender card is hidden, not an error. */
+export function useDeanGenderQuery() {
+  return useQuery({
+    queryKey: deanGenderQueryKey,
+    queryFn: getDeanGenderReport,
     enabled: useIsDean(),
     retry: false,
   });
