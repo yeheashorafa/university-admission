@@ -25,12 +25,12 @@ export function SkeletonStatus({ className, children }: { className?: string; ch
   );
 }
 
-/** The four stages and their scope line. */
+/** The five stages and their scope line. */
 export function PipelineSkeleton() {
   return (
     <div data-skeleton="pipeline">
-      <div className="grid grid-cols-4">
-        {[0, 1, 2, 3].map((stage) => (
+      <div className="grid grid-cols-5">
+        {[0, 1, 2, 3, 4].map((stage) => (
           <div key={stage} className="border-t-2 border-border px-2 pt-4 sm:px-4">
             <Bone className="h-4 w-16 max-w-full" />
             <Bone className="mt-2 h-12 w-12" />

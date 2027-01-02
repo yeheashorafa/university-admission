@@ -183,3 +183,248 @@ test("the faculties tab is called «الكليات»", () => {
   assert.equal(arMessages.admin.deanReports.tabs.academics, "الكليات");
   assert.equal(enMessages.admin.deanReports.tabs.academics, "Faculties");
 });
+
+/* ---------------------------------------------------------------- F2: the overview, the dean home, the admin card */
+
+import { overviewAnswer, overviewFigures, notStartedCount, emptyFaculties, genderShares } from "../src/features/admin/dean-reports/answer-sentences";
+import { DeanReportsOverviewTab } from "../src/features/admin/dean-reports/overview-tab";
+import { DeanStatisticsCards } from "../src/features/admin/dean-reports/dean-statistics";
+import { DeanDashboard } from "../src/features/admin/dashboard/components/dean-dashboard";
+import { AuthProvider, type CurrentAuthState } from "../src/hooks/use-current-auth";
+import { queryKeys } from "../src/constants/query-keys";
+
+const deanAuth = {
+  user: { id: 1, name: "Dean", email: "dean@example.test", role: "admission_dean" },
+  token: "t", role: "admission_dean", isHydrated: true, isAuthenticated: true,
+} as unknown as CurrentAuthState;
+
+const faculty = (id: number, name: string, figures: Partial<{ applications: number; accepted: number; in_progress: number; decided: number; stalled: number; is_active: boolean }> = {}) => {
+  const { applications = 0, accepted = 0, in_progress = 0, decided = 0, stalled, is_active = true } = figures;
+  return {
+    faculty_id: id, label: `Faculty ${id}`, label_ar: name, is_active, applications, accepted, in_progress,
+    acceptance_rate: { rate: decided ? Math.round((accepted / decided) * 1000) / 10 : null, numerator: accepted, denominator: decided },
+    progress_rate: { rate: applications ? Math.round((accepted / applications) * 1000) / 10 : null, numerator: accepted, denominator: applications },
+    top_program: null,
+    ...(stalled === undefined ? {} : { stalled }),
+  };
+};
+
+/** The seed database's figures: 50 students, 51 applications in 8 of 11 faculties, 15 accepted, 30 of 31 stalled. */
+const seedFaculties = [
+  faculty(1, "كلية الآداب", { applications: 14, accepted: 4, in_progress: 8, decided: 6, stalled: 8 }),
+  faculty(2, "كلية العلوم", { applications: 8, accepted: 3, in_progress: 4, decided: 4, stalled: 4 }),
+  faculty(3, "كلية الهندسة", { applications: 7, accepted: 2, in_progress: 4, decided: 3, stalled: 4 }),
+  faculty(4, "كلية الطب", { applications: 6, accepted: 2, in_progress: 4, decided: 2, stalled: 3 }),
+  faculty(5, "كلية التمريض", { applications: 5, accepted: 1, in_progress: 3, decided: 2, stalled: 3 }),
+  faculty(6, "كلية التربية", { applications: 4, accepted: 1, in_progress: 3, decided: 1, stalled: 3 }),
+  faculty(7, "كلية الشريعة", { applications: 4, accepted: 1, in_progress: 3, decided: 1, stalled: 3 }),
+  faculty(8, "كلية أصول الدين", { applications: 3, accepted: 1, in_progress: 2, decided: 1, stalled: 2 }),
+  faculty(9, "كلية الاقتصاد"), faculty(10, "كلية تكنولوجيا المعلومات"), faculty(11, "كلية العلوم الصحية"),
+];
+const seedRegistration = {
+  funnel: { students_registered: 50, students_verified: 50, students_with_application: 50, students_submitted: 50, students_accepted: 15 },
+  registrations_by_day: [], verification_methods: [], submissions_by_weekday_hour: [], time_to_first_submission: [], idle_drafts_over_7_days: 0,
+  students_without_application: 0,
+};
+const seedStalled = {
+  threshold_days: 7, stalled_total: 30, open_total: 31, unknown_since: 0,
+  by_responsible: { employee: 16, department_head: 14, student: 0 }, by_status: [], reviewer_workload: [],
+};
+const seedGender = {
+  source: "secondary_school_record", applicants: { male: 25, female: 25, unknown: 0, total: 50 },
+  university: {}, faculty: null,
+};
+
+const answerText = (parts: SentencePart[] | null, locale: "ar" | "en" = "ar") =>
+  text(render(React.createElement(AnswerSentence, { parts }), locale));
+
+test("overview figures: submitted, accepted and in progress are the faculties' sums", () => {
+  assert.deepEqual(overviewFigures(seedFaculties), { submitted: 51, accepted: 15, inProgress: 31 });
+  assert.deepEqual(overviewFigures([]), { submitted: 0, accepted: 0, inProgress: 0 });
+});
+
+test("overview answer: the seed gives exactly the approved sentence, in Arabic and in English", () => {
+  const parts = overviewAnswer({ registered: 50, ...overviewFigures(seedFaculties), stalled: 30, thresholdDays: 7 });
+  assert.equal(answerText(parts), "سجّل 50 طالباً وقُدّم 51 طلباً، قُبل منها 15 طلباً. و30 من 31 طلباً قيد الإجراء لم تتحرك منذ أكثر من 7 أيام.");
+  assert.equal(answerText(parts, "en"), "50 students registered and 51 applications submitted; 15 accepted. 30 of 31 applications in progress have not moved for more than 7 days.");
+});
+
+test("overview answer: each variant is picked by its condition", () => {
+  const keys = (input: Partial<Parameters<typeof overviewAnswer>[0]>) =>
+    overviewAnswer({ registered: 10, submitted: 5, accepted: 2, inProgress: 3, stalled: 1, thresholdDays: 7, ...input }).map((part) => part.key);
+  assert.deepEqual(keys({ registered: 0, submitted: 0 }), ["answer.noStudents"]);
+  assert.deepEqual(keys({ submitted: 0, accepted: 0, inProgress: 0, stalled: 0 }), ["overview.answer.noApplications"]);
+  assert.deepEqual(keys({}), ["overview.answer.openingAccepted", "overview.answer.stalledSome"]);
+  assert.deepEqual(keys({ accepted: 0 }), ["overview.answer.openingNoneAccepted", "overview.answer.stalledSome"]);
+  assert.deepEqual(keys({ stalled: 0 }), ["overview.answer.openingAccepted", "overview.answer.stalledNone"]);
+  assert.deepEqual(keys({ inProgress: 0, stalled: 0 }), ["overview.answer.openingAccepted", "overview.answer.inProgressNone"]);
+});
+
+test("overview answer: small counts read naturally in both languages", () => {
+  const sentence = (input: Partial<Parameters<typeof overviewAnswer>[0]>, locale: "ar" | "en" = "ar") =>
+    answerText(overviewAnswer({ registered: 1, submitted: 1, accepted: 1, inProgress: 0, stalled: 0, thresholdDays: 3, ...input }), locale);
+  assert.equal(sentence({}), "سجّل طالب واحد وقُدّم طلب واحد، قُبل منها طلب واحد. ولا طلب قيد الإجراء الآن.");
+  assert.equal(sentence({ registered: 2, submitted: 2, accepted: 0, inProgress: 2, stalled: 1 }), "سجّل طالبان وقُدّم طلبان، ولم يُقبل منها أي طلب بعد. و1 من طلبين قيد الإجراء لم تتحرك منذ أكثر من 3 أيام.");
+  assert.equal(sentence({ registered: 4, submitted: 3, accepted: 0, inProgress: 3, stalled: 0 }), "سجّل 4 طلاب وقُدّم 3 طلبات، ولم يُقبل منها أي طلب بعد. و3 طلبات قيد الإجراء، ولم يتوقف أي منها أكثر من 3 أيام.");
+  assert.equal(sentence({ registered: 3, submitted: 0, accepted: 0 }), "سجّل 3 طلاب، ولم يُقدَّم أي طلب بعد.");
+  assert.equal(sentence({ registered: 2, submitted: 2, accepted: 0, inProgress: 2, stalled: 1 }, "en"), "2 students registered and 2 applications submitted; none accepted yet. 1 of 2 applications in progress has not moved for more than 3 days.");
+  assert.equal(sentence({ registered: 0 }, "en"), "No student has registered yet, so there is nothing to show.");
+});
+
+test("attention: students who never started, with the funnel as a fallback for an older server", () => {
+  assert.equal(notStartedCount({ ...seedRegistration, students_without_application: 4 }), 4);
+  const { students_without_application: _dropped, ...older } = { ...seedRegistration, funnel: { ...seedRegistration.funnel, students_with_application: 44 } };
+  void _dropped;
+  assert.equal(notStartedCount(older), 6);
+});
+
+test("attention: empty faculties are the active ones without applications, in the backend's order", () => {
+  const rows = [...seedFaculties, faculty(12, "كلية مغلقة", { is_active: false })];
+  assert.deepEqual(emptyFaculties(rows).map((row) => row.faculty_id), [9, 10, 11]);
+});
+
+test("gender shares: one decimal of the applicants, nothing when there are none", () => {
+  assert.deepEqual(genderShares({ male: 25, female: 25, unknown: 0, total: 50 }), { male: 50, female: 50, unknown: 0 });
+  assert.deepEqual(genderShares({ male: 1, female: 1, unknown: 1, total: 3 }), { male: 33.3, female: 33.3, unknown: 33.3 });
+  assert.equal(genderShares({ male: 0, female: 0, unknown: 0, total: 0 }), null);
+});
+
+function renderOverview(data: { registration?: unknown; faculties?: unknown; stalled?: unknown; gender?: unknown }, locale: "ar" | "en" = "ar") {
+  const client = new QueryClient();
+  const set = (key: string, value: unknown) => { if (value !== undefined) client.setQueryData(["admissionDean", key], value); };
+  set("registration", data.registration); set("faculties", data.faculties); set("stalled", data.stalled); set("gender", data.gender);
+  return render(React.createElement(AuthProvider, { value: deanAuth }, React.createElement(DeanReportsOverviewTab)), locale, client);
+}
+
+test("overview page: sentence, four figures, attention without links, donut, and no faculty list", () => {
+  const html = renderOverview({ registration: seedRegistration, faculties: seedFaculties, stalled: seedStalled, gender: seedGender });
+  assert.ok(text(html).includes("سجّل 50 طالباً وقُدّم 51 طلباً، قُبل منها 15 طلباً."));
+  const figures = [...html.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => text(card));
+  const o = arMessages.admin.deanReports.overview;
+  assert.deepEqual(figures, [
+    `${o.figures.registered}50${o.figures.registeredNote}`,
+    `${o.figures.submitted}51${o.figures.submittedNote}`,
+    `${o.figures.accepted}15${o.figures.acceptedNote}`,
+    `${o.figures.inProgress}31${o.figures.inProgressNote}`,
+  ]);
+  const attention = html.match(/<section data-attention[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(attention, "attention box");
+  assert.doesNotMatch(attention, /<a /, "informational: no links");
+  assert.deepEqual([...attention.matchAll(/data-item="(\w+)"/g)].map((m) => m[1]), ["stalled", "notStarted", "emptyFaculties"]);
+  assert.ok(text(attention).includes("طلبات بلا حركة منذ أكثر من 7 أيام30"));
+  assert.deepEqual([...attention.matchAll(/<li data-holder="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => [m[1], text(m[2])]), [
+    ["employee", "عند الموظف16"], ["department_head", "عند رئيس القسم14"], ["student", "عند الطالب0"],
+  ]);
+  // Not started is 0: it stays, muted, saying so.
+  assert.match(attention, /data-item="notStarted"[^>]*data-clear="true"/);
+  assert.ok(text(attention).includes("كلية الاقتصاد، وكلية تكنولوجيا المعلومات، وكلية العلوم الصحية") || text(attention).includes("كلية الاقتصاد وكلية تكنولوجيا المعلومات وكلية العلوم الصحية"), text(attention));
+  const donut = html.match(/<section data-gender[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(donut, /<svg[^>]*role="img"[^>]*aria-label="المتقدمون حسب الجنس: ذكور 25، إناث 25، غير مسجّل 0"/);
+  assert.deepEqual([...donut.matchAll(/<tr data-gender-row="(\w+)">([\s\S]*?)<\/tr>/g)].map((m) => [m[1], text(m[2])]), [
+    ["male", "ذكور2550%"], ["female", "إناث2550%"],
+  ]);
+  assert.doesNotMatch(html, /data-overview-faculties|data-faculty=/);
+});
+
+test("overview page: every clear state, an older server without gender or the new field, and failures", () => {
+  const emptyFaculty = [faculty(1, "كلية واحدة")];
+  const noStudents = renderOverview({
+    registration: { ...seedRegistration, funnel: { ...seedRegistration.funnel, students_registered: 0, students_with_application: 0 }, students_without_application: 0 },
+    faculties: emptyFaculty, stalled: { ...seedStalled, stalled_total: 0, open_total: 0, by_responsible: { employee: 0, department_head: 0, student: 0 } },
+    gender: { ...seedGender, applicants: { male: 0, female: 0, unknown: 0, total: 0 } },
+  });
+  assert.ok(text(noStudents).includes(arMessages.admin.deanReports.answer.noStudents));
+  assert.ok(text(noStudents).includes(arMessages.admin.deanReports.overview.gender.empty));
+  assert.doesNotMatch(noStudents, /<svg[^>]*role="img"/);
+
+  const allClear = renderOverview({ registration: seedRegistration, faculties: [faculty(1, "كلية", { applications: 2, in_progress: 2 })], stalled: { ...seedStalled, stalled_total: 0, by_responsible: { employee: 0, department_head: 0, student: 0 } }, gender: seedGender });
+  assert.ok(text(allClear).includes(arMessages.admin.deanReports.overview.attention.allClear));
+  assert.doesNotMatch(allClear, /data-item=/);
+
+  // An older server: no gender report (404 gives null) and no students_without_application.
+  const { students_without_application: _dropped, ...older } = seedRegistration;
+  void _dropped;
+  const oldServer = renderOverview({ registration: older, faculties: seedFaculties, stalled: seedStalled, gender: null });
+  assert.doesNotMatch(oldServer, /data-gender/);
+  assert.match(oldServer, /data-item="notStarted"/);
+
+  // Loading: a skeleton line for the sentence; nothing crashes with nothing in the cache.
+  assert.match(renderOverview({}), /role="status"/);
+});
+
+test("dean home: applications without drafts, and the stalled count from the shared definition", () => {
+  const stats = { counted_applications: 51, total_applications: 60, accepted_applications: 15, rejected_applications: 5,
+    open_application_age: { under_3_days: 1, from_3_days_to_threshold: 0, over_threshold: 30, unknown: 0, threshold_days: 7 },
+    pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 99, unknown: 0 } };
+  const client = new QueryClient();
+  client.setQueryData(queryKeys.admin.deanDashboard, { statistics: stats });
+  client.setQueryData(["admissionDean", "byStatus", "all"], []);
+  const html = render(React.createElement(AuthProvider, { value: deanAuth }, React.createElement(DeanDashboard)), "ar", client);
+  const overdue = html.match(/<div data-overdue[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.equal(text(overdue), "طلبات متوقفة أكثر من 7 أيام30" + arMessages.admin.deanDashboard.overdueScope);
+  assert.ok(text(html).includes("51" + arMessages.admin.deanDashboard.totalScope));
+  assert.doesNotMatch(text(html), /99|60/);
+});
+
+test("age card: threshold-relative bands; the middle band goes when its range is empty, a 0 count stays", () => {
+  const age = (threshold: number) => ({ open_application_age: { under_3_days: 2, from_3_days_to_threshold: 0, over_threshold: 5, unknown: 0, threshold_days: threshold } });
+  const labels = (html: string) => [...html.matchAll(/<span data-label[^>]*>([^<]*)</g)].map((m) => m[1]);
+  assert.deepEqual(labels(render(React.createElement(DeanStatisticsCards, { statistics: age(7) }))), ["أقل من 3 أيام", "من 3 إلى 7 أيام", "أكثر من 7 أيام"]);
+  assert.deepEqual(labels(render(React.createElement(DeanStatisticsCards, { statistics: age(14) }))), ["أقل من 3 أيام", "من 3 إلى 14 يوماً", "أكثر من 14 يوماً"]);
+  assert.deepEqual(labels(render(React.createElement(DeanStatisticsCards, { statistics: age(3) }))), ["أقل من 3 أيام", "أكثر من 3 أيام"]);
+  assert.deepEqual(labels(render(React.createElement(DeanStatisticsCards, { statistics: age(7) }), "en")), ["Under 3 days", "3 to 7 days", "Over 7 days"]);
+});
+
+test("admin card: «متوقفة» counts the shared definition, with the day count from the server", () => {
+  const cards = {
+    total_submitted: 41, submitted_today: 1, submitted_this_week: 3, under_review: 2, forwarded_to_department_head: 1,
+    overdue: 2, overdue_after_days: 7, stalled: 9, stalled_after_days: 11, acceptance_rate: null,
+    documents_awaiting_verification: 0, students_registered: 9,
+  };
+  const html = render(React.createElement(DashboardStatCards, { cards, isLoading: false, isError: false, onRetry: () => {} }));
+  const card = html.match(/<article data-testid="dashboard-card-overdue"[\s\S]*?<\/article>/)?.[0] ?? "";
+  const o = arMessages.admin.dashboard.overview;
+  assert.equal(text(card), `${o.cards.overdue}9${o.scope.overdue}بلا تغيير فعلي في الحالة لأكثر من 11 يوماً`);
+  // An older server without the field: a dash, not the other definition under this label.
+  const { stalled: _s, stalled_after_days: _d, ...older } = cards;
+  void _s; void _d;
+  const old = render(React.createElement(DashboardStatCards, { cards: older, isLoading: false, isError: false, onRetry: () => {} }));
+  assert.ok(text(old.match(/<article data-testid="dashboard-card-overdue"[\s\S]*?<\/article>/)?.[0] ?? "").startsWith(`${o.cards.overdue}—`));
+});
+
+/* ---------------------------------------------------------------- F2: the dean home strip keeps the student's stage */
+
+import { PIPELINE_STAGES, pipelineCounts } from "../src/features/admin/dean-reports/stage-pipeline";
+
+/** In progress, as api.md 3.6.12 and Application::IN_PROGRESS define it. */
+const IN_PROGRESS = ["submitted", "under_review", "returned_for_revision", "forwarded_to_department_head"];
+const everyStatus = [
+  { label: "draft", count: 40 }, { label: "submitted", count: 2 }, { label: "under_review", count: 4 },
+  { label: "forwarded_to_department_head", count: 1 }, { label: "returned_for_revision", count: 1 },
+  { label: "accepted", count: 4 }, { label: "rejected", count: 2 }, { label: "cancelled", count: 3 },
+];
+
+test("dean home strip: its open stages are exactly the in-progress statuses, so they add up to the in-progress count", () => {
+  const open = PIPELINE_STAGES.filter((stage) => stage.open).flatMap((stage) => [...stage.statuses]);
+  assert.deepEqual([...open].sort(), [...IN_PROGRESS].sort());
+  const inProgress = everyStatus.filter((row) => IN_PROGRESS.includes(row.label)).reduce((sum, row) => sum + row.count, 0);
+  const strip = pipelineCounts(everyStatus).filter((stage) => stage.open).reduce((sum, stage) => sum + stage.count, 0);
+  assert.equal(strip, inProgress);
+  assert.equal(strip, 8);
+});
+
+test("dean home: the waiting list names the stage with the student, and who holds each stage", () => {
+  const client = new QueryClient();
+  client.setQueryData(queryKeys.admin.deanDashboard, { statistics: {} });
+  client.setQueryData(["admissionDean", "byStatus", "all"], everyStatus);
+  const html = render(React.createElement(AuthProvider, { value: deanAuth }, React.createElement(DeanDashboard)), "ar", client);
+  const strip = [...html.matchAll(/data-stage="(\w+)"[\s\S]*?text-5xl[^>]*>(\d+)</g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(strip, [["submitted", 2], ["head", 1], ["review", 4], ["returned", 1], ["decision", 6]]);
+  const waiting = html.match(/<div data-card="waiting"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  assert.deepEqual([...waiting.matchAll(/<li data-waiting="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => [m[1], text(m[2])]), [
+    ["submitted", "مقدَّم حالياًعند الموظف2متابعة"],
+    ["head", "بانتظار رئيس القسمعند رئيس القسم1متابعة"],
+    ["review", "قيد المراجعةعند الموظف4متابعة"],
+    ["returned", "معاد للتعديلعند الطالب1متابعة"],
+  ]);
+});

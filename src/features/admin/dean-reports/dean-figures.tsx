@@ -24,10 +24,22 @@ export function useRateText() {
 /** The `<n>` tag of every template: each number is its own run, so it keeps its place beside Arabic text. */
 export const isolate = (chunks: ReactNode) => <bdi>{chunks}</bdi>;
 
+/**
+ * A rendered fragment (a count with its `<bdi>`) as a value of `t.rich`. next-intl renders React elements passed as
+ * values, but types them as plain values only.
+ */
+export const richValue = (node: ReactNode) => node as unknown as string;
+
 /** A count with its noun in the right plural, from `count.<kind>`. */
 export function useCountText() {
   const tReports = useTranslations("admin.deanReports");
   return (kind: CountKind, count: number) => tReports.rich(`count.${kind}`, { count, n: isolate });
+}
+
+/** The same count as plain text, for a label that must stay a string (a chart's title, an aria-label). */
+export function useCountLabel() {
+  const tReports = useTranslations("admin.deanReports");
+  return (kind: CountKind, count: number) => tReports.markup(`count.${kind}`, { count, n: (chunks) => chunks });
 }
 
 /** "15 of 20 decided", with the noun agreeing with the decided count in Arabic. */

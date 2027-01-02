@@ -85,7 +85,10 @@ test.describe("admission dean", () => {
     expect(Object.keys(body).length).toBeGreaterThan(0);
     // Every integer total the API reports in the first level of the answer is on the page.
     const text = await page.locator("main").innerText();
+    // Superseded by counted_applications (drafts excluded) and removed in F2b; the page shows the new field.
+    const superseded = new Set(["total_applications"]);
     for (const [key, value] of Object.entries(body)) {
+      if (superseded.has(key)) continue;
       if (typeof value === "number" && value > 0) expect(text, `${key}=${value}`).toContain(String(value));
     }
   });
@@ -215,12 +218,10 @@ test.describe("admission dean", () => {
     // A faculty without one says nothing.
     await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
 
-    // The overview lists the same figures.
+    // The overview no longer lists the faculties (the redesign, §2.1): their figures are on the faculties page.
     await page.goto("/ar/admin/dean-reports");
-    const row = page.locator(`[data-faculty="${facultyId}"]`);
-    await expect(row.locator("[data-cancelled-acceptances]")).toHaveText(line);
-    await expect(row).toContainText(decided);
-    await inOrder(row);
+    await expect(page.locator("[data-answer]")).toBeVisible();
+    await expect(page.locator("[data-faculty]")).toHaveCount(0);
 
     // The faculty page says it for the faculty and for the program, and still fits a phone.
     await page.setViewportSize({ width: 375, height: 800 });

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { useDeanDashboardQuery } from "@/hooks/queries/use-dean-queries";
 import type { DeanStatistics } from "@/services/dean.service";
+import { useCountLabel } from "./dean-figures";
 import { BarList, ChartCard as Card, ColumnChart, ShowAsTable } from "./charts";
 import { StatisticsSkeleton } from "./skeletons";
 
@@ -78,6 +79,8 @@ export function DeanStatisticsCards({ statistics }: { statistics: DeanStatistics
   const t = useTranslations("admin.deanReports.statistics");
   const tRoles = useTranslations("admin.roles");
   const locale = useLocale();
+  const countLabel = useCountLabel();
+  const dayCount = (threshold: number) => countLabel("days", threshold);
 
   if (!statistics) {
     return (
@@ -89,7 +92,7 @@ export function DeanStatisticsCards({ statistics }: { statistics: DeanStatistics
 
   const {
     reviewer_workload: workload,
-    pending_review_age: age,
+    open_application_age: age,
     rejected_documents_by_type: rejected,
     ai_flagged_applications: flagged,
   } = statistics;
@@ -103,11 +106,13 @@ export function DeanStatisticsCards({ statistics }: { statistics: DeanStatistics
           count: reviewer.open_applications,
         }))
     : null;
+  // Bands relative to the stalled threshold. The middle one has no range at 3 days or less, so it is not drawn.
+  const days = age ? dayCount(age.threshold_days) : "";
   const buckets = age
     ? [
         { label: t("age.under3"), value: age.under_3_days },
-        { label: t("age.from3to7"), value: age.from_3_to_7_days },
-        { label: t("age.over7"), value: age.over_7_days },
+        ...(age.threshold_days > 3 ? [{ label: t("age.from3to7", { days }), value: age.from_3_days_to_threshold }] : []),
+        { label: t("age.over7", { days }), value: age.over_threshold },
         ...(age.unknown > 0 ? [{ label: t("age.unknown"), value: age.unknown }] : []),
       ]
     : null;
