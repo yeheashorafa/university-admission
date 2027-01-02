@@ -4,7 +4,10 @@ import { ENDPOINTS } from "@/lib/api/endpoints";
 export type DeanStatistics = {
   total_users?: number;
   total_students?: number;
+  /** Superseded by `counted_applications` (drafts included); removed in F2b. */
   total_applications?: number;
+  /** Applications, drafts not counted (api.md 3.6.12). */
+  counted_applications?: number;
   total_documents?: number;
   total_programs?: number;
   total_faculties?: number;
@@ -20,6 +23,18 @@ export type DeanStatistics = {
     role: string;
     open_applications: number;
   }[];
+  /**
+   * Every application in progress, aged on the stalled clock, in bands relative to the stalled threshold.
+   * `over_threshold` equals the stalled report's `stalled_total`.
+   */
+  open_application_age?: {
+    under_3_days: number;
+    from_3_days_to_threshold: number;
+    over_threshold: number;
+    unknown: number;
+    threshold_days: number;
+  };
+  /** Superseded by `open_application_age` (two statuses, a literal 7 days); removed in F2b. */
   pending_review_age?: {
     under_3_days: number;
     from_3_to_7_days: number;

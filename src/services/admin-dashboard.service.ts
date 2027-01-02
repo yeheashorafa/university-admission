@@ -11,6 +11,9 @@ export type AdminDashboardCards = {
   overdue: number;
   /** Days without a status change after which an application counts as overdue (server config). */
   overdue_after_days: number;
+  /** In progress with no real status change for more than `stalled_after_days` (the shared definition). Absent from an older server. */
+  stalled?: number;
+  stalled_after_days?: number;
   /** Percentage 0–100 of the decided applications, as in the dean reports; null when nothing has been decided yet. */
   acceptance_rate: number | null;
   /** The counts behind the rate. Absent until the server that sends them is deployed. */

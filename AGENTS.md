@@ -27,3 +27,16 @@ Arabic is the primary direction. Lay pages out for it first.
   - `expectReadingOrder(element, [first, second, ...])` checks where the parts of one line are drawn (pass `"ltr"` for a phone number or code);
   - `expectElementsInReadingOrder(parts)` checks sibling elements;
   - `DIGITS_THEN_WORD` covers "3 ديسمبر" and "5 أيام".
+
+## Counts in prose (dean reports)
+
+- A count inside an Arabic sentence needs the right plural. Use the `admin.deanReports.count.*` forms (`students`, `applications`, `applicationsGen` after «من» and «بـ», `days` after «أكثر من»). They are rendered with `useCountText()` from `dean-reports/answer-sentence.tsx`, never by gluing a number to a fixed noun.
+- Every number in a template is wrapped in `<n>…</n>` (`<n>#</n>` inside a plural). The renderer turns it into a `<bdi>`, so each number is isolated without markup in the component.
+- A template has the **same placeholder names, holding the same kind of value, in both languages**. If the two languages need different grammar for one count, pass the bare number and write each language's plural inside the template. `tests/dean-redesign.test.ts` fails when the two languages' names differ.
+- An answer sentence is built by a pure function in `answer-sentences.ts`, which returns `{ key, values }` parts. The unit tests check the variant the function picks, and the page only renders the parts.
+
+## Tests
+
+- A test proves something only once it has been seen failing. Write it before the code, run it, and watch it fail for the reason it names. Then write the code and watch it pass.
+- A test written after the code must be checked the same way: take its code out (revert or stash it), run the test, see it fail, then restore the code. A test that stays green without its code is not a test. Rewrite it.
+- A guard over data (message parity, a route list) is proved by giving its checker a known-bad input and asserting that the checker flags it.

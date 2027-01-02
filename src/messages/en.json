@@ -3998,7 +3998,7 @@
       "tabs": {
         "label": "Dean report sections",
         "overview": "Overview",
-        "academics": "Faculties and programs",
+        "academics": "Faculties",
         "performance": "Performance",
         "registration": "Registration and admission"
       },
@@ -4081,7 +4081,7 @@
         "accepted": "Accepted",
         "acceptanceRate": "Acceptance rate",
         "inProgress": "In progress",
-        "ofDecided": "{accepted} of {decided} decided",
+        "ofDecided": "<n>{accepted}</n> of <n>{decided}</n> decided",
         "ofAll": "{accepted} of {total} of all applications",
         "cancelledAcceptances": "Acceptances cancelled after the decision: {count}",
         "noRate": "No applications yet",
@@ -4136,6 +4136,12 @@
           "department_head": "Department head",
           "student": "Student"
         }
+      },
+      "count": {
+        "students": "{count, plural, one {<n>#</n> student} other {<n>#</n> students}}",
+        "applications": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
+        "applicationsGen": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
+        "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}"
       }
     },
     "states": {

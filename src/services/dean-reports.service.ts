@@ -1,3 +1,4 @@
+import { extractApiError } from "@/lib/api/api-error";
 import { apiClient, extractArray, extractResource } from "@/lib/api/client";
 import { ENDPOINTS } from "@/lib/api/endpoints";
 import { getAcceptanceRateReport } from "@/services/admin-reports.service";
@@ -79,6 +80,8 @@ export type DeanRegistrationReport = {
   submissions_by_weekday_hour: { weekday: number; hour: number; count: number }[];
   time_to_first_submission: { bucket: string; count: number }[];
   idle_drafts_over_7_days: number;
+  /** Students with no application row at all (a draft counts as started). Absent from an older server. */
+  students_without_application?: number;
   /** The funnel in order. The first step has no step before it, so its rate and denominator are null. */
   funnel_steps?: DeanFunnelStep[];
 };
@@ -120,6 +123,8 @@ export type DeanFacultySummary = DeanApplicationFigures & {
   is_active: boolean;
   /** The program with the most applications; null when no program of the faculty has one. */
   top_program?: { program_id: number; label: string | null; label_ar: string | null; applications: number } | null;
+  /** In progress with no real status change for more than `threshold_days`. Absent from an older server. */
+  stalled?: number;
 };
 
 export type DeanFacultyProgram = DeanApplicationFigures & {
@@ -150,6 +155,19 @@ export type DeanStalledReport = {
   reviewer_workload: { user_id: number; name: string; role: string; open_applications: number }[];
 };
 
+export type DeanGenderGroup = { applications: number; accepted: number; acceptance_rate: DeanRate };
+
+export type DeanGenderGroups = Record<"male" | "female" | "unknown" | "all", DeanGenderGroup>;
+
+/** Applicants and acceptance by the gender on the secondary school record (api.md 3.6.17). */
+export type DeanGenderReport = {
+  source: string;
+  /** Distinct students with at least one application, each counted once. */
+  applicants: { male: number; female: number; unknown: number; total: number };
+  university: DeanGenderGroups;
+  faculty: ({ faculty_id: number; label: string | null; label_ar: string | null } & DeanGenderGroups) | null;
+};
+
 export async function getDeanRegistrationReport(): Promise<DeanRegistrationReport> {
   const response = await apiClient.get<DeanRegistrationReport>(ENDPOINTS.admissionDean.reports.registration);
   return extractResource<DeanRegistrationReport>(response.data);
@@ -171,4 +189,15 @@ export async function getDeanFacultyReport(facultyId: string | number): Promise<
 export async function getDeanStalledReport(): Promise<DeanStalledReport> {
   const response = await apiClient.get<DeanStalledReport>(ENDPOINTS.admissionDean.reports.stalled);
   return extractResource<DeanStalledReport>(response.data);
+}
+
+/** The gender report, or null from an older server that does not have it (404), so its card is hidden. */
+export async function getDeanGenderReport(): Promise<DeanGenderReport | null> {
+  try {
+    const response = await apiClient.get<DeanGenderReport>(ENDPOINTS.admissionDean.reports.gender);
+    return extractResource<DeanGenderReport>(response.data);
+  } catch (error) {
+    if (extractApiError(error).status === 404) return null;
+    throw error;
+  }
 }
