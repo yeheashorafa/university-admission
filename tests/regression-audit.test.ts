@@ -4035,7 +4035,7 @@ test("dean faculty: a title, three figures and a five-column program table as se
   assert.ok(rows[1][2].includes(">—<") && rows[1][2].includes(">لا قرارات بعد<") && !rows[1][2].includes("محسوماً") && !rows[1][2].includes(text.figures.noRate));
   assert.match(rows[1][2], /data-progress-rate[^>]*><bdi>0%<\/bdi>[\s\S]*?0 من 2 من كل الطلبات/);
   assert.ok(rows[2][2].includes(">—<") && rows[2][2].includes(text.figures.noRate) && rows[2][2].includes(text.academics.inactive));
-  assert.match(html, /<div class="overflow-x-auto"><table data-programs/);
+  assert.match(html, /<div class="hidden sm:block overflow-x-auto"><table data-programs/);
   assert.match(html, /id="dean-program-search"/);
   assert.match(html, /<select id="dean-program-sort"/);
   assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
@@ -4094,7 +4094,8 @@ test("cancelled acceptances: a line on every card whose accepted count and rate 
   ];
 
   for (const html of screens({ cancelled_acceptances: 1 })) assert.ok(html.includes(line));
-  assert.equal(faculty({ cancelled_acceptances: 1 }).split(line).length - 1, 2, "the totals and the program row");
+  // The totals, the programme's phone card and its table row.
+  assert.equal(faculty({ cancelled_acceptances: 1 }).split(line).length - 1, 3, "the totals, the program card and the program row");
   // Zero, and a server that does not send the field yet, add nothing.
   for (const extra of [{ cancelled_acceptances: 0 }, {}]) {
     for (const html of screens(extra)) assert.ok(!html.includes(label));
@@ -6659,4 +6660,25 @@ test("a student sees the forwarded state as final review, not an internal role",
   const block = source.slice(source.indexOf("forwarded_to_department_head: {"), source.indexOf("},", source.indexOf("forwarded_to_department_head: {")));
   assert.match(block, /labelAr: "قيد المراجعة النهائية"/);
   assert.match(block, /labelEn: "Under final review"/);
+});
+
+test("reports programmes table: the percentage needs no sideways scroll in a half-width card, and stays on a phone", async () => {
+  const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
+  const html = renderWithProviders(React.createElement(ProgramReportTable, {
+    data: [{ key: "1", label: "Medicine", labelAr: "الطب البشري", value: 3 }, { key: "2", label: "Law", labelAr: "القانون", value: 1 }] as never,
+  }), { locale: "ar" });
+  // Three columns fit a half-width card: no minimum width forces a scroll.
+  assert.doesNotMatch(html, /min-w-\[/);
+  // The percentage is always shown; only the bar gives way on a phone.
+  assert.match(html, /data-program-rate[^>]*>75%/);
+  assert.match(html, /hidden[^"]*sm:block[^"]*h-2|h-2[^"]*hidden[^"]*sm:block/);
+});
+
+test("dean faculty page: on a phone each programme is a card led by its rate, the table is for wider screens", () => {
+  const html = renderFaculty(deanFacultyReport);
+  assert.match(html, /<ul data-program-cards[^>]*class="[^"]*sm:hidden/);
+  assert.match(html, /class="hidden sm:block[^"]*"><table data-programs/);
+  const cards = html.slice(html.indexOf("data-program-cards"), html.indexOf("</ul>", html.indexOf("data-program-cards")));
+  assert.equal((cards.match(/data-program-rate/g) ?? []).length, deanFacultyReport.programs.length);
+  assert.match(cards, /المدنية[\s\S]*data-program-rate[^>]*>50%/);
 });

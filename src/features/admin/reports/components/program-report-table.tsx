@@ -29,7 +29,7 @@ export function ProgramReportTable({ data, scope }: ProgramReportTableProps) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] border-collapse text-start">
+        <table className="w-full border-collapse text-start">
           <thead className="border-b border-border bg-card text-sm text-muted-foreground">
             <tr>
               <th className="px-5 py-4 text-start font-semibold">
@@ -38,7 +38,7 @@ export function ProgramReportTable({ data, scope }: ProgramReportTableProps) {
               <th className="px-5 py-4 text-center font-semibold">
                 {t("table.applications")}
               </th>
-              <th className="w-2/5 px-5 py-4 text-start font-semibold">
+              <th className="px-5 py-4 text-start font-semibold sm:w-2/5">
                 {t("table.percentage")}
               </th>
             </tr>
@@ -67,7 +67,7 @@ export function ProgramReportTable({ data, scope }: ProgramReportTableProps) {
               return (
                 <tr key={faculty.key} className="transition hover:bg-muted/60">
                   <td className="px-5 py-4">
-                    <p className="font-bold text-foreground">
+                    <p className="break-words font-bold text-foreground">
                       {(locale === "ar" && faculty.labelAr) || (faculty.label ?? faculty.key)}
                     </p>
                   </td>
@@ -78,13 +78,14 @@ export function ProgramReportTable({ data, scope }: ProgramReportTableProps) {
 
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-border">
+                      {/* On a phone the bar gives way; the percentage it draws stays. */}
+                      <div className="hidden h-2 flex-1 overflow-hidden rounded-full bg-border sm:block">
                         <div
                           className="h-full rounded-full bg-secondary"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
-                      <span className="w-10 shrink-0 text-end text-sm font-bold text-primary">
+                      <span data-program-rate className="w-10 shrink-0 text-end text-sm font-bold text-primary">
                         {percentage}%
                       </span>
                     </div>
