@@ -54,6 +54,14 @@ test("count forms: every Arabic plural range gives the noun its right form", () 
   assert.equal(countText("days", 7, "en"), "7 days");
 });
 
+test("count forms: «ب» joins a word without a kashida and takes one before a digit", () => {
+  const cases: Array<[number, string]> = [[1, "بطلب واحد"], [2, "بطلبين"], [3, "بـ3 طلبات"], [14, "بـ14 طلباً"], [100, "بـ100 طلب"]];
+  for (const [count, expected] of cases) assert.equal(countText("applicationsWithBa", count), expected, String(count));
+  assert.equal(countText("applicationsWithBa", 14, "en"), "with 14 applications");
+  // No template writes «بـ» before a count: the preposition travels with the count form.
+  for (const [key, message] of leaves(arMessages.admin.deanReports)) assert.doesNotMatch(message, /بـ\{/, key);
+});
+
 test("count forms: each number is its own run, and no template leaks its tag", () => {
   assert.equal(render(React.createElement(CountProbe, { kind: "applicationsGen", count: 14 })), "<bdi>14</bdi> طلباً");
   assert.doesNotMatch(render(React.createElement(CountProbe, { kind: "days", count: 7 }), "en"), /<n>|&lt;n/);
@@ -427,4 +435,118 @@ test("dean home: the waiting list names the stage with the student, and who hold
     ["review", "قيد المراجعةعند الموظف4متابعة"],
     ["returned", "معاد للتعديلعند الطالب1متابعة"],
   ]);
+});
+
+/* ---------------------------------------------------------------- F3: the faculties table */
+
+import { facultiesAnswer, sortFaculties, type FacultySort } from "../src/features/admin/dean-reports/answer-sentences";
+import { DeanReportsAcademicsTab } from "../src/features/admin/dean-reports/academics-tab";
+
+const nameOf = (row: { label_ar: string | null }) => row.label_ar ?? "";
+const order = (rows: typeof seedFaculties, sort: FacultySort) => sortFaculties(rows, sort, nameOf, "ar").map((row) => row.faculty_id);
+
+test("sort: every column both ways, a missing rate always last, ties in the backend's order", () => {
+  const rows = [
+    faculty(1, "ب", { applications: 5, accepted: 1, decided: 2, stalled: 0 }),
+    faculty(2, "أ", { applications: 9, accepted: 3, decided: 3, stalled: 4 }),
+    faculty(3, "ج", { applications: 5, accepted: 0, decided: 0, stalled: 1 }),
+    faculty(4, "د", { applications: 2, accepted: 2, decided: 4, stalled: 1 }),
+  ];
+  assert.deepEqual(order(rows, { column: "applications", direction: "desc" }), [2, 1, 3, 4]);
+  assert.deepEqual(order(rows, { column: "applications", direction: "asc" }), [4, 1, 3, 2]);
+  assert.deepEqual(order(rows, { column: "name", direction: "asc" }), [2, 1, 3, 4]);
+  assert.deepEqual(order(rows, { column: "name", direction: "desc" }), [4, 3, 1, 2]);
+  assert.deepEqual(order(rows, { column: "decided", direction: "desc" }), [4, 2, 1, 3]);
+  assert.deepEqual(order(rows, { column: "accepted", direction: "asc" }), [3, 1, 4, 2]);
+  // Rates: 100, 50, 50, none. The faculty without a decision is last both ways.
+  assert.deepEqual(order(rows, { column: "rate", direction: "desc" }), [2, 1, 4, 3]);
+  assert.deepEqual(order(rows, { column: "rate", direction: "asc" }), [1, 4, 2, 3]);
+  assert.deepEqual(order(rows, { column: "stalled", direction: "desc" }), [2, 3, 4, 1]);
+});
+
+const facultiesText = (faculties: object[], thresholdDays = 7, locale: "ar" | "en" = "ar") =>
+  answerText(facultiesAnswer(faculties as typeof seedFaculties, thresholdDays, nameOf), locale);
+
+test("faculties answer: the seed gives exactly the approved sentence", () => {
+  assert.equal(facultiesText(seedFaculties), "وصلت الطلبات إلى 8 كليات من أصل 11، أكثرها كلية الآداب بـ14 طلباً. وقُبل في الجامعة 15 من 20 طلباً محسوماً (75%)، وفي 8 كليات طلبات بلا حركة منذ أكثر من 7 أيام.");
+  assert.equal(facultiesText(seedFaculties, 7, "en"), "Applications have reached 8 of 11 faculties; كلية الآداب has the most, with 14 applications. Across the university, 15 of 20 decided were accepted (75%), and 8 faculties have applications with no movement for more than 7 days.");
+});
+
+test("faculties answer: each variant is picked by its condition", () => {
+  const keys = (rows: object[]) => facultiesAnswer(rows as typeof seedFaculties, 7, nameOf).flatMap((part) => [part.key, ...Object.values(part.values ?? {}).flatMap((value) => (typeof value === "object" && value && "part" in value ? [value.part.key] : []))]);
+  assert.deepEqual(keys([faculty(1, "أ"), faculty(2, "ب")]), ["academics.answer.none"]);
+  assert.deepEqual(keys([faculty(1, "أ", { applications: 3, stalled: 0 }), faculty(2, "ب")]), ["academics.answer.onlyOne", "academics.answer.second", "academics.answer.rateNone", "academics.answer.stalledNone"]);
+  assert.deepEqual(keys([faculty(1, "أ", { applications: 3, accepted: 1, decided: 2, stalled: 1 }), faculty(2, "ب", { applications: 1, stalled: 0 })]), ["academics.answer.spread", "academics.answer.second", "academics.answer.rateSome", "academics.answer.stalledSome"]);
+  // An older server without stalled: the rate clause alone.
+  assert.deepEqual(keys([faculty(1, "أ", { applications: 3, accepted: 1, decided: 2 })]), ["academics.answer.onlyOne", "academics.answer.secondRateOnly", "academics.answer.rateSome"]);
+  // A tie on applications: the backend's first is the busiest.
+  assert.ok(facultiesText([faculty(1, "الأولى", { applications: 4, stalled: 0 }), faculty(2, "الثانية", { applications: 4, stalled: 0 })]).includes("أكثرها الأولى بـ4 طلبات"));
+});
+
+test("faculties answer: small counts read naturally", () => {
+  assert.equal(facultiesText([faculty(1, "كلية العلوم", { applications: 1, accepted: 1, decided: 1, stalled: 1 })], 3),
+    "كل الطلبات في كلية واحدة، كلية العلوم، بطلب واحد. وقُبل في الجامعة 1 من 1 طلب محسوم (100%)، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 3 أيام.");
+  assert.equal(facultiesText([faculty(1, "أ", { applications: 2, stalled: 0 }), faculty(2, "ب", { applications: 1, stalled: 2 })], 7),
+    "وصلت الطلبات إلى كليتين من أصل 2، أكثرها أ بطلبين. ولم يُحسم أي طلب بعد، وفي كلية واحدة طلبات بلا حركة منذ أكثر من 7 أيام.");
+  assert.equal(facultiesText([faculty(1, "A", { applications: 2, stalled: 0 }), faculty(2, "B", { applications: 1, stalled: 2 })], 7, "en"),
+    "Applications have reached 2 of 2 faculties; A has the most, with 2 applications. No application has been decided yet, and one faculty has applications with no movement for more than 7 days.");
+});
+
+function renderAcademicsTab(faculties: unknown, stalled: unknown = seedStalled, locale: "ar" | "en" = "ar") {
+  const client = new QueryClient();
+  client.setQueryData(["admissionDean", "faculties"], faculties);
+  if (stalled !== undefined) client.setQueryData(["admissionDean", "stalled"], stalled);
+  return render(React.createElement(AuthProvider, { value: deanAuth }, React.createElement(DeanReportsAcademicsTab)), locale, client);
+}
+
+test("faculties page: sentence, a sortable table of the faculties with applications, and one line for the rest", () => {
+  const html = renderAcademicsTab(seedFaculties).replace(/[\u200e\u200f]/g, "");
+  assert.ok(text(html).startsWith("وصلت الطلبات إلى 8 كليات من أصل 11"));
+  const table = html.match(/<table data-faculties[\s\S]*?<\/table>/)?.[0] ?? "";
+  const visible = (cell: string) => text(cell.replace(/<span class="sr-only">[\s\S]*?<\/span>|<span aria-hidden="true">[^<]*<\/span>/g, "")).trim();
+  const headers = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => visible(m[1]));
+  // The screen reader hears what a click does, and the current order.
+  assert.ok(text(table).includes("رتّب حسب الطلبات تنازلياً"));
+  assert.deepEqual(headers, ["الكلية", "الطلبات", "المحسومة", "المقبولون", "نسبة القبول", "بلا حركة أكثر من 7 أيام", "البرنامج الأكثر طلباً"]);
+  // Applications, descending, is the default and is announced.
+  assert.match(table, /<th scope="col" aria-sort="descending"[^>]*>[\s\S]*?الطلبات/);
+  assert.equal((table.match(/aria-sort="none"/g) ?? []).length, 5);
+  assert.deepEqual([...table.matchAll(/<tr data-faculty="(\d+)"/g)].map((m) => m[1]), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+  const first = table.match(/<tr data-faculty="1"[\s\S]*?<\/tr>/)?.[0] ?? "";
+  assert.match(first, /href="\/ar\/admin\/dean-reports\/academics\/1"/);
+  const cell = (figure: string) => text(first.match(new RegExp(`data-figure="${figure}"[^>]*>([\\s\\S]*?)</td>`))?.[1] ?? "");
+  assert.deepEqual([cell("applications"), cell("decided"), cell("accepted"), cell("stalled")], ["14", "6", "4", "8"]);
+  assert.ok(cell("rate").startsWith("4 من 6 طلبات محسومة 66.7%"), cell("rate"));
+  assert.match(first, /role="img" aria-label="نسبة القبول 66.7%"[^>]*style="width:66.7%"/);
+  // The faculties without applications: one line, names linked, in the backend's order.
+  const line = html.match(/<p data-empty-line[\s\S]*?<\/p>/)?.[0] ?? "";
+  assert.ok(text(line).startsWith("كليات بلا طلبات بعد (3): "), text(line));
+  assert.deepEqual([...line.matchAll(/href="\/ar\/admin\/dean-reports\/academics\/(\d+)"/g)].map((m) => m[1]), ["9", "10", "11"]);
+  // On a phone each faculty is a card with the same figures.
+  assert.equal((html.match(/<li data-faculty-card="/g) ?? []).length, 8);
+  assert.match(html, /<table data-faculties[^>]*class="[^"]*hidden[^"]*md:table/);
+  assert.match(html, /<ul data-faculty-cards[^>]*class="[^"]*md:hidden/);
+});
+
+test("faculties page: no stalled column from an older server, the rate alone when its counts were of all applications", () => {
+  const older = seedFaculties.map(({ stalled: _s, progress_rate: _p, ...row }) => { void _s; void _p; return row; });
+  const html = renderAcademicsTab(older);
+  assert.doesNotMatch(html, /بلا حركة أكثر من|data-figure="stalled"/);
+  assert.ok(text(html).includes("وقُبل في الجامعة 15 من 20 طلباً محسوماً (75%)."));
+  const first = html.match(/<tr data-faculty="1"[\s\S]*?<\/tr>/)?.[0] ?? "";
+  assert.doesNotMatch(first, /(طلب|طلباً|طلبات|طلبين) محسوم|data-progress-rate/);
+});
+
+test("faculties page: no applications anywhere, one faculty, and no faculties at all", () => {
+  const none = renderAcademicsTab([faculty(1, "أ"), faculty(2, "ب", { is_active: false })]);
+  assert.ok(text(none).includes(arMessages.admin.deanReports.academics.answer.none));
+  assert.doesNotMatch(none, /<table/);
+  assert.ok(text(none).includes("كليات بلا طلبات بعد (2): "));
+  assert.ok(text(none).includes(arMessages.admin.deanReports.academics.inactive));
+  const one = renderAcademicsTab([faculty(1, "أ", { applications: 2, stalled: 0 }), faculty(2, "ب")]);
+  assert.equal((one.match(/<tr data-faculty=/g) ?? []).length, 1);
+  assert.match(one, /aria-sort="descending"/);
+  const empty = renderAcademicsTab([]);
+  assert.ok(text(empty).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
+  assert.doesNotMatch(empty, /data-answer/);
 });

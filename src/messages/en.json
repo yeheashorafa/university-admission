@@ -3992,8 +3992,24 @@
         "facultiesEmpty": "There are no faculties.",
         "inactive": "Inactive",
         "openFaculty": "View details of {name}",
-        "topProgram": "Most requested:",
-        "topProgramValue": "{name} ({count})"
+        "topProgramValue": "{name} ({count})",
+        "answer": {
+          "none": "No faculty has received applications yet.",
+          "onlyOne": "All applications are in one faculty, {name}, {applications}.",
+          "spread": "Applications have reached <n>{withApplications}</n> of <n>{facultiesCount}</n> faculties; {name} has the most, {applications}.",
+          "second": "{rate}, {stalled}.",
+          "secondRateOnly": "{rate}.",
+          "rateSome": "Across the university, {sample} were accepted ({rate})",
+          "rateNone": "No application has been decided yet",
+          "stalledSome": "and {faculties, plural, one {one faculty has} other {<n>#</n> faculties have}} applications with no movement for more than {days}",
+          "stalledNone": "and no faculty has an application without movement for more than {days}"
+        },
+        "columns": {
+          "faculty": "Faculty",
+          "decided": "Decided",
+          "topProgram": "Most requested program"
+        },
+        "emptyLine": "Faculties with no applications yet (<n>{count}</n>): {names}"
       },
       "tabs": {
         "label": "Dean report sections",
@@ -4088,7 +4104,8 @@
         "noRate": "No applications yet",
         "noDecided": "Nothing decided yet",
         "advanced": "Advanced details",
-        "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and the acceptance rate is calculated from decided applications only."
+        "definitions": "All figures since the start, for every cycle. Drafts are not counted as applications, and the acceptance rate is calculated from decided applications only.",
+        "rateBar": "Acceptance rate {rate}"
       },
       "faculty": {
         "back": "All faculties",
@@ -4178,7 +4195,8 @@
         "students": "{count, plural, one {<n>#</n> student} other {<n>#</n> students}}",
         "applications": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
         "applicationsGen": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
-        "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}"
+        "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}",
+        "applicationsWithBa": "{count, plural, one {with <n>#</n> application} other {with <n>#</n> applications}}"
       },
       "answer": {
         "noStudents": "No student has registered yet, so there is nothing to show."
@@ -4189,7 +4207,11 @@
         "unknown": "Not recorded",
         "heading": "Gender"
       },
-      "share": "Share"
+      "share": "Share",
+      "stalledColumn": "No movement over {days}",
+      "sortBy": "Sort by {column}",
+      "sortAscending": "ascending",
+      "sortDescending": "descending"
     },
     "states": {
       "noPendingForApplication": "No pending documents for this application",

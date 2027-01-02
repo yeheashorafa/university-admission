@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { expectElementsInReadingOrder, expectReadingOrder } from "./reading-order";
 import { ACCOUNT_LIST, api, ar, expect, fromDatabase, qaStaff, signIn, test, tokenOf } from "./qa-helpers";
 import { sentenceText } from "./dean-text";
-import { overviewAnswer, overviewFigures, notStartedCount } from "../src/features/admin/dean-reports/answer-sentences";
+import { facultiesAnswer, notStartedCount, overviewAnswer, overviewFigures, sortFaculties, type FacultySort } from "../src/features/admin/dean-reports/answer-sentences";
 import type { DeanFacultySummary, DeanGenderReport, DeanRegistrationReport, DeanStalledReport } from "../src/services/dean-reports.service";
 
 /** Screenshots of every new or changed dean screen, in Arabic, for the owner to look at. */
@@ -96,10 +96,10 @@ test("DEAN-RED-F1 the decided sample agrees with its count and reads count first
   await signIn(page, qaStaff("admission_dean"));
   await page.goto("/ar/admin/dean-reports/academics");
   await expect(page.getByRole("link", { name: ar.admin.deanReports.tabs.academics, exact: true })).toHaveAttribute("aria-current", "page");
-  const rate = page.locator('[data-figure="rate"]', { hasText: "محسوم" }).first();
-  await expectReadingOrder(rate.locator("span.block").first(), [/\d+/, "من", /\d+|طلبين/]);
+  // The faculties page is a table since F3; the sample reads count first there too.
+  const rate = page.locator('tr [data-figure="rate"]', { hasText: "محسوم" }).first();
+  await expectReadingOrder(rate.locator("[data-rate-count]"), [/\d+/, "من", /\d+|طلبين/, /\d+/]);
   await expectElementsInReadingOrder(rate.locator("[data-progress-rate] bdi"));
-  await shoot(page, "faculties");
 });
 
 test("DEAN-RED-OV-1 the overview answers in one sentence, with four figures, attention without links and the gender ring", async ({ page, request }) => {
@@ -198,4 +198,68 @@ test("DEAN-RED-ADM-1 the admin card «متوقفة» is the stalled count, with 
   await expect(hint).toHaveText(`بلا تغيير فعلي في الحالة لأكثر من ${stalled.threshold_days} أيام`);
   await expectReadingOrder(hint, ["لأكثر من", /\d+/, "أيام"]);
   await shoot(page, "admin-home");
+});
+
+const arName = (row: { label: string | null; label_ar: string | null }) => row.label_ar || row.label || "—";
+
+test("DEAN-RED-FAC-1 the faculties page answers, sorts by every column, reads count first, and names the faculties without applications", async ({ page, request }) => {
+  const dean = qaStaff("admission_dean");
+  const token = await tokenOf(request, dean);
+  const faculties = await api<DeanFacultySummary[]>(request, "get", "/admission_dean/reports/faculties", token);
+  const stalled = await api<DeanStalledReport>(request, "get", "/admission_dean/reports/applications/stalled", token);
+  const withApplications = faculties.filter((row) => row.applications > 0);
+
+  await signIn(page, dean);
+  await page.goto("/ar/admin/dean-reports/academics");
+  const answer = page.locator("[data-answer]");
+  await expect(answer).toHaveText(sentenceText(facultiesAnswer(faculties, stalled.threshold_days, arName)));
+  await expectReadingOrder(answer, [/\d+/, "كليات", /\d+/, "كلية"]);
+  await expectReadingOrder(answer, ["الجامعة", /\d+/, "من", /\d+/, /\d+/]);
+
+  const rows = page.locator("table[data-faculties] tbody tr");
+  await expect(rows).toHaveCount(withApplications.length);
+  await expect(rows.first()).toHaveAttribute("data-faculty", String(withApplications[0].faculty_id));
+  const headers: Array<[FacultySort["column"], string]> = [
+    ["name", "الكلية"], ["applications", "الطلبات"], ["decided", "المحسومة"], ["accepted", "المقبولون"], ["rate", "نسبة القبول"], ["stalled", "بلا حركة"],
+  ];
+  let current: FacultySort = { column: "applications", direction: "desc" };
+  for (const [column, label] of headers) {
+    const header = page.locator("table[data-faculties] thead th", { hasText: label });
+    for (let click = 0; click < 2; click += 1) {
+      await header.locator("button").click();
+      current = current.column === column
+        ? { column, direction: current.direction === "asc" ? "desc" : "asc" }
+        : { column, direction: column === "name" ? "asc" : "desc" };
+      await expect(header).toHaveAttribute("aria-sort", current.direction === "asc" ? "ascending" : "descending");
+      const expected = sortFaculties(withApplications, current, arName, "ar").map((row) => String(row.faculty_id));
+      await expect.poll(() => rows.evaluateAll((all) => all.map((row) => row.getAttribute("data-faculty"))), { message: `${column} ${current.direction}` }).toEqual(expected);
+    }
+  }
+
+  const cell = page.locator('tr [data-figure="rate"]', { hasText: "محسوم" }).first();
+  await expectReadingOrder(cell.locator("[data-rate-count]"), [/\d+/, "من", /\d+|طلبين/, /\d+/]);
+  await expectElementsInReadingOrder(cell.locator("[data-progress-rate] bdi"));
+
+  const line = page.locator("[data-empty-line]");
+  await expect(line.locator("a")).toHaveCount(faculties.length - withApplications.length);
+  await expectReadingOrder(line, ["كليات", /\d+/]);
+  await expectElementsInReadingOrder(line.locator("a"));
+
+  await page.reload();
+  await shoot(page, "faculties");
+  await rows.first().locator("a").click();
+  await expect(page).toHaveURL(new RegExp(`/ar/admin/dean-reports/academics/${withApplications[0].faculty_id}$`));
+});
+
+test("DEAN-RED-FAC-2 on a phone each faculty is a card, count first, with no sideways scroll", async ({ page }) => {
+  await signIn(page, qaStaff("admission_dean"));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/ar/admin/dean-reports/academics");
+  await expect(page.locator("table[data-faculties]")).toBeHidden();
+  const cards = page.locator("[data-faculty-card]");
+  await expect(cards.first()).toBeVisible();
+  const rate = cards.locator('[data-figure="rate"]', { hasText: "محسوم" }).first();
+  await expectReadingOrder(rate.locator("[data-rate-count]"), [/\d+/, "من", /\d+|طلبين/, /\d+/]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
 });

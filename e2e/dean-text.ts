@@ -17,7 +17,9 @@ type Part = { key: string; values?: Record<string, unknown> };
 export function sentenceText(parts: Part[], locale: "ar" | "en" = "ar"): string {
   const resolve = (value: unknown): string | number => {
     if (typeof value === "number" || typeof value === "string") return value;
-    const object = value as { count?: string; value?: number; sample?: { numerator: number; denominator: number }; part?: Part };
+    const object = value as { count?: string; value?: number; sample?: { numerator: number; denominator: number }; part?: Part; percent?: number | null };
+    // As useRateText formats it: one decimal, a dash when there is no rate.
+    if ("percent" in object) return object.percent === null || object.percent === undefined ? "—" : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(object.percent / 100);
     if (object.count) return deanText(`count.${object.count}`, { count: object.value! }, locale);
     if (object.sample) return deanText("figures.ofDecided", { accepted: object.sample.numerator, decided: object.sample.denominator }, locale);
     if (object.part) return render(object.part);

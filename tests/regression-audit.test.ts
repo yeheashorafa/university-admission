@@ -3638,9 +3638,11 @@ test("status distribution percentages are shares of all listed applications", as
 });
 
 // The faculties page became one card per faculty (no charts, no tables), so the layout check reads its card grid.
-test("dean reports: faculty cards stack on phones and spread on wide screens, and the program table scrolls inside its card", async () => {
+// Rewritten for the faculties table (§2.2): a card per faculty on a phone, the table from md up, scrolling inside its card.
+test("dean reports: faculties are cards on phones and a table on wide screens, and the program table scrolls inside its card", async () => {
   const page = readFileSync(new URL("../src/features/admin/dean-reports/academics-tab.tsx", import.meta.url), "utf8");
-  assert.match(page, /grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3/);
+  assert.match(page, /<ul data-faculty-cards className="flex flex-col gap-3 md:hidden">/);
+  assert.match(page, /className="hidden min-w-0 overflow-x-auto rounded-xl border border-border bg-card card-shadow md:block"/);
   const { ProgramReportTable } = await import("../src/features/admin/reports/components/program-report-table");
   const html = renderWithProviders(React.createElement(ProgramReportTable, { data: [] }), { locale: "ar" });
   assert.match(html, /<div class="overflow-x-auto"><table /);
@@ -3986,33 +3988,34 @@ const renderWithDeanData = (element: React.ReactElement, data: Array<[readonly u
 const renderAcademics = (faculties: object[]) =>
   renderWithDeanData(React.createElement(DeanReportsAcademicsTab), [[["admissionDean", "faculties"], faculties]]);
 
-// The faculties page now reads the faculties report (four figures per faculty) instead of the by-faculty and
-// by-program charts, so this test checks the cards' figures as sent, in the backend's order.
-test("dean faculties: each card shows the four figures as sent, with the rate's sample, in the backend's order", () => {
+// The faculties page became a sortable table (a card per faculty on a phone) in the redesign (§2.2). This test checks
+// the figures as sent, in the backend's order, on both.
+test("dean faculties: each row and phone card shows the figures as sent, with the rate count first, in the backend's order", () => {
   const html = renderAcademics([
     deanFaculty({
       faculty_id: 3, label: "Science", label_ar: "العلوم", applications: 7, accepted: 3, in_progress: 2,
       acceptance_rate: { rate: 75, numerator: 3, denominator: 4 }, progress_rate: { rate: 42.9, numerator: 3, denominator: 7 },
       top_program: { program_id: 9, label: "Physics", label_ar: "الفيزياء", applications: 4 },
     }),
+    deanFaculty({ faculty_id: 5, label: "Law", label_ar: "القانون", applications: 2, in_progress: 2, top_program: null }),
     deanFaculty({ faculty_id: 2, label: "Arts", label_ar: "الآداب", is_active: false, top_program: null }),
   ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
-  const cards = [...html.matchAll(/<li data-faculty="(\d+)"[\s\S]*?<\/li>/g)];
-  assert.deepEqual(cards.map((card) => card[1]), ["3", "2"]);
-  const figures = (card: string) => [...card.matchAll(/data-figure="(\w+)"[\s\S]*?<dd[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(figures(cards[0][0]), [["applications", "7"], ["accepted", "3"], ["rate", "75%"], ["inProgress", "2"]]);
-  // The decided rate is the figure; the share of all applications is a smaller line under it.
-  assert.ok(withoutTags(cards[0][0]).includes("3 من 4 طلبات محسومة"));
-  assert.match(cards[0][0], /data-progress-rate[^>]*><bdi>42\.9%<\/bdi>[\s\S]*?3 من 7 من كل الطلبات/);
-  // A faculty without applications shows zeros, and its rate is a dash with the reason, never 0%.
-  assert.deepEqual(figures(cards[1][0]), [["applications", "0"], ["accepted", "0"], ["rate", "—"], ["inProgress", "0"]]);
-  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.figures.noRate));
-  assert.ok(cards[1][0].includes(arMessages.admin.deanReports.academics.inactive));
-  assert.match(cards[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
-  // The most requested program is one line under the figures, and a faculty without one has no such line.
-  assert.match(cards[0][0], /<p data-top-program[^>]*>الأعلى طلباً:(<!-- -->)? (<!-- -->)?<span[^>]*>الفيزياء \(4\)<\/span>/);
-  assert.doesNotMatch(cards[1][0], /data-top-program|الأعلى طلباً/);
-  assert.doesNotMatch(html, /data-chart|<table|<details/);
+  const rows = [...html.matchAll(/<tr data-faculty="(\d+)"[\s\S]*?<\/tr>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), ["3", "5"]);
+  const cells = (row: string) => [...row.matchAll(/<td data-figure="(\w+)"[^>]*>([\s\S]*?)<\/td>/g)].map((m) => [m[1], withoutTags(m[2])]);
+  assert.deepEqual(cells(rows[0][0]).slice(0, 3), [["applications", "7"], ["decided", "4"], ["accepted", "3"]]);
+  assert.ok(withoutTags(rows[0][0]).includes("3 من 4 طلبات محسومة 75%"));
+  assert.match(rows[0][0], /data-progress-rate[^>]*><bdi>42\.9%<\/bdi>[\s\S]*?3 من 7 من كل الطلبات/);
+  assert.match(rows[0][0], /href="\/ar\/admin\/dean-reports\/academics\/3"/);
+  assert.ok(withoutTags(rows[0][0]).includes("الفيزياء (4)"));
+  // Nothing decided: the reason and a dash, never 0%, and no bar.
+  assert.ok(withoutTags(rows[1][0]).includes(arMessages.admin.deanReports.figures.noDecided));
+  assert.doesNotMatch(rows[1][0], /role="img"/);
+  // The faculty without applications is on the one line, marked inactive, not in the table.
+  const line = html.match(/<p data-empty-line[\s\S]*?<\/p>/)?.[0] ?? "";
+  assert.ok(withoutTags(line).includes(`الآداب (${arMessages.admin.deanReports.academics.inactive})`));
+  assert.equal((html.match(/<li data-faculty-card="/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /data-chart|<details/);
   assert.ok(renderAcademics([]).includes(arMessages.admin.deanReports.academics.facultiesEmpty));
 });
 
@@ -4494,8 +4497,8 @@ test("dean skeletons: every page loads into the grid and card count it will show
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
     // The four figures, the attention box and the gender card; the answer line is a plain skeleton line.
     ["overview", DeanReportsOverviewTab, 3, ["lg:grid-cols-4", "lg:grid-cols-2"]],
-    // Three faculty cards; the page has no charts any more.
-    ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
+    // The table on wide screens and three faculty cards on a phone.
+    ["academics", DeanReportsAcademicsTab, 4, ["md:block", "md:hidden"]],
     // The stalled strip, then inside the closed details two figures, the time chart and four statistics cards.
     ["performance", DeanReportsPerformanceTab, 8, ["grid-cols-3", "sm:grid-cols-3", "lg:grid-cols-2"]],
     // The funnel and the closed advanced details.
