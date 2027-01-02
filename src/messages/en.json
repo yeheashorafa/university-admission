@@ -4010,7 +4010,8 @@
         "decision": "Final decision",
         "bottleneck": "Largest backlog",
         "scope": "Applications created {period}, by their current status",
-        "loadError": "Could not load the stage counts"
+        "loadError": "Could not load the stage counts",
+        "returned": "Returned for revision"
       },
       "showAsTable": "Show as table",
       "statistics": {

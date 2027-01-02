@@ -391,3 +391,40 @@ test("admin card: «متوقفة» counts the shared definition, with the day co
   const old = render(React.createElement(DashboardStatCards, { cards: older, isLoading: false, isError: false, onRetry: () => {} }));
   assert.ok(text(old.match(/<article data-testid="dashboard-card-overdue"[\s\S]*?<\/article>/)?.[0] ?? "").startsWith(`${o.cards.overdue}—`));
 });
+
+/* ---------------------------------------------------------------- F2: the dean home strip keeps the student's stage */
+
+import { PIPELINE_STAGES, pipelineCounts } from "../src/features/admin/dean-reports/stage-pipeline";
+
+/** In progress, as api.md 3.6.12 and Application::IN_PROGRESS define it. */
+const IN_PROGRESS = ["submitted", "under_review", "returned_for_revision", "forwarded_to_department_head"];
+const everyStatus = [
+  { label: "draft", count: 40 }, { label: "submitted", count: 2 }, { label: "under_review", count: 4 },
+  { label: "forwarded_to_department_head", count: 1 }, { label: "returned_for_revision", count: 1 },
+  { label: "accepted", count: 4 }, { label: "rejected", count: 2 }, { label: "cancelled", count: 3 },
+];
+
+test("dean home strip: its open stages are exactly the in-progress statuses, so they add up to the in-progress count", () => {
+  const open = PIPELINE_STAGES.filter((stage) => stage.open).flatMap((stage) => [...stage.statuses]);
+  assert.deepEqual([...open].sort(), [...IN_PROGRESS].sort());
+  const inProgress = everyStatus.filter((row) => IN_PROGRESS.includes(row.label)).reduce((sum, row) => sum + row.count, 0);
+  const strip = pipelineCounts(everyStatus).filter((stage) => stage.open).reduce((sum, stage) => sum + stage.count, 0);
+  assert.equal(strip, inProgress);
+  assert.equal(strip, 8);
+});
+
+test("dean home: the waiting list names the stage with the student, and who holds each stage", () => {
+  const client = new QueryClient();
+  client.setQueryData(queryKeys.admin.deanDashboard, { statistics: {} });
+  client.setQueryData(["admissionDean", "byStatus", "all"], everyStatus);
+  const html = render(React.createElement(AuthProvider, { value: deanAuth }, React.createElement(DeanDashboard)), "ar", client);
+  const strip = [...html.matchAll(/data-stage="(\w+)"[\s\S]*?text-5xl[^>]*>(\d+)</g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(strip, [["submitted", 2], ["head", 1], ["review", 4], ["returned", 1], ["decision", 6]]);
+  const waiting = html.match(/<div data-card="waiting"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  assert.deepEqual([...waiting.matchAll(/<li data-waiting="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => [m[1], text(m[2])]), [
+    ["submitted", "مقدَّم حالياًعند الموظف2متابعة"],
+    ["head", "بانتظار رئيس القسمعند رئيس القسم1متابعة"],
+    ["review", "قيد المراجعةعند الموظف4متابعة"],
+    ["returned", "معاد للتعديلعند الطالب1متابعة"],
+  ]);
+});

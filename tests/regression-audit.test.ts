@@ -3798,16 +3798,17 @@ test("faculty and program tables name the percentage once, with a full-width bar
   }
 });
 
-test("dean overview: the pipeline shows the four stages in order from the status report", async () => {
+test("dean overview: the pipeline shows the five stages in order from the status report", async () => {
   const { StagePipeline } = await import("../src/features/admin/dean-reports/stage-pipeline");
   const rows = [
     { label: "accepted", count: 7 }, { label: "rejected", count: 2 }, { label: "under_review", count: 5 },
-    { label: "forwarded_to_department_head", count: 3 }, { label: "draft", count: 40 },
+    { label: "forwarded_to_department_head", count: 3 }, { label: "returned_for_revision", count: 1 }, { label: "draft", count: 40 },
   ];
   const html = renderWithProviders(React.createElement(StagePipeline, { rows, scope: "SCOPE" }), { locale: "ar" });
-  assert.deepEqual([...html.matchAll(/data-stage="(\w+)"/g)].map((m) => m[1]), ["submitted", "head", "review", "decision"]);
-  assert.deepEqual([...html.matchAll(/text-5xl[^>]*>(\d+)</g)].map((m) => Number(m[1])), [0, 3, 5, 9]);
-  for (const label of ["مقدَّم حالياً", "بانتظار رئيس القسم", "قيد المراجعة", "قرار نهائي"]) assert.ok(html.includes(`>${label}<`), label);
+  // The application returned to the student is a stage too: the one the dean's staff cannot move.
+  assert.deepEqual([...html.matchAll(/data-stage="(\w+)"/g)].map((m) => m[1]), ["submitted", "head", "review", "returned", "decision"]);
+  assert.deepEqual([...html.matchAll(/text-5xl[^>]*>(\d+)</g)].map((m) => Number(m[1])), [0, 3, 5, 1, 9]);
+  for (const label of ["مقدَّم حالياً", "بانتظار رئيس القسم", "قيد المراجعة", "معاد للتعديل", "قرار نهائي"]) assert.ok(html.includes(`>${label}<`), label);
   assert.match(renderWithProviders(React.createElement(StagePipeline, { rows: null, scope: "" }), { locale: "ar" }), /role="alert"/);
 });
 
@@ -4515,7 +4516,8 @@ test("dean skeletons: the dashboard keeps its four cards and grid while loading"
   const pending = renderPending(React.createElement(DeanDashboard));
   assert.deepEqual(cards(pending), cards(renderDeanHome(deanHomeStats, deanHomeStages)));
   assert.match(pending, /lg:grid-cols-5/);
-  assert.match(pending, /grid-cols-4/);
+  // The five stages keep their columns while loading.
+  assert.match(pending, /<div class="grid grid-cols-5">/);
 });
 
 test("dean skeletons: each report route has a matching loading file", () => {

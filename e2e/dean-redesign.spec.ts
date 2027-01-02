@@ -165,6 +165,15 @@ test("DEAN-RED-HOME-1 the dean home counts applications without drafts and the s
   await expectReadingOrder(card.locator("p").first(), ["أكثر من", /\d+/, "أيام"]);
   await expect(card).toContainText(ar.admin.deanDashboard.overdueScope);
   await expect(page.locator("main")).toContainText(ar.admin.deanDashboard.totalScope);
+
+  // «أين تتوقف الطلبات»: the open stages add up to every application in progress, the student's stage included.
+  const open = ["submitted", "head", "review", "returned"];
+  const counts = await Promise.all(open.map(async (key) => Number(await page.locator(`[data-stage="${key}"] p`).nth(1).innerText())));
+  expect(counts.reduce((sum, count) => sum + count, 0)).toBe(stalled.open_total);
+  const returned = page.locator('[data-waiting="returned"]');
+  await expect(returned).toContainText(ar.admin.deanReports.pipeline.returned);
+  await expect(returned).toContainText(ar.admin.deanReports.overview.attention.stalledAt.student);
+  await expectReadingOrder(returned, [ar.admin.deanReports.pipeline.returned, /\d+/]);
   await shoot(page, "dean-home");
 
   // The age bands on the performance page: the threshold in the labels, and the top band equal to the stalled total.

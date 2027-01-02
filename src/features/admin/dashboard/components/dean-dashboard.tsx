@@ -24,6 +24,7 @@ export function DeanDashboard() {
   const t = useTranslations("admin.deanDashboard");
   const tKpi = useTranslations("admin.deanKpi");
   const tStage = useTranslations("admin.deanReports.pipeline");
+  const tOwner = useTranslations("admin.deanReports.overview.attention.stalledAt");
   const locale = useLocale();
   const countText = useCountText();
   const { token, role, isHydrated } = useCurrentAuth();
@@ -127,9 +128,12 @@ export function DeanDashboard() {
               ) : (
                 <ul className="mt-2 divide-y divide-border">
                   {waiting.map((stage) => (
-                    <li key={stage.key}>
+                    <li key={stage.key} data-waiting={stage.key}>
                       <Link href={followUp} className="flex items-baseline justify-between gap-4 py-3 hover:bg-muted">
-                        <span className="text-sm text-foreground">{tStage(stage.key)}</span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-sm text-foreground">{tStage(stage.key)}</span>
+                          {stage.owner ? <span className="text-xs text-muted-foreground">{tOwner(stage.owner)}</span> : null}
+                        </span>
                         <span className="flex items-baseline gap-4">
                           <span className="text-lg font-bold tabular-nums text-foreground">{stage.count.toLocaleString()}</span>
                           <span className="text-sm font-semibold text-accent-foreground underline underline-offset-4">

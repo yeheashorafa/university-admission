@@ -4,12 +4,18 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ReportLabelCount } from "@/services/admin-reports.service";
 
-/** Stages in reading order (right to left in Arabic). `open` stages can be the bottleneck. */
+/**
+ * Stages in reading order (right to left in Arabic). The `open` stages are exactly the in-progress statuses
+ * (api.md 3.6.12), so together they add up to the applications in progress; each names who holds it. An open stage
+ * can be the bottleneck.
+ */
 export const PIPELINE_STAGES = [
-  { key: "submitted", statuses: ["submitted"], open: true },
-  { key: "head", statuses: ["forwarded_to_department_head"], open: true },
-  { key: "review", statuses: ["under_review"], open: true },
-  { key: "decision", statuses: ["accepted", "rejected"], open: false },
+  { key: "submitted", statuses: ["submitted"], open: true, owner: "employee" },
+  { key: "head", statuses: ["forwarded_to_department_head"], open: true, owner: "department_head" },
+  { key: "review", statuses: ["under_review"], open: true, owner: "employee" },
+  // With the student: the one stop the dean's staff cannot move.
+  { key: "returned", statuses: ["returned_for_revision"], open: true, owner: "student" },
+  { key: "decision", statuses: ["accepted", "rejected"], open: false, owner: null },
 ] as const;
 
 export type PipelineStageKey = (typeof PIPELINE_STAGES)[number]["key"];
@@ -48,7 +54,7 @@ export function StagePipeline({ rows, scope }: { rows: ReportLabelCount[] | null
 
   return (
     <div>
-      <ol aria-label={t("label")} className="grid grid-cols-4">
+      <ol aria-label={t("label")} className="grid grid-cols-5">
         {pipelineCounts(rows).map((stage) => {
           const isBottleneck = stage.key === bottleneck;
           return (
@@ -58,8 +64,8 @@ export function StagePipeline({ rows, scope }: { rows: ReportLabelCount[] | null
               data-bottleneck={isBottleneck || undefined}
               className={cn("border-t-2 px-2 pt-4 sm:px-4", isBottleneck ? "border-primary" : "border-border")}
             >
-              {/* Two lines on phones, so a wrapped label does not push its number below the others. */}
-              <p className="min-h-10 text-xs text-muted-foreground sm:min-h-0">{t(stage.key)}</p>
+              {/* Three lines on phones (five columns), so a wrapped label does not push its number below the others. */}
+              <p className="min-h-12 text-xs text-muted-foreground sm:min-h-0">{t(stage.key)}</p>
               <p className={cn("mt-2 text-5xl font-semibold tabular-nums", isBottleneck ? "text-primary" : "text-foreground")}>
                 {stage.count}
               </p>
