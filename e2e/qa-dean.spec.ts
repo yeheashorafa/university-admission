@@ -224,7 +224,8 @@ test.describe("admission dean", () => {
     // The faculty page says it for the faculty and for the program, and still fits a phone.
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(`/ar/admin/dean-reports/academics/${facultyId}`);
-    await expect(page.locator("[data-cancelled-acceptances]")).toHaveText([line, line]);
+    // On a phone the programme is a card; its table row is hidden, so only the visible lines count.
+    await expect(page.locator("[data-cancelled-acceptances]:visible")).toHaveText([line, line]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
