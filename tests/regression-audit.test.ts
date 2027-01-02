@@ -3743,7 +3743,7 @@ test("dean reports performance: the new dashboard statistics are shown as sent",
       { user_id: 1, name: "Reviewer A", role: "admission_employee", open_applications: 2 },
       { user_id: 2, name: "Reviewer B", role: "department_head", open_applications: 9 },
     ],
-    pending_review_age: { under_3_days: 4, from_3_to_7_days: 5, over_7_days: 6, unknown: 0 },
+    open_application_age: { under_3_days: 4, from_3_days_to_threshold: 5, over_threshold: 6, unknown: 0, threshold_days: 7 },
     rejected_documents_by_type: [
       { document_type_id: 1, name: "medical_report", label: "Medical Report", label_ar: null, count: 1 },
       { document_type_id: 2, name: "personal_photo", label: "Personal Photo", label_ar: "صورة شخصية", count: 3 },
@@ -3763,7 +3763,7 @@ test("dean reports performance: the new dashboard statistics are shown as sent",
 
   const strings = arMessages.admin.deanReports.statistics;
   assert.ok(!html.includes(`>${strings.age.unknown}<`), "unknown is hidden at zero");
-  assert.ok(render({ ...statistics, pending_review_age: { ...statistics.pending_review_age, unknown: 2 } }).includes(`>${strings.age.unknown}<`));
+  assert.ok(render({ ...statistics, open_application_age: { ...statistics.open_application_age, unknown: 2 } }).includes(`>${strings.age.unknown}<`));
   assert.ok(html.includes(strings.ai.note), "the pending_manual_review explanation is mandatory");
   assert.ok(render(statistics, "en").includes(enMessages.admin.deanReports.statistics.ai.note));
 });
@@ -3844,41 +3844,48 @@ const overviewRegistration = {
   ],
 };
 
-const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
+const overviewStalled = {
+  threshold_days: 7, stalled_total: 2, open_total: 3, unknown_since: 0,
+  by_responsible: { employee: 1, department_head: 1, student: 0 }, by_status: [], reviewer_workload: [],
+};
+
+const renderOverview = (registration: unknown = overviewRegistration, faculties: unknown = [deanFaculty({ applications: 3, in_progress: 3, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 33.3, numerator: 1, denominator: 3 } })]) =>
   renderWithDeanData(React.createElement(DeanReportsOverviewTab), [
     [["admissionDean", "registration"], registration],
     [["admissionDean", "faculties"], faculties],
+    [["admissionDean", "stalled"], overviewStalled],
+    [["admissionDean", "gender"], null],
   ]).replaceAll("\u200e", "").replaceAll("\u200f", "");
 
-test("dean overview: three funnel figures with each step's share and sample", () => {
-  const html = renderOverview();
-  const funnel = arMessages.admin.deanReports.registration.funnel;
+// The overview was redesigned (§2.1 of the plan): an answer sentence, four figures from the funnel and the faculties'
+// sums, and the attention box. The funnel steps' shares moved to the registration tab only.
+test("dean overview: four figures, registered from the funnel and the rest summed over the faculties", () => {
+  const html = renderOverview(overviewRegistration, [
+    deanFaculty({ faculty_id: 4, applications: 3, accepted: 1, in_progress: 2 }),
+    deanFaculty({ faculty_id: 5, applications: 7, accepted: 2, in_progress: 4 }),
+  ]);
+  const figures = arMessages.admin.deanReports.overview.figures;
   const strip = html.match(/<section class="grid gap-px[\s\S]*?<\/section>/)?.[0] ?? "";
-  const figures = [...strip.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => [
-    card.match(/<p class="text-xs[^"]*">([^<]+)</)?.[1],
-    card.match(/text-2xl[^"]*">([^<]+)</)?.[1],
-    card.match(/<p class="text-xs text-muted-foreground">([^<]+)</)?.[1],
-  ]);
-  assert.deepEqual(figures, [
-    [funnel.students_registered, "40", undefined],
-    [funnel.students_submitted, "10", "50% من 20 في الخطوة السابقة"],
-    // 0 accepted out of 10 is a real 0%, not a missing figure.
-    [funnel.students_accepted, "0", "0% من 10 في الخطوة السابقة"],
-  ]);
+  assert.deepEqual(
+    [...strip.matchAll(/<article[\s\S]*?<\/article>/g)].map(([card]) => withoutTags(card)),
+    [
+      `${figures.registered}40${figures.registeredNote}`,
+      `${figures.submitted}10${figures.submittedNote}`,
+      `${figures.accepted}3${figures.acceptedNote}`,
+      `${figures.inProgress}6${figures.inProgressNote}`,
+    ],
+  );
 });
 
-test("dean overview: the faculties are listed with their applications and rate, each linking to its page", () => {
+test("dean overview: the faculties are not listed; faculties without applications are named in the attention box", () => {
   const html = renderOverview(overviewRegistration, [
-    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, acceptance_rate: { rate: 50, numerator: 1, denominator: 2 }, progress_rate: { rate: 33.3, numerator: 1, denominator: 3 } }),
+    deanFaculty({ faculty_id: 4, label_ar: "الهندسة", applications: 3, in_progress: 3 }),
     deanFaculty({ faculty_id: 5, label_ar: "الآداب" }),
   ]);
-  const rows = [...html.matchAll(/<li data-faculty="(\d+)">([\s\S]*?)<\/li>/g)];
-  assert.deepEqual(rows.map((row) => row[1]), ["4", "5"]);
-  assert.match(rows[0][2], /href="\/ar\/admin\/dean-reports\/academics\/4"/);
-  assert.ok(rows[0][2].includes("الطلبات: 3") && rows[0][2].includes("القبول: 50%"));
-  assert.ok(withoutTags(rows[0][2]).includes("1 من طلبين محسومين") && rows[0][2].includes("1 من 3 من كل الطلبات"));
-  assert.ok(rows[1][2].includes("الطلبات: 0") && rows[1][2].includes("القبول: —"));
-  assert.match(html, /href="\/ar\/admin\/dean-reports\/academics"/);
+  assert.doesNotMatch(html, /data-faculty=|data-overview-faculties|href="\/ar\/admin\/dean-reports\/academics/);
+  const attention = html.match(/<section data-attention[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(attention, /data-item="emptyFaculties"[\s\S]*?<p data-names[^>]*>الآداب<\/p>/);
+  assert.doesNotMatch(attention, /<a /);
 });
 
 test("dean overview: nothing from the home page is repeated", () => {
@@ -4094,7 +4101,6 @@ test("cancelled acceptances: a line on every card whose accepted count and rate 
   const screens = (extra: object) => [
     plain(renderAcademics([deanFaculty({ ...rates, ...extra })])),
     faculty(extra),
-    renderOverview(overviewRegistration, [deanFaculty({ ...rates, ...extra })]),
     cards(extra),
   ];
 
@@ -4126,7 +4132,6 @@ test("the rate cards render from a server that does not send the new fields yet"
   const old = { applications: 47, accepted: 18, acceptance_rate: { rate: 38.3, numerator: 18, denominator: 47 }, progress_rate: undefined };
   for (const page of [
     renderAcademics([deanFaculty(old)]),
-    renderOverview(overviewRegistration, [deanFaculty(old)]),
     renderFaculty({ ...deanFacultyReport, totals: { ...deanFacultyReport.totals, ...old }, programs: [{ ...deanFacultyReport.programs[0], ...old }] }),
   ]) {
     assert.ok(page.replace(/[\u200e\u200f]/g, "").includes("38.3%"));
@@ -4239,7 +4244,7 @@ test("dean charts: statistics repeat the backend's figures, and every chart has 
       { user_id: 1, name: "A", role: "admission_employee", open_applications: 2 },
       { user_id: 2, name: "B", role: "department_head", open_applications: 9 },
     ],
-    pending_review_age: { under_3_days: 4, from_3_to_7_days: 5, over_7_days: 6, unknown: 0 },
+    open_application_age: { under_3_days: 4, from_3_days_to_threshold: 5, over_threshold: 6, unknown: 0, threshold_days: 7 },
     rejected_documents_by_type: [
       { document_type_id: 1, name: "medical_report", label: "Medical Report", label_ar: null, count: 1 },
       { document_type_id: 2, name: "personal_photo", label: "Personal Photo", label_ar: "صورة شخصية", count: 3 },
@@ -4254,7 +4259,8 @@ test("dean charts: statistics repeat the backend's figures, and every chart has 
   const html = render(statistics);
   assert.deepEqual(chartRows(html), [
     [[`B (${roles.department_head})`, "9"], [`A (${roles.admission_employee})`, "2"]],
-    [[age.under3, "4"], [age.from3to7, "5"], [age.over7, "6"]],
+    // Bands relative to the stalled threshold (7 here), its day count in the label.
+    [[age.under3, "4"], ["من 3 إلى 7 أيام", "5"], ["أكثر من 7 أيام", "6"]],
     [["صورة شخصية", "3"], ["Medical Report", "1"]],
   ]);
   assert.equal((html.match(/<details/g) ?? []).length, 3);
@@ -4263,7 +4269,7 @@ test("dean charts: statistics repeat the backend's figures, and every chart has 
   assert.match(html, /height:8rem/);
   assert.match(html, /grid grid-cols-1 items-start gap-6 lg:grid-cols-2/);
 
-  const unknown = render({ ...statistics, pending_review_age: { ...statistics.pending_review_age, unknown: 8 } });
+  const unknown = render({ ...statistics, open_application_age: { ...statistics.open_application_age, unknown: 8 } });
   assert.deepEqual(chartRows(unknown)[1].at(-1), [age.unknown, "8"]);
 });
 
@@ -4287,10 +4293,10 @@ const renderDeanHome = (statistics: object | null, byStatus: object[] | null, lo
   );
 };
 const deanHomeStats = {
-  total_applications: 101, pending_applications: 102, under_review_applications: 103,
+  counted_applications: 101, pending_applications: 102, under_review_applications: 103,
   returned_for_revision_applications: 104, accepted_applications: 105, rejected_applications: 106,
   total_programs: 107, total_faculties: 108, total_students: 109, total_users: 110,
-  pending_review_age: { under_3_days: 0, from_3_to_7_days: 0, over_7_days: 111, unknown: 0 },
+  open_application_age: { under_3_days: 0, from_3_days_to_threshold: 0, over_threshold: 111, unknown: 0, threshold_days: 7 },
 };
 const deanHomeStages = [
   { label: "under_review", count: 9 },
@@ -4485,8 +4491,8 @@ const renderPending = (element: React.ReactElement) =>
 
 test("dean skeletons: every page loads into the grid and card count it will show", () => {
   const cases: Array<[string, React.ComponentType, number, string[]]> = [
-    // The funnel strip and the faculty list.
-    ["overview", DeanReportsOverviewTab, 2, ["grid-cols-3"]],
+    // The four figures, the attention box and the gender card; the answer line is a plain skeleton line.
+    ["overview", DeanReportsOverviewTab, 3, ["lg:grid-cols-4", "lg:grid-cols-2"]],
     // Three faculty cards; the page has no charts any more.
     ["academics", DeanReportsAcademicsTab, 3, ["md:grid-cols-2", "xl:grid-cols-3"]],
     // The stalled strip, then inside the closed details two figures, the time chart and four statistics cards.

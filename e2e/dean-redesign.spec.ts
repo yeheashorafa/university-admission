@@ -2,7 +2,10 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expectElementsInReadingOrder, expectReadingOrder } from "./reading-order";
-import { ACCOUNT_LIST, ar, expect, fromDatabase, qaStaff, signIn, test } from "./qa-helpers";
+import { ACCOUNT_LIST, api, ar, expect, fromDatabase, qaStaff, signIn, test, tokenOf } from "./qa-helpers";
+import { sentenceText } from "./dean-text";
+import { overviewAnswer, overviewFigures, notStartedCount } from "../src/features/admin/dean-reports/answer-sentences";
+import type { DeanFacultySummary, DeanGenderReport, DeanRegistrationReport, DeanStalledReport } from "../src/services/dean-reports.service";
 
 /** Screenshots of every new or changed dean screen, in Arabic, for the owner to look at. */
 const SHOTS = path.resolve(__dirname, "../../qa-artifacts/dean-redesign-2027-01-02");
@@ -10,12 +13,13 @@ mkdirSync(SHOTS, { recursive: true });
 
 const WIDTHS = [1440, 375] as const;
 
-async function shoot(page: Page, name: string) {
+async function shoot(page: Page, name: string, prepare?: () => Promise<void>) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width === 375 ? 800 : 900 });
     // Reloaded at each width: a page resized after loading keeps the phone drawer open over the content.
     await page.reload();
     await page.waitForLoadState("networkidle");
+    await prepare?.();
     await page.screenshot({ path: path.join(SHOTS, `${name}-${width}.png`), fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${name} at ${width}: no sideways scroll`).toBeLessThanOrEqual(1);
@@ -96,4 +100,93 @@ test("DEAN-RED-F1 the decided sample agrees with its count and reads count first
   await expectReadingOrder(rate.locator("span.block").first(), [/\d+/, "من", /\d+|طلبين/]);
   await expectElementsInReadingOrder(rate.locator("[data-progress-rate] bdi"));
   await shoot(page, "faculties");
+});
+
+test("DEAN-RED-OV-1 the overview answers in one sentence, with four figures, attention without links and the gender ring", async ({ page, request }) => {
+  const dean = qaStaff("admission_dean");
+  const token = await tokenOf(request, dean);
+  const registration = await api<DeanRegistrationReport>(request, "get", "/admission_dean/reports/registration", token);
+  const faculties = await api<DeanFacultySummary[]>(request, "get", "/admission_dean/reports/faculties", token);
+  const stalled = await api<DeanStalledReport>(request, "get", "/admission_dean/reports/applications/stalled", token);
+  const gender = await api<DeanGenderReport>(request, "get", "/admission_dean/reports/gender", token);
+  const sums = overviewFigures(faculties);
+  const parts = overviewAnswer({ registered: registration.funnel.students_registered, ...sums, stalled: stalled.stalled_total, thresholdDays: stalled.threshold_days });
+  expect(parts.map((part) => part.key)).toEqual(["overview.answer.openingAccepted", "overview.answer.stalledSome"]);
+
+  await signIn(page, dean);
+  await page.goto("/ar/admin/dean-reports");
+  const answer = page.locator("[data-answer]");
+  await expect(answer).toHaveText(sentenceText(parts));
+  // Each number is drawn before the noun after it, and the clauses read right to left.
+  await expectReadingOrder(answer, [/\d+/, /طالب|طلاب/, /\d+/, /طلب/, /\d+/, /طلب/, /\d+/, "من", /\d+/, /طلب/, /\d+/, /أيام|يوم/]);
+
+  const figures = page.locator("main section").first().locator("article");
+  await expect(figures).toHaveCount(4);
+  const values = [registration.funnel.students_registered, sums.submitted, sums.accepted, sums.inProgress];
+  for (const [index, value] of values.entries()) await expect(figures.nth(index).locator("p").nth(1)).toHaveText(String(value));
+
+  const attention = page.locator("[data-attention]");
+  await expect(attention.locator("a")).toHaveCount(0);
+  await expect(attention.locator('[data-item="stalled"] [data-value]')).toHaveText(String(stalled.stalled_total));
+  await expectReadingOrder(attention.locator('[data-item="stalled"] > p'), [/[\u0621-\u064a]+/, /\d+/, /أيام|يوم/, /\d+/]);
+  await expectElementsInReadingOrder(attention.locator("[data-holder]"));
+  for (const holder of ["employee", "department_head", "student"] as const) {
+    const row = attention.locator(`[data-holder="${holder}"]`);
+    await expect(row.locator("bdi")).toHaveText(String(stalled.by_responsible[holder]));
+    await expectReadingOrder(row, ["عند", /\d+/]);
+  }
+  await expect(attention.locator('[data-item="notStarted"] [data-value]')).toHaveText(String(notStartedCount(registration)));
+  await expectReadingOrder(attention.locator('[data-item="notStarted"] > p'), [/[\u0621-\u064a]+/, /\d+/]);
+
+  const ring = page.locator("[data-gender]");
+  for (const key of ["male", "female"] as const) {
+    const row = ring.locator(`[data-gender-row="${key}"]`);
+    await expect(row.locator("td").nth(1)).toHaveText(String(gender.applicants[key]));
+    const share = String(Math.round((gender.applicants[key] / gender.applicants.total) * 1000) / 10);
+    // Label, then the count, then the share: the two numbers are adjacent cells, so each is named exactly.
+    await expectReadingOrder(row, [ar.admin.deanReports.gender[key], String(gender.applicants[key]), share]);
+  }
+  await shoot(page, "overview");
+
+  await page.goto("/en/admin/dean-reports");
+  await expect(page.locator("[data-answer]")).toHaveText(sentenceText(parts, "en"));
+  await page.goto("/ar/admin/dean-reports");
+});
+
+test("DEAN-RED-HOME-1 the dean home counts applications without drafts and the stalled ones by the shared definition", async ({ page, request }) => {
+  const dean = qaStaff("admission_dean");
+  const token = await tokenOf(request, dean);
+  const stalled = await api<DeanStalledReport>(request, "get", "/admission_dean/reports/applications/stalled", token);
+  await signIn(page, dean);
+  await page.goto("/ar/admin");
+  const card = page.locator("[data-overdue]");
+  await expect(card.locator("p").nth(1)).toHaveText(String(stalled.stalled_total));
+  await expect(card.locator("p").first()).toHaveText(`طلبات متوقفة أكثر من ${stalled.threshold_days} أيام`);
+  await expectReadingOrder(card.locator("p").first(), ["أكثر من", /\d+/, "أيام"]);
+  await expect(card).toContainText(ar.admin.deanDashboard.overdueScope);
+  await expect(page.locator("main")).toContainText(ar.admin.deanDashboard.totalScope);
+  await shoot(page, "dean-home");
+
+  // The age bands on the performance page: the threshold in the labels, and the top band equal to the stalled total.
+  await page.goto("/ar/admin/dean-reports/performance");
+  await page.getByText(ar.admin.deanReports.figures.advanced).click();
+  const labels = page.locator('[data-chart="columns"] [data-label]');
+  await expect(labels).toHaveText(["أقل من 3 أيام", "من 3 إلى 7 أيام", "أكثر من 7 أيام"]);
+  await expect(page.locator('[data-chart="columns"] [data-value]').nth(2)).toHaveText(String(stalled.stalled_total));
+  for (const label of await labels.all()) await expectReadingOrder(label, [/[\u0621-\u064a]+/, /\d+/, /أيام/]);
+  await shoot(page, "performance-age", () => page.locator("[data-advanced]").evaluate((details) => details.setAttribute("open", "")));
+});
+
+test("DEAN-RED-ADM-1 the admin card «متوقفة» is the stalled count, with the day count from the server", async ({ page, request }) => {
+  const dean = await tokenOf(request, qaStaff("admission_dean"));
+  const stalled = await api<DeanStalledReport>(request, "get", "/admission_dean/reports/applications/stalled", dean);
+  await signIn(page, qaStaff("admin"));
+  await page.goto("/ar/admin");
+  const card = page.getByTestId("dashboard-card-overdue");
+  await expect(card.locator("p").first()).toHaveText("متوقفة");
+  await expect(card.locator("p").nth(1)).toHaveText(String(stalled.stalled_total));
+  const hint = card.locator("p").nth(3);
+  await expect(hint).toHaveText(`بلا تغيير فعلي في الحالة لأكثر من ${stalled.threshold_days} أيام`);
+  await expectReadingOrder(hint, ["لأكثر من", /\d+/, "أيام"]);
+  await shoot(page, "admin-home");
 });

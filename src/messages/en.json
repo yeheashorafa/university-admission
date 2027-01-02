@@ -2377,13 +2377,13 @@
       "title": "Where applications are waiting",
       "stagesScope": "All applications by their current status",
       "stagesError": "Could not load the stage counts",
-      "overdue": "Applications stalled for over 7 days",
-      "overdueScope": "Under review or with the department head now",
+      "overdue": "Applications stalled for over {days}",
+      "overdueScope": "In progress now, with the employee, the department head or the student",
       "missing": "Not provided by the server",
       "waiting": "Applications waiting for action",
       "nothingWaiting": "No applications are waiting.",
       "follow": "Follow up",
-      "totalScope": "Since the start, including drafts",
+      "totalScope": "Since the start, drafts not counted",
       "sinceStart": "Since the start"
     },
     "reports": {
@@ -3888,8 +3888,8 @@
           "submittedWeekHint": "{week} this week",
           "under_review": "Awaiting review",
           "forwarded_to_department_head": "With department head",
-          "overdue": "Overdue",
-          "overdueHint": "No status change for over {days} days",
+          "overdue": "Stalled",
+          "overdueHint": "No real status change for over {days}",
           "acceptance_rate": "Acceptance rate",
           "noDecisions": "No decisions yet",
           "documents_awaiting_verification": "Documents awaiting verification",
@@ -3918,7 +3918,7 @@
           "submitted_today": "Since the start of today, all cycles, drafts excluded",
           "under_review": "Current status submitted or under review, all cycles",
           "forwarded_to_department_head": "Current status, all admission cycles",
-          "overdue": "Of applications under review or with the department head, all cycles",
+          "overdue": "Of applications in progress, with the employee, the department head or the student, all cycles",
           "acceptance_rate": "From all decided applications, across all cycles",
           "documents_awaiting_verification": "All pending documents, not limited to a cycle",
           "students_registered": "All student accounts, not limited to a cycle"
@@ -4027,14 +4027,14 @@
           "empty": "There are no active reviewers."
         },
         "age": {
-          "title": "Age of applications in review",
+          "title": "Age of applications in progress",
           "bucket": "Age",
           "count": "Applications",
           "under3": "Under 3 days",
-          "from3to7": "3 to 7 days",
-          "over7": "Over 7 days",
+          "from3to7": "3 to {days}",
+          "over7": "Over {days}",
           "unknown": "Unknown",
-          "note": "Applications under review or with the department head, aged from their last status change."
+          "note": "Every application in progress, aged from its last real status change."
         },
         "rejected": {
           "title": "Rejected documents by type",
@@ -4109,11 +4109,47 @@
         "noMatch": "No program matches the search."
       },
       "overview": {
-        "stepShare": "{rate} of {denominator} at the step before",
-        "faculties": "Faculties",
-        "allFaculties": "All faculties",
-        "applicationsCount": "Applications: {count}",
-        "acceptanceShort": "Accepted: {rate}"
+        "answer": {
+          "noApplications": "{students} registered, and no application has been submitted yet.",
+          "openingAccepted": "{students} registered and {applications} submitted; <n>{accepted}</n> accepted.",
+          "openingNoneAccepted": "{students} registered and {applications} submitted; none accepted yet.",
+          "stalledSome": "<n>{stalled}</n> of {inProgress} in progress {stalled, plural, one {has} other {have}} not moved for more than {days}.",
+          "stalledNone": "{inProgress} in progress, none without movement for more than {days}.",
+          "inProgressNone": "None is in progress now."
+        },
+        "figures": {
+          "registered": "Students registered",
+          "registeredNote": "Every student account",
+          "submitted": "Applications submitted",
+          "submittedNote": "Drafts not counted",
+          "accepted": "Applications accepted",
+          "acceptedNote": "Accepted now",
+          "inProgress": "In progress",
+          "inProgressNote": "Waiting on an employee, a department head or the student"
+        },
+        "attention": {
+          "title": "Needs attention",
+          "stalled": "Applications with no movement for more than {days}",
+          "stalledAt": {
+            "employee": "With the employee",
+            "department_head": "With the department head",
+            "student": "With the student"
+          },
+          "notStarted": "Registered students who have not started an application",
+          "emptyFaculties": "Faculties with no applications",
+          "clear": "Nothing here",
+          "allClear": "Nothing needs attention right now.",
+          "loadError": "Could not load what needs attention."
+        },
+        "gender": {
+          "title": "Applicants by gender",
+          "scope": "Students with at least one submitted application, each counted once, by the gender on the secondary school record",
+          "total": "Total",
+          "empty": "No applicants yet.",
+          "loadError": "Could not load applicants by gender.",
+          "chart": "Applicants by gender: male {male}, female {female}, not recorded {unknown}",
+          "count": "Count"
+        }
       },
       "performance": {
         "loadError": "Could not load the stalled figures",
@@ -4142,7 +4178,17 @@
         "applications": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
         "applicationsGen": "{count, plural, one {<n>#</n> application} other {<n>#</n> applications}}",
         "days": "{count, plural, one {<n>#</n> day} other {<n>#</n> days}}"
-      }
+      },
+      "answer": {
+        "noStudents": "No student has registered yet, so there is nothing to show."
+      },
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "unknown": "Not recorded",
+        "heading": "Gender"
+      },
+      "share": "Share"
     },
     "states": {
       "noPendingForApplication": "No pending documents for this application",

@@ -2377,13 +2377,13 @@
       "title": "أين تتوقف الطلبات",
       "stagesScope": "كل الطلبات حسب حالتها الحالية",
       "stagesError": "تعذر تحميل أعداد المراحل",
-      "overdue": "طلبات متوقفة أكثر من 7 أيام",
-      "overdueScope": "قيد المراجعة أو لدى رئيس القسم الآن",
+      "overdue": "طلبات متوقفة أكثر من {days}",
+      "overdueScope": "قيد الإجراء الآن، عند الموظف أو رئيس القسم أو الطالب",
       "missing": "غير متوفر من الخادم",
       "waiting": "طلبات تنتظر إجراء",
       "nothingWaiting": "لا توجد طلبات تنتظر إجراء.",
       "follow": "متابعة",
-      "totalScope": "منذ البداية، مع المسودات",
+      "totalScope": "منذ البداية، دون المسودات",
       "sinceStart": "منذ البداية"
     },
     "reports": {
@@ -3888,8 +3888,8 @@
           "submittedWeekHint": "{week} هذا الأسبوع",
           "under_review": "بانتظار المراجعة",
           "forwarded_to_department_head": "لدى رئيس القسم",
-          "overdue": "متأخرة",
-          "overdueHint": "بدون تغيير حالة لأكثر من {days} أيام",
+          "overdue": "متوقفة",
+          "overdueHint": "بلا تغيير فعلي في الحالة لأكثر من {days}",
           "acceptance_rate": "نسبة القبول",
           "noDecisions": "لا توجد قرارات بعد",
           "documents_awaiting_verification": "وثائق بانتظار التحقق",
@@ -3918,7 +3918,7 @@
           "submitted_today": "منذ بداية اليوم، كل الدورات، دون المسودات",
           "under_review": "الحالة الحالية: مقدَّمة أو قيد المراجعة، كل الدورات",
           "forwarded_to_department_head": "الحالة الحالية، كل دورات القبول",
-          "overdue": "من الطلبات قيد المراجعة أو لدى رئيس القسم، كل الدورات",
+          "overdue": "من الطلبات قيد الإجراء، عند الموظف أو رئيس القسم أو الطالب، كل الدورات",
           "acceptance_rate": "من كل الطلبات التي صدر فيها قرار، كل الدورات",
           "documents_awaiting_verification": "كل الوثائق المعلّقة، غير مقيّدة بدورة قبول",
           "students_registered": "كل حسابات الطلاب، غير مقيّدة بدورة قبول"
@@ -4027,14 +4027,14 @@
           "empty": "لا يوجد مراجعون نشطون."
         },
         "age": {
-          "title": "أعمار الطلبات قيد المراجعة",
+          "title": "أعمار الطلبات قيد الإجراء",
           "bucket": "الفئة",
           "count": "عدد الطلبات",
           "under3": "أقل من 3 أيام",
-          "from3to7": "من 3 إلى 7 أيام",
-          "over7": "أكثر من 7 أيام",
+          "from3to7": "من 3 إلى {days}",
+          "over7": "أكثر من {days}",
           "unknown": "غير معروف",
-          "note": "طلبات قيد المراجعة أو لدى رئيس القسم، ويُحسب العمر من آخر تغيير للحالة."
+          "note": "كل طلب قيد الإجراء، ويُحسب العمر من آخر تغيير فعلي للحالة."
         },
         "rejected": {
           "title": "المستندات المرفوضة حسب النوع",
@@ -4109,11 +4109,47 @@
         "noMatch": "لا يوجد تخصص يطابق البحث."
       },
       "overview": {
-        "stepShare": "{rate} من {denominator} في الخطوة السابقة",
-        "faculties": "الكليات",
-        "allFaculties": "كل الكليات",
-        "applicationsCount": "الطلبات: {count}",
-        "acceptanceShort": "القبول: {rate}"
+        "answer": {
+          "noApplications": "سجّل {students}، ولم يُقدَّم أي طلب بعد.",
+          "openingAccepted": "سجّل {students} وقُدّم {applications}، قُبل منها {accepted, plural, one {طلب واحد} two {طلبان} few {<n>#</n> طلبات} many {<n>#</n> طلباً} other {<n>#</n> طلب}}.",
+          "openingNoneAccepted": "سجّل {students} وقُدّم {applications}، ولم يُقبل منها أي طلب بعد.",
+          "stalledSome": "و<n>{stalled}</n> من {inProgress} قيد الإجراء لم تتحرك منذ أكثر من {days}.",
+          "stalledNone": "و{inProgress} قيد الإجراء، ولم يتوقف أي منها أكثر من {days}.",
+          "inProgressNone": "ولا طلب قيد الإجراء الآن."
+        },
+        "figures": {
+          "registered": "طلاب مسجّلون",
+          "registeredNote": "كل حسابات الطلاب",
+          "submitted": "طلبات مقدَّمة",
+          "submittedNote": "المسودات لا تُحتسب",
+          "accepted": "طلبات مقبولة",
+          "acceptedNote": "المقبولة الآن",
+          "inProgress": "قيد الإجراء",
+          "inProgressNote": "تنتظر الموظف أو رئيس القسم أو الطالب"
+        },
+        "attention": {
+          "title": "ما يحتاج إلى انتباه",
+          "stalled": "طلبات بلا حركة منذ أكثر من {days}",
+          "stalledAt": {
+            "employee": "عند الموظف",
+            "department_head": "عند رئيس القسم",
+            "student": "عند الطالب"
+          },
+          "notStarted": "طلاب سجّلوا ولم يبدؤوا أي طلب",
+          "emptyFaculties": "كليات لم تصلها أي طلبات",
+          "clear": "لا شيء هنا",
+          "allClear": "لا شيء يحتاج إلى انتباه الآن.",
+          "loadError": "تعذّر تحميل ما يحتاج إلى انتباه."
+        },
+        "gender": {
+          "title": "المتقدمون حسب الجنس",
+          "scope": "الطلاب الذين قدّموا طلباً واحداً على الأقل، كلٌّ مرة واحدة، بالجنس المسجّل في شهادة الثانوية",
+          "total": "المجموع",
+          "empty": "لا متقدمين بعد.",
+          "loadError": "تعذّر تحميل توزيع المتقدمين حسب الجنس.",
+          "chart": "المتقدمون حسب الجنس: ذكور {male}، إناث {female}، غير مسجّل {unknown}",
+          "count": "العدد"
+        }
       },
       "performance": {
         "loadError": "تعذر تحميل أرقام التعطل",
@@ -4142,7 +4178,17 @@
         "applications": "{count, plural, =0 {لا طلبات} one {طلب واحد} two {طلبان} few {<n>#</n> طلبات} many {<n>#</n> طلباً} other {<n>#</n> طلب}}",
         "applicationsGen": "{count, plural, one {طلب واحد} two {طلبين} few {<n>#</n> طلبات} many {<n>#</n> طلباً} other {<n>#</n> طلب}}",
         "days": "{count, plural, one {يوم واحد} two {يومين} few {<n>#</n> أيام} many {<n>#</n> يوماً} other {<n>#</n> يوم}}"
-      }
+      },
+      "answer": {
+        "noStudents": "لم يسجّل أي طالب بعد، فلا أرقام لعرضها."
+      },
+      "gender": {
+        "male": "ذكور",
+        "female": "إناث",
+        "unknown": "غير مسجّل",
+        "heading": "الجنس"
+      },
+      "share": "النسبة"
     },
     "states": {
       "noPendingForApplication": "لا توجد مستندات معلّقة لهذا الطلب",

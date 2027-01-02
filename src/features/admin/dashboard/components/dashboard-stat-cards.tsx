@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CancelledAcceptances, useDecidedText } from "@/features/admin/dean-reports/dean-figures";
+import { CancelledAcceptances, richValue, useCountText, useDecidedText } from "@/features/admin/dean-reports/dean-figures";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { AdminDashboardCards } from "@/services/admin-dashboard.service";
 
 type StatCard = {
-  id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days" | "acceptance_rate_numerator" | "acceptance_rate_denominator" | "cancelled_acceptances">;
+  id: Exclude<keyof AdminDashboardCards, "submitted_this_week" | "overdue_after_days" | "stalled" | "stalled_after_days" | "acceptance_rate_numerator" | "acceptance_rate_denominator" | "cancelled_acceptances">;
   value: string;
   hint?: ReactNode;
   /** One more line, for something to look into. */
@@ -29,6 +29,7 @@ type DashboardStatCardsProps = {
 export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCardsProps) {
   const t = useTranslations("admin.dashboard.overview");
   const decidedText = useDecidedText();
+  const countText = useCountText();
   const locale = useLocale();
   const numberFormat = new Intl.NumberFormat(locale.startsWith("ar") ? "ar-EG-u-nu-latn" : locale);
   const format = (value: number) => numberFormat.format(value);
@@ -68,10 +69,11 @@ export function DashboardStatCards({ cards, isError, onRetry }: DashboardStatCar
           value: format(cards.forwarded_to_department_head),
         },
         {
+          // «متوقفة»: the shared stalled definition. An older server without it shows a dash, not its other count.
           id: "overdue",
-          value: format(cards.overdue),
-          hint: t("cards.overdueHint", { days: format(cards.overdue_after_days) }),
-          danger: cards.overdue > 0,
+          value: cards.stalled === undefined ? "—" : format(cards.stalled),
+          hint: cards.stalled_after_days === undefined ? undefined : t.rich("cards.overdueHint", { days: richValue(countText("days", cards.stalled_after_days)) }),
+          danger: (cards.stalled ?? 0) > 0,
         },
         {
           id: "acceptance_rate",

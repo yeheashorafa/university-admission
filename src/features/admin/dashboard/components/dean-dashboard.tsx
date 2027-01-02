@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ErrorState } from "@/components/common/error-state";
 import { routes, withLocale } from "@/constants/routes";
 import { isAdmissionDean } from "@/constants/roles";
+import { richValue, useCountText } from "@/features/admin/dean-reports/dean-figures";
 import { OutcomeBar } from "@/features/admin/dean-reports/outcome-bar";
 import { Bone, PipelineSkeleton, SkeletonStatus } from "@/features/admin/dean-reports/skeletons";
 import { pipelineCounts, StagePipeline } from "@/features/admin/dean-reports/stage-pipeline";
@@ -24,6 +25,7 @@ export function DeanDashboard() {
   const tKpi = useTranslations("admin.deanKpi");
   const tStage = useTranslations("admin.deanReports.pipeline");
   const locale = useLocale();
+  const countText = useCountText();
   const { token, role, isHydrated } = useCurrentAuth();
   const dashboard = useDeanDashboardQuery();
   const stages = useQuery({
@@ -34,14 +36,16 @@ export function DeanDashboard() {
   });
 
   const stats = dashboard.data?.statistics;
-  const overdue = stats?.pending_review_age?.over_7_days;
+  // The shared stalled definition (api.md 3.6.12): every status in progress, the threshold from the server.
+  const age = stats?.open_application_age;
+  const overdue = age?.over_threshold;
   const rows = stages.data ?? null;
   // Stages that wait on a member of staff. The final decision waits on no one.
   const waiting = rows ? pipelineCounts(rows).filter((stage) => stage.open && stage.count > 0) : [];
   const followUp = withLocale(locale, routes.adminDeanReportsPerformance);
 
   const facts = [
-    { id: "total", value: count(stats?.total_applications), note: t("totalScope") },
+    { id: "total", value: count(stats?.counted_applications), note: t("totalScope") },
     { id: "accepted", value: count(stats?.accepted_applications), note: t("sinceStart") },
     { id: "rejected", value: count(stats?.rejected_applications), note: t("sinceStart") },
   ] as const;
@@ -90,7 +94,7 @@ export function DeanDashboard() {
             </div>
           ) : (
             <div data-overdue data-card="overdue" className={cn(CARD, "lg:col-span-2")}>
-              <p className="text-base font-semibold text-foreground">{t("overdue")}</p>
+              <p className="text-base font-semibold text-foreground">{t.rich("overdue", { days: age ? richValue(countText("days", age.threshold_days)) : "—" })}</p>
               <p className={cn("text-7xl font-bold tabular-nums", overdue ? "text-destructive" : "text-foreground")}>
                 {count(overdue) ?? "—"}
               </p>
