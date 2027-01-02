@@ -96,9 +96,14 @@ export function AcceptanceRateTile({
           </span>
         </p>
         {totals?.decided ? (
-          <p className="mt-1 text-xs font-semibold text-muted-foreground">
-            {scopeT("decisions", { period: periodText })}
-          </p>
+          <>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("counts", { accepted: totals.accepted, decided: totals.decided })}
+            </p>
+            <p className="mt-1 text-xs font-semibold text-muted-foreground">
+              {scopeT("decisions", { period: periodText })}
+            </p>
+          </>
         ) : null}
         {report === null && (
           <p role="alert" className="mt-1 text-sm text-destructive">{t("loadFailed")}</p>
