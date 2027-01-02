@@ -62,7 +62,7 @@ export function DepartmentHeadOperationalDashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Faculty Head Header */}
+      {/* Department Head Header */}
       <PageHeader
         title={messagesT("admin.dashboard.departmentHeadOperationalDashboard.h11")}
         description={messagesT("admin.dashboard.departmentHeadOperationalDashboard.p1")}

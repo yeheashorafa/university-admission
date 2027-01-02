@@ -169,7 +169,24 @@ export function seedApplications(count: number, status: string, attributes = "[]
       $tag = Illuminate\\Support\\Str::lower(Illuminate\\Support\\Str::random(8));
       $user = App\\Models\\User::factory()->student()->create(['name' => 'qa-seed-'.$tag, 'email' => 'qa-seed-'.$tag.'@example.test']);
       file_put_contents(${JSON.stringify(ACCOUNT_LIST)}, json_encode(['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => 'student', 'created_at' => now()->toIso8601String()]).PHP_EOL, FILE_APPEND);
-      $ids[] = App\\Models\\Application::factory()->create(array_merge(['user_id' => $user->id, 'admission_cycle_id' => $cycle, 'program_id' => $program, 'application_type_id' => $type, 'status' => '${status}'], ${attributes}))->id;
+      $application = App\\Models\\Application::factory()->create(array_merge(['user_id' => $user->id, 'admission_cycle_id' => $cycle, 'program_id' => $program, 'application_type_id' => $type, 'status' => '${status}'], ${attributes}));
+      // The trail the real workflow writes, dated at submission, so no screen meets a decision without a history row.
+      $trail = match ($application->status->value) {
+        'draft' => [],
+        'submitted' => ['submitted'],
+        'under_review' => ['submitted', 'under_review'],
+        'forwarded_to_department_head' => ['submitted', 'under_review', 'forwarded_to_department_head'],
+        'returned_for_revision' => ['submitted', 'under_review', 'returned_for_revision'],
+        'cancelled' => ['submitted', 'cancelled'],
+        default => ['submitted', 'under_review', 'forwarded_to_department_head', $application->status->value],
+      };
+      $at = $application->submitted_at ?? now();
+      $old = 'draft';
+      foreach ($trail as $step) {
+        App\\Models\\ApplicationStatusHistory::query()->forceCreate(['application_id' => $application->id, 'old_status' => $old, 'new_status' => $step, 'changed_by' => null, 'created_at' => $at, 'updated_at' => $at]);
+        $old = $step;
+      }
+      $ids[] = $application->id;
     }
     return $ids;
   })()`);

@@ -167,7 +167,47 @@ function FacultyReport({ report }: { report: DeanFacultyReport }) {
         ) : programs.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t("faculty.noMatch")}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* On a phone five columns do not fit: each programme is a card, led by its name and rate. */}
+          <ul data-program-cards className="divide-y divide-border sm:hidden">
+            {programs.map((program) => (
+              <li key={program.program_id} data-program={program.program_id} className="px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words font-semibold text-foreground">
+                    {programName(program)}
+                    {!program.is_active && (
+                      <span className="ms-2 text-xs font-normal text-muted-foreground">{t("academics.inactive")}</span>
+                    )}
+                  </p>
+                  <div className="shrink-0 text-end">
+                    <span data-program-rate className="text-lg font-bold tabular-nums text-foreground">{rateText(program.acceptance_rate.rate)}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      <RateSample figures={program} />
+                    </span>
+                  </div>
+                </div>
+                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <div className="flex gap-1">
+                    <dt>{t("figures.applications")}</dt>
+                    <dd className="font-semibold tabular-nums text-foreground"><bdi>{program.applications}</bdi></dd>
+                  </div>
+                  <div className="flex gap-1">
+                    <dt>{t("figures.accepted")}</dt>
+                    <dd className="font-semibold tabular-nums text-foreground"><bdi>{program.accepted}</bdi></dd>
+                  </div>
+                  <div className="flex gap-1">
+                    <dt>{t("faculty.dominantStatus")}</dt>
+                    <dd className="text-foreground">
+                      {program.dominant_status === null
+                        ? DASH
+                        : t("faculty.dominant", { status: statusText(program.dominant_status), count: program.dominant_status_count })}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden sm:block overflow-x-auto">
             <table data-programs className="w-full min-w-[36rem] border-collapse text-start text-sm">
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
@@ -205,6 +245,7 @@ function FacultyReport({ report }: { report: DeanFacultyReport }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </>
