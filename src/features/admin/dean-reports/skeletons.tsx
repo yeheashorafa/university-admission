@@ -86,22 +86,33 @@ export function OverviewSkeleton() {
   );
 }
 
-/** The definitions line and the faculty cards: a name over four figures. */
+/** The answer line, the definitions line, then the table on wide screens and the faculty cards on a phone. */
 export function AcademicsSkeleton() {
   return (
     <SkeletonStatus className="flex flex-col gap-4">
+      <Bone className="h-7 w-full max-w-2xl" />
       <Bone className="h-5 w-96 max-w-full" />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div data-skeleton-card className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
+        <div className="border-b border-border bg-muted/40 px-4 py-3">
+          <Bone className="h-4 w-full" />
+        </div>
+        {[0, 1, 2, 3].map((row) => (
+          <div key={row} className="border-b border-border px-4 py-4 last:border-b-0">
+            <Bone className="h-6 w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 md:hidden">
         {[0, 1, 2].map((card) => (
           <div key={card} data-skeleton-card className="rounded-xl border border-border bg-card">
-            <div className="border-b border-border px-5 py-4">
+            <div className="border-b border-border px-4 py-3">
               <Bone className="h-6 w-40 max-w-full" />
             </div>
             <div className="grid grid-cols-2 gap-px bg-border">
               {[0, 1, 2, 3].map((figure) => (
-                <div key={figure} className="bg-card px-5 py-3">
+                <div key={figure} className="bg-card px-4 py-3">
                   <Bone className="h-4 w-20" />
-                  <Bone className="mt-1 h-8 w-12" />
+                  <Bone className="mt-1 h-7 w-12" />
                 </div>
               ))}
             </div>

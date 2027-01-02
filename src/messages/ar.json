@@ -3992,8 +3992,24 @@
         "facultiesEmpty": "لا توجد كليات.",
         "inactive": "غير مفعّلة",
         "openFaculty": "عرض تفاصيل {name}",
-        "topProgram": "الأعلى طلباً:",
-        "topProgramValue": "{name} ({count})"
+        "topProgramValue": "{name} ({count})",
+        "answer": {
+          "none": "لم تصل أي طلبات إلى الكليات بعد.",
+          "onlyOne": "كل الطلبات في كلية واحدة، {name}، بـ{applications}.",
+          "spread": "وصلت الطلبات إلى {withApplications, plural, one {كلية واحدة} two {كليتين} few {<n>#</n> كليات} many {<n>#</n> كلية} other {<n>#</n> كلية}} من أصل <n>{facultiesCount}</n>، أكثرها {name} بـ{applications}.",
+          "second": "{rate}، {stalled}.",
+          "secondRateOnly": "{rate}.",
+          "rateSome": "وقُبل في الجامعة {sample} ({rate})",
+          "rateNone": "ولم يُحسم أي طلب بعد",
+          "stalledSome": "وفي {faculties, plural, one {كلية واحدة} two {كليتين} few {<n>#</n> كليات} many {<n>#</n> كلية} other {<n>#</n> كلية}} طلبات بلا حركة منذ أكثر من {days}",
+          "stalledNone": "ولا كلية فيها طلب بلا حركة منذ أكثر من {days}"
+        },
+        "columns": {
+          "faculty": "الكلية",
+          "decided": "المحسومة",
+          "topProgram": "البرنامج الأكثر طلباً"
+        },
+        "emptyLine": "كليات بلا طلبات بعد (<n>{count}</n>): {names}"
       },
       "tabs": {
         "label": "أقسام تقارير العميد",
@@ -4088,7 +4104,8 @@
         "noRate": "لا طلبات بعد",
         "noDecided": "لا قرارات بعد",
         "advanced": "تفاصيل متقدمة",
-        "definitions": "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، ونسبة القبول تُحسب من الطلبات المحسومة وحدها."
+        "definitions": "كل الأرقام منذ البداية ولكل الدورات. المسودات لا تُحتسب طلبات، ونسبة القبول تُحسب من الطلبات المحسومة وحدها.",
+        "rateBar": "نسبة القبول {rate}"
       },
       "faculty": {
         "back": "كل الكليات",
@@ -4189,7 +4206,11 @@
         "unknown": "غير مسجّل",
         "heading": "الجنس"
       },
-      "share": "النسبة"
+      "share": "النسبة",
+      "stalledColumn": "بلا حركة أكثر من {days}",
+      "sortBy": "رتّب حسب {column}",
+      "sortAscending": "تصاعدياً",
+      "sortDescending": "تنازلياً"
     },
     "states": {
       "noPendingForApplication": "لا توجد مستندات معلّقة لهذا الطلب",

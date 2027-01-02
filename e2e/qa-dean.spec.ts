@@ -113,7 +113,7 @@ test.describe("admission dean", () => {
     expect(timezone).toBeTruthy();
   });
 
-  test("DEAN-ANA-3 faculty cards lead to the faculty page, whose figures match the report", async ({ page, request }) => {
+  test("DEAN-ANA-3 faculty rows lead to the faculty page, whose figures match the report", async ({ page, request }) => {
     const dean = qaStaff("admission_dean");
     seedMixedApplications();
     const token = await tokenOf(request, dean);
@@ -126,8 +126,10 @@ test.describe("admission dean", () => {
 
     await signIn(page, dean);
     await page.goto("/ar/admin/dean-reports/academics");
-    await expect(page.locator("[data-faculty]")).toHaveCount(faculties.length);
-    await page.locator(`[data-faculty="${busiest.faculty_id}"] a`).click();
+    // The table lists the faculties with applications; the rest are named on one line below it.
+    await expect(page.locator("tr[data-faculty]")).toHaveCount(faculties.filter((row) => row.applications > 0).length);
+    await expect(page.locator("[data-empty-line] a")).toHaveCount(faculties.filter((row) => row.applications === 0).length);
+    await page.locator(`tr[data-faculty="${busiest.faculty_id}"] a`).click();
     await expect(page).toHaveURL(new RegExp(`/ar/admin/dean-reports/academics/${busiest.faculty_id}$`));
     await expect(page.locator("[data-faculty-title]")).toBeVisible();
     await expect(page.locator("main article").first()).toContainText(String(busiest.applications));
@@ -157,7 +159,7 @@ test.describe("admission dean", () => {
     }
   });
 
-  test("DEAN-ANA-5 an acceptance the admin cancels is named on the faculty card, and still counts as a decision", async ({ page, request }) => {
+  test("DEAN-ANA-5 an acceptance the admin cancels is named on the faculty row, and still counts as a decision", async ({ page, request }) => {
     const dean = qaStaff("admission_dean");
     const admin = qaStaff("admin");
     const employee = qaStaff("admission_employee");
@@ -205,9 +207,9 @@ test.describe("admission dean", () => {
     const line = text.cancelledAcceptances.replace("{count}", String(after.cancelled_acceptances));
     const decided = deanText("figures.ofDecided", { accepted: after.acceptance_rate.numerator, decided: after.acceptance_rate.denominator });
     await page.goto("/ar/admin/dean-reports/academics");
-    const card = page.locator(`[data-faculty="${facultyId}"]`);
+    const card = page.locator(`tr[data-faculty="${facultyId}"]`);
     await expect(card.locator("[data-cancelled-acceptances]")).toHaveText(line);
-    await expect(card.locator('[data-figure="accepted"] dd').first()).toHaveText(String(after.accepted));
+    await expect(card.locator('[data-figure="accepted"]')).toHaveText(String(after.accepted));
     await expect(card.locator('[data-figure="rate"]')).toContainText(decided);
     // Two numbers side by side swap places in Arabic unless each is isolated: the percentage comes first, on the right.
     const inOrder = async (row: import("@playwright/test").Locator) => {
@@ -215,8 +217,8 @@ test.describe("admission dean", () => {
       expect(await gapAbove(row.locator("[data-cancelled-acceptances]"))).toBeGreaterThanOrEqual(4);
     };
     await inOrder(card);
-    // A faculty without one says nothing.
-    await expect(page.locator("[data-cancelled-acceptances]")).toHaveCount(1);
+    // A faculty without one says nothing (the phone cards are hidden at this width).
+    await expect(page.locator("[data-cancelled-acceptances]:visible")).toHaveCount(1);
 
     // The overview no longer lists the faculties (the redesign, §2.1): their figures are on the faculties page.
     await page.goto("/ar/admin/dean-reports");
