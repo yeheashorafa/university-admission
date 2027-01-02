@@ -6656,3 +6656,28 @@ test("an English page names the program and faculty of an application in English
     assert.doesNotMatch(source, /\b(app|latestApp)\.programName\b/, file);
   }
 });
+
+test("the head role is «رئيس القسم» / Department Head everywhere; nothing says it belongs to a faculty", () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = `${dir}/${name}`;
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/\.(ts|tsx|json)$/.test(name)) files.push(full);
+    }
+  };
+  walk(fileURLToPath(new URL("../src", import.meta.url)));
+  const offending = files.flatMap((file) =>
+    readFileSync(file, "utf8").split("\n").flatMap((line, index) =>
+      /رئيس الكلية|القسم الأكاديمي|faculty head/i.test(line) ? [`${file.split("/src/")[1]}:${index + 1}`] : []));
+  assert.deepEqual(offending, []);
+  assert.equal(arMessages.admin.roles.department_head, "رئيس القسم");
+  assert.equal(enMessages.admin.roles.department_head, "Department Head");
+});
+
+test("a student sees the forwarded state as final review, not an internal role", async () => {
+  const source = readFileSync(new URL("../src/lib/adapters/status-adapter.ts", import.meta.url), "utf8");
+  const block = source.slice(source.indexOf("forwarded_to_department_head: {"), source.indexOf("},", source.indexOf("forwarded_to_department_head: {")));
+  assert.match(block, /labelAr: "قيد المراجعة النهائية"/);
+  assert.match(block, /labelEn: "Under final review"/);
+});

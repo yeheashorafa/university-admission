@@ -69,7 +69,7 @@ export function UsersFilterBar({
             },
             {
               value: "department_head",
-              label: "Faculty Head",
+              label: "Department Head",
             },
             {
               value: "admission_employee",

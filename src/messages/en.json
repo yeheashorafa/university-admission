@@ -977,8 +977,8 @@
       },
       "workflow": {
         "title": "Organized review workflow",
-        "description": "Applications move from AI verification to employee review, faculty head approval, and university number issuance.",
-        "progress": "AI → Employee → Faculty Head"
+        "description": "Applications move from AI verification to employee review, department head approval, and university number issuance.",
+        "progress": "AI → Employee → Department Head"
       }
     },
     "journey": {
@@ -1006,8 +1006,8 @@
           "description": "Cases that need confirmation are assigned to an admission employee for manual review."
         },
         "departmentApproval": {
-          "title": "Faculty Head Approval",
-          "description": "The faculty head reviews the application after the employee’s review and before final approval."
+          "title": "Department Head Approval",
+          "description": "The department head reviews the application after the employee’s review and before final approval."
         },
         "universityNumber": {
           "title": "University Number Issuance",
@@ -1080,7 +1080,7 @@
       "text5": "Automatic OCR scanning of transcripts and IDs with instant criteria matching.",
       "text6": "AI Processed",
       "text7": "Manual & Dept Head Review",
-      "text8": "Admission employee verification for low-confidence scans and faculty head sign-off.",
+      "text8": "Admission employee verification for low-confidence scans and department head sign-off.",
       "text9": "Human Review",
       "text10": "University Student ID Issued",
       "text11": "Follow the university instructions after admission approval.",
@@ -1176,7 +1176,7 @@
       "span6": "1. Submit New Application",
       "p15": "Select your faculty, rank your choices, and upload required document scans.",
       "span7": "2. Track Application Status",
-      "p16": "Follow each application from AI verification to faculty head approval.",
+      "p16": "Follow each application from AI verification to department head approval.",
       "span8": "3. Follow Admission Decisions",
       "p17": "Review admission decisions and next steps in your portal.",
       "span9": "Multi-Applications",
@@ -2032,7 +2032,7 @@
       },
       "forwarded_to_department_head": {
         "title": "Forwarded to Department Head",
-        "description": "Application forwarded to the academic faculty head."
+        "description": "Application forwarded to the department head."
       },
       "accepted": {
         "title": "Accepted",
@@ -2055,8 +2055,8 @@
         "description": "The application is sent to an employee if manual review is needed."
       },
       "headReview": {
-        "title": "Faculty Head Approval",
-        "description": "The faculty head reviews the final decision."
+        "title": "Department Head Approval",
+        "description": "The department head reviews the final decision."
       },
       "universityNumber": {
         "title": "University Number",
@@ -2492,7 +2492,7 @@
     "roles": {
       "student": "Student",
       "admission_dean": "Admission and Registration Dean",
-      "department_head": "Faculty Head",
+      "department_head": "Department Head",
       "admission_employee": "Admission Employee",
       "admin": "System Administrator"
     },
@@ -2521,7 +2521,7 @@
     },
     "profileAlert": {
       "title": "Complete your profile",
-      "description": "Your employee account has been created by the faculty head. Please complete your profile before starting document review tasks.",
+      "description": "Your employee account has been created by the department head. Please complete your profile before starting document review tasks.",
       "action": "Complete Profile"
     },
     "applications": {
@@ -2644,8 +2644,8 @@
       "successTitle": "Success",
       "successDescription": "Application status updated successfully.",
       "employeeApprove": "Employee Initial Approval",
-      "headApprove": "Faculty Head Approval",
-      "headReject": "Faculty Head Reject",
+      "headApprove": "Department Head Approval",
+      "headReject": "Department Head Reject",
       "requestMissingDocuments": "Request Missing Documents",
       "statuses": {
         "draft": "Draft",
@@ -2664,9 +2664,9 @@
         "employee_approved": "Employee Initial Approval",
         "employee_rejected": "Employee Rejected",
         "missing_documents": "Missing Documents Required",
-        "head_review": "Faculty Head Review",
-        "head_approved": "Faculty Head Approved",
-        "head_rejected": "Faculty Head Rejected",
+        "head_review": "Department Head Review",
+        "head_approved": "Department Head Approved",
+        "head_rejected": "Department Head Rejected",
         "university_number_issued": "University Number Issued",
         "social_research_required": "Social Research Required",
         "social_research_submitted": "Social Research Submitted",
@@ -2676,7 +2676,7 @@
         "student": "Student",
         "ai": "Artificial Intelligence",
         "admission_employee": "Admission Employee",
-        "department_head": "Faculty Head",
+        "department_head": "Department Head",
         "system": "System",
         "university": "University"
       },
@@ -3067,9 +3067,9 @@
       "employeeBadge": "Employee Review Queue",
       "employeeTitle": "Applications with Failed AI Verification",
       "employeeDescription": "This page shows applications that AI could not approve automatically and require manual review by an admission employee.",
-      "headBadge": "Faculty Head Approval",
-      "headTitle": "Applications Waiting for Faculty Head Approval",
-      "headDescription": "This page shows applications the employee reviewed and forwarded, awaiting the faculty head’s decision to accept or reject.",
+      "headBadge": "Department Head Approval",
+      "headTitle": "Applications Waiting for Department Head Approval",
+      "headDescription": "This page shows applications the employee reviewed and forwarded, awaiting the department head’s decision to accept or reject.",
       "pendingCases": "Pending Cases",
       "queueTitle": "Review Queue",
       "queueDescription": "Search pending cases and open an application to review details and make the proper decision.",
@@ -3794,7 +3794,7 @@
         "code": "Code",
         "nameEn": "Name (English)",
         "nameAr": "Name (Arabic)",
-        "requiresDeptHeadApproval": "Requires Faculty Head Approval",
+        "requiresDeptHeadApproval": "Requires Department Head Approval",
         "isActive": "Active"
       },
       "createTitle": "Create Application Type",
@@ -3831,7 +3831,7 @@
         "text2": "Accepted"
       },
       "departmentHeadOperationalDashboard": {
-        "h11": "Faculty Head Workspace",
+        "h11": "Department Head Workspace",
         "p1": "Welcome. Review and decide on admission applications forwarded to your faculty.",
         "span1": "Unavailable",
         "h31": "Forwarded Applications",
@@ -3888,7 +3888,7 @@
           "submitted_today": "Submitted today",
           "submittedWeekHint": "{week} this week",
           "under_review": "Awaiting review",
-          "forwarded_to_department_head": "With faculty head",
+          "forwarded_to_department_head": "With department head",
           "overdue": "Overdue",
           "overdueHint": "No status change for over {days} days",
           "acceptance_rate": "Acceptance rate",
@@ -3919,7 +3919,7 @@
           "submitted_today": "Since the start of today, all cycles, drafts excluded",
           "under_review": "Current status submitted or under review, all cycles",
           "forwarded_to_department_head": "Current status, all admission cycles",
-          "overdue": "Of applications under review or with the faculty head, all cycles",
+          "overdue": "Of applications under review or with the department head, all cycles",
           "acceptance_rate": "From all decided applications, across all cycles",
           "documents_awaiting_verification": "All pending documents, not limited to a cycle",
           "students_registered": "All student accounts, not limited to a cycle"
@@ -4035,7 +4035,7 @@
           "from3to7": "3 to 7 days",
           "over7": "Over 7 days",
           "unknown": "Unknown",
-          "note": "Applications under review or with the faculty head, aged from their last status change."
+          "note": "Applications under review or with the department head, aged from their last status change."
         },
         "rejected": {
           "title": "Rejected documents by type",
@@ -4205,9 +4205,9 @@
         "acceptButton": "Accept",
         "acceptedSuccess": "The application was accepted successfully",
         "confirmForwardTitle": "Confirm forwarding",
-        "confirmForwardText": "Are you sure you want to forward the application to the faculty head?",
+        "confirmForwardText": "Are you sure you want to forward the application to the department head?",
         "forwardButton": "Forward",
-        "forwardedSuccess": "The application was forwarded to the faculty head successfully",
+        "forwardedSuccess": "The application was forwarded to the department head successfully",
         "forwardReasonRequired": "A reason for forwarding is required.",
         "employeeReasonHint": "Every decision needs a reason. The forwarding reason is visible to staff only; rejection and revision reasons are shown to the student.",
         "revisionRequestedSuccess": "A revision was requested from the student successfully",
@@ -4217,9 +4217,9 @@
         "confirmRejectText": "Are you sure you want to reject this application?",
         "rejectButton": "Reject",
         "rejectedSuccess": "The application was rejected successfully",
-        "employeeGuidance": "Review the application and documents, then accept it, reject it, return it to the student, or forward it to the faculty head.",
+        "employeeGuidance": "Review the application and documents, then accept it, reject it, return it to the student, or forward it to the department head.",
         "acceptApplication": "Accept application",
-        "forwardToHead": "Forward to faculty head",
+        "forwardToHead": "Forward to department head",
         "requestRevision": "Request re-upload / revision",
         "rejectApplication": "Reject application",
         "reviewerAlreadyAssigned": "A reviewer has already been assigned to this application",
