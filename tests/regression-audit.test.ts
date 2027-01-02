@@ -6682,3 +6682,13 @@ test("dean faculty page: on a phone each programme is a card led by its rate, th
   assert.equal((cards.match(/data-program-rate/g) ?? []).length, deanFacultyReport.programs.length);
   assert.match(cards, /المدنية[\s\S]*data-program-rate[^>]*>50%/);
 });
+
+test("reports faculties table: the percentage needs no sideways scroll, and stays on a phone", async () => {
+  const { FacultyReportTable } = await import("../src/features/admin/reports/components/faculty-report-table");
+  const html = renderWithProviders(React.createElement(FacultyReportTable, {
+    data: [{ key: "1", label: "Medicine", labelAr: "كلية الطب", value: 3 }, { key: "2", label: "Law", labelAr: "كلية الشريعة والقانون", value: 1 }] as never,
+  }), { locale: "ar" });
+  assert.doesNotMatch(html, /min-w-\[/);
+  assert.match(html, /data-faculty-rate[^>]*>75%/);
+  assert.match(html, /hidden[^"]*sm:block[^"]*h-2|h-2[^"]*hidden[^"]*sm:block/);
+});
